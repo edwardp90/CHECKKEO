@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#0b0f17" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Chốt Chặn Check Kèo — Đa Nguồn (7 Sources · v2)</title>
+  <title>Chốt Chặn Check Kèo — Đa Nguồn (7 Sources · v2.1)</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -339,8 +339,8 @@
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Chốt Chặn Đa Nguồn (v2)</h1>
-      <p>Đối chiếu chéo 7 nguồn · Chuẩn hóa NHL ML/PP1 & NBA Blowout</p>
+      <h1>🚦 Chốt Chặn Đa Nguồn (v2.1)</h1>
+      <p>Đối chiếu chéo 7 nguồn · Xuất đủ cờ ⚡ B2B & 🥅 Thủ môn sang Gemini</p>
     </div>
     <button class="btn-ghost" onclick="toggleHwBox()">📝 Ghi chú</button>
   </div>
@@ -560,25 +560,52 @@
     showToast('Đã lưu ghi chú!');
   }
 
-  function guessTeamAbbr(teamName) {
+  // League-aware team resolver (prevents PHI/DET/TOR/DAL/UTA/BOS/CHI/MIN cross-sport collisions)
+  function guessTeamInfo(teamName) {
     const n = norm(teamName);
     const map = {
-      'orlando magic': 'ORL', 'washington wizards': 'WAS', 'brooklyn nets': 'BKN', 'charlotte hornets': 'CHA',
-      'oklahoma city thunder': 'OKC', 'milwaukee bucks': 'MIL', 'indiana pacers': 'IND', 'chicago bulls': 'CHI',
-      'philadelphia 76ers': 'PHI', 'houston rockets': 'HOU', 'golden state warriors': 'GSW', 'portland trail blazers': 'POR',
-      'los angeles lakers': 'LAL', 'san antonio spurs': 'SAS', 'denver nuggets': 'DEN', 'utah jazz': 'UTA',
-      'new orleans pelicans': 'NOP', 'la clippers': 'LAC', 'los angeles clippers': 'LAC', 'toronto raptors': 'TOR',
-      'miami heat': 'MIA', 'new york knicks': 'NYK', 'dallas mavericks': 'DAL', 'phoenix suns': 'PHX',
-      'memphis grizzlies': 'MEM', 'minnesota timberwolves': 'MIN', 'detroit pistons': 'DET', 'boston celtics': 'BOS',
-      'montreal canadiens': 'MTL', 'vegas golden knights': 'VGK', 'tampa bay lightning': 'TBL', 'florida panthers': 'FLA',
-      'nashville predators': 'NSH', 'detroit red wings': 'DET', 'calgary flames': 'CGY', 'new york rangers': 'NYR',
-      'winnipeg jets': 'WPG', 'new jersey devils': 'NJD', 'washington capitals': 'WSH', 'st louis blues': 'STL',
-      'ottawa senators': 'OTT', 'carolina hurricanes': 'CAR', 'toronto maple leafs': 'TOR', 'pittsburgh penguins': 'PIT',
-      'new york islanders': 'NYI', 'philadelphia flyers': 'PHI', 'dallas stars': 'DAL', 'utah hockey club': 'UTA', 'utah mammoth': 'UTA',
-      'anaheim ducks': 'ANA', 'los angeles kings': 'LAK', 'san jose sharks': 'SJS', 'colorado avalanche': 'COL',
-      'edmonton oilers': 'EDM', 'seattle kraken': 'SEA'
+      // NBA (30)
+      'atlanta hawks': { abbr: 'ATL', league: 'NBA' }, 'boston celtics': { abbr: 'BOS', league: 'NBA' },
+      'brooklyn nets': { abbr: 'BKN', league: 'NBA' }, 'charlotte hornets': { abbr: 'CHA', league: 'NBA' },
+      'chicago bulls': { abbr: 'CHI', league: 'NBA' }, 'cleveland cavaliers': { abbr: 'CLE', league: 'NBA' },
+      'dallas mavericks': { abbr: 'DAL', league: 'NBA' }, 'denver nuggets': { abbr: 'DEN', league: 'NBA' },
+      'detroit pistons': { abbr: 'DET', league: 'NBA' }, 'golden state warriors': { abbr: 'GSW', league: 'NBA' },
+      'houston rockets': { abbr: 'HOU', league: 'NBA' }, 'indiana pacers': { abbr: 'IND', league: 'NBA' },
+      'la clippers': { abbr: 'LAC', league: 'NBA' }, 'los angeles clippers': { abbr: 'LAC', league: 'NBA' },
+      'los angeles lakers': { abbr: 'LAL', league: 'NBA' }, 'memphis grizzlies': { abbr: 'MEM', league: 'NBA' },
+      'miami heat': { abbr: 'MIA', league: 'NBA' }, 'milwaukee bucks': { abbr: 'MIL', league: 'NBA' },
+      'minnesota timberwolves': { abbr: 'MIN', league: 'NBA' }, 'new orleans pelicans': { abbr: 'NOP', league: 'NBA' },
+      'new york knicks': { abbr: 'NYK', league: 'NBA' }, 'oklahoma city thunder': { abbr: 'OKC', league: 'NBA' },
+      'orlando magic': { abbr: 'ORL', league: 'NBA' }, 'philadelphia 76ers': { abbr: 'PHI', league: 'NBA' },
+      'phoenix suns': { abbr: 'PHX', league: 'NBA' }, 'portland trail blazers': { abbr: 'POR', league: 'NBA' },
+      'sacramento kings': { abbr: 'SAC', league: 'NBA' }, 'san antonio spurs': { abbr: 'SAS', league: 'NBA' },
+      'toronto raptors': { abbr: 'TOR', league: 'NBA' }, 'utah jazz': { abbr: 'UTA', league: 'NBA' },
+      'washington wizards': { abbr: 'WAS', league: 'NBA' },
+      // NHL (32)
+      'anaheim ducks': { abbr: 'ANA', league: 'NHL' }, 'boston bruins': { abbr: 'BOS', league: 'NHL' },
+      'buffalo sabres': { abbr: 'BUF', league: 'NHL' }, 'calgary flames': { abbr: 'CGY', league: 'NHL' },
+      'carolina hurricanes': { abbr: 'CAR', league: 'NHL' }, 'chicago blackhawks': { abbr: 'CHI', league: 'NHL' },
+      'colorado avalanche': { abbr: 'COL', league: 'NHL' }, 'columbus blue jackets': { abbr: 'CBJ', league: 'NHL' },
+      'dallas stars': { abbr: 'DAL', league: 'NHL' }, 'detroit red wings': { abbr: 'DET', league: 'NHL' },
+      'edmonton oilers': { abbr: 'EDM', league: 'NHL' }, 'florida panthers': { abbr: 'FLA', league: 'NHL' },
+      'los angeles kings': { abbr: 'LAK', league: 'NHL' }, 'minnesota wild': { abbr: 'MIN', league: 'NHL' },
+      'montreal canadiens': { abbr: 'MTL', league: 'NHL' }, 'nashville predators': { abbr: 'NSH', league: 'NHL' },
+      'new jersey devils': { abbr: 'NJD', league: 'NHL' }, 'new york islanders': { abbr: 'NYI', league: 'NHL' },
+      'new york rangers': { abbr: 'NYR', league: 'NHL' }, 'ottawa senators': { abbr: 'OTT', league: 'NHL' },
+      'philadelphia flyers': { abbr: 'PHI', league: 'NHL' }, 'pittsburgh penguins': { abbr: 'PIT', league: 'NHL' },
+      'san jose sharks': { abbr: 'SJS', league: 'NHL' }, 'seattle kraken': { abbr: 'SEA', league: 'NHL' },
+      'st louis blues': { abbr: 'STL', league: 'NHL' }, 'tampa bay lightning': { abbr: 'TBL', league: 'NHL' },
+      'toronto maple leafs': { abbr: 'TOR', league: 'NHL' }, 'utah hockey club': { abbr: 'UTA', league: 'NHL' },
+      'utah mammoth': { abbr: 'UTA', league: 'NHL' }, 'vancouver canucks': { abbr: 'VAN', league: 'NHL' },
+      'vegas golden knights': { abbr: 'VGK', league: 'NHL' }, 'washington capitals': { abbr: 'WSH', league: 'NHL' },
+      'winnipeg jets': { abbr: 'WPG', league: 'NHL' }
     };
-    return map[n] || '';
+    if (map[n]) return map[n];
+    // Partial suffix match fallback (e.g., "Wizards", "Hurricanes", "Maple Leafs")
+    for (const [k, v] of Object.entries(map)) {
+      if (n.length >= 4 && (k.endsWith(' ' + n) || n.includes(k))) return v;
+    }
+    return { abbr: '', league: '' };
   }
 
   // ====== PARSER ======
@@ -658,7 +685,7 @@
       .replace(/—.*$/, '')
       .replace(/\b(over|under)\s+\d+(\.\d+)?/ig, '')
       .replace(/\b\d+\+\b/g, '')
-      .replace(/\b(points\s*\+\s*rebounds\s*\+\s*assists|points\s*\+\s*rebounds|points\s*\+\s*assists|rebounds\s*\+\s*assists|three\s*pointers\s*made|shots\s*on\s*goal|double[\s-]*double|points|rebounds|assists|o\/u|ou|money\s*line|moneyline|alternate\s*spread|puck\s*line|1st\s*quarter\s*winner)\b/ig, '')
+      .replace(/\b(points\s*\+\s*rebounds\s*\+\s*assists|points\s*\+\s*rebounds|points\s*\+\s*assists|rebounds\s*\+\s*assists|three\s*pointers\s*made|shots\s*on\s*goal|double[\s-]*double|points|rebounds|assists|o\/u|ou|money\s*line|moneyline|alternate\s*spread|alt\s*spread|spread|puck\s*line|1st\s*quarter\s*winner|ml)\b/ig, '')
       .replace(/[-–—]+$/g, '')
       .replace(/\s+/g, ' ')
       .trim();
@@ -747,7 +774,7 @@
     return null;
   }
 
-  // ====== AUDIT ENGINE v2 ======
+  // ====== AUDIT ENGINE v2.1 ======
   async function scanAndAuditSlip() {
     const raw = document.getElementById('slipInput').value.trim();
     if (!raw) { showToast('Hãy dán vé nháp vào ô số 1 trước!'); return; }
@@ -797,25 +824,26 @@
       reasons.push(`🔴 BẪY SĂN ODD DƯƠNG (+${leg.odds}): Prop cầu thủ sát trần không đệm.`);
     }
 
-    // 3. Team Market Check
+    // 3. Team Market Check (Full Matchup B2B + Goalies + League-Safe Lookup)
     if (leg.dir === 'TEAM') {
-      const teamAbbr = guessTeamAbbr(leg.subject);
-      const isB2B = hubDB.b2bTeams[`NBA:${teamAbbr}`] || hubDB.b2bTeams[`NHL:${teamAbbr}`];
-      const goalieInfo = hubDB.nhlGoalies[teamAbbr];
+      const tInfo = guessTeamInfo(leg.subject);
+      const teamAbbr = tInfo.abbr;
+      const teamLeague = tInfo.league || leg.sportHint;
 
-      if (goalieInfo) {
-        reasons.push(`🥅 Thủ môn [${goalieInfo.source}]: ${goalieInfo.goalie} (${goalieInfo.status})`);
-        if (goalieInfo.status !== 'Confirmed' && !/spread|\+1\.5/i.test(leg.raw)) {
-          if (score === 'green') score = 'yellow';
-          reasons.push(`🟡 Thủ môn ${teamAbbr} mới ở mức dự kiến (${goalieInfo.status}) — chờ xác nhận chính thức.`);
-        }
-      }
+      const gameObj = hubDB.games.find(g =>
+        (!teamLeague || g.league === teamLeague) &&
+        (g.awayAbbr === teamAbbr || g.homeAbbr === teamAbbr)
+      );
 
+      const resolvedLeague = (gameObj && gameObj.league) || teamLeague;
+      const oppAbbr = gameObj ? (gameObj.awayAbbr === teamAbbr ? gameObj.homeAbbr : gameObj.awayAbbr) : '';
+
+      // Spread vs Moneyline evaluation
       const spreadMatch = leg.raw.match(/([+-]\d+(\.\d+)?)/);
       if (spreadMatch && !/[+-]\d{3,4}/.test(spreadMatch[1])) {
         const sp = parseFloat(spreadMatch[1]);
         if (sp >= 5.5 || sp === 1.5 || (sp <= -3.5 && sp >= -7.5)) {
-          reasons.push(`✅ Kèo Đội có lớp đệm (${sp > 0 ? '+' + sp : sp}).`);
+          reasons.push(`✅ Kèo Đội có lớp đệm (${sp > 0 ? '+' + sp : sp})${gameObj && gameObj.spreadDetails ? ` · Gốc: ${gameObj.spreadDetails}` : ''}.`);
         } else if (sp <= -8.5) {
           if (score === 'green') score = 'yellow';
           reasons.push(`⚠️ Chấp sâu (${sp}) dễ dính garbage time — cân nhắc hạ Alt Spread lấy đệm.`);
@@ -824,11 +852,43 @@
         }
       } else {
         if (score === 'green') score = 'yellow';
-        reasons.push(`🟡 Kèo Moneyline/Đội trần: Đối chiếu dự phóng mù + dòng tiền sắc hoặc mua thêm đệm Alt Spread.`);
+        reasons.push(`🟡 Kèo Moneyline/Đội trần${gameObj && gameObj.spreadDetails ? ` (${gameObj.spreadDetails})` : ''}: Đối chiếu dự phóng mù + dòng tiền sắc hoặc mua thêm đệm Alt Spread.`);
       }
-      if (isB2B) reasons.push(`⚡ Thể lực Live: ${teamAbbr} đánh Back-to-Back hôm nay.`);
 
-      const teamBundle = await getMultiSourcePlayer(leg.subject, leg.sportHint);
+      // Full B2B comparison (Team vs Opponent)
+      if (teamAbbr) {
+        const teamB2B = !!(hubDB.b2bTeams[`${resolvedLeague}:${teamAbbr}`] || (gameObj && (gameObj.awayAbbr === teamAbbr ? gameObj.awayB2B : gameObj.homeB2B)));
+        const oppB2B = !!(oppAbbr && (hubDB.b2bTeams[`${resolvedLeague}:${oppAbbr}`] || (gameObj && (gameObj.awayAbbr === oppAbbr ? gameObj.awayB2B : gameObj.homeB2B))));
+        const isTeamAway = gameObj ? gameObj.awayAbbr === teamAbbr : false;
+
+        if (teamB2B && oppB2B) {
+          reasons.push(`⚡ B2B: Cả 2 đội cùng đánh Back-to-Back (${teamAbbr} ${isTeamAway ? 'Road B2B' : 'Home B2B'} vs ${oppAbbr} B2B).`);
+        } else if (teamB2B) {
+          reasons.push(`⚡ B2B: ${teamAbbr} đánh ${isTeamAway ? 'Road B2B' : 'B2B'} gặp ${oppAbbr || 'đối thủ'} nghỉ đủ.`);
+        } else if (oppB2B) {
+          reasons.push(`⚡ B2B: ${teamAbbr} NGHỈ ĐỦ vs ${oppAbbr} đánh ${isTeamAway ? 'B2B' : 'Road B2B'} (Lợi thế thể lực).`);
+        }
+      }
+
+      // NHL Goalie Confirmation (Team vs Opponent)
+      if (resolvedLeague === 'NHL' && teamAbbr) {
+        const gTeam = hubDB.nhlGoalies[teamAbbr];
+        const gOpp = oppAbbr ? hubDB.nhlGoalies[oppAbbr] : null;
+        if (gTeam || gOpp) {
+          const teamStr = gTeam ? `${teamAbbr}: ${gTeam.goalie} (${gTeam.status})` : `${teamAbbr}: Chưa chốt`;
+          const oppStr = oppAbbr ? ` vs ${oppAbbr}: ${gOpp ? `${gOpp.goalie} (${gOpp.status})` : 'Chưa chốt'}` : '';
+          const srcStr = (gTeam && gTeam.source) || (gOpp && gOpp.source) || 'RotoWire';
+          reasons.push(`🥅 Thủ môn [${srcStr}]: ${teamStr}${oppStr}.`);
+          if (gTeam && gTeam.status !== 'Confirmed' && !/spread|\+1\.5/i.test(leg.raw)) {
+            if (score === 'green') score = 'yellow';
+            reasons.push(`🟡 Thủ môn ${teamAbbr} mới ở mức dự kiến (${gTeam.status}) — chờ xác nhận chính thức.`);
+          }
+        } else {
+          reasons.push(`🥅 Thủ môn NHL: Chưa có xác nhận chính thức từ RotoWire/DailyFaceoff (chờ buổi tập sáng / trước giờ bóng lăn).`);
+        }
+      }
+
+      const teamBundle = await getMultiSourcePlayer(leg.subject, resolvedLeague);
       if (teamBundle && teamBundle.news24h && teamBundle.news24h.length) {
         leg.newsSummary = '📰 Tin 24h: ' + teamBundle.news24h.map(n => `[${n.source}] ${n.title}`).join(' · ');
       }
@@ -877,7 +937,7 @@
         }
       }
 
-      // NHL Defenseman & Power Play Role Check (Fixed v2: real PP TOI + L10 PP Points + URL slug PP1)
+      // NHL Defenseman & Power Play Role Check
       let nhlDefThinFloor = false;
       if (extracted.league === 'NHL' && leg.metric === 'SOG') {
         const onPP1 = !!(hubDB.nhlPP1[subjNorm] || hubDB.nhlPP1[normOfficial]);
@@ -895,14 +955,22 @@
           if (ppToi !== null) ppParts.push(`${ppToi.toFixed(1)}p PP/trận`);
           if (ppPts > 0) ppParts.push(`${ppPts} điểm PP/10 trận`);
           reasons.push(`✅ Vai trò sút Power Play [NHL.com + RotoWire]: ${ppParts.join(' · ')}.`);
-          if (extracted.pos === 'D') nhlDefThinFloor = true; // will verify median5 > 2 below
+          if (extracted.pos === 'D') nhlDefThinFloor = true;
         }
       }
 
-      // Sport-Accurate Blowout / Heavy Favorite Check (Fixed v2!)
+      // Sport-Accurate B2B, Goalie & Blowout Check
       const tKey = `${extracted.league}:${extracted.teamAbbr}`;
-      if (hubDB.b2bTeams[tKey]) reasons.push(`⚡ Thể lực: ${extracted.teamAbbr} đánh Back-to-Back hôm nay.`);
+      if (hubDB.b2bTeams[tKey]) reasons.push(`⚡ B2B: ${extracted.teamAbbr} đánh Back-to-Back hôm nay.`);
       const gameObj = hubDB.games.find(g => g.league === extracted.league && (g.awayAbbr === extracted.teamAbbr || g.homeAbbr === extracted.teamAbbr));
+
+      if (gameObj && extracted.league === 'NHL') {
+        const oppAbbr = gameObj.awayAbbr === extracted.teamAbbr ? gameObj.homeAbbr : gameObj.awayAbbr;
+        const oppGoalie = hubDB.nhlGoalies[oppAbbr];
+        if (oppGoalie) {
+          reasons.push(`🥅 Thủ môn đối thủ (${oppAbbr}): ${oppGoalie.goalie} (${oppGoalie.status}).`);
+        }
+      }
 
       if (gameObj && leg.dir === 'OVER') {
         if (extracted.league === 'NBA' && gameObj.spreadAbs >= 10.5) {
@@ -917,7 +985,7 @@
         }
       }
 
-      // Cushion 20-25% & Hit-Rate Math (Separated crystal-clear messages in v2)
+      // Cushion 20-25% & Hit-Rate Math
       if (extracted.series.length >= 3 && leg.lineVal !== null) {
         const l5 = extracted.series.slice(0, 5);
         const l10 = extracted.series.slice(0, 10);
@@ -1034,7 +1102,12 @@
     const yellows = currentLegs.filter(l => l.status === 'yellow');
     const reds = currentLegs.filter(l => l.status === 'red');
     const hw = document.getElementById('hwNotes').value.trim();
-    const fmt = (l) => `- ${l.raw}${l.statSummary ? ' | ' + l.statSummary : ''}${l.reasons[0] ? ' | ' + l.reasons[0] : ''}${l.note ? ' | Ghi chú: ' + l.note : ''}`;
+
+    // v2.1 FIX: Export ALL flags (⚡ B2B, 🥅 Thủ môn, ✅ Đội hình, ⚠️ Blowout, 🚨 Tin nóng, etc.)
+    const fmt = (l) => {
+      const allReasons = (l.reasons && l.reasons.length) ? ` | ${l.reasons.join(' | ')}` : '';
+      return `- ${l.raw}${l.statSummary ? ' | ' + l.statSummary : ''}${allReasons}${l.note ? ' | Ghi chú: ' + l.note : ''}`;
+    };
 
     const out = [
       `BẢNG KIỂM TOÁN ĐA NGUỒN (Ngày ${document.getElementById('slateDate').value}):`,
@@ -1047,7 +1120,7 @@
       reds.length ? reds.map(fmt).join('\n') : '- (Không có)',
       `\nYÊU CẦU CHO GEMINI: Giữ nguyên chân 🟢. Sửa chân 🟡 sang đúng cửa Combo (PRA/R+A/P+R/Double-Double) hoặc Alt line đệm 20-25%. Xóa hẳn chân 🔴 và chỉ thay bằng chân mới từ Master Homework (cấm nhìn bảng odd nhặt bừa). Xuất kèm hộp copy Gambly định dạng .5 chuẩn.`
     ].filter(Boolean).join('\n');
-    copyText(out, 'Đã copy Bảng Đèn Đa Nguồn!');
+    copyText(out, 'Đã copy đủ cờ ⚡ B2B + 🥅 Thủ môn!');
   }
 
   function copyForGambly() {
