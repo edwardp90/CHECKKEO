@@ -758,7 +758,7 @@ function synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies) {
 
 // ====== SLATE AGGREGATOR v3.0 ======
 async function buildUnifiedSlate(dateParam) {
-  const cacheKey = `slate_v3_0:${dateParam}`;
+  const cacheKey = `slate_v3_1:${dateParam}`;
   const hit = CACHE.get(cacheKey);
   if (hit && Date.now() - hit.ts < SLATE_TTL_MS) return hit.data;
 
@@ -988,7 +988,7 @@ async function buildUnifiedSlate(dateParam) {
 
   const out = {
     ok: true,
-    version: 'v3.0',
+    version: 'v3.1',
     aiServerReady: !!process.env.GEMINI_API_KEY,
     syncedAt: new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit' }) + ' CST',
     sourcesStatus,
@@ -1050,7 +1050,76 @@ async function lookupMultiSourcePlayer(name, sportHint, isTeam = false) {
   return data;
 }
 
-// ====== DEEP AI GAME SCRIPT & SGP CORRELATION ENGINE (/api/ai-homework) ======
+// ====== DYNAMIC GEMINI MODEL DISCOVERY & DEEP AI HOMEWORK ENGINE (v3.1 — Zero 404!) ======
+const MODEL_LIST_CACHE = new Map();
+const MODEL_TTL_MS = 30 * 60 * 1000;
+
+function scoreGeminiModelName(fullName) {
+  const id = String(fullName || '').replace(/^models\//, '').toLowerCase();
+  if (!id.startsWith('gemini-')) return -999;
+  if (/tts|image|imagen|veo|embedding|aqa|robotics|computer-use|audio|learnlm|gemma|bisheng/.test(id)) return -999;
+
+  let score = 0;
+  // Prefer standard Flash models first (fast + multimodal + generous Free Tier quota)
+  if (id.includes('flash') && !id.includes('lite') && !id.includes('8b')) score += 100;
+  else if (id.includes('flash-lite') || id.includes('lite')) score += 75;
+  else if (id.includes('pro')) score += 50;
+  else score += 20;
+
+  // Version bonus: 3.x > 2.5 > 2.0 > latest > 1.5
+  if (/gemini-3(\.\d+)?-/.test(id)) score += 35;
+  else if (/gemini-2\.5-/.test(id)) score += 30;
+  else if (/gemini-flash-latest/.test(id)) score += 28;
+  else if (/gemini-2\.0-/.test(id)) score += 22;
+  else if (/gemini-1\.5-/.test(id)) score += 10;
+
+  // Prefer stable release names over exp/001 snapshots when same version
+  if (!/exp|preview-\d{2}-\d{2}/.test(id)) score += 4;
+  if (/thinking/.test(id)) score -= 15;
+  return score;
+}
+
+async function discoverGeminiModels(apiKey) {
+  const cleanKey = String(apiKey || '').replace(/\s+/g, '').trim();
+  const hit = MODEL_LIST_CACHE.get(cleanKey);
+  if (hit && Date.now() - hit.ts < MODEL_TTL_MS) return hit.models;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`;
+  const data = await safeFetch(url, { forceJson: true }, 5000);
+  const rawModels = (data && Array.isArray(data.models)) ? data.models : [];
+
+  const ranked = rawModels
+    .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+    .map(m => ({ id: String(m.name || '').replace(/^models\//, ''), score: scoreGeminiModelName(m.name) }))
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(x => x.id);
+
+  const finalModels = ranked.length
+    ? ranked.slice(0, 5)
+    : ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+
+  MODEL_LIST_CACHE.set(cleanKey, { ts: Date.now(), models: finalModels });
+  return finalModels;
+}
+
+function extractJsonObject(rawText) {
+  const cleaned = String(rawText || '')
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch (e) {
+    const first = cleaned.indexOf('{');
+    const last = cleaned.lastIndexOf('}');
+    if (first !== -1 && last > first) {
+      return JSON.parse(cleaned.slice(first, last + 1));
+    }
+    throw e;
+  }
+}
+
 function readJsonBody(req) {
   return new Promise((resolve) => {
     if (req.body && typeof req.body === 'object') return resolve(req.body);
@@ -1067,13 +1136,16 @@ function readJsonBody(req) {
 }
 
 async function runDeepAiHomework(payload) {
-  const apiKey = (payload && payload.clientApiKey) || process.env.GEMINI_API_KEY || '';
+  const rawKey = (payload && payload.clientApiKey) || process.env.GEMINI_API_KEY || '';
+  const apiKey = String(rawKey).replace(/\s+/g, '').trim();
   if (!apiKey) {
-    return { ok: false, needKey: true, error: 'Chưa có Gemini API Key (dán key miễn phí trong ⚙️ Cài đặt hoặc biến GEMINI_API_KEY trên Vercel).' };
+    return { ok: false, needKey: true, error: 'Chưa có Gemini API Key (dán key miễn phí trong ⚙️ Cài đặt).' };
   }
 
   const legsPayload = (payload && payload.legs) || [];
   if (!legsPayload.length) return { ok: false, error: 'Không có chân kèo để phân tích.' };
+
+  const candidates = await discoverGeminiModels(apiKey);
 
   const systemInstruction = [
     'Bạn là Kiểm Toán Viên Master Homework Thể Thao chuyên nghiệp (NBA, NHL, NFL, NCAAF).',
@@ -1082,38 +1154,47 @@ async function runDeepAiHomework(payload) {
     '1. Kèo Moneyline ĐƯỢC PHÉP GIỮ XANH (green) nếu có lợi thế kịch bản thật (nghỉ đủ vs B2B, sân nhà mạnh, đối thủ vắng trụ cột, thủ môn Confirmed) VÀ không bị ép juice quá nặng (tốt hơn -280). Chỉ hạ VÀNG nếu kèo 50/50 thiếu lợi thế hoặc juice quá nặng (<= -280), hạ ĐỎ nếu đi ngược kịch bản.',
     '2. Kèo Alt Spread / Puck Line +1.5: XANH khi có đệm an toàn và không đi ngược kịch bản nặng; nếu chọn đội đang bất lợi kép (Road B2B + thủng đội hình) thì dù có Spread vẫn phải cảnh báo VÀNG/ĐỎ.',
     '3. Prop cầu thủ: ưu tiên cửa Combo (PRA, P+R, R+A, DD) hoặc Under chỉ số trái sở trường có đệm 20-25% và sàn L5 >= 4/5; NHL khóa cứng 2+ SOG (Over 1.5).',
-    '4. Kiểm tra xung đột kịch bản giữa các chân trong cùng trận (SGP Conflict) hoặc tương quan dương.',
+    '4. Kèo phụ / Novelty (VD: Team To Score In Every Quarter - Yes, Anytime TD, Parlay nhiều điều kiện phụ): cảnh báo VÀNG/ĐỎ vì xác suất nhân 4 hiệp rất thấp so với giá âm nặng và dễ gãy hiệp 4 khi dẫn sâu đốt giờ.',
+    '5. Không bao giờ nâng chân có hardRedLock=true lên green.',
     'Trả về đúng JSON hợp lệ theo cấu trúc: {"slipOverview": "1-2 câu nhận xét tổng thể tương quan & rủi ro cả vé", "results": [{"index": 0, "aiLight": "green|yellow|red", "aiScript": "2 câu đọc sâu Game Script, Usage/Minutes & đối chiếu dự phóng mù vs mốc kèo", "aiAction": "Giữ nguyên hoặc phương án sửa cụ thể chuẩn Master Homework"}]}'
   ].join('\n');
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const body = {
-    systemInstruction: { parts: [{ text: systemInstruction }] },
-    contents: [{ parts: [{ text: JSON.stringify({ date: payload.date, legs: legsPayload }) }] }],
-    generationConfig: {
-      temperature: 0.1,
-      responseMimeType: 'application/json',
-      thinkingConfig: { thinkingBudget: 0 }
+  let lastErr = 'Không gọi được Gemini model';
+  for (const modelId of candidates.slice(0, 3)) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const body = {
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ parts: [{ text: JSON.stringify({ date: payload.date, legs: legsPayload }) }] }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json'
+        }
+      };
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: ctrl.signal
+      });
+      if (!res.ok) {
+        lastErr = `${modelId} -> HTTP ${res.status}`;
+        continue;
+      }
+      const j = await res.json();
+      const txt = (((j.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('').trim();
+      const parsed = extractJsonObject(txt);
+      return { ok: true, modelUsed: modelId, ...parsed };
+    } catch (e) {
+      lastErr = `${modelId} -> ${String(e && e.message || e)}`;
+    } finally {
+      clearTimeout(timer);
     }
-  };
-
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 8200);
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: ctrl.signal
-    });
-    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-    const j = await res.json();
-    const txt = (((j.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('').trim();
-    const parsed = JSON.parse(txt);
-    return { ok: true, ...parsed };
-  } finally {
-    clearTimeout(timer);
   }
+
+  return { ok: false, error: lastErr };
 }
 
 module.exports = async (req, res) => {
@@ -1155,7 +1236,7 @@ module.exports = async (req, res) => {
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v3.0', service: 'Master Homework Multi-Source & Matchup Engine' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v3.1', service: 'Master Homework Multi-Source & Matchup Engine' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));

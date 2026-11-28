@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#0b0f17" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Chốt Chặn Check Kèo — Master Homework Engine (v3.0)</title>
+  <title>Chốt Chặn Check Kèo — Master Homework Engine (v3.1)</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -481,7 +481,7 @@
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Chốt Chặn Master Homework (v3.0)</h1>
+      <h1>🚦 Chốt Chặn Master Homework (v3.1)</h1>
       <p>Hồ sơ Bằng chứng 2 đội · Mở khóa 🟢 ML chuẩn · AI Game Script & SGP</p>
     </div>
     <button class="btn-ghost" onclick="toggleHwBox()">⚙️ / 📝</button>
@@ -521,9 +521,13 @@
     </div>
     <textarea id="hwNotes" style="min-height:68px;" placeholder="Ghi chú kịch bản riêng nếu muốn gửi kèm sang Gemini..."></textarea>
     <div style="margin-top:10px;font-size:12px;color:#cbd5e1;line-height:1.45;">
-      🧠 <strong>Bật chế độ AI Đọc Sâu Game Script & Đọc Ảnh Siêu Tốc (Miễn phí):</strong> Dán Gemini API Key lấy tại <strong>aistudio.google.com/apikey</strong> vào ô dưới (chỉ cần dán 1 lần, máy tự lưu trên iPhone của bạn):
+      🧠 <strong>AI Đọc Ảnh Siêu Tốc & Đọc Sâu Game Script (Tự dò Model chống lỗi 404):</strong> Dán Gemini API Key (bắt đầu bằng <code>AIza...</code>) rồi bấm <strong>Lưu & Test Key</strong>:
     </div>
-    <input type="password" id="geminiApiKey" class="api-key-input" placeholder="AIzaSy... (Lưu 1 lần để bật nút 🧠 AI Đọc Sâu Game Script)" />
+    <div style="display:flex;gap:6px;align-items:center;margin-top:8px;">
+      <input type="password" id="geminiApiKey" class="api-key-input" style="margin-top:0;flex:1;" placeholder="AIzaSy..." />
+      <button class="btn-sync" style="flex:0 0 auto;padding:8px 11px;font-size:12px;" onclick="testAndSaveApiKey()">🔌 Lưu & Test Key</button>
+    </div>
+    <div id="aiModelStatusLine" style="margin-top:6px;font-size:11.5px;color:#5eead4;"></div>
     <label style="display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;color:var(--muted);cursor:pointer;">
       <input type="checkbox" id="autoRunAiToggle" checked onchange="saveHwNotes()" />
       Tự động chạy 🧠 AI Đọc Sâu Game Script mỗi khi bấm Quét vé (nếu đã có Key)
@@ -794,14 +798,112 @@
     const el = document.getElementById('hwBox');
     el.style.display = el.style.display === 'none' ? 'block' : 'none';
   }
+  let cachedClientModels = null;
+  let cachedClientKey = '';
+
+  function cleanApiKeyStr(raw) {
+    return String(raw || '').replace(/\s+/g, '').trim();
+  }
+
+  function scoreGeminiModelId(fullName) {
+    const id = String(fullName || '').replace(/^models\//, '').toLowerCase();
+    if (!id.startsWith('gemini-')) return -999;
+    if (/tts|image|imagen|veo|embedding|aqa|robotics|computer-use|audio|learnlm|gemma|bisheng/.test(id)) return -999;
+    let score = 0;
+    if (id.includes('flash') && !id.includes('lite') && !id.includes('8b')) score += 100;
+    else if (id.includes('flash-lite') || id.includes('lite')) score += 75;
+    else if (id.includes('pro')) score += 50;
+    else score += 20;
+
+    if (/gemini-3(\.\d+)?-/.test(id)) score += 35;
+    else if (/gemini-2\.5-/.test(id)) score += 30;
+    else if (/gemini-flash-latest/.test(id)) score += 28;
+    else if (/gemini-2\.0-/.test(id)) score += 22;
+    else if (/gemini-1\.5-/.test(id)) score += 10;
+
+    if (!/exp|preview-\d{2}-\d{2}/.test(id)) score += 4;
+    if (/thinking/.test(id)) score -= 15;
+    return score;
+  }
+
+  async function resolveClientGeminiModels(rawKey) {
+    const apiKey = cleanApiKeyStr(rawKey);
+    if (!apiKey) return [];
+    if (cachedClientModels && cachedClientKey === apiKey && cachedClientModels.length) {
+      return cachedClientModels;
+    }
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+    if (!res.ok) {
+      let msg = 'HTTP ' + res.status;
+      try {
+        const ej = await res.json();
+        if (ej && ej.error && ej.error.message) msg = ej.error.message;
+      } catch (e) {}
+      throw new Error(msg);
+    }
+    const data = await res.json();
+    const ranked = ((data && data.models) || [])
+      .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map(m => ({ id: String(m.name || '').replace(/^models\//, ''), score: scoreGeminiModelId(m.name) }))
+      .filter(x => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map(x => x.id);
+
+    if (!ranked.length) throw new Error('Key hợp lệ nhưng không tìm thấy model generateContent nào');
+    cachedClientKey = apiKey;
+    cachedClientModels = ranked.slice(0, 5);
+    return cachedClientModels;
+  }
+
+  function extractJsonSafe(rawText) {
+    const cleaned = String(rawText || '')
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/\s*```$/i, '')
+      .trim();
+    try {
+      return JSON.parse(cleaned);
+    } catch (e) {
+      const first = cleaned.indexOf('{');
+      const last = cleaned.lastIndexOf('}');
+      if (first !== -1 && last > first) return JSON.parse(cleaned.slice(first, last + 1));
+      throw e;
+    }
+  }
+
   function saveHwNotes() {
+    const cleanKey = cleanApiKeyStr(document.getElementById('geminiApiKey').value);
+    document.getElementById('geminiApiKey').value = cleanKey;
     try {
       localStorage.setItem('mh_notes_v3', document.getElementById('hwNotes').value);
-      localStorage.setItem('mh_gemini_key', document.getElementById('geminiApiKey').value.trim());
+      localStorage.setItem('mh_gemini_key', cleanKey);
       localStorage.setItem('mh_auto_ai', document.getElementById('autoRunAiToggle').checked ? '1' : '0');
     } catch (e) {}
     refreshAiChip();
     showToast('Đã lưu cài đặt & ghi chú!');
+  }
+
+  async function testAndSaveApiKey() {
+    saveHwNotes();
+    const statusEl = document.getElementById('aiModelStatusLine');
+    const cleanKey = cleanApiKeyStr(document.getElementById('geminiApiKey').value);
+    if (!cleanKey) {
+      statusEl.style.color = '#facc15';
+      statusEl.textContent = '⚠️ Bạn chưa dán mã API Key (cần bắt đầu bằng AIza...).';
+      return;
+    }
+    statusEl.style.color = '#38bdf8';
+    statusEl.textContent = '⏳ Đang dò danh sách Model Gemini thực tế trên Key của bạn...';
+    try {
+      cachedClientModels = null;
+      const models = await resolveClientGeminiModels(cleanKey);
+      statusEl.style.color = '#4ade80';
+      statusEl.textContent = `✅ Kết nối thành công! Tự động khóa Model: ${models[0]} (Dự phòng: ${models.slice(1, 3).join(', ') || 'sẵn sàng'})`;
+      showToast(`✅ Key chuẩn! Đang dùng ${models[0]}`);
+    } catch (err) {
+      statusEl.style.color = '#f87171';
+      statusEl.textContent = `❌ Key lỗi: ${String(err && err.message || err)} — Hãy bấm icon copy ❐ cạnh mã ...7rfA trên AI Studio!`;
+      showToast('❌ Key chưa hợp lệ — xem chi tiết ở ô Cài đặt!');
+    }
   }
 
   // ====== SCREENSHOT UPLOAD & OCR ENGINE ======
@@ -904,10 +1006,20 @@
     return tesseractWorkerPromise;
   }
 
-  async function runGeminiVisionOcr(dataUrls, apiKey) {
+  async function runGeminiVisionOcr(dataUrls, rawKey) {
+    const apiKey = cleanApiKeyStr(rawKey);
+    const models = await resolveClientGeminiModels(apiKey);
     const parts = [
       {
-        text: 'Extract ONLY the sports betting legs from these betslip screenshots. Output one leg per line in plain English format like "Player Name Over/Under X.5 Stat (Odds)" or "Team Name +X.5 Alternate Spread (Odds)" or "Team Name +X.5 Spread (Odds)" or "Team Name Moneyline (Odds)". Preserve whether the screenshot says Spread vs Alternate Spread. Ignore matchups (@/vs), game times, parlay summary headers, wager, payout, and UI buttons. No markdown, no numbering.'
+        text: [
+          'Extract ONLY the actual sports betting legs from these betslip screenshots. Output strictly ONE leg per line, plain text, no numbering, no bullets, no markdown.',
+          'Format rules:',
+          '- Player prop: "Player Name Over/Under X.5 Stat Name (Odds)" or "Player Name X+ Stat Name (Odds)"',
+          '- Team spread: "Team Name +X.5 Alternate Spread (Odds)" or "Team Name -X.5 Spread (Odds)" (preserve Alternate vs standard Spread)',
+          '- Team moneyline: "Team Name Moneyline (Odds)"',
+          '- Team/Game/Quarter/TD/Yes-No prop (e.g. Team To Score In Every Quarter, Anytime TD, Both Teams To Score): "Team/Player Name — Exact Prop Market: Yes/No (Odds)"',
+          'STRICTLY IGNORE: Reuse selections, Share, Cash Out, My Bets, matchup lines (Team A @ Team B), game dates/times (Sat Nov 28, 9:00 AM), parlay summary paragraphs, wager, payout, profit boost banners.'
+        ].join('\n')
       },
       ...dataUrls.map(u => {
         const [meta, b64] = u.split(',');
@@ -915,15 +1027,28 @@
         return { inline_data: { mime_type: mime, data: b64 } };
       })
     ];
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0, thinkingConfig: { thinkingBudget: 0 } } })
-    });
-    if (!res.ok) throw new Error('Gemini API HTTP ' + res.status);
-    const j = await res.json();
-    return (((j.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('\n').trim();
+
+    let lastErr = 'Vision OCR failed';
+    for (const modelId of models.slice(0, 3)) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0 } })
+        });
+        if (!res.ok) {
+          lastErr = `${modelId} HTTP ${res.status}`;
+          continue;
+        }
+        const j = await res.json();
+        const txt = (((j.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('\n').trim();
+        if (txt) return txt;
+      } catch (e) {
+        lastErr = String(e && e.message || e);
+      }
+    }
+    throw new Error(lastErr);
   }
 
   function cleanOcrTextBlock(rawOcr) {
@@ -971,9 +1096,10 @@
 
       if (userApiKey) {
         try {
-          setOcrProgress('⚡ Đang đọc ảnh bằng AI Vision...', 45, true);
+          setOcrProgress('⚡ Đang bóc tách chân kèo chuẩn bằng AI Vision...', 45, true);
           extractedText = await runGeminiVisionOcr(rawUrls, userApiKey);
         } catch (visionErr) {
+          showToast('⚠️ AI Vision bận (' + String(visionErr && visionErr.message || '').slice(0, 35) + '), chuyển sang OCR máy...');
           extractedText = '';
         }
       }
@@ -997,8 +1123,7 @@
 
       const slipBox = document.getElementById('slipInput');
       if (cleanLines.length) {
-        const existing = slipBox.value.trim();
-        slipBox.value = existing ? `${existing}\n${cleanLines.join('\n')}` : cleanLines.join('\n');
+        slipBox.value = cleanLines.join('\n');
         setOcrProgress(`✅ Đã bóc tách ${cleanLines.length} chân kèo! Đang làm Master Homework...`, 100, true);
         await scanAndAuditSlip();
         setTimeout(() => setOcrProgress('', 0, false), 2800);
@@ -1140,11 +1265,15 @@
     for (const ln of rawLines) {
       if (ignoreRe.test(ln) || scoreRowRe.test(ln) || iosStatusBarRe.test(ln) || gameTimeLineRe.test(ln)) continue;
       if (/^\d{1,2}:\d{2}\b.*\b(lte|5g|wifi)\b/i.test(ln)) continue;
-      if (/\b(live\s+pinned|pinned\s+cash\s*out|open\s+settled|settled\s+saved|home\s+rewards|live\s*now\s+all\s*sports|pts\s*pending|profit\s*boost)\b/i.test(ln)) continue;
+      // Filter DraftKings / Fanatics / FanDuel UI header & share buttons ("VY REUSE Seiecuons 0) snare", "Reuse Selections", "Share")
+      if (/\b(reuse|selections|seiecuons|snare|share\s*bet|live\s+pinned|pinned\s+cash\s*out|open\s+settled|settled\s+saved|home\s+rewards|live\s*now\s+all\s*sports|pts\s*pending|profit\s*boost|parlay\s*insurance|sgp\s*\d*\s*leg)\b/i.test(ln)) continue;
+      // Filter team/matchup schedule lines with date or clock time ("Notre Dame Sat Nov 28", "Syracuse 9:00 AM", "Today 7:00 PM")
+      if (/\b(mon|tue|wed|thu|fri|sat|sun)\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s+\d{1,2}\b/i.test(ln)) continue;
+      if (/\b\d{1,2}:\d{2}\s*(am|pm|et|ct|cst|est|pt)\b/i.test(ln) && !/\b(over|under|spread|moneyline|puck\s*line)\b/i.test(ln)) continue;
       const commaMarkets = (ln.match(/\b(moneyline|money\s*line|spread|puck\s*line|over|under|pts|reb|ast|sog)\b|[+-]\d+\.5/ig) || []).length;
       if ((ln.includes(',') && commaMarkets >= 2) || /\.\.\.\s*\^?$|moneyl\.\.\./i.test(ln)) continue;
       if (!/[A-Za-z]{3,}|\b(lsu|usc|byu|ucf|smu|tcu|uga|unc|ole)\b/i.test(ln) && !/^\(?[+-]?\d{3,4}\)?$|^\d+\+$/.test(ln)) continue;
-      if (matchupLineRe.test(ln) && !/\b(over|under|moneyline|money\s*line|spread|puck\s*line)\b/i.test(ln)) continue;
+      if (matchupLineRe.test(ln) && !/\b(over|under|moneyline|money\s*line|spread|puck\s*line|every\s*quarter|touchdown)\b/i.test(ln)) continue;
       if (ln.length <= 2 && !/^\d+\+$/.test(ln)) continue;
       cleaned.push(ln);
     }
@@ -1224,6 +1353,20 @@
         continue;
       }
 
+      // Case 5: 2-line Novelty / Game Prop ("Notre Dame Yes -190" + "Team To Score In Every Quarter" / "Team In Every Quarter")
+      const isNoveltySubline = /^(?:team\s+(?:to\s+score\s+)?in\s+every\s+quarter|both\s+teams\s+to\s+score|anytime\s+touchdown(?:\s+scorer)?|first\s+touchdown|will\s+there\s+be\s+overtime|1st\s+half\s+.*|1st\s+quarter\s+.*)$/i.test(nxt);
+      if (/\b(yes|no)\b/i.test(cur) && nxt && isNoveltySubline) {
+        merged.push(`${cur} — ${nxt}`);
+        i += 1;
+        continue;
+      }
+      if (/^(?:team\s+(?:to\s+score\s+)?in\s+every\s+quarter|both\s+teams\s+to\s+score|anytime\s+touchdown(?:\s+scorer)?)$/i.test(cur)) {
+        if (merged.length && /\b(yes|no)\b/i.test(merged[merged.length - 1]) && !/quarter|touchdown|score/i.test(merged[merged.length - 1])) {
+          merged[merged.length - 1] += ` — ${cur}`;
+        }
+        continue;
+      }
+
       if (isPureStatDescriptorLine(cur)) {
         if (merged.length && !hasStatKeyword(merged[merged.length - 1])) {
           merged[merged.length - 1] += ` ${extractStatTailFromSubline(cur)}`;
@@ -1298,13 +1441,28 @@
       .replace(/\s+/g, ' ')
       .trim();
 
+    // Detect Novelty / Derivative / Yes-No / Touchdown Props (e.g. "Notre Dame — Team To Score In Every Quarter: Yes (-190)")
+    const isNoveltyProp = /\b(every\s+quarter|in\s+each\s+quarter|anytime\s+touchdown|anytime\s+td|first\s+touchdown|first\s+basket|both\s+teams\s+to\s+score|overtime)\b|\b(yes|no)\b/i.test(body);
+    if (isNoveltyProp && dir === 'TEAM') {
+      dir = 'NOVELTY';
+      metric = /every\s+quarter|each\s+quarter/i.test(body) ? 'EVERY_QTR' : (/touchdown|\btd\b/i.test(body) ? 'TD' : 'NOVELTY');
+      subject = body
+        .replace(/—.*$/, '')
+        .replace(/:.*$/, '')
+        .replace(/\b(team\s+to\s+score\s+in\s+every\s+quarter|team\s+in\s+every\s+quarter|to\s+score\s+in\s+every\s+quarter|anytime\s+touchdown\s+scorer|anytime\s+touchdown|both\s+teams\s+to\s+score|yes|no)\b/ig, '')
+        .replace(/[-–—:]+$/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     if (dir === 'TEAM') subject = subject.replace(/[+-]\d+(\.\d+)?$/, '').trim();
 
     let normalizedRaw = clean;
     if (dir === 'TEAM' && subject) {
       const hasSpreadNum = /(?:^|\s)([+-]\d+\.\d+|\+[1-9]\d*|-[1-9]\d?)(?=\s|$)/.test(body);
-      if (!hasSpreadNum && !/money\s*line|moneyline|ml|spread|puck\s*line|winner|total/i.test(body)) {
-        normalizedRaw = `${subject} Moneyline${odds !== null ? ` (${odds > 0 ? '+' + odds : odds})` : ''}`;
+      const matchedRealTeam = !!(guessTeamInfo(subject).abbr || findGameForSubject(subject).gameObj);
+      if (!hasSpreadNum && odds !== null && matchedRealTeam && !/money\s*line|moneyline|ml|spread|puck\s*line|winner|total|quarter|half|yes|no/i.test(body)) {
+        normalizedRaw = `${subject} Moneyline (${odds > 0 ? '+' + odds : odds})`;
       }
     }
     if (dir === 'OVER' || dir === 'UNDER') {
@@ -1635,10 +1793,40 @@
       leg.hardRedLock = true;
       reasons.push(`🔴 SAI LUẬT NHL: Không đánh kèo Tổng bàn thắng NHL trần.`);
     }
-    if (leg.dir !== 'TEAM' && leg.odds !== null && leg.odds >= 100) {
+    if ((leg.dir === 'OVER' || leg.dir === 'UNDER') && leg.odds !== null && leg.odds >= 100) {
       score = 'red';
       leg.hardRedLock = true;
       reasons.push(`🔴 BẪY SĂN ODD DƯƠNG (+${leg.odds}): Prop cầu thủ sát trần không đệm.`);
+    }
+
+    // 2.5 NOVELTY / DERIVATIVE / QUARTER / TD PROP HOMEWORK AUDIT (v3.1)
+    if (leg.dir === 'NOVELTY') {
+      const found = findGameForSubject(leg.subject, leg.sportHint);
+      const gameObj = found.gameObj;
+      const teamAbbr = found.teamAbbr;
+      leg.teamAbbr = teamAbbr;
+      if (gameObj) leg.gameKey = `${gameObj.league}:${gameObj.awayAbbr}@${gameObj.homeAbbr}`;
+
+      const edgeInfo = (gameObj && teamAbbr) ? computeSituationalEdge(gameObj, teamAbbr) : null;
+      if (gameObj) {
+        const dossier = buildTwoTeamHomeworkDossier(gameObj, teamAbbr, edgeInfo);
+        leg.hwDossierRows = dossier.rows;
+        leg.hwExportSummary = dossier.compact;
+      }
+
+      if (leg.metric === 'EVERY_QTR' && /\byes\b/i.test(leg.raw)) {
+        score = (leg.odds !== null && leg.odds <= -175) ? 'red' : 'yellow';
+        reasons.push(`🚨 BẪY KÈO PHỤ "GHI ĐIỂM CẢ 4 HIỆP — YES"${leg.odds !== null ? ` (${leg.odds})` : ''}: Cần ăn đồng thời 4 biến cố độc lập Q1×Q2×Q3×Q4 (kể cả hàng công ghi điểm 80% mỗi hiệp thì xác suất cả 4 hiệp cũng chỉ 0.8⁴ = 41%, thấp xa mức giá âm nhà cái thu!). Hơn nữa nếu cửa trên dẫn sâu hiệp 2 sẽ chạy bộ đốt giờ Q4 rất dễ tịt 1 hiệp — Master Homework khuyên đổi sang Alt Spread hoặc Team Total!`);
+      } else if (leg.metric === 'TD') {
+        if (score === 'green') score = 'yellow';
+        reasons.push(`🟡 KÈO TOUCHDOWN PHỤ THUỘC BIẾN SỐ RED-ZONE: Nên đối chiếu kỹ thị phần cầm bóng trong vạch 20 yard thay vì ghép nhiều chân TD vào cùng parlay.`);
+      } else {
+        if (score === 'green') score = 'yellow';
+        reasons.push(`🟡 KÈO PHỤ / NOVELTY PROP: Biên lợi nhuận nhà cái (vig) rất cao và không có lớp đệm 20–25% — cân nhắc chuyển về Alt Spread / Combo chính thống.`);
+      }
+      leg.status = score;
+      leg.reasons = reasons;
+      return;
     }
 
     // 3. TEAM MARKET HOMEWORK ENGINE v3.0 (Unlocks Deserving MLs & Penalizes Trap Spreads!)
@@ -2009,29 +2197,43 @@
         } catch (e) {}
       }
 
-      // Direct client-side Gemini fallback if user supplied key
+      // Direct client-side Gemini with Dynamic Model Auto-Discovery (Zero 404!)
       if (!aiData && clientApiKey) {
+        const cleanKey = cleanApiKeyStr(clientApiKey);
+        const models = await resolveClientGeminiModels(cleanKey);
         const sys = [
           'Bạn là Kiểm Toán Viên Master Homework Thể Thao chuyên nghiệp (NBA, NHL, NFL, NCAAF).',
           'Chỉ dựa trên dữ liệu thật 7 nguồn trong JSON (matchupDossier, statLog, auditFlags). Cấm bịa số liệu.',
-          'Quy tắc: Giữ XANH (green) cho kèo Moneyline có lợi thế kịch bản thật (nghỉ đủ vs B2B, sân nhà mạnh, đối thủ vắng trụ cột, thủ môn Confirmed) và giá tốt hơn -280. Cảnh báo VÀNG/ĐỎ cho Spread nếu đội chọn bất lợi kép hoặc chưa đủ đệm. Không bao giờ nâng chân có hardRedLock=true lên green.',
-          'Trả về JSON: {"slipOverview": "1-2 câu nhận xét tương quan & rủi ro tổng thể cả vé", "results": [{"index": 0, "aiLight": "green|yellow|red", "aiScript": "2 câu phân tích sâu Game Script, Usage/Minutes & dự phóng mù vs line", "aiAction": "Giữ nguyên hoặc phương án chỉnh cụ thể chuẩn Master Homework"}]}'
+          'Quy tắc: Giữ XANH (green) cho kèo Moneyline có lợi thế kịch bản thật (nghỉ đủ vs B2B, sân nhà mạnh, đối thủ vắng trụ cột, thủ môn Confirmed) và giá tốt hơn -280. Cảnh báo VÀNG/ĐỎ cho Spread nếu đội chọn bất lợi kép hoặc chưa đủ đệm, hoặc kèo phụ Novelty (như Ghi điểm cả 4 hiệp - Yes) bị âm tiền sâu so với xác suất thực. Không bao giờ nâng chân có hardRedLock=true lên green.',
+          'Trả về đúng JSON: {"slipOverview": "1-2 câu nhận xét tương quan & rủi ro tổng thể cả vé", "results": [{"index": 0, "aiLight": "green|yellow|red", "aiScript": "2 câu phân tích sâu Game Script, Usage/Minutes & dự phóng mù vs line", "aiAction": "Giữ nguyên hoặc phương án chỉnh cụ thể chuẩn Master Homework"}]}'
         ].join('\n');
 
-        const gUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(clientApiKey)}`;
-        const gRes = await fetch(gUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: sys }] },
-            contents: [{ parts: [{ text: JSON.stringify({ date: document.getElementById('slateDate').value, legs: compactLegs }) }] }],
-            generationConfig: { temperature: 0.1, responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 } }
-          })
-        });
-        if (!gRes.ok) throw new Error('Gemini HTTP ' + gRes.status);
-        const gj = await gRes.json();
-        const gTxt = (((gj.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('').trim();
-        aiData = JSON.parse(gTxt);
+        let lastClientErr = 'Không gọi được Gemini';
+        for (const modelId of models.slice(0, 3)) {
+          try {
+            const gUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+            const gRes = await fetch(gUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: sys }] },
+                contents: [{ parts: [{ text: JSON.stringify({ date: document.getElementById('slateDate').value, legs: compactLegs }) }] }],
+                generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+              })
+            });
+            if (!gRes.ok) {
+              lastClientErr = `${modelId} HTTP ${gRes.status}`;
+              continue;
+            }
+            const gj = await gRes.json();
+            const gTxt = (((gj.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('').trim();
+            aiData = extractJsonSafe(gTxt);
+            break;
+          } catch (loopErr) {
+            lastClientErr = `${modelId}: ${String(loopErr && loopErr.message || loopErr)}`;
+          }
+        }
+        if (!aiData) throw new Error(lastClientErr);
       }
 
       if (aiData) {
@@ -2168,7 +2370,7 @@
     };
 
     const out = [
-      `BẢNG KIỂM TOÁN MASTER HOMEWORK v3.0 (Ngày ${document.getElementById('slateDate').value}):`,
+      `BẢNG KIỂM TOÁN MASTER HOMEWORK v3.1 (Ngày ${document.getElementById('slateDate').value}):`,
       hw ? `\n[GHI CHÚ HOMEWORK]: ${hw}` : '',
       slipAiOverview ? `\n[AI TỔNG KẾT VÉ]: ${slipAiOverview}` : '',
       `\n🟢 GIỮ NGUYÊN — ĐÃ ĐẠT MASTER HOMEWORK (${greens.length} chân, gồm cả ML đủ lợi thế kịch bản & Alt/Combo đủ đệm):`,
@@ -2179,7 +2381,7 @@
       reds.length ? reds.map(fmt).join('\n') : '- (Không có)',
       `\nYÊU CẦU CHO GEMINI: Giữ nguyên toàn bộ chân 🟢 (kể cả chân Moneyline đã đạt chuẩn Homework). Sửa chân 🟡 theo đúng kịch bản trận (Combo PRA/P+R/R+A/DD hoặc Alt line đệm 20-25% qua số khóa, không ép sửa máy móc). Xóa hẳn chân 🔴 và chỉ thay bằng chân mới từ Master Homework. Xuất kèm hộp copy Gambly định dạng .5 chuẩn.`
     ].filter(Boolean).join('\n');
-    copyText(out, 'Đã copy Bảng Đèn + Hồ sơ Homework v3.0!');
+    copyText(out, 'Đã copy Bảng Đèn + Hồ sơ Homework v3.1!');
   }
 
   function copyForGambly() {
