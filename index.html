@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#0b0f17" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Chốt Chặn Check Kèo — Đa Nguồn (7 Sources · v2.1)</title>
+  <title>Chốt Chặn Check Kèo — Đa Nguồn (7 Sources · v2.2)</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -339,8 +339,8 @@
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Chốt Chặn Đa Nguồn (v2.1)</h1>
-      <p>Đối chiếu chéo 7 nguồn · Xuất đủ cờ ⚡ B2B & 🥅 Thủ môn sang Gemini</p>
+      <h1>🚦 Chốt Chặn Đa Nguồn (v2.2)</h1>
+      <p>Khóa chuẩn tên NBA/NHL · Lọc chính xác tiêu đề tin nóng 24h</p>
     </div>
     <button class="btn-ghost" onclick="toggleHwBox()">📝 Ghi chú</button>
   </div>
@@ -432,6 +432,28 @@
       .replace(/[^a-z0-9\s]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
+  }
+
+  function stripSuffixTokens(normName) {
+    return normName.split(' ').filter(t => t && !/^(jr|sr|ii|iii|iv|v)$/.test(t));
+  }
+
+  // Frontend second-layer guard: ensures a 24h news headline truly names this exact player
+  function headlineMentionsPlayer(title, playerName) {
+    const nTitle = norm(title);
+    const cTitle = nTitle.replace(/\s+/g, '');
+    const tokens = stripSuffixTokens(norm(playerName));
+    if (!nTitle || !tokens.length) return false;
+    const full = tokens.join(' ');
+    if (nTitle.includes(full) || cTitle.includes(tokens.join(''))) return true;
+    if (tokens.length >= 2) {
+      const first = tokens[0];
+      const last = tokens[tokens.length - 1];
+      const hasLast = new RegExp(`\\b${last}\\b`, 'i').test(nTitle);
+      const hasFirst = first.length >= 2 && new RegExp(`\\b${first}\\b`, 'i').test(nTitle);
+      if (hasFirst && hasLast) return true;
+    }
+    return false;
   }
 
   function getCstDateStr() {
@@ -560,11 +582,9 @@
     showToast('Đã lưu ghi chú!');
   }
 
-  // League-aware team resolver (prevents PHI/DET/TOR/DAL/UTA/BOS/CHI/MIN cross-sport collisions)
   function guessTeamInfo(teamName) {
     const n = norm(teamName);
     const map = {
-      // NBA (30)
       'atlanta hawks': { abbr: 'ATL', league: 'NBA' }, 'boston celtics': { abbr: 'BOS', league: 'NBA' },
       'brooklyn nets': { abbr: 'BKN', league: 'NBA' }, 'charlotte hornets': { abbr: 'CHA', league: 'NBA' },
       'chicago bulls': { abbr: 'CHI', league: 'NBA' }, 'cleveland cavaliers': { abbr: 'CLE', league: 'NBA' },
@@ -581,7 +601,6 @@
       'sacramento kings': { abbr: 'SAC', league: 'NBA' }, 'san antonio spurs': { abbr: 'SAS', league: 'NBA' },
       'toronto raptors': { abbr: 'TOR', league: 'NBA' }, 'utah jazz': { abbr: 'UTA', league: 'NBA' },
       'washington wizards': { abbr: 'WAS', league: 'NBA' },
-      // NHL (32)
       'anaheim ducks': { abbr: 'ANA', league: 'NHL' }, 'boston bruins': { abbr: 'BOS', league: 'NHL' },
       'buffalo sabres': { abbr: 'BUF', league: 'NHL' }, 'calgary flames': { abbr: 'CGY', league: 'NHL' },
       'carolina hurricanes': { abbr: 'CAR', league: 'NHL' }, 'chicago blackhawks': { abbr: 'CHI', league: 'NHL' },
@@ -601,7 +620,6 @@
       'winnipeg jets': { abbr: 'WPG', league: 'NHL' }
     };
     if (map[n]) return map[n];
-    // Partial suffix match fallback (e.g., "Wizards", "Hurricanes", "Maple Leafs")
     for (const [k, v] of Object.entries(map)) {
       if (n.length >= 4 && (k.endsWith(' ' + n) || n.includes(k))) return v;
     }
@@ -676,10 +694,19 @@
     else if (/shots\s*on\s*goal|\bsog\b/i.test(body)) { metric = 'SOG'; sportHint = 'NHL'; }
     else if (/total\s*goals/i.test(body)) { metric = 'NHL_TOTAL'; sportHint = 'NHL'; }
     else if (/rebounds|\breb\b/i.test(body)) { metric = 'REB'; sportHint = 'NBA'; }
-    else if (/assists|\bast\b/i.test(body)) { metric = 'AST'; }
+    else if (/assists|\bast\b/i.test(body)) {
+      metric = 'AST';
+      // v2.2 FIX: Assists >= 2.0 (e.g. 2.5, 3.5, 4.5+) is NBA; only <= 1.5 can be NHL (0.5 / 1.5)
+      if (/\bnhl\b|power\s*play/i.test(body)) sportHint = 'NHL';
+      else if (lineVal !== null && lineVal >= 2.0) sportHint = 'NBA';
+    }
     else if (/receiving\s*yds|rushing\s*yds|\byds\b/i.test(body)) { metric = 'YDS'; sportHint = 'NFL'; }
     else if (/receptions|\brec\b/i.test(body)) { metric = 'REC'; sportHint = 'NFL'; }
-    else if (/\bpoints\b|\bpts\b/i.test(body) && !/total\s*points/i.test(body)) { metric = 'PTS'; sportHint = 'NBA'; }
+    else if (/\bpoints\b|\bpts\b/i.test(body) && !/total\s*points/i.test(body)) {
+      metric = 'PTS';
+      if (/\bnhl\b|power\s*play/i.test(body)) sportHint = 'NHL';
+      else if (lineVal !== null && lineVal >= 3.0) sportHint = 'NBA';
+    }
 
     let subject = body
       .replace(/—.*$/, '')
@@ -700,12 +727,12 @@
   }
 
   // ====== MULTI-SOURCE PLAYER FETCH ======
-  async function getMultiSourcePlayer(name, sportHint) {
-    const k = `${norm(name)}:${sportHint || ''}`;
+  async function getMultiSourcePlayer(name, sportHint, isTeam = false) {
+    const k = `${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
     if (hubDB.playerCache[k]) return hubDB.playerCache[k];
     if (hubDB.backendOnline) {
       try {
-        const res = await fetchJson(`/api/player?name=${encodeURIComponent(name)}&sport=${encodeURIComponent(sportHint || '')}`, 9000);
+        const res = await fetchJson(`/api/player?name=${encodeURIComponent(name)}&sport=${encodeURIComponent(sportHint || '')}${isTeam ? '&team=1' : ''}`, 9000);
         if (res && res.ok) {
           hubDB.playerCache[k] = res;
           return res;
@@ -715,9 +742,16 @@
     return null;
   }
 
-  function extractSeriesFromMulti(bundle, metricCode) {
+  function extractSeriesFromMulti(bundle, metricCode, sportHint) {
     if (!bundle) return null;
-    if (bundle.nhlPlayer && (metricCode === 'SOG' || bundle.nhlPlayer.league === 'NHL')) {
+    // v2.2 FIX: Never let NHL override a valid NBA/NFL ESPN player!
+    const useNhl = bundle.nhlPlayer && (
+      metricCode === 'SOG' ||
+      sportHint === 'NHL' ||
+      (!bundle.espnPlayer || bundle.espnPlayer.league === 'NHL')
+    );
+
+    if (useNhl) {
       const r10 = bundle.nhlPlayer.recent10 || [];
       const series = r10.map(g => metricCode === 'SOG' ? g.SOG : (metricCode === 'AST' ? g.AST : g.PTS));
       const mins = r10.map(g => g.TOI);
@@ -774,7 +808,7 @@
     return null;
   }
 
-  // ====== AUDIT ENGINE v2.1 ======
+  // ====== AUDIT ENGINE v2.2 ======
   async function scanAndAuditSlip() {
     const raw = document.getElementById('slipInput').value.trim();
     if (!raw) { showToast('Hãy dán vé nháp vào ô số 1 trước!'); return; }
@@ -824,7 +858,7 @@
       reasons.push(`🔴 BẪY SĂN ODD DƯƠNG (+${leg.odds}): Prop cầu thủ sát trần không đệm.`);
     }
 
-    // 3. Team Market Check (Full Matchup B2B + Goalies + League-Safe Lookup)
+    // 3. Team Market Check
     if (leg.dir === 'TEAM') {
       const tInfo = guessTeamInfo(leg.subject);
       const teamAbbr = tInfo.abbr;
@@ -838,7 +872,6 @@
       const resolvedLeague = (gameObj && gameObj.league) || teamLeague;
       const oppAbbr = gameObj ? (gameObj.awayAbbr === teamAbbr ? gameObj.homeAbbr : gameObj.awayAbbr) : '';
 
-      // Spread vs Moneyline evaluation
       const spreadMatch = leg.raw.match(/([+-]\d+(\.\d+)?)/);
       if (spreadMatch && !/[+-]\d{3,4}/.test(spreadMatch[1])) {
         const sp = parseFloat(spreadMatch[1]);
@@ -855,7 +888,6 @@
         reasons.push(`🟡 Kèo Moneyline/Đội trần${gameObj && gameObj.spreadDetails ? ` (${gameObj.spreadDetails})` : ''}: Đối chiếu dự phóng mù + dòng tiền sắc hoặc mua thêm đệm Alt Spread.`);
       }
 
-      // Full B2B comparison (Team vs Opponent)
       if (teamAbbr) {
         const teamB2B = !!(hubDB.b2bTeams[`${resolvedLeague}:${teamAbbr}`] || (gameObj && (gameObj.awayAbbr === teamAbbr ? gameObj.awayB2B : gameObj.homeB2B)));
         const oppB2B = !!(oppAbbr && (hubDB.b2bTeams[`${resolvedLeague}:${oppAbbr}`] || (gameObj && (gameObj.awayAbbr === oppAbbr ? gameObj.awayB2B : gameObj.homeB2B))));
@@ -870,7 +902,6 @@
         }
       }
 
-      // NHL Goalie Confirmation (Team vs Opponent)
       if (resolvedLeague === 'NHL' && teamAbbr) {
         const gTeam = hubDB.nhlGoalies[teamAbbr];
         const gOpp = oppAbbr ? hubDB.nhlGoalies[oppAbbr] : null;
@@ -888,7 +919,7 @@
         }
       }
 
-      const teamBundle = await getMultiSourcePlayer(leg.subject, resolvedLeague);
+      const teamBundle = await getMultiSourcePlayer(leg.subject, resolvedLeague, true);
       if (teamBundle && teamBundle.news24h && teamBundle.news24h.length) {
         leg.newsSummary = '📰 Tin 24h: ' + teamBundle.news24h.map(n => `[${n.source}] ${n.title}`).join(' · ');
       }
@@ -898,18 +929,25 @@
     }
 
     // 4. Multi-Source Player Audit
-    const bundle = await getMultiSourcePlayer(leg.subject, leg.sportHint);
-    const extracted = extractSeriesFromMulti(bundle, leg.metric);
+    const bundle = await getMultiSourcePlayer(leg.subject, leg.sportHint, false);
+    const extracted = extractSeriesFromMulti(bundle, leg.metric, leg.sportHint);
 
+    // v2.2 GUARD: Only display & flag 24h news headlines that explicitly mention THIS player
     if (bundle && bundle.news24h && bundle.news24h.length) {
-      leg.newsSummary = '📰 Tin HLV/Beat 24h: ' + bundle.news24h.map(n => `[${n.source}] ${n.title}`).join(' · ');
-      for (const nw of bundle.news24h) {
-        if (nw.flag === 'red') {
-          score = 'red';
-          reasons.push(`🚨 TIN NÓNG 24H [${nw.source}]: "${nw.title}"`);
-        } else if (nw.flag === 'yellow' && score !== 'red') {
-          score = 'yellow';
-          reasons.push(`⚠️ TIN NÓNG 24H [${nw.source}]: "${nw.title}"`);
+      const targetName = (extracted && extracted.name) || leg.subject;
+      const relevantNews = bundle.news24h.filter(nw =>
+        headlineMentionsPlayer(nw.title, leg.subject) || headlineMentionsPlayer(nw.title, targetName)
+      );
+      if (relevantNews.length) {
+        leg.newsSummary = '📰 Tin HLV/Beat 24h: ' + relevantNews.map(n => `[${n.source}] ${n.title}`).join(' · ');
+        for (const nw of relevantNews) {
+          if (nw.flag === 'red') {
+            score = 'red';
+            reasons.push(`🚨 TIN NÓNG 24H [${nw.source}]: "${nw.title}"`);
+          } else if (nw.flag === 'yellow' && score !== 'red') {
+            score = 'yellow';
+            reasons.push(`⚠️ TIN NÓNG 24H [${nw.source}]: "${nw.title}"`);
+          }
         }
       }
     }
@@ -1103,7 +1141,6 @@
     const reds = currentLegs.filter(l => l.status === 'red');
     const hw = document.getElementById('hwNotes').value.trim();
 
-    // v2.1 FIX: Export ALL flags (⚡ B2B, 🥅 Thủ môn, ✅ Đội hình, ⚠️ Blowout, 🚨 Tin nóng, etc.)
     const fmt = (l) => {
       const allReasons = (l.reasons && l.reasons.length) ? ` | ${l.reasons.join(' | ')}` : '';
       return `- ${l.raw}${l.statSummary ? ' | ' + l.statSummary : ''}${allReasons}${l.note ? ' | Ghi chú: ' + l.note : ''}`;
@@ -1120,7 +1157,7 @@
       reds.length ? reds.map(fmt).join('\n') : '- (Không có)',
       `\nYÊU CẦU CHO GEMINI: Giữ nguyên chân 🟢. Sửa chân 🟡 sang đúng cửa Combo (PRA/R+A/P+R/Double-Double) hoặc Alt line đệm 20-25%. Xóa hẳn chân 🔴 và chỉ thay bằng chân mới từ Master Homework (cấm nhìn bảng odd nhặt bừa). Xuất kèm hộp copy Gambly định dạng .5 chuẩn.`
     ].filter(Boolean).join('\n');
-    copyText(out, 'Đã copy đủ cờ ⚡ B2B + 🥅 Thủ môn!');
+    copyText(out, 'Đã copy Bảng Đèn v2.2!');
   }
 
   function copyForGambly() {

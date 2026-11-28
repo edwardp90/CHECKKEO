@@ -1,8 +1,11 @@
-// Multi-Source Master Homework Aggregator Backend v2 (Vercel Serverless Function)
-// Fixes in v2:
-// 1. Separates NHL Moneyline (e.g. CAR -265) from NBA/NFL Point Spreads (e.g. HOU -12.5) — zero false "Q4 blowout" on NHL!
-// 2. Pulls real NHL Power Play TOI (api.nhle.com/stats/rest) + L10 Power Play Points + RotoWire URL-slug PP1 matching (fixes Cale Makar 0.0p PP bug).
-// 3. Upgrades NBA.com Official CDN & DailyFaceoff __NEXT_DATA__ parsers for higher multi-source uptime.
+// Multi-Source Master Homework Aggregator Backend v2.2 (Vercel Serverless Function)
+// Fixes in v2.2:
+// 1. Strict player name verification (isLikelySamePlayer) on NHL.com & ESPN search — prevents NBA players like
+//    "Michael Porter Jr.", "Aaron Nesmith", "Jabari Smith Jr.", "Caleb Wilson" from ever hijacking to NHL players.
+// 2. Sport-aware player lookup: never overrides a matched NBA/NFL ESPN player with an NHL search result.
+// 3. Strict 24h Google News headline matching: only keeps & flags headlines that explicitly mention the queried
+//    player's first & last name (or team nickname for team bets) — eliminates false flags like Embiid->Trae Young
+//    or Steven Adams->Amen Thompson.
 
 const CACHE = new Map();
 const SLATE_TTL_MS = 3 * 60 * 1000;
@@ -21,6 +24,83 @@ function norm(s) {
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function stripSuffixTokens(normName) {
+  return normName.split(' ').filter(t => t && !/^(jr|sr|ii|iii|iv|v)$/.test(t));
+}
+
+function compactStr(s) {
+  return norm(s).replace(/\s+/g, '');
+}
+
+// Strict player identity matcher: prevents fuzzy cross-player hijacks (e.g. "Jabari Smith Jr" vs "Nakina Smith")
+function isLikelySamePlayer(queryName, candidateName) {
+  const qTokens = stripSuffixTokens(norm(queryName));
+  const cTokens = stripSuffixTokens(norm(candidateName));
+  if (!qTokens.length || !cTokens.length) return false;
+
+  if (qTokens.join(' ') === cTokens.join(' ')) return true;
+  if (compactStr(qTokens.join(' ')) === compactStr(cTokens.join(' '))) return true;
+
+  if (qTokens.length >= 2 && cTokens.length >= 2) {
+    const qFirst = qTokens[0];
+    const qLast = qTokens[qTokens.length - 1];
+    const cFirst = cTokens[0];
+    const cLast = cTokens[cTokens.length - 1];
+
+    // Last name must match (exact or hyphenated-split suffix like Gilgeous-Alexander)
+    const lastMatch = (qLast === cLast) ||
+      (qTokens.slice(1).join('') === cTokens.slice(1).join(''));
+    if (!lastMatch) return false;
+
+    // First name must match cleanly (exact, nickname prefix >=3 chars like "nic"/"nicolas", or compact apostrophe match like "de aaron"/"deaaron")
+    const qFirstJoined = qTokens.slice(0, -1).join('');
+    const cFirstJoined = cTokens.slice(0, -1).join('');
+    if (qFirst === cFirst || qFirstJoined === cFirstJoined) return true;
+    if (qFirst.length >= 3 && cFirst.length >= 3 && (cFirst.startsWith(qFirst) || qFirst.startsWith(cFirst))) return true;
+    // Handle initials like "AJ" vs "A J" or "PJ" vs "P J"
+    if (qFirstJoined.length === 2 && cFirstJoined === qFirstJoined) return true;
+    return false;
+  }
+  return false;
+}
+
+// Strict headline mention verifier (v2.2): prevents unrelated roundup headlines from flagging a player
+function headlineMentionsSubject(title, queryName, isTeam = false) {
+  const nTitle = norm(title);
+  const cTitle = compactStr(title);
+  const qTokens = stripSuffixTokens(norm(queryName));
+  if (!nTitle || !qTokens.length) return false;
+
+  if (isTeam) {
+    const fullTeam = qTokens.join(' ');
+    if (nTitle.includes(fullTeam)) return true;
+    // Match team nickname (last 1-2 words, e.g. "wizards", "maple leafs", "red wings", "76ers")
+    const twoWordNicknames = ['maple leafs', 'red wings', 'blue jackets', 'golden knights', 'trail blazers'];
+    for (const tw of twoWordNicknames) {
+      if (fullTeam.includes(tw) && nTitle.includes(tw)) return true;
+    }
+    const lastWord = qTokens[qTokens.length - 1];
+    if (lastWord.length >= 4 && new RegExp(`\\b${lastWord}\\b`, 'i').test(nTitle)) return true;
+    return false;
+  }
+
+  // Player: require full name (exact or compact without spaces/apostrophes) OR both first & last name in headline
+  const fullPlayer = qTokens.join(' ');
+  if (nTitle.includes(fullPlayer)) return true;
+  if (cTitle.includes(qTokens.join(''))) return true;
+
+  if (qTokens.length >= 2) {
+    const first = qTokens[0];
+    const last = qTokens[qTokens.length - 1];
+    const hasLast = new RegExp(`\\b${last}\\b`, 'i').test(nTitle);
+    const firstJoined = qTokens.slice(0, -1).join('');
+    const hasFirst = (first.length >= 2 && new RegExp(`\\b${first}\\b`, 'i').test(nTitle)) ||
+      (firstJoined.length >= 2 && cTitle.includes(firstJoined + last));
+    if (hasFirst && hasLast) return true;
+  }
+  return false;
 }
 
 function slugToNormName(slug) {
@@ -198,7 +278,7 @@ async function fetchRotowireNbaLineups() {
   return { starters, injuries };
 }
 
-// ====== 3. ROTOWIRE NHL LINEUPS (Goalies + Slug-Accurate PP1 + Scratches) ======
+// ====== 3. ROTOWIRE NHL LINEUPS ======
 async function fetchRotowireNhlLineups() {
   const html = await safeFetch('https://www.rotowire.com/hockey/nhl-lineups.php', {}, 6500);
   const goalies = {};
@@ -218,7 +298,6 @@ async function fetchRotowireNhlLineups() {
       }
     });
 
-    // Extract Power Play #1 players using full title or URL slug (fixes "C. Makar" -> "cale makar")
     const ppSplits = blk.split(/Power\s*Play\s*#?1/i).slice(1);
     ppSplits.forEach(ppPart => {
       const sub = ppPart.split(/Power\s*Play\s*#?2|Injuries|Line\s*1|Goalie/i)[0] || '';
@@ -297,7 +376,7 @@ async function fetchDailyFaceoffGoalies() {
   return { pageLoaded, found };
 }
 
-// ====== 5. NBA OFFICIAL CDN (Scoreboard + Schedule Fallback) ======
+// ====== 5. NBA OFFICIAL CDN ======
 async function fetchNbaOfficialCdn() {
   try {
     const data = await safeFetch('https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json', {
@@ -307,7 +386,6 @@ async function fetchNbaOfficialCdn() {
     const games = (data && data.scoreboard && data.scoreboard.games) || [];
     return { ok: true, count: games.length };
   } catch (e) {
-    // Fallback to ESPN NBA Standings/Teams official mirror if CDN geo-blocks Vercel IP
     const sb = await safeFetch('https://site.web.api.espn.com/apis/v2/sports/basketball/nba/standings', { forceJson: true }, 4500);
     return { ok: !!sb, count: 0 };
   }
@@ -325,11 +403,11 @@ async function fetchNhlOfficialSchedule(isoDate) {
   }));
 }
 
-// ====== 7. GOOGLE NEWS RSS 24H ======
-async function fetchGoogleNews24h(queryName, sportHint) {
+// ====== 7. GOOGLE NEWS RSS 24H (v2.2: Strict Headline Name Filter!) ======
+async function fetchGoogleNews24h(queryName, sportHint, isTeam = false) {
   if (!queryName || queryName.length < 3) return [];
   const sportTerm = sportHint ? `+${encodeURIComponent(sportHint)}` : '';
-  const q = `"${encodeURIComponent(queryName)}"${sportTerm}+(injury+OR+lineup+OR+minutes+OR+goalie+OR+start+OR+out+OR+questionable)+when:1d`;
+  const q = `intitle:"${encodeURIComponent(queryName)}"${sportTerm}+(injury+OR+lineup+OR+minutes+OR+goalie+OR+start+OR+out+OR+questionable)+when:1d`;
   const url = `https://news.google.com/rss/search?q=${q}&hl=en-US&gl=US&ceid=US:en`;
   const xml = await safeFetch(url, {}, 5000);
   const items = [];
@@ -340,23 +418,29 @@ async function fetchGoogleNews24h(queryName, sportHint) {
     const title = stripTags((block.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '');
     const pubDate = stripTags((block.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1] || '');
     const source = stripTags((block.match(/<source[^>]*>([\s\S]*?)<\/source>/i) || [])[1] || 'News');
-    if (title) {
-      let flag = 'info';
-      if (/ruled out|won't play|will not play|out indefinitely|placed on ir|scratched/i.test(title)) flag = 'red';
-      else if (/questionable|game-time decision|doubtful|minute restriction|minutes limit|off the bench|day-to-day/i.test(title)) flag = 'yellow';
-      else if (/will start|confirmed to start|cleared to play|available to play/i.test(title)) flag = 'green';
-      items.push({ title, pubDate, source, flag });
-    }
+
+    // v2.2 GUARD: Ignore any article whose headline does NOT explicitly mention this exact player/team
+    if (!title || !headlineMentionsSubject(title, queryName, isTeam)) continue;
+
+    let flag = 'info';
+    if (/ruled out|won't play|will not play|out indefinitely|placed on ir|scratched|out \d+|miss \d+/i.test(title)) flag = 'red';
+    else if (/questionable|game-time decision|doubtful|minute restriction|minutes limit|off the bench|day-to-day/i.test(title)) flag = 'yellow';
+    else if (/will start|confirmed to start|cleared to play|available to play/i.test(title)) flag = 'green';
+    items.push({ title, pubDate, source, flag });
   }
   return items;
 }
 
-// ====== 8. NHL OFFICIAL PLAYER GAME LOG + EXACT PP TOI & PP POINTS ======
+// ====== 8. NHL OFFICIAL PLAYER GAME LOG (v2.2: Strict Identity Verification!) ======
 async function fetchNhlOfficialPlayer(playerName) {
-  const sUrl = `https://search.d3.nhle.com/api/v1/search/player?culture=en-us&limit=5&q=${encodeURIComponent(playerName)}`;
+  const sUrl = `https://search.d3.nhle.com/api/v1/search/player?culture=en-us&limit=6&q=${encodeURIComponent(playerName)}`;
   const list = await safeFetch(sUrl, { forceJson: true }, 5000);
   if (!Array.isArray(list) || !list.length) return null;
-  const active = list.find(p => p.active) || list[0];
+
+  // v2.2 GUARD: Only accept an NHL candidate whose name genuinely matches the queried player
+  const exactMatches = list.filter(p => p && p.name && isLikelySamePlayer(playerName, p.name));
+  if (!exactMatches.length) return null;
+  const active = exactMatches.find(p => p.active) || exactMatches[0];
   if (!active || !active.playerId) return null;
 
   const [glRes, ppStatsRes] = await Promise.allSettled([
@@ -367,7 +451,7 @@ async function fetchNhlOfficialPlayer(playerName) {
   if (glRes.status !== 'fulfilled' || !glRes.value || !(glRes.value.gameLog || []).length) return null;
   const logs = glRes.value.gameLog;
 
-  let seasonPpToiPerGame = null; // in minutes
+  let seasonPpToiPerGame = null;
   if (ppStatsRes.status === 'fulfilled' && ppStatsRes.value && Array.isArray(ppStatsRes.value.data) && ppStatsRes.value.data[0]) {
     const row = ppStatsRes.value.data[0];
     if (typeof row.ppTimeOnIcePerGame === 'number') {
@@ -406,9 +490,9 @@ async function fetchNhlOfficialPlayer(playerName) {
   };
 }
 
-// ====== 9. ESPN PLAYER GAME LOG ======
+// ====== 9. ESPN PLAYER GAME LOG (v2.2: Strict Identity & Sport Verification!) ======
 async function fetchEspnPlayer(playerName, sportHint) {
-  const sUrl = `https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(playerName)}&limit=5&type=player`;
+  const sUrl = `https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(playerName)}&limit=8&type=player`;
   const sData = await safeFetch(sUrl, { forceJson: true }, 5000);
   let items = sData.items || [];
   if (!items.length && Array.isArray(sData.results)) {
@@ -417,10 +501,25 @@ async function fetchEspnPlayer(playerName, sportHint) {
   }
   if (!items.length) return null;
 
-  const chosen = items.find(it => {
-    const lg = ((it.league && it.league.abbreviation) || it.league || it.subtitle || '').toString().toUpperCase();
-    return sportHint ? lg.includes(sportHint) : /NBA|NHL|NFL/.test(lg);
-  }) || items[0];
+  const getItemLeague = (it) => ((it.league && it.league.abbreviation) || it.league || it.subtitle || '').toString().toUpperCase();
+  const sameNameItems = items.filter(it => isLikelySamePlayer(playerName, it.displayName || it.name || ''));
+  const pool = sameNameItems.length ? sameNameItems : items;
+
+  let chosen = null;
+  if (sportHint) {
+    chosen = pool.find(it => getItemLeague(it).includes(sportHint));
+  }
+  if (!chosen) {
+    chosen = pool.find(it => /NBA|NHL|NFL/.test(getItemLeague(it))) || pool[0];
+  }
+  if (!chosen) return null;
+
+  // Guard against completely unrelated search returns
+  const chosenName = chosen.displayName || chosen.name || '';
+  if (chosenName && !isLikelySamePlayer(playerName, chosenName)) {
+    // Allow only if ESPN returned a known single-token match in exact same sport
+    if (sportHint && !getItemLeague(chosen).includes(sportHint)) return null;
+  }
 
   let athId = chosen.id || '';
   if (athId.includes(':')) {
@@ -492,7 +591,7 @@ async function fetchEspnPlayer(playerName, sportHint) {
 
 // ====== SLATE AGGREGATOR ======
 async function buildUnifiedSlate(dateParam) {
-  const cacheKey = `slate_v2:${dateParam}`;
+  const cacheKey = `slate_v2_2:${dateParam}`;
   const hit = CACHE.get(cacheKey);
   if (hit && Date.now() - hit.ts < SLATE_TTL_MS) return hit.data;
 
@@ -581,7 +680,6 @@ async function buildUnifiedSlate(dateParam) {
           const m = spreadDetails.match(/([+-]?\d+(\.\d+)?)/);
           const parsedNum = m ? Math.abs(parseFloat(m[1])) : 0;
           if (lg.label === 'NHL' || parsedNum >= 60) {
-            // NHL ESPN details is Moneyline (e.g., "CAR -265"), NOT point spread!
             mlAbs = parsedNum;
             spreadAbs = 0;
           } else {
@@ -664,7 +762,7 @@ async function buildUnifiedSlate(dateParam) {
 
   const out = {
     ok: true,
-    version: 'v2',
+    version: 'v2.2',
     syncedAt: new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit' }) + ' CST',
     sourcesStatus,
     games,
@@ -679,22 +777,37 @@ async function buildUnifiedSlate(dateParam) {
   return out;
 }
 
-// ====== PLAYER MULTI-SOURCE LOOKUP ======
-async function lookupMultiSourcePlayer(name, sportHint) {
-  const key = `player_v2:${norm(name)}:${sportHint || ''}`;
+// ====== PLAYER MULTI-SOURCE LOOKUP (v2.2) ======
+async function lookupMultiSourcePlayer(name, sportHint, isTeam = false) {
+  const key = `player_v2_2:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
   const hit = CACHE.get(key);
   if (hit && Date.now() - hit.ts < PLAYER_TTL_MS) return hit.data;
+
+  if (isTeam) {
+    const newsRes = await Promise.allSettled([fetchGoogleNews24h(name, sportHint, true)]);
+    const news24h = newsRes[0].status === 'fulfilled' ? newsRes[0].value : [];
+    const data = { ok: true, espnPlayer: null, nhlPlayer: null, news24h, verifiedSources: ['Google News 24h'] };
+    CACHE.set(key, { ts: Date.now(), data });
+    return data;
+  }
 
   const tryNhl = !sportHint || sportHint === 'NHL';
   const [espnRes, nhlRes, newsRes] = await Promise.allSettled([
     fetchEspnPlayer(name, sportHint),
     tryNhl ? fetchNhlOfficialPlayer(name) : Promise.resolve(null),
-    fetchGoogleNews24h(name, sportHint)
+    fetchGoogleNews24h(name, sportHint, false)
   ]);
 
   const espnPlayer = espnRes.status === 'fulfilled' ? espnRes.value : null;
-  const nhlPlayer = nhlRes.status === 'fulfilled' ? nhlRes.value : null;
+  let nhlPlayer = nhlRes.status === 'fulfilled' ? nhlRes.value : null;
   const news24h = newsRes.status === 'fulfilled' ? newsRes.value : [];
+
+  // If ESPN clearly matched an NBA/NFL player and sportHint wasn't NHL, don't let NHL leak in
+  if (sportHint && sportHint !== 'NHL') {
+    nhlPlayer = null;
+  } else if (espnPlayer && espnPlayer.league !== 'NHL' && nhlPlayer && !isLikelySamePlayer(name, nhlPlayer.name)) {
+    nhlPlayer = null;
+  }
 
   const data = {
     ok: true,
@@ -735,13 +848,14 @@ module.exports = async (req, res) => {
     if (path.endsWith('/api/player')) {
       const name = parsedUrl.searchParams.get('name') || '';
       const sport = parsedUrl.searchParams.get('sport') || '';
-      const data = await lookupMultiSourcePlayer(name, sport);
+      const isTeam = parsedUrl.searchParams.get('team') === '1';
+      const data = await lookupMultiSourcePlayer(name, sport, isTeam);
       res.statusCode = 200;
       return res.end(JSON.stringify(data));
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v2', service: 'Master Homework Multi-Source Hub' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v2.2', service: 'Master Homework Multi-Source Hub' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));
