@@ -1,11 +1,12 @@
-// Multi-Source Master Homework Aggregator Backend v2.2 (Vercel Serverless Function)
-// Fixes in v2.2:
-// 1. Strict player name verification (isLikelySamePlayer) on NHL.com & ESPN search — prevents NBA players like
-//    "Michael Porter Jr.", "Aaron Nesmith", "Jabari Smith Jr.", "Caleb Wilson" from ever hijacking to NHL players.
-// 2. Sport-aware player lookup: never overrides a matched NBA/NFL ESPN player with an NHL search result.
-// 3. Strict 24h Google News headline matching: only keeps & flags headlines that explicitly mention the queried
-//    player's first & last name (or team nickname for team bets) — eliminates false flags like Embiid->Trae Young
-//    or Steven Adams->Amen Thompson.
+// Multi-Source Master Homework & Matchup Intelligence Backend v3.0 (Vercel Serverless Function)
+// Upgrades in v3.0:
+// 1. Canonical Team Abbreviation Resolver across all 7 sources (fixes GS/GSW, NO/NOP, NY/NYK, NJ/NJD, TB/TBL, SJ/SJS, LA/LAK, UTAH/UTA, WAS/WSH).
+// 2. Full Two-Team Matchup Homework Dossier attached to every game on the slate:
+//    - Overall + Home/Road venue splits, Win%/Pts%, NCAAF Top-25 ranks, live Market Moneyline & Spread/Total.
+//    - Per-team grouped Injuries (OUT/Doubtful vs Questionable/GTD) merged across ESPN + CBS Sports + RotoWire.
+//    - NBA RotoWire 5 Projected/Confirmed Starters per team & NHL Confirmed/Expected Starting Goalies per team.
+//    - Deterministic Vietnamese Game Script & Usage-Shift synthesis per matchup.
+// 3. Optional /api/ai-homework endpoint (Gemini 2.5 Flash grounded on live 7-source dossier) for deep Game Script & SGP correlation reads.
 
 const CACHE = new Map();
 const SLATE_TTL_MS = 3 * 60 * 1000;
@@ -34,7 +35,80 @@ function compactStr(s) {
   return norm(s).replace(/\s+/g, '');
 }
 
-// Strict player identity matcher: prevents fuzzy cross-player hijacks (e.g. "Jabari Smith Jr" vs "Nakina Smith")
+// Canonicalize team abbreviations across ESPN / RotoWire / CBS / NHL.com
+function canonTeamAbbr(league, rawAbbr) {
+  const lg = String(league || '').toUpperCase();
+  const a = String(rawAbbr || '').toUpperCase().trim();
+  if (!a) return '';
+  if (lg === 'NBA') {
+    const m = {
+      'GS': 'GSW', 'NO': 'NOP', 'NOR': 'NOP', 'NY': 'NYK', 'SA': 'SAS',
+      'UTAH': 'UTA', 'WSH': 'WAS', 'PHO': 'PHX', 'BK': 'BKN', 'BRK': 'BKN', 'CHO': 'CHA'
+    };
+    return m[a] || a;
+  }
+  if (lg === 'NHL') {
+    const m = {
+      'NJ': 'NJD', 'TB': 'TBL', 'LA': 'LAK', 'SJ': 'SJS', 'UTAH': 'UTA',
+      'WAS': 'WSH', 'MON': 'MTL', 'CAL': 'CGY', 'NAS': 'NSH', 'VEG': 'VGK'
+    };
+    return m[a] || a;
+  }
+  if (lg === 'NFL') {
+    const m = {
+      'WSH': 'WAS', 'JAC': 'JAX', 'ARZ': 'ARI', 'BLT': 'BAL', 'CLV': 'CLE', 'HST': 'HOU', 'LA': 'LAR'
+    };
+    return m[a] || a;
+  }
+  return a;
+}
+
+const TEAM_NAME_TO_ABBR = {
+  NBA: {
+    'atlanta hawks': 'ATL', 'boston celtics': 'BOS', 'brooklyn nets': 'BKN', 'charlotte hornets': 'CHA',
+    'chicago bulls': 'CHI', 'cleveland cavaliers': 'CLE', 'dallas mavericks': 'DAL', 'denver nuggets': 'DEN',
+    'detroit pistons': 'DET', 'golden state warriors': 'GSW', 'houston rockets': 'HOU', 'indiana pacers': 'IND',
+    'la clippers': 'LAC', 'los angeles clippers': 'LAC', 'los angeles lakers': 'LAL', 'memphis grizzlies': 'MEM',
+    'miami heat': 'MIA', 'milwaukee bucks': 'MIL', 'minnesota timberwolves': 'MIN', 'new orleans pelicans': 'NOP',
+    'new york knicks': 'NYK', 'oklahoma city thunder': 'OKC', 'orlando magic': 'ORL', 'philadelphia 76ers': 'PHI',
+    'phoenix suns': 'PHX', 'portland trail blazers': 'POR', 'sacramento kings': 'SAC', 'san antonio spurs': 'SAS',
+    'toronto raptors': 'TOR', 'utah jazz': 'UTA', 'washington wizards': 'WAS'
+  },
+  NHL: {
+    'anaheim ducks': 'ANA', 'boston bruins': 'BOS', 'buffalo sabres': 'BUF', 'calgary flames': 'CGY',
+    'carolina hurricanes': 'CAR', 'chicago blackhawks': 'CHI', 'colorado avalanche': 'COL', 'columbus blue jackets': 'CBJ',
+    'dallas stars': 'DAL', 'detroit red wings': 'DET', 'edmonton oilers': 'EDM', 'florida panthers': 'FLA',
+    'los angeles kings': 'LAK', 'minnesota wild': 'MIN', 'montreal canadiens': 'MTL', 'nashville predators': 'NSH',
+    'new jersey devils': 'NJD', 'new york islanders': 'NYI', 'new york rangers': 'NYR', 'ottawa senators': 'OTT',
+    'philadelphia flyers': 'PHI', 'pittsburgh penguins': 'PIT', 'san jose sharks': 'SJS', 'seattle kraken': 'SEA',
+    'st louis blues': 'STL', 'tampa bay lightning': 'TBL', 'toronto maple leafs': 'TOR', 'utah hockey club': 'UTA',
+    'utah mammoth': 'UTA', 'vancouver canucks': 'VAN', 'vegas golden knights': 'VGK', 'washington capitals': 'WSH',
+    'winnipeg jets': 'WPG'
+  },
+  NFL: {
+    'arizona cardinals': 'ARI', 'atlanta falcons': 'ATL', 'baltimore ravens': 'BAL', 'buffalo bills': 'BUF',
+    'carolina panthers': 'CAR', 'chicago bears': 'CHI', 'cincinnati bengals': 'CIN', 'cleveland browns': 'CLE',
+    'dallas cowboys': 'DAL', 'denver broncos': 'DEN', 'detroit lions': 'DET', 'green bay packers': 'GB',
+    'houston texans': 'HOU', 'indianapolis colts': 'IND', 'jacksonville jaguars': 'JAX', 'kansas city chiefs': 'KC',
+    'las vegas raiders': 'LV', 'los angeles chargers': 'LAC', 'los angeles rams': 'LAR', 'miami dolphins': 'MIA',
+    'minnesota vikings': 'MIN', 'new england patriots': 'NE', 'new orleans saints': 'NO', 'new york giants': 'NYG',
+    'new york jets': 'NYJ', 'philadelphia eagles': 'PHI', 'pittsburgh steelers': 'PIT', 'san francisco 49ers': 'SF',
+    'seattle seahawks': 'SEA', 'tampa bay buccaneers': 'TB', 'tennessee titans': 'TEN', 'washington commanders': 'WAS'
+  }
+};
+
+function resolveTeamAbbrFromName(league, displayName) {
+  const lg = String(league || '').toUpperCase();
+  const n = norm(displayName);
+  if (!n) return '';
+  const dict = TEAM_NAME_TO_ABBR[lg] || {};
+  if (dict[n]) return dict[n];
+  for (const [k, v] of Object.entries(dict)) {
+    if (k.endsWith(' ' + n) || n.includes(k)) return v;
+  }
+  return '';
+}
+
 function isLikelySamePlayer(queryName, candidateName) {
   const qTokens = stripSuffixTokens(norm(queryName));
   const cTokens = stripSuffixTokens(norm(candidateName));
@@ -49,24 +123,19 @@ function isLikelySamePlayer(queryName, candidateName) {
     const cFirst = cTokens[0];
     const cLast = cTokens[cTokens.length - 1];
 
-    // Last name must match (exact or hyphenated-split suffix like Gilgeous-Alexander)
-    const lastMatch = (qLast === cLast) ||
-      (qTokens.slice(1).join('') === cTokens.slice(1).join(''));
+    const lastMatch = (qLast === cLast) || (qTokens.slice(1).join('') === cTokens.slice(1).join(''));
     if (!lastMatch) return false;
 
-    // First name must match cleanly (exact, nickname prefix >=3 chars like "nic"/"nicolas", or compact apostrophe match like "de aaron"/"deaaron")
     const qFirstJoined = qTokens.slice(0, -1).join('');
     const cFirstJoined = cTokens.slice(0, -1).join('');
     if (qFirst === cFirst || qFirstJoined === cFirstJoined) return true;
     if (qFirst.length >= 3 && cFirst.length >= 3 && (cFirst.startsWith(qFirst) || qFirst.startsWith(cFirst))) return true;
-    // Handle initials like "AJ" vs "A J" or "PJ" vs "P J"
     if (qFirstJoined.length === 2 && cFirstJoined === qFirstJoined) return true;
     return false;
   }
   return false;
 }
 
-// Strict headline mention verifier (v2.2): prevents unrelated roundup headlines from flagging a player
 function headlineMentionsSubject(title, queryName, isTeam = false) {
   const nTitle = norm(title);
   const cTitle = compactStr(title);
@@ -76,7 +145,6 @@ function headlineMentionsSubject(title, queryName, isTeam = false) {
   if (isTeam) {
     const fullTeam = qTokens.join(' ');
     if (nTitle.includes(fullTeam)) return true;
-    // Match team nickname (last 1-2 words, e.g. "wizards", "maple leafs", "red wings", "76ers")
     const twoWordNicknames = ['maple leafs', 'red wings', 'blue jackets', 'golden knights', 'trail blazers'];
     for (const tw of twoWordNicknames) {
       if (fullTeam.includes(tw) && nTitle.includes(tw)) return true;
@@ -86,7 +154,6 @@ function headlineMentionsSubject(title, queryName, isTeam = false) {
     return false;
   }
 
-  // Player: require full name (exact or compact without spaces/apostrophes) OR both first & last name in headline
   const fullPlayer = qTokens.join(' ');
   if (nTitle.includes(fullPlayer)) return true;
   if (cTitle.includes(qTokens.join(''))) return true;
@@ -165,30 +232,39 @@ function severityRank(status) {
   return 0;
 }
 
-function mergeInjury(map, rawName, info) {
+function mergeInjury(map, teamMap, rawName, info) {
   const k = norm(rawName);
   if (!k || k.length < 3) return;
-  const existing = map[k];
-  if (!existing) {
-    map[k] = {
+  const lg = (info.league || '').toUpperCase();
+  const canonTeam = canonTeamAbbr(lg, info.team || '');
+
+  let entry = map[k];
+  if (!entry) {
+    entry = {
       name: rawName,
-      team: info.team || '',
-      league: info.league || '',
+      pos: info.pos || '',
+      team: canonTeam,
+      league: lg,
       status: info.status || 'Injured',
       comment: info.comment || '',
       sources: [info.source]
     };
-    return;
+    map[k] = entry;
+  } else {
+    if (!entry.sources.includes(info.source)) entry.sources.push(info.source);
+    if (severityRank(info.status) > severityRank(entry.status)) entry.status = info.status;
+    if (info.comment && (!entry.comment || info.comment.length > entry.comment.length)) entry.comment = info.comment;
+    if (!entry.team && canonTeam) entry.team = canonTeam;
+    if (!entry.league && lg) entry.league = lg;
+    if (!entry.pos && info.pos) entry.pos = info.pos;
   }
-  if (!existing.sources.includes(info.source)) existing.sources.push(info.source);
-  if (severityRank(info.status) > severityRank(existing.status)) {
-    existing.status = info.status;
+
+  // Also index into per-team injury roster if team & league are known
+  if (entry.league && entry.team && teamMap) {
+    const tk = `${entry.league}:${entry.team}`;
+    if (!teamMap[tk]) teamMap[tk] = {};
+    teamMap[tk][k] = entry;
   }
-  if (info.comment && (!existing.comment || info.comment.length > existing.comment.length)) {
-    existing.comment = info.comment;
-  }
-  if (!existing.team && info.team) existing.team = info.team;
-  if (!existing.league && info.league) existing.league = info.league;
 }
 
 function extractAnchorPlayerName(htmlSnippet) {
@@ -202,32 +278,63 @@ function extractAnchorPlayerName(htmlSnippet) {
   return textM ? stripTags(textM[1]) : '';
 }
 
-// ====== 1. CBS SPORTS INJURIES ======
+function parseRecordWinPct(summary, league) {
+  if (!summary) return null;
+  const nums = String(summary).split('-').map(x => parseInt(x, 10)).filter(n => !Number.isNaN(n));
+  if (nums.length < 2) return null;
+  const w = nums[0], l = nums[1], ot = nums[2] || 0;
+  const gp = w + l + ot;
+  if (gp <= 0) return null;
+  if (league === 'NHL' && nums.length >= 3) return (w + 0.5 * ot) / gp;
+  return (w + 0.5 * ot) / gp;
+}
+
+function parseRecordGames(summary) {
+  if (!summary) return 0;
+  const nums = String(summary).split('-').map(x => parseInt(x, 10)).filter(n => !Number.isNaN(n));
+  return nums.reduce((a, b) => a + b, 0);
+}
+
+// ====== 1. CBS SPORTS INJURIES (v3.0: Team-Aware!) ======
 async function fetchCbsInjuries(league) {
+  const lg = league.toUpperCase();
   const path = league.toLowerCase();
   const html = await safeFetch(`https://www.cbssports.com/${path}/injuries/`, {}, 6000);
   const items = [];
-  const rowRe = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
-  let m;
-  while ((m = rowRe.exec(html)) !== null) {
-    const rowHtml = m[1];
-    if (!/CellPlayerName--long/i.test(rowHtml)) continue;
-    const nameMatch = rowHtml.match(/CellPlayerName--long[^>]*>([\s\S]*?)<\/span>/i);
-    const tds = [...rowHtml.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(x => stripTags(x[1]));
-    const pName = nameMatch ? stripTags(nameMatch[1]) : '';
-    if (pName && tds.length >= 4) {
-      const statusText = tds[tds.length - 1] || '';
-      let st = 'Day-To-Day';
-      if (/out for season|out indefinitely|expected to be out/i.test(statusText)) st = 'Out';
-      else if (/doubtful/i.test(statusText)) st = 'Doubtful';
-      else if (/questionable|game time decision/i.test(statusText)) st = 'Questionable';
-      items.push({
-        name: pName,
-        league: league.toUpperCase(),
-        status: st,
-        comment: `${tds[tds.length - 2] || ''} — ${statusText}`.trim(),
-        source: 'CBS Sports'
-      });
+
+  // Split by team blocks so we capture the team abbreviation from /nba/teams/ORL/...
+  const chunks = html.split(/class="TeamLogoNameLockup/i);
+  for (let cIdx = 1; cIdx < chunks.length; cIdx++) {
+    const blk = chunks[cIdx];
+    const tmMatch = blk.match(new RegExp(`/${path}/teams/([A-Z]{2,4})/`, 'i'));
+    const rawTeam = tmMatch ? tmMatch[1].toUpperCase() : '';
+    const team = canonTeamAbbr(lg, rawTeam);
+
+    const rowRe = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
+    let m;
+    while ((m = rowRe.exec(blk)) !== null) {
+      const rowHtml = m[1];
+      if (!/CellPlayerName--long/i.test(rowHtml)) continue;
+      const nameMatch = rowHtml.match(/CellPlayerName--long[^>]*>([\s\S]*?)<\/span>/i);
+      const tds = [...rowHtml.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(x => stripTags(x[1]));
+      const pName = nameMatch ? stripTags(nameMatch[1]) : '';
+      if (pName && tds.length >= 4) {
+        const pos = tds[1] && tds[1].length <= 4 ? tds[1] : '';
+        const statusText = tds[tds.length - 1] || '';
+        let st = 'Day-To-Day';
+        if (/out for season|out indefinitely|expected to be out|ir|injured reserve/i.test(statusText)) st = 'Out';
+        else if (/doubtful/i.test(statusText)) st = 'Doubtful';
+        else if (/questionable|game time decision/i.test(statusText)) st = 'Questionable';
+        items.push({
+          name: pName,
+          pos,
+          team,
+          league: lg,
+          status: st,
+          comment: `${tds[tds.length - 2] || ''} — ${statusText}`.trim(),
+          source: 'CBS Sports'
+        });
+      }
     }
   }
   return items;
@@ -237,16 +344,18 @@ async function fetchCbsInjuries(league) {
 async function fetchRotowireNbaLineups() {
   const html = await safeFetch('https://www.rotowire.com/basketball/nba-lineups.php', {}, 6500);
   const starters = {};
+  const teamStarters = {};
   const injuries = [];
 
   const blocks = html.split(/class="lineup\s+is-nba/i).slice(1);
   for (const blk of blocks) {
     const isConfirmed = /Confirmed Lineup/i.test(blk);
-    const teamAbbrs = [...blk.matchAll(/class="lineup__abbr"[^>]*>([A-Z]{2,4})</gi)].map(x => x[1].toUpperCase());
+    const teamAbbrs = [...blk.matchAll(/class="lineup__abbr"[^>]*>([A-Z]{2,4})</gi)].map(x => canonTeamAbbr('NBA', x[1]));
     const listBlocks = blk.split(/class="lineup__list/i).slice(1);
 
     listBlocks.forEach((lb, idx) => {
       const team = teamAbbrs[idx] || '';
+      if (team && !teamStarters[team]) teamStarters[team] = [];
       const liRe = /<li[^>]*class="([^"]*lineup__player[^"]*)"[^>]*>([\s\S]*?)<\/li>/gi;
       let count = 0;
       let lm;
@@ -261,7 +370,9 @@ async function fetchRotowireNbaLineups() {
         const injTag = injTagMatch ? stripTags(injTagMatch[1]) : '';
 
         if (count < 5 && !/may-not-play/i.test(cls) && !/out|ir|ofs/i.test(injTag)) {
-          starters[norm(pName)] = { name: pName, pos, team, confirmed: isConfirmed };
+          const sObj = { name: pName, pos, team, confirmed: isConfirmed };
+          starters[norm(pName)] = sObj;
+          if (team) teamStarters[team].push(sObj);
           count++;
         }
         if (injTag) {
@@ -270,15 +381,15 @@ async function fetchRotowireNbaLineups() {
           else if (/^d|doub/i.test(injTag)) st = 'Doubtful';
           else if (/out|ofs|inj/i.test(injTag)) st = 'Out';
           else if (/gtd/i.test(injTag)) st = 'GTD';
-          injuries.push({ name: pName, team, league: 'NBA', status: st, comment: `RotoWire Lineup tag: ${injTag}`, source: 'RotoWire' });
+          injuries.push({ name: pName, pos, team, league: 'NBA', status: st, comment: `RotoWire Lineup tag: ${injTag}`, source: 'RotoWire' });
         }
       }
     });
   }
-  return { starters, injuries };
+  return { starters, teamStarters, injuries };
 }
 
-// ====== 3. ROTOWIRE NHL LINEUPS ======
+// ====== 3. ROTOWIRE NHL LINEUPS (v3.0: Canonical Abbr + Team-Linked Injuries!) ======
 async function fetchRotowireNhlLineups() {
   const html = await safeFetch('https://www.rotowire.com/hockey/nhl-lineups.php', {}, 6500);
   const goalies = {};
@@ -287,7 +398,7 @@ async function fetchRotowireNhlLineups() {
 
   const blocks = html.split(/class="lineup\s+is-nhl/i).slice(1);
   for (const blk of blocks) {
-    const teamAbbrs = [...blk.matchAll(/class="lineup__abbr"[^>]*>([A-Z]{2,4})</gi)].map(x => x[1].toUpperCase());
+    const teamAbbrs = [...blk.matchAll(/class="lineup__abbr"[^>]*>([A-Z]{2,4})</gi)].map(x => canonTeamAbbr('NHL', x[1]));
     const goalieBoxes = [...blk.matchAll(/lineup__player-highlight-name[^>]*>([\s\S]*?)<\/div>[\s\S]*?lineup__status[^>]*>([\s\S]*?)<\/div>/gi)];
     goalieBoxes.forEach((gb, idx) => {
       const gName = extractAnchorPlayerName(gb[1]) || stripTags(gb[1]);
@@ -310,26 +421,30 @@ async function fetchRotowireNhlLineups() {
       });
     });
 
-    const liRe = /<li[^>]*lineup__player[^>]*>([\s\S]*?)<\/li>/gi;
-    let lm;
-    while ((lm = liRe.exec(blk)) !== null) {
-      const inner = lm[1];
-      const injMatch = inner.match(/lineup__inj[^>]*>([^<]+)</i);
-      if (injMatch) {
-        const nm = extractAnchorPlayerName(inner);
-        const tg = stripTags(injMatch[1]);
-        if (nm) {
-          injuries.push({
-            name: nm,
-            team: '',
-            league: 'NHL',
-            status: /ir|out/i.test(tg) ? 'Out' : 'Day-To-Day',
-            comment: `RotoWire NHL: ${tg}`,
-            source: 'RotoWire'
-          });
+    const listBlocks = blk.split(/class="lineup__list/i).slice(1);
+    listBlocks.forEach((lb, idx) => {
+      const tm = teamAbbrs[idx] || '';
+      const liRe = /<li[^>]*lineup__player[^>]*>([\s\S]*?)<\/li>/gi;
+      let lm;
+      while ((lm = liRe.exec(lb)) !== null) {
+        const inner = lm[1];
+        const injMatch = inner.match(/lineup__inj[^>]*>([^<]+)</i);
+        if (injMatch) {
+          const nm = extractAnchorPlayerName(inner);
+          const tg = stripTags(injMatch[1]);
+          if (nm) {
+            injuries.push({
+              name: nm,
+              team: tm,
+              league: 'NHL',
+              status: /ir|out/i.test(tg) ? 'Out' : 'Day-To-Day',
+              comment: `RotoWire NHL: ${tg}`,
+              source: 'RotoWire'
+            });
+          }
         }
       }
-    }
+    });
   }
   return { goalies, pp1, injuries };
 }
@@ -398,12 +513,12 @@ async function fetchNhlOfficialSchedule(isoDate) {
   const dayObj = week.find(d => d.date === isoDate) || week[0] || { games: [] };
   return (dayObj.games || []).map(g => ({
     id: g.id,
-    away: g.awayTeam && g.awayTeam.abbrev,
-    home: g.homeTeam && g.homeTeam.abbrev
+    away: canonTeamAbbr('NHL', g.awayTeam && g.awayTeam.abbrev),
+    home: canonTeamAbbr('NHL', g.homeTeam && g.homeTeam.abbrev)
   }));
 }
 
-// ====== 7. GOOGLE NEWS RSS 24H (v2.2: Strict Headline Name Filter!) ======
+// ====== 7. GOOGLE NEWS RSS 24H ======
 async function fetchGoogleNews24h(queryName, sportHint, isTeam = false) {
   if (!queryName || queryName.length < 3) return [];
   const sportTerm = sportHint ? `+${encodeURIComponent(sportHint)}` : '';
@@ -419,7 +534,6 @@ async function fetchGoogleNews24h(queryName, sportHint, isTeam = false) {
     const pubDate = stripTags((block.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1] || '');
     const source = stripTags((block.match(/<source[^>]*>([\s\S]*?)<\/source>/i) || [])[1] || 'News');
 
-    // v2.2 GUARD: Ignore any article whose headline does NOT explicitly mention this exact player/team
     if (!title || !headlineMentionsSubject(title, queryName, isTeam)) continue;
 
     let flag = 'info';
@@ -431,13 +545,12 @@ async function fetchGoogleNews24h(queryName, sportHint, isTeam = false) {
   return items;
 }
 
-// ====== 8. NHL OFFICIAL PLAYER GAME LOG (v2.2: Strict Identity Verification!) ======
+// ====== 8. NHL OFFICIAL PLAYER GAME LOG ======
 async function fetchNhlOfficialPlayer(playerName) {
   const sUrl = `https://search.d3.nhle.com/api/v1/search/player?culture=en-us&limit=6&q=${encodeURIComponent(playerName)}`;
   const list = await safeFetch(sUrl, { forceJson: true }, 5000);
   if (!Array.isArray(list) || !list.length) return null;
 
-  // v2.2 GUARD: Only accept an NHL candidate whose name genuinely matches the queried player
   const exactMatches = list.filter(p => p && p.name && isLikelySamePlayer(playerName, p.name));
   if (!exactMatches.length) return null;
   const active = exactMatches.find(p => p.active) || exactMatches[0];
@@ -467,7 +580,7 @@ async function fetchNhlOfficialPlayer(playerName) {
 
   const recent10 = logs.slice(0, 10).map(g => ({
     date: g.gameDate,
-    opp: g.opponentAbbrev,
+    opp: canonTeamAbbr('NHL', g.opponentAbbrev),
     SOG: g.shots ?? 0,
     G: g.goals ?? 0,
     AST: g.assists ?? 0,
@@ -483,14 +596,14 @@ async function fetchNhlOfficialPlayer(playerName) {
     name: active.name || playerName,
     league: 'NHL',
     pos: (active.positionCode || '').toUpperCase(),
-    teamAbbr: (active.teamAbbrev || active.lastTeamAbbrev || '').toUpperCase(),
+    teamAbbr: canonTeamAbbr('NHL', active.teamAbbrev || active.lastTeamAbbrev || ''),
     seasonPpToiPerGame,
     ppPtsL10,
     recent10
   };
 }
 
-// ====== 9. ESPN PLAYER GAME LOG (v2.2: Strict Identity & Sport Verification!) ======
+// ====== 9. ESPN PLAYER GAME LOG ======
 async function fetchEspnPlayer(playerName, sportHint) {
   const sUrl = `https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(playerName)}&limit=8&type=player`;
   const sData = await safeFetch(sUrl, { forceJson: true }, 5000);
@@ -506,18 +619,12 @@ async function fetchEspnPlayer(playerName, sportHint) {
   const pool = sameNameItems.length ? sameNameItems : items;
 
   let chosen = null;
-  if (sportHint) {
-    chosen = pool.find(it => getItemLeague(it).includes(sportHint));
-  }
-  if (!chosen) {
-    chosen = pool.find(it => /NBA|NHL|NFL/.test(getItemLeague(it))) || pool[0];
-  }
+  if (sportHint) chosen = pool.find(it => getItemLeague(it).includes(sportHint));
+  if (!chosen) chosen = pool.find(it => /NBA|NHL|NFL|NCAAF|COLLEGE-FOOTBALL/.test(getItemLeague(it))) || pool[0];
   if (!chosen) return null;
 
-  // Guard against completely unrelated search returns
   const chosenName = chosen.displayName || chosen.name || '';
   if (chosenName && !isLikelySamePlayer(playerName, chosenName)) {
-    // Allow only if ESPN returned a known single-token match in exact same sport
     if (sportHint && !getItemLeague(chosen).includes(sportHint)) return null;
   }
 
@@ -574,24 +681,84 @@ async function fetchEspnPlayer(playerName, sportHint) {
 
   let pos = '';
   if (chosen.position) pos = typeof chosen.position === 'string' ? chosen.position : (chosen.position.abbreviation || '');
-  let teamAbbr = '';
+  let rawTeamAbbr = '';
   if (chosen.teamRelationships && chosen.teamRelationships[0] && chosen.teamRelationships[0].core) {
-    teamAbbr = (chosen.teamRelationships[0].core.abbreviation || '').toUpperCase();
+    rawTeamAbbr = (chosen.teamRelationships[0].core.abbreviation || '').toUpperCase();
   }
+  const lgUpper = league.toUpperCase();
 
   return {
     source: 'ESPN',
     name: chosen.displayName || playerName,
-    league: league.toUpperCase(),
+    league: lgUpper,
     pos: pos.toUpperCase(),
-    teamAbbr,
+    teamAbbr: canonTeamAbbr(lgUpper, rawTeamAbbr),
     recent10
   };
 }
 
-// ====== SLATE AGGREGATOR ======
+// ====== 10. PRE-COMPUTE MASTER HOMEWORK DOSSIER PER GAME (v3.0) ======
+function synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies) {
+  const lg = g.league;
+  const awayKey = `${lg}:${g.awayAbbr}`;
+  const homeKey = `${lg}:${g.homeAbbr}`;
+
+  const awayInjList = Object.values(teamInjuries[awayKey] || {}).sort((a, b) => severityRank(b.status) - severityRank(a.status));
+  const homeInjList = Object.values(teamInjuries[homeKey] || {}).sort((a, b) => severityRank(b.status) - severityRank(a.status));
+
+  const awayOut = awayInjList.filter(x => severityRank(x.status) >= 3).slice(0, 5).map(x => ({ name: x.name, pos: x.pos, status: x.status }));
+  const awayQ = awayInjList.filter(x => severityRank(x.status) === 2).slice(0, 4).map(x => ({ name: x.name, pos: x.pos, status: x.status }));
+  const homeOut = homeInjList.filter(x => severityRank(x.status) >= 3).slice(0, 5).map(x => ({ name: x.name, pos: x.pos, status: x.status }));
+  const homeQ = homeInjList.filter(x => severityRank(x.status) === 2).slice(0, 4).map(x => ({ name: x.name, pos: x.pos, status: x.status }));
+
+  const awayGoalie = lg === 'NHL' ? (nhlGoalies[g.awayAbbr] || null) : null;
+  const homeGoalie = lg === 'NHL' ? (nhlGoalies[g.homeAbbr] || null) : null;
+  const awayStarters = lg === 'NBA' ? (nbaTeamStarters[g.awayAbbr] || []).map(s => s.name) : [];
+  const homeStarters = lg === 'NBA' ? (nbaTeamStarters[g.homeAbbr] || []).map(s => s.name) : [];
+
+  // Build deterministic Game Script & Usage Shift read
+  const scriptParts = [];
+  if (lg === 'NBA') {
+    if (g.totalNum >= 233) scriptParts.push(`Nhịp nhanh/điểm cao (O/U ${g.totalNum})`);
+    else if (g.totalNum > 0 && g.totalNum <= 216.5) scriptParts.push(`Nhịp chậm/thiên thủ (O/U ${g.totalNum})`);
+    else if (g.totalNum > 0) scriptParts.push(`Nhịp tiêu chuẩn (O/U ${g.totalNum})`);
+
+    if (g.spreadAbs >= 10.5) scriptParts.push(`Chênh lệch sâu (${g.spreadDetails}) -> rủi ro Blowout rút starter Q4; ưu tiên Alt Spread vừa phải & Under chỉ số phụ`);
+    else if (g.spreadAbs > 0 && g.spreadAbs <= 5.5) scriptParts.push(`Thế trận giằng co (${g.spreadDetails}) -> trụ cột dự kiến cày trọn 34–37p`);
+    else if (g.spreadDetails) scriptParts.push(`Cửa trên cầm nhịp (${g.spreadDetails})`);
+  } else if (lg === 'NHL') {
+    if (g.totalNum >= 6.5) scriptParts.push(`Thế trận cởi mở nhiều SOG (O/U ${g.totalNum})`);
+    else if (g.totalNum > 0 && g.totalNum <= 5.5) scriptParts.push(`Đấu thủ môn chặt chẽ (O/U ${g.totalNum})`);
+    else if (g.totalNum > 0) scriptParts.push(`Nhịp cân bằng (O/U ${g.totalNum})`);
+
+    if (g.mlAbs >= 240) scriptParts.push(`Cửa trên sâu (${g.spreadDetails}) -> dễ dẫn sớm giảm sút hiệp 3 (Score Effects)`);
+    else if (g.spreadDetails) scriptParts.push(`Tỷ lệ thị trường: ${g.spreadDetails}`);
+  } else {
+    // NFL & NCAAF
+    if (g.spreadAbs >= 10) scriptParts.push(`Chấp sâu (${g.spreadDetails}) -> đội dẫn chạy bóng đốt giờ hiệp 2, đội thua buộc ném đuổi`);
+    else if (g.spreadAbs > 0) scriptParts.push(`Thế trận bám đuổi (${g.spreadDetails}) -> số khóa 3 & 7 quyết định`);
+    if (g.totalNum >= 51.5) scriptParts.push(`Kịch bản đôi công điểm cao (O/U ${g.totalNum})`);
+    else if (g.totalNum > 0 && g.totalNum <= 40.5) scriptParts.push(`Kịch bản Low-scoring thiên thủ/chạy bộ (O/U ${g.totalNum})`);
+  }
+
+  if (awayOut.length || homeOut.length) {
+    const shiftNotes = [];
+    if (awayOut.length) shiftNotes.push(`${g.awayAbbr} vắng ${awayOut.slice(0, 2).map(p => p.name).join(', ')}`);
+    if (homeOut.length) shiftNotes.push(`${g.homeAbbr} vắng ${homeOut.slice(0, 2).map(p => p.name).join(', ')}`);
+    scriptParts.push(`Dịch chuyển Usage: ${shiftNotes.join(' · ')}`);
+  }
+
+  return {
+    awayOut, awayQ, homeOut, homeQ,
+    awayGoalie, homeGoalie,
+    awayStarters, homeStarters,
+    scriptRead: scriptParts.join(' · ') || 'Đối chiếu đội hình xuất phát & biến động line trước giờ bóng lăn.'
+  };
+}
+
+// ====== SLATE AGGREGATOR v3.0 ======
 async function buildUnifiedSlate(dateParam) {
-  const cacheKey = `slate_v2_2:${dateParam}`;
+  const cacheKey = `slate_v3_0:${dateParam}`;
   const hit = CACHE.get(cacheKey);
   if (hit && Date.now() - hit.ts < SLATE_TTL_MS) return hit.data;
 
@@ -610,9 +777,11 @@ async function buildUnifiedSlate(dateParam) {
   };
 
   const injuries = {};
+  const teamInjuries = {};
   const b2bTeams = {};
   const games = [];
   let nbaStarters = {};
+  let nbaTeamStarters = {};
   let nhlGoalies = {};
   let nhlPP1 = {};
   let dfoGoalies = [];
@@ -620,17 +789,22 @@ async function buildUnifiedSlate(dateParam) {
   const leagues = [
     { sport: 'basketball', league: 'nba', label: 'NBA' },
     { sport: 'hockey', league: 'nhl', label: 'NHL' },
-    { sport: 'football', league: 'nfl', label: 'NFL' }
+    { sport: 'football', league: 'nfl', label: 'NFL' },
+    { sport: 'football', league: 'college-football', label: 'NCAAF' }
   ];
 
   const tasks = await Promise.allSettled([
     ...leagues.map(async lg => {
+      const extraLimit = lg.label === 'NCAAF' ? '&groups=80&limit=100' : '';
+      const checkB2B = (lg.label === 'NBA' || lg.label === 'NHL');
       const [sbT, sbY, inj] = await Promise.all([
-        safeFetch(`https://site.api.espn.com/apis/site/v2/sports/${lg.sport}/${lg.league}/scoreboard?dates=${todayEspn}`, { forceJson: true }),
-        lg.label !== 'NFL'
+        safeFetch(`https://site.api.espn.com/apis/site/v2/sports/${lg.sport}/${lg.league}/scoreboard?dates=${todayEspn}${extraLimit}`, { forceJson: true }),
+        checkB2B
           ? safeFetch(`https://site.api.espn.com/apis/site/v2/sports/${lg.sport}/${lg.league}/scoreboard?dates=${yestEspn}`, { forceJson: true })
           : Promise.resolve({ events: [] }),
-        safeFetch(`https://site.api.espn.com/apis/site/v2/sports/${lg.sport}/${lg.league}/injuries`, { forceJson: true }).catch(() => ({ injuries: [] }))
+        lg.label !== 'NCAAF'
+          ? safeFetch(`https://site.api.espn.com/apis/site/v2/sports/${lg.sport}/${lg.league}/injuries`, { forceJson: true }).catch(() => ({ injuries: [] }))
+          : Promise.resolve({ injuries: [] })
       ]);
       return { lg, sbT, sbY, inj };
     }),
@@ -644,7 +818,7 @@ async function buildUnifiedSlate(dateParam) {
     fetchDailyFaceoffGoalies()
   ]);
 
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     if (tasks[i].status === 'fulfilled') {
       sourcesStatus.ESPN = true;
       const { lg, sbT, sbY, inj } = tasks[i].value;
@@ -652,7 +826,9 @@ async function buildUnifiedSlate(dateParam) {
       (sbY.events || []).forEach(ev => {
         const comp = (ev.competitions || [])[0];
         (comp ? comp.competitors || [] : []).forEach(c => {
-          if (c.team && c.team.abbreviation) playedYest.add(c.team.abbreviation.toUpperCase());
+          if (c.team && c.team.abbreviation) {
+            playedYest.add(canonTeamAbbr(lg.label, c.team.abbreviation));
+          }
         });
       });
 
@@ -664,28 +840,54 @@ async function buildUnifiedSlate(dateParam) {
         const home = comps.find(c => c.homeAway === 'home') || comps[1];
         if (!away || !home || !away.team || !home.team) return;
 
-        const awayAbbr = (away.team.abbreviation || '').toUpperCase();
-        const homeAbbr = (home.team.abbreviation || '').toUpperCase();
+        const awayAbbr = canonTeamAbbr(lg.label, away.team.abbreviation || '');
+        const homeAbbr = canonTeamAbbr(lg.label, home.team.abbreviation || '');
         const awayB2B = playedYest.has(awayAbbr);
         const homeB2B = playedYest.has(homeAbbr);
         if (awayB2B) b2bTeams[`${lg.label}:${awayAbbr}`] = { road: true };
         if (homeB2B) b2bTeams[`${lg.label}:${homeAbbr}`] = { road: false };
 
+        // Extract overall + venue records (Road split for away, Home split for home)
+        const awayRecs = away.records || [];
+        const homeRecs = home.records || [];
+        const awayOverall = (awayRecs.find(r => r.type === 'total') || awayRecs[0] || {}).summary || '';
+        const homeOverall = (homeRecs.find(r => r.type === 'total') || homeRecs[0] || {}).summary || '';
+        const awayRoadSplit = (awayRecs.find(r => /road|away/i.test(r.type || r.name || '')) || {}).summary || '';
+        const homeHomeSplit = (homeRecs.find(r => /home/i.test(r.type || r.name || '')) || {}).summary || '';
+
+        const awayRank = (away.curatedRank && away.curatedRank.current && away.curatedRank.current <= 25) ? away.curatedRank.current : null;
+        const homeRank = (home.curatedRank && home.curatedRank.current && home.curatedRank.current <= 25) ? home.curatedRank.current : null;
+
         let spreadDetails = '';
         let spreadAbs = 0;
         let mlAbs = 0;
         let totalNum = 0;
+        let favAbbr = '';
+        let awayML = null;
+        let homeML = null;
+
         if (comp.odds && comp.odds[0]) {
-          spreadDetails = comp.odds[0].details || '';
+          const oddObj = comp.odds[0];
+          spreadDetails = oddObj.details || '';
           const m = spreadDetails.match(/([+-]?\d+(\.\d+)?)/);
           const parsedNum = m ? Math.abs(parseFloat(m[1])) : 0;
+          const fm = spreadDetails.match(/^([A-Z]{2,5})\s+[+-]?\d/i);
+          if (fm) favAbbr = canonTeamAbbr(lg.label, fm[1]);
+
+          if (oddObj.awayTeamOdds && typeof oddObj.awayTeamOdds.moneyLine === 'number') awayML = oddObj.awayTeamOdds.moneyLine;
+          if (oddObj.homeTeamOdds && typeof oddObj.homeTeamOdds.moneyLine === 'number') homeML = oddObj.homeTeamOdds.moneyLine;
+
           if (lg.label === 'NHL' || parsedNum >= 60) {
             mlAbs = parsedNum;
             spreadAbs = 0;
+            if (favAbbr && mlAbs >= 100) {
+              if (favAbbr === awayAbbr && awayML === null) awayML = -mlAbs;
+              if (favAbbr === homeAbbr && homeML === null) homeML = -mlAbs;
+            }
           } else {
             spreadAbs = parsedNum;
           }
-          totalNum = comp.odds[0].overUnder || 0;
+          totalNum = oddObj.overUnder || 0;
         }
 
         let timeStr = '';
@@ -698,19 +900,37 @@ async function buildUnifiedSlate(dateParam) {
         games.push({
           league: lg.label,
           awayAbbr, homeAbbr,
-          awayRec: (away.records && away.records[0]) ? away.records[0].summary : '',
-          homeRec: (home.records && home.records[0]) ? home.records[0].summary : '',
+          awayName: away.team.displayName || away.team.shortDisplayName || '',
+          homeName: home.team.displayName || home.team.shortDisplayName || '',
+          awayLoc: away.team.location || away.team.shortDisplayName || '',
+          homeLoc: home.team.location || home.team.shortDisplayName || '',
+          awayRec: awayOverall,
+          homeRec: homeOverall,
+          awaySplit: awayRoadSplit,
+          homeSplit: homeHomeSplit,
+          awayWinPct: parseRecordWinPct(awayOverall, lg.label),
+          homeWinPct: parseRecordWinPct(homeOverall, lg.label),
+          awayRoadPct: parseRecordGames(awayRoadSplit) >= 4 ? parseRecordWinPct(awayRoadSplit, lg.label) : null,
+          homeHomePct: parseRecordGames(homeHomeSplit) >= 4 ? parseRecordWinPct(homeHomeSplit, lg.label) : null,
+          awayRank, homeRank,
           awayB2B, homeB2B,
-          spreadDetails, spreadAbs, mlAbs, totalNum, timeStr
+          favAbbr, spreadDetails, spreadAbs, mlAbs, awayML, homeML, totalNum, timeStr
         });
       });
 
+      // Parse ESPN injuries (resolving team abbr from tb.team.abbreviation OR tb.displayName!)
       (inj.injuries || []).forEach(tb => {
-        const teamAbbr = ((tb.team && tb.team.abbreviation) || '').toUpperCase();
+        let rawAbbr = (tb.team && tb.team.abbreviation) || '';
+        if (!rawAbbr && tb.displayName) {
+          rawAbbr = resolveTeamAbbrFromName(lg.label, tb.displayName);
+        }
+        const teamAbbr = canonTeamAbbr(lg.label, rawAbbr);
         (tb.injuries || []).forEach(it => {
           const pName = it.athlete && (it.athlete.displayName || it.athlete.fullName);
+          const pos = (it.athlete && it.athlete.position && it.athlete.position.abbreviation) || '';
           if (pName) {
-            mergeInjury(injuries, pName, {
+            mergeInjury(injuries, teamInjuries, pName, {
+              pos,
               team: teamAbbr,
               league: lg.label,
               status: it.status || 'Injured',
@@ -723,34 +943,35 @@ async function buildUnifiedSlate(dateParam) {
     }
   }
 
-  if (tasks[3].status === 'fulfilled') sourcesStatus.NHL_Official = true;
-  if (tasks[4].status === 'fulfilled' && tasks[4].value && tasks[4].value.ok) sourcesStatus.NBA_Official = true;
+  if (tasks[4].status === 'fulfilled') sourcesStatus.NHL_Official = true;
+  if (tasks[5].status === 'fulfilled' && tasks[5].value && tasks[5].value.ok) sourcesStatus.NBA_Official = true;
 
-  [5, 6, 7].forEach(idx => {
+  [6, 7, 8].forEach(idx => {
     if (tasks[idx].status === 'fulfilled' && tasks[idx].value.length) {
       sourcesStatus.CBS_Sports = true;
-      tasks[idx].value.forEach(item => mergeInjury(injuries, item.name, item));
+      tasks[idx].value.forEach(item => mergeInjury(injuries, teamInjuries, item.name, item));
     }
   });
 
-  if (tasks[8].status === 'fulfilled') {
-    sourcesStatus.RotoWire = true;
-    nbaStarters = tasks[8].value.starters || {};
-    (tasks[8].value.injuries || []).forEach(item => mergeInjury(injuries, item.name, item));
-  }
-
   if (tasks[9].status === 'fulfilled') {
     sourcesStatus.RotoWire = true;
-    nhlGoalies = tasks[9].value.goalies || {};
-    nhlPP1 = tasks[9].value.pp1 || {};
-    (tasks[9].value.injuries || []).forEach(item => mergeInjury(injuries, item.name, item));
+    nbaStarters = tasks[9].value.starters || {};
+    nbaTeamStarters = tasks[9].value.teamStarters || {};
+    (tasks[9].value.injuries || []).forEach(item => mergeInjury(injuries, teamInjuries, item.name, item));
   }
 
-  if (tasks[10].status === 'fulfilled' && tasks[10].value) {
-    if (tasks[10].value.pageLoaded || (tasks[10].value.found && tasks[10].value.found.length)) {
+  if (tasks[10].status === 'fulfilled') {
+    sourcesStatus.RotoWire = true;
+    nhlGoalies = tasks[10].value.goalies || {};
+    nhlPP1 = tasks[10].value.pp1 || {};
+    (tasks[10].value.injuries || []).forEach(item => mergeInjury(injuries, teamInjuries, item.name, item));
+  }
+
+  if (tasks[11].status === 'fulfilled' && tasks[11].value) {
+    if (tasks[11].value.pageLoaded || (tasks[11].value.found && tasks[11].value.found.length)) {
       sourcesStatus.DailyFaceoff = true;
     }
-    dfoGoalies = tasks[10].value.found || [];
+    dfoGoalies = tasks[11].value.found || [];
     Object.values(nhlGoalies).forEach(gObj => {
       const hitG = dfoGoalies.find(d => norm(d.goalie) === norm(gObj.goalie));
       if (hitG) {
@@ -760,9 +981,15 @@ async function buildUnifiedSlate(dateParam) {
     });
   }
 
+  // Attach full Two-Team Master Homework Dossier to every game on the slate!
+  games.forEach(g => {
+    g.homework = synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies);
+  });
+
   const out = {
     ok: true,
-    version: 'v2.2',
+    version: 'v3.0',
+    aiServerReady: !!process.env.GEMINI_API_KEY,
     syncedAt: new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit' }) + ' CST',
     sourcesStatus,
     games,
@@ -777,9 +1004,9 @@ async function buildUnifiedSlate(dateParam) {
   return out;
 }
 
-// ====== PLAYER MULTI-SOURCE LOOKUP (v2.2) ======
+// ====== PLAYER MULTI-SOURCE LOOKUP ======
 async function lookupMultiSourcePlayer(name, sportHint, isTeam = false) {
-  const key = `player_v2_2:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
+  const key = `player_v3_0:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
   const hit = CACHE.get(key);
   if (hit && Date.now() - hit.ts < PLAYER_TTL_MS) return hit.data;
 
@@ -802,7 +1029,6 @@ async function lookupMultiSourcePlayer(name, sportHint, isTeam = false) {
   let nhlPlayer = nhlRes.status === 'fulfilled' ? nhlRes.value : null;
   const news24h = newsRes.status === 'fulfilled' ? newsRes.value : [];
 
-  // If ESPN clearly matched an NBA/NFL player and sportHint wasn't NHL, don't let NHL leak in
   if (sportHint && sportHint !== 'NHL') {
     nhlPlayer = null;
   } else if (espnPlayer && espnPlayer.league !== 'NHL' && nhlPlayer && !isLikelySamePlayer(name, nhlPlayer.name)) {
@@ -824,9 +1050,76 @@ async function lookupMultiSourcePlayer(name, sportHint, isTeam = false) {
   return data;
 }
 
+// ====== DEEP AI GAME SCRIPT & SGP CORRELATION ENGINE (/api/ai-homework) ======
+function readJsonBody(req) {
+  return new Promise((resolve) => {
+    if (req.body && typeof req.body === 'object') return resolve(req.body);
+    if (typeof req.body === 'string') {
+      try { return resolve(JSON.parse(req.body)); } catch (e) { return resolve({}); }
+    }
+    let raw = '';
+    req.on('data', chunk => { raw += chunk; });
+    req.on('end', () => {
+      try { resolve(raw ? JSON.parse(raw) : {}); } catch (e) { resolve({}); }
+    });
+    req.on('error', () => resolve({}));
+  });
+}
+
+async function runDeepAiHomework(payload) {
+  const apiKey = (payload && payload.clientApiKey) || process.env.GEMINI_API_KEY || '';
+  if (!apiKey) {
+    return { ok: false, needKey: true, error: 'Chưa có Gemini API Key (dán key miễn phí trong ⚙️ Cài đặt hoặc biến GEMINI_API_KEY trên Vercel).' };
+  }
+
+  const legsPayload = (payload && payload.legs) || [];
+  if (!legsPayload.length) return { ok: false, error: 'Không có chân kèo để phân tích.' };
+
+  const systemInstruction = [
+    'Bạn là Kiểm Toán Viên Master Homework Thể Thao chuyên nghiệp (NBA, NHL, NFL, NCAAF).',
+    'TUYỆT ĐỐI chỉ dựa trên dữ liệu thực tế 7 nguồn được cung cấp trong JSON (hồ sơ trận đấu 2 đội, chấn thương OUT/Q 2 đầu, lịch B2B, thủ môn, game log L5/L10). Cấm bịa số liệu.',
+    'Quy tắc Master Homework cốt lõi:',
+    '1. Kèo Moneyline ĐƯỢC PHÉP GIỮ XANH (green) nếu có lợi thế kịch bản thật (nghỉ đủ vs B2B, sân nhà mạnh, đối thủ vắng trụ cột, thủ môn Confirmed) VÀ không bị ép juice quá nặng (tốt hơn -280). Chỉ hạ VÀNG nếu kèo 50/50 thiếu lợi thế hoặc juice quá nặng (<= -280), hạ ĐỎ nếu đi ngược kịch bản.',
+    '2. Kèo Alt Spread / Puck Line +1.5: XANH khi có đệm an toàn và không đi ngược kịch bản nặng; nếu chọn đội đang bất lợi kép (Road B2B + thủng đội hình) thì dù có Spread vẫn phải cảnh báo VÀNG/ĐỎ.',
+    '3. Prop cầu thủ: ưu tiên cửa Combo (PRA, P+R, R+A, DD) hoặc Under chỉ số trái sở trường có đệm 20-25% và sàn L5 >= 4/5; NHL khóa cứng 2+ SOG (Over 1.5).',
+    '4. Kiểm tra xung đột kịch bản giữa các chân trong cùng trận (SGP Conflict) hoặc tương quan dương.',
+    'Trả về đúng JSON hợp lệ theo cấu trúc: {"slipOverview": "1-2 câu nhận xét tổng thể tương quan & rủi ro cả vé", "results": [{"index": 0, "aiLight": "green|yellow|red", "aiScript": "2 câu đọc sâu Game Script, Usage/Minutes & đối chiếu dự phóng mù vs mốc kèo", "aiAction": "Giữ nguyên hoặc phương án sửa cụ thể chuẩn Master Homework"}]}'
+  ].join('\n');
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const body = {
+    systemInstruction: { parts: [{ text: systemInstruction }] },
+    contents: [{ parts: [{ text: JSON.stringify({ date: payload.date, legs: legsPayload }) }] }],
+    generationConfig: {
+      temperature: 0.1,
+      responseMimeType: 'application/json',
+      thinkingConfig: { thinkingBudget: 0 }
+    }
+  };
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8200);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: ctrl.signal
+    });
+    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+    const j = await res.json();
+    const txt = (((j.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('').trim();
+    const parsed = JSON.parse(txt);
+    return { ok: true, ...parsed };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
   if (req.method === 'OPTIONS') {
@@ -854,8 +1147,15 @@ module.exports = async (req, res) => {
       return res.end(JSON.stringify(data));
     }
 
+    if (path.endsWith('/api/ai-homework') && req.method === 'POST') {
+      const payload = await readJsonBody(req);
+      const out = await runDeepAiHomework(payload);
+      res.statusCode = 200;
+      return res.end(JSON.stringify(out));
+    }
+
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v2.2', service: 'Master Homework Multi-Source Hub' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v3.0', service: 'Master Homework Multi-Source & Matchup Engine' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));
