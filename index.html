@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Check Kèo" />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
+  <title>Chốt Chặn Check Kèo — Đa Nguồn (7 Sources)</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a27;
+      --card2: #192234;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --yellow: #eab308;
+      --yellow-bg: rgba(234, 179, 8, 0.15);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: calc(env(safe-area-inset-top, 12px) + 10px) 14px calc(env(safe-area-inset-bottom, 20px) + 90px);
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 580px; margin: 0 auto; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .title-box h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+    .title-box p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .live-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+    .live-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.wait { background: var(--yellow); }
+    .dot.err { background: var(--red); }
+    .source-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .src-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .src-chip.on {
+      background: var(--green-bg);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+    .live-controls {
+      display: flex;
+      gap: 6px;
+      margin-top: 9px;
+      flex-wrap: wrap;
+    }
+    input[type="date"] {
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-sync {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      flex: 1;
+    }
+    .btn-ghost {
+      background: var(--card2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .drawer {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .drawer.open { display: block; }
+    .slate-item {
+      padding: 7px 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 6px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .tag-b2b { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .tag-blowout { background: var(--yellow-bg); color: #fde047; border: 1px solid rgba(234,179,8,0.35); }
+    .tag-sport { background: var(--blue-bg); color: var(--blue); }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .box-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 112px;
+    }
+    .sample-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .sample-row button { font-size: 11.5px; padding: 6px 9px; }
+    .btn-scan {
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      border-radius: 12px;
+    }
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sum-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 8px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .sum-pill span { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .sum-g { border-color: rgba(34,197,94,0.45); color: var(--green); }
+    .sum-y { border-color: rgba(234,179,8,0.45); color: var(--yellow); }
+    .sum-r { border-color: rgba(239,68,68,0.45); color: var(--red); }
+
+    .leg-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .leg-card.green { border-color: rgba(34,197,94,0.6); background: linear-gradient(180deg, rgba(34,197,94,0.07), var(--card)); }
+    .leg-card.yellow { border-color: rgba(234,179,8,0.65); background: linear-gradient(180deg, rgba(234,179,8,0.08), var(--card)); }
+    .leg-card.red { border-color: rgba(239,68,68,0.65); background: linear-gradient(180deg, rgba(239,68,68,0.09), var(--card)); }
+    .leg-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .leg-index { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .leg-title-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.25);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 3px 0;
+      margin: 2px 0 6px;
+      font-family: inherit;
+    }
+    .light-btns { display: flex; gap: 5px; margin: 6px 0 8px; }
+    .lbtn {
+      flex: 1;
+      padding: 7px 6px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: var(--card2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .lbtn.active-g { background: var(--green-bg); color: #4ade80; border-color: var(--green); }
+    .lbtn.active-y { background: var(--yellow-bg); color: #facc15; border-color: var(--yellow); }
+    .lbtn.active-r { background: var(--red-bg); color: #f87171; border-color: var(--red); }
+
+    .reason-list {
+      margin: 6px 0;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(11, 15, 23, 0.65);
+      font-size: 12.5px;
+    }
+    .reason-list div { margin-bottom: 4px; }
+    .reason-list div:last-child { margin-bottom: 0; }
+    .stat-strip {
+      margin-top: 6px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .news-strip {
+      margin-top: 6px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+    .note-input {
+      width: 100%;
+      margin-top: 7px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+    .del-btn { background: transparent; color: var(--muted); padding: 2px 6px; font-size: 13px; }
+    .action-dock { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 14px; }
+    .btn-gemini { background: #eab308; color: #0b0f17; font-size: 14px; font-weight: 900; padding: 13px; border-radius: 12px; }
+    .btn-gambly { background: #22c55e; color: #052e16; font-size: 14px; font-weight: 900; padding: 13px; border-radius: 12px; }
+    .preview-out {
+      margin-top: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      display: none;
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="title-box">
+      <h1>🚦 Chốt Chặn Đa Nguồn (7 Sources)</h1>
+      <p>Đối chiếu chéo độc lập · Ưu tiên cờ nghiêm ngặt nhất</p>
+    </div>
+    <button class="btn-ghost" onclick="toggleHwBox()">📝 Ghi chú</button>
+  </div>
+
+  <div class="live-bar">
+    <div class="live-top">
+      <div class="status-pill">
+        <span class="dot wait" id="liveDot"></span>
+        <span id="liveStatusText">Đang quét 7 nguồn dữ liệu...</span>
+      </div>
+      <button class="btn-ghost" style="padding:5px 9px;font-size:11.5px;" onclick="toggleSlateDrawer()">📋 Xem Bảng & Thủ Môn</button>
+    </div>
+    <div class="source-chips" id="sourceChips">
+      <span class="src-chip" id="chip_ESPN">ESPN</span>
+      <span class="src-chip" id="chip_NHL_Official">NHL.com</span>
+      <span class="src-chip" id="chip_NBA_Official">NBA.com</span>
+      <span class="src-chip" id="chip_CBS_Sports">CBS Sports</span>
+      <span class="src-chip" id="chip_RotoWire">RotoWire Lineups</span>
+      <span class="src-chip" id="chip_DailyFaceoff">DailyFaceoff Goalies</span>
+      <span class="src-chip" id="chip_GoogleNews_24h">Tin HLV/Beat 24h</span>
+    </div>
+    <div class="live-controls">
+      <input type="date" id="slateDate" onchange="syncMultiSource()" />
+      <button class="btn-sync" onclick="syncMultiSource()">🔄 Đồng Bộ Cả 7 Nguồn</button>
+    </div>
+    <div class="drawer" id="slateDrawer">
+      <div id="slateContent">Chưa tải dữ liệu.</div>
+    </div>
+  </div>
+
+  <div class="box" id="hwBox" style="display:none;">
+    <div class="box-label">
+      <span>📝 Ghi chú Master Homework riêng (Tùy chọn)</span>
+      <button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="saveHwNotes()">Lưu</button>
+    </div>
+    <textarea id="hwNotes" style="min-height:80px;" placeholder="Ghi chú kịch bản riêng nếu muốn gửi kèm sang Gemini..."></textarea>
+  </div>
+
+  <div class="box">
+    <div class="box-label">
+      <span>1. Dán vé nháp (FanDuel / DK / Fanatics / Novig / Gambly)</span>
+      <button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="clearSlip()">Xóa</button>
+    </div>
+    <textarea id="slipInput" placeholder="Dán toàn bộ chữ copy từ vé hoặc hộp Gambly vào đây..."></textarea>
+    <div class="sample-row">
+      <button class="btn-ghost" onclick="loadSample('bad27')">🧪 Test vé lỗi 27/11</button>
+      <button class="btn-ghost" onclick="loadSample('under27')">🧪 Test vé Under 27/11</button>
+      <button class="btn-ghost" onclick="loadSample('draft28')">🧪 Test nháp 28/11</button>
+      <button class="btn-ghost" onclick="addBlankLeg()">➕ Tự thêm 1 chân</button>
+    </div>
+    <button class="btn-scan" id="scanBtn" onclick="scanAndAuditSlip()">🔍 QUÉT VÉ QUA 7 NGUỒN DỮ LIỆU</button>
+  </div>
+
+  <div class="summary-bar" id="summaryBar" style="display:none;">
+    <div class="sum-pill sum-g"><div id="cntG">0</div><span>🟢 Giữ</span></div>
+    <div class="sum-pill sum-y"><div id="cntY">0</div><span>🟡 Cần sửa</span></div>
+    <div class="sum-pill sum-r"><div id="cntR">0</div><span>🔴 Cắt bỏ</span></div>
+  </div>
+
+  <div id="legsContainer"></div>
+
+  <div class="action-dock" id="actionDock" style="display:none;">
+    <button class="btn-gemini" onclick="copyForGemini()">📋 COPY BẢNG ĐÈN GỬI GEMINI SỬA</button>
+    <button class="btn-gambly" onclick="copyForGambly()">⚡ COPY HỘP GAMBLY (CHỈ CHÂN 🟢 · ĐỔI .5)</button>
+    <div class="preview-out" id="exportPreview"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Đã copy!</div>
+
+<script>
+  const hubDB = {
+    backendOnline: false,
+    games: [],
+    b2bTeams: {},
+    injuries: {},
+    nbaStarters: {},
+    nhlGoalies: {},
+    nhlPP1: {},
+    playerCache: {}
+  };
+
+  let currentLegs = [];
+
+  function norm(s) {
+    return String(s || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function getCstDateStr() {
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date());
+      return `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
+    } catch (e) {
+      return new Date().toISOString().slice(0, 10);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('slateDate').value = getCstDateStr();
+    try {
+      const saved = localStorage.getItem('mh_notes_v3');
+      if (saved) document.getElementById('hwNotes').value = saved;
+    } catch (e) {}
+    syncMultiSource();
+  });
+
+  function setChip(id, active) {
+    const el = document.getElementById('chip_' + id);
+    if (!el) return;
+    if (active) el.classList.add('on');
+    else el.classList.remove('on');
+  }
+
+  async function fetchJson(url, timeoutMs = 9000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function syncMultiSource() {
+    const dateVal = document.getElementById('slateDate').value || getCstDateStr();
+    const dot = document.getElementById('liveDot');
+    const txt = document.getElementById('liveStatusText');
+    dot.className = 'dot wait';
+    txt.textContent = 'Đang đồng bộ 7 nguồn qua máy chủ Vercel...';
+
+    try {
+      const data = await fetchJson(`/api/slate?date=${encodeURIComponent(dateVal)}`, 11000);
+      if (data && data.ok) {
+        hubDB.backendOnline = true;
+        hubDB.games = data.games || [];
+        hubDB.b2bTeams = data.b2bTeams || {};
+        hubDB.injuries = data.injuries || {};
+        hubDB.nbaStarters = data.nbaStarters || {};
+        hubDB.nhlGoalies = data.nhlGoalies || {};
+        hubDB.nhlPP1 = data.nhlPP1 || {};
+
+        const st = data.sourcesStatus || {};
+        Object.keys(st).forEach(k => setChip(k, !!st[k]));
+        const activeCount = Object.values(st).filter(Boolean).length;
+
+        dot.className = 'dot ok';
+        txt.textContent = `ĐA NGUỒN LIVE (${activeCount}/7 nguồn · ${data.syncedAt}): ${hubDB.games.length} trận · ${Object.keys(hubDB.injuries).length} ca chấn thương`;
+        renderSlateDrawer();
+        return;
+      }
+    } catch (e) {
+      // Fallback to direct ESPN if backend.js isn't deployed yet (e.g. Tiiny.host single file)
+      hubDB.backendOnline = false;
+    }
+
+    // Fallback direct ESPN
+    try {
+      const ymd = dateVal.replace(/-/g, '');
+      const sb = await fetchJson(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=${ymd}`, 6000);
+      setChip('ESPN', true);
+      ['NHL_Official','NBA_Official','CBS_Sports','RotoWire','DailyFaceoff','GoogleNews_24h'].forEach(k => setChip(k, false));
+      dot.className = 'dot wait';
+      txt.textContent = 'Chế độ 1 nguồn (ESPN) — Hãy đưa đủ 3 file lên Vercel để bật trọn bộ 7 nguồn!';
+    } catch (e2) {
+      dot.className = 'dot err';
+      txt.textContent = 'Đang ở khung xem trước khóa mạng — Đưa 3 file lên Vercel để chạy 7 nguồn!';
+    }
+  }
+
+  function renderSlateDrawer() {
+    const box = document.getElementById('slateContent');
+    if (!hubDB.games.length) {
+      box.innerHTML = '<div>Đưa đủ 3 file (`index.html`, `backend.js`, `vercel.json`) lên Vercel để xem toàn bộ bảng đấu, đội hình RotoWire và thủ môn DailyFaceoff.</div>';
+      return;
+    }
+    box.innerHTML = hubDB.games.map(g => {
+      const b2b = [
+        g.awayB2B ? `<span class="tag tag-b2b">${g.awayAbbr} Road B2B</span>` : '',
+        g.homeB2B ? `<span class="tag tag-b2b">${g.homeAbbr} B2B</span>` : ''
+      ].join('');
+      const blow = g.spreadAbs >= 10.5 ? `<span class="tag tag-blowout">Blowout (${g.spreadDetails})</span>` : '';
+      let goalieLine = '';
+      if (g.league === 'NHL') {
+        const ga = hubDB.nhlGoalies[g.awayAbbr];
+        const gh = hubDB.nhlGoalies[g.homeAbbr];
+        if (ga || gh) {
+          goalieLine = `<div style="color:#38bdf8;margin-top:3px;">🥅 ${g.awayAbbr}: ${ga ? `${ga.goalie} (${ga.status})` : 'Chưa chốt'} · ${g.homeAbbr}: ${gh ? `${gh.goalie} (${gh.status})` : 'Chưa chốt'}</div>`;
+        }
+      }
+      return `<div class="slate-item">
+        <div><span class="tag tag-sport">${g.league}</span> <strong>${g.awayAbbr} (${g.awayRec}) @ ${g.homeAbbr} (${g.homeRec})</strong> · ${g.timeStr} ${g.spreadDetails ? `· ${g.spreadDetails}` : ''} ${g.totalNum ? `· O/U ${g.totalNum}` : ''}</div>
+        <div style="margin-top:3px;">${b2b}${blow}</div>
+        ${goalieLine}
+      </div>`;
+    }).join('');
+  }
+
+  function toggleSlateDrawer() { document.getElementById('slateDrawer').classList.toggle('open'); }
+  function toggleHwBox() {
+    const el = document.getElementById('hwBox');
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  }
+  function saveHwNotes() {
+    try { localStorage.setItem('mh_notes_v3', document.getElementById('hwNotes').value); } catch (e) {}
+    showToast('Đã lưu ghi chú!');
+  }
+
+  function guessTeamAbbr(teamName) {
+    const n = norm(teamName);
+    const map = {
+      'orlando magic': 'ORL', 'washington wizards': 'WAS', 'brooklyn nets': 'BKN', 'charlotte hornets': 'CHA',
+      'oklahoma city thunder': 'OKC', 'milwaukee bucks': 'MIL', 'indiana pacers': 'IND', 'chicago bulls': 'CHI',
+      'philadelphia 76ers': 'PHI', 'houston rockets': 'HOU', 'golden state warriors': 'GSW', 'portland trail blazers': 'POR',
+      'los angeles lakers': 'LAL', 'san antonio spurs': 'SAS', 'denver nuggets': 'DEN', 'utah jazz': 'UTA',
+      'new orleans pelicans': 'NOP', 'la clippers': 'LAC', 'los angeles clippers': 'LAC', 'toronto raptors': 'TOR',
+      'miami heat': 'MIA', 'new york knicks': 'NYK', 'dallas mavericks': 'DAL', 'phoenix suns': 'PHX',
+      'memphis grizzlies': 'MEM', 'minnesota timberwolves': 'MIN', 'detroit pistons': 'DET', 'boston celtics': 'BOS',
+      'montreal canadiens': 'MTL', 'vegas golden knights': 'VGK', 'tampa bay lightning': 'TBL', 'florida panthers': 'FLA',
+      'nashville predators': 'NSH', 'detroit red wings': 'DET', 'calgary flames': 'CGY', 'new york rangers': 'NYR',
+      'winnipeg jets': 'WPG', 'new jersey devils': 'NJD', 'washington capitals': 'WSH', 'st louis blues': 'STL',
+      'ottawa senators': 'OTT', 'carolina hurricanes': 'CAR', 'toronto maple leafs': 'TOR', 'pittsburgh penguins': 'PIT',
+      'new york islanders': 'NYI', 'philadelphia flyers': 'PHI', 'dallas stars': 'DAL', 'utah hockey club': 'UTA', 'utah mammoth': 'UTA',
+      'anaheim ducks': 'ANA', 'los angeles kings': 'LAK', 'san jose sharks': 'SJS', 'colorado avalanche': 'COL',
+      'edmonton oilers': 'EDM', 'seattle kraken': 'SEA'
+    };
+    return map[n] || '';
+  }
+
+  // ====== PARSER ======
+  function parseRawSlipToItems(rawText) {
+    const rawLines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const cleaned = [];
+    const ignoreRe = /^(wager|total wager|to pay|cashed out|reuse|open|settled|lost|won|final|finished|live|must be 21|gambling problem|gambler|exact lines only|my bets|home|rewards|all sports|\$?\d+\.\d{2}$|\+\d+%\s*(profit|parlay)\s*boost|\d+\s*(leg|pick)\s*(parlay|sgp)|sgp\+?$|nba\s*•|nhl\s*•|nfl\s*•|4th\s*-|q1\s+q2|p1\s+p2|includes overtime|to the team winning|placed:|bet id:)/i;
+    const scoreRowRe = /^[A-Za-z\s.]+\s+\d{1,2}\s+\d{1,2}\s+\d{1,2}(\s+\d{1,2})?\s+\d{2,3}$/;
+
+    for (const ln of rawLines) {
+      if (ignoreRe.test(ln) || scoreRowRe.test(ln) || /^(today|tomorrow)\s+\d{1,2}:\d{2}/i.test(ln)) continue;
+      cleaned.push(ln);
+    }
+
+    const merged = [];
+    const pureThresholdRe = /^(over|under|o|u)\s*\d+(\.\d+)?$|^\d+\+$/i;
+    const pureMarketLineRe = /^(money\s*line|moneyline|alternate\s*spread|spread|puck\s*line|1st\s*quarter\s*winner|1st\s*half\s*winner|total\s*goals|total\s*points)$/i;
+    const pureOddsRe = /^[+-]\d{3,4}$/;
+
+    for (let i = 0; i < cleaned.length; i++) {
+      const cur = cleaned[i], nxt = cleaned[i + 1] || '', nxt2 = cleaned[i + 2] || '';
+      if (pureOddsRe.test(cur)) {
+        if (merged.length && !/[+-]\d{3,4}/.test(merged[merged.length - 1])) merged[merged.length - 1] += ` (${cur})`;
+        continue;
+      }
+      if (pureThresholdRe.test(cur) && nxt && !pureThresholdRe.test(nxt) && !pureOddsRe.test(nxt)) {
+        let combined = `${nxt} — ${cur}`;
+        if (pureOddsRe.test(nxt2)) { combined += ` (${nxt2})`; i += 2; } else { i += 1; }
+        merged.push(combined);
+        continue;
+      }
+      if (nxt && pureMarketLineRe.test(nxt)) {
+        let combined = `${cur} ${nxt}`;
+        if (pureOddsRe.test(nxt2)) { combined += ` (${nxt2})`; i += 2; } else { i += 1; }
+        merged.push(combined);
+        continue;
+      }
+      merged.push(cur);
+    }
+    return merged.map(analyzeSingleLegStructure);
+  }
+
+  function analyzeSingleLegStructure(text) {
+    const clean = text.replace(/^[•\-*\d.)\s]+/, '').trim();
+    const oddsMatch = clean.match(/\(?([+-]\d{3,4})\)?(?!.*\d)/);
+    const odds = oddsMatch ? parseInt(oddsMatch[1], 10) : null;
+    const body = oddsMatch ? clean.replace(oddsMatch[0], '').trim() : clean;
+
+    let dir = 'TEAM', lineVal = null, isMilestonePlus = false;
+    const ouMatch = body.match(/\b(over|under)\s+(\d+(\.\d+)?)/i);
+    const plusPropMatch = body.match(/(?:^|\s|—|-)(\d+)\+(?:\s|$)/);
+
+    if (/double[\s-]*double/i.test(body)) { dir = 'DD'; lineVal = 0.5; }
+    else if (ouMatch) { dir = ouMatch[1].toUpperCase(); lineVal = parseFloat(ouMatch[2]); }
+    else if (plusPropMatch && !/spread|puck/i.test(body)) {
+      dir = 'OVER';
+      lineVal = parseInt(plusPropMatch[1], 10) - 0.5;
+      isMilestonePlus = true;
+    }
+
+    let metric = 'TEAM', sportHint = '';
+    if (/points\s*\+\s*rebounds\s*\+\s*assists|\bpra\b/i.test(body)) { metric = 'PRA'; sportHint = 'NBA'; }
+    else if (/points\s*\+\s*rebounds|\bp\+r\b/i.test(body)) { metric = 'PR'; sportHint = 'NBA'; }
+    else if (/points\s*\+\s*assists|\bp\+a\b/i.test(body)) { metric = 'PA'; sportHint = 'NBA'; }
+    else if (/rebounds\s*\+\s*assists|\br\+a\b/i.test(body)) { metric = 'RA'; sportHint = 'NBA'; }
+    else if (/double[\s-]*double/i.test(body)) { metric = 'DD'; sportHint = 'NBA'; }
+    else if (/three\s*pointers|3-pt|3pt|\b3pm\b|threes/i.test(body)) { metric = '3PM'; sportHint = 'NBA'; }
+    else if (/shots\s*on\s*goal|\bsog\b/i.test(body)) { metric = 'SOG'; sportHint = 'NHL'; }
+    else if (/total\s*goals/i.test(body)) { metric = 'NHL_TOTAL'; sportHint = 'NHL'; }
+    else if (/rebounds|\breb\b/i.test(body)) { metric = 'REB'; sportHint = 'NBA'; }
+    else if (/assists|\bast\b/i.test(body)) { metric = 'AST'; }
+    else if (/receiving\s*yds|rushing\s*yds|\byds\b/i.test(body)) { metric = 'YDS'; sportHint = 'NFL'; }
+    else if (/receptions|\brec\b/i.test(body)) { metric = 'REC'; sportHint = 'NFL'; }
+    else if (/\bpoints\b|\bpts\b/i.test(body) && !/total\s*points/i.test(body)) { metric = 'PTS'; sportHint = 'NBA'; }
+
+    let subject = body
+      .replace(/—.*$/, '')
+      .replace(/\b(over|under)\s+\d+(\.\d+)?/ig, '')
+      .replace(/\b\d+\+\b/g, '')
+      .replace(/\b(points\s*\+\s*rebounds\s*\+\s*assists|points\s*\+\s*rebounds|points\s*\+\s*assists|rebounds\s*\+\s*assists|three\s*pointers\s*made|shots\s*on\s*goal|double[\s-]*double|points|rebounds|assists|o\/u|ou|money\s*line|moneyline|alternate\s*spread|puck\s*line|1st\s*quarter\s*winner)\b/ig, '')
+      .replace(/[-–—]+$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (dir === 'TEAM') subject = subject.replace(/[+-]\d+(\.\d+)?$/, '').trim();
+
+    return {
+      id: 'leg_' + Math.random().toString(36).slice(2, 9),
+      raw: clean, subject, dir, lineVal, isMilestonePlus, metric, sportHint, odds,
+      status: 'yellow', reasons: [], statSummary: '', newsSummary: '', note: ''
+    };
+  }
+
+  // ====== MULTI-SOURCE PLAYER FETCH ======
+  async function getMultiSourcePlayer(name, sportHint) {
+    const k = `${norm(name)}:${sportHint || ''}`;
+    if (hubDB.playerCache[k]) return hubDB.playerCache[k];
+    if (hubDB.backendOnline) {
+      try {
+        const res = await fetchJson(`/api/player?name=${encodeURIComponent(name)}&sport=${encodeURIComponent(sportHint || '')}`, 9000);
+        if (res && res.ok) {
+          hubDB.playerCache[k] = res;
+          return res;
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function extractSeriesFromMulti(bundle, metricCode) {
+    if (!bundle) return null;
+    // Prefer Official NHL.com log for NHL metrics (includes exact TOI & PP_TOI!)
+    if (bundle.nhlPlayer && (metricCode === 'SOG' || bundle.nhlPlayer.league === 'NHL')) {
+      const r10 = bundle.nhlPlayer.recent10 || [];
+      const series = r10.map(g => metricCode === 'SOG' ? g.SOG : (metricCode === 'AST' ? g.AST : g.PTS));
+      const mins = r10.map(g => g.TOI);
+      const ppMins = r10.map(g => g.PP_TOI);
+      return {
+        sourceLabel: 'NHL.com Official',
+        name: bundle.nhlPlayer.name,
+        league: 'NHL',
+        pos: bundle.nhlPlayer.pos,
+        teamAbbr: bundle.nhlPlayer.teamAbbr,
+        series, mins, ppMins
+      };
+    }
+    if (bundle.espnPlayer && bundle.espnPlayer.recent10) {
+      const p = bundle.espnPlayer;
+      const series = [], mins = [];
+      for (const g of p.recent10) {
+        const m = g.statsMap || {};
+        if (m.MIN !== undefined) mins.push(m.MIN);
+        else if (m.TOI !== undefined) mins.push(m.TOI);
+        const pts = m.PTS ?? 0, reb = m.REB ?? 0, ast = m.AST ?? 0;
+        let v = null;
+        if (metricCode === 'PTS') v = m.PTS;
+        else if (metricCode === 'REB') v = m.REB;
+        else if (metricCode === 'AST') v = m.AST ?? m.A;
+        else if (metricCode === '3PM') v = m['3PT'] ?? m['3PM'];
+        else if (metricCode === 'PRA') v = m.PTS !== undefined ? pts + reb + ast : null;
+        else if (metricCode === 'PR') v = m.PTS !== undefined ? pts + reb : null;
+        else if (metricCode === 'PA') v = m.PTS !== undefined ? pts + ast : null;
+        else if (metricCode === 'RA') v = m.REB !== undefined ? reb + ast : null;
+        else if (metricCode === 'SOG') v = m.SOG ?? m.S;
+        else if (metricCode === 'REC') v = m.REC;
+        else if (metricCode === 'YDS') v = m.YDS;
+        if (v !== null && v !== undefined && !Number.isNaN(v)) series.push(v);
+      }
+      return {
+        sourceLabel: 'ESPN Live',
+        name: p.name,
+        league: p.league,
+        pos: p.pos,
+        teamAbbr: p.teamAbbr,
+        series, mins, ppMins: []
+      };
+    }
+    return null;
+  }
+
+  // ====== AUDIT ENGINE ======
+  async function scanAndAuditSlip() {
+    const raw = document.getElementById('slipInput').value.trim();
+    if (!raw) { showToast('Hãy dán vé nháp vào ô số 1 trước!'); return; }
+    const btn = document.getElementById('scanBtn');
+    btn.textContent = '⏳ Đang đối chiếu chéo 7 nguồn dữ liệu...';
+    btn.disabled = true;
+    try {
+      const parsed = parseRawSlipToItems(raw);
+      await Promise.all(parsed.map(evaluateLegMultiSource));
+      currentLegs = parsed;
+      renderLegs();
+    } finally {
+      btn.textContent = '🔍 QUÉT VÉ QUA 7 NGUỒN DỮ LIỆU';
+      btn.disabled = false;
+    }
+  }
+
+  async function evaluateLegMultiSource(leg) {
+    const reasons = [];
+    let score = 'green';
+    const subjNorm = norm(leg.subject);
+
+    // 1. Cross-Checked Injury Database (ESPN + CBS Sports + RotoWire)
+    const injHit = hubDB.injuries[subjNorm];
+    if (injHit) {
+      const srcTag = (injHit.sources || []).join(' + ');
+      if (/out|ir|injured reserve|doubtful|suspended|inactive/i.test(injHit.status)) {
+        score = 'red';
+        reasons.push(`🚨 CHẤN THƯƠNG ĐA NGUỒN [${srcTag}]: ${injHit.name} đang ${injHit.status.toUpperCase()} — ${injHit.comment}`);
+      } else {
+        score = 'yellow';
+        reasons.push(`⚠️ CỜ CHẤN THƯƠNG [${srcTag}]: ${injHit.name} (${injHit.status}) — ${injHit.comment}`);
+      }
+    }
+
+    // 2. Hard Sport Rules
+    if (leg.metric === 'SOG' && leg.dir === 'OVER' && leg.lineVal !== null && leg.lineVal > 1.6) {
+      score = 'red';
+      reasons.push(`🔴 SAI LUẬT NHL: Đang chọn > 2+ SOG (Over ${leg.lineVal}). Khóa cứng 2+ SOG (Over 1.5).`);
+    }
+    if (leg.metric === 'NHL_TOTAL') {
+      score = 'red';
+      reasons.push(`🔴 SAI LUẬT NHL: Không đánh kèo Tổng bàn thắng NHL trần.`);
+    }
+    if (leg.dir !== 'TEAM' && leg.odds !== null && leg.odds >= 100) {
+      score = 'red';
+      reasons.push(`🔴 BẪY SĂN ODD DƯƠNG (+${leg.odds}): Prop cầu thủ sát trần không đệm.`);
+    }
+
+    // 3. Team Market Check (with Goalie Confirmation from DailyFaceoff + RotoWire)
+    if (leg.dir === 'TEAM') {
+      const teamAbbr = guessTeamAbbr(leg.subject);
+      const isB2B = hubDB.b2bTeams[`NBA:${teamAbbr}`] || hubDB.b2bTeams[`NHL:${teamAbbr}`];
+      const goalieInfo = hubDB.nhlGoalies[teamAbbr];
+
+      if (goalieInfo) {
+        reasons.push(`🥅 Thủ môn [${goalieInfo.source}]: ${goalieInfo.goalie} (${goalieInfo.status})`);
+        if (goalieInfo.status !== 'Confirmed' && !/spread|\+1\.5/i.test(leg.raw)) {
+          if (score === 'green') score = 'yellow';
+          reasons.push(`🟡 Thủ môn ${teamAbbr} mới ở mức dự kiến (${goalieInfo.status}) — chờ xác nhận chính thức.`);
+        }
+      }
+
+      const spreadMatch = leg.raw.match(/([+-]\d+(\.\d+)?)/);
+      if (spreadMatch && !/[+-]\d{3,4}/.test(spreadMatch[1])) {
+        const sp = parseFloat(spreadMatch[1]);
+        if (sp >= 5.5 || sp === 1.5) reasons.push(`✅ Kèo Đội có lớp đệm (${sp > 0 ? '+' + sp : sp}).`);
+        else if (sp <= -8.5) {
+          if (score === 'green') score = 'yellow';
+          reasons.push(`⚠️ Chấp sâu (${sp}) dễ dính garbage time — cân nhắc hạ Alt Spread.`);
+        }
+      } else {
+        if (score === 'green') score = 'yellow';
+        reasons.push(`🟡 Kèo Moneyline/Đội: Đối chiếu dự phóng mù + dòng tiền sắc trước khi chốt.`);
+      }
+      if (isB2B) reasons.push(`⚡ Thể lực Live: ${teamAbbr} đánh Back-to-Back hôm nay.`);
+
+      // Also pull 24h team breaking news
+      const teamBundle = await getMultiSourcePlayer(leg.subject, leg.sportHint);
+      if (teamBundle && teamBundle.news24h && teamBundle.news24h.length) {
+        leg.newsSummary = '📰 Tin 24h: ' + teamBundle.news24h.map(n => `[${n.source}] ${n.title}`).join(' · ');
+      }
+      leg.status = score;
+      leg.reasons = reasons;
+      return;
+    }
+
+    // 4. Multi-Source Player Audit (NHL.com + ESPN + RotoWire Lineups + Google News 24h)
+    const bundle = await getMultiSourcePlayer(leg.subject, leg.sportHint);
+    const extracted = extractSeriesFromMulti(bundle, leg.metric);
+
+    if (bundle && bundle.news24h && bundle.news24h.length) {
+      leg.newsSummary = '📰 Tin HLV/Beat 24h: ' + bundle.news24h.map(n => `[${n.source}] ${n.title}`).join(' · ');
+      for (const nw of bundle.news24h) {
+        if (nw.flag === 'red') {
+          score = 'red';
+          reasons.push(`🚨 TIN NÓNG 24H [${nw.source}]: "${nw.title}"`);
+        } else if (nw.flag === 'yellow' && score !== 'red') {
+          score = 'yellow';
+          reasons.push(`⚠️ TIN NÓNG 24H [${nw.source}]: "${nw.title}"`);
+        }
+      }
+    }
+
+    if (extracted) {
+      // NHL Assist/Point hard block
+      if (extracted.league === 'NHL' && (leg.metric === 'AST' || leg.metric === 'PTS')) {
+        score = 'red';
+        reasons.push(`🔴 SAI LUẬT NHL: Không đánh Assist/Point cầu thủ (${extracted.name}) — chỉ giữ 2+ SOG.`);
+      }
+
+      // NBA RotoWire Starting Lineup vs Bench Check
+      if (extracted.league === 'NBA' && Object.keys(hubDB.nbaStarters).length > 0) {
+        const teamStarters = Object.values(hubDB.nbaStarters).filter(s => s.team === extracted.teamAbbr);
+        if (teamStarters.length >= 5) {
+          const isStarter = !!hubDB.nbaStarters[subjNorm];
+          if (!isStarter && leg.dir === 'OVER') {
+            if (score !== 'red') score = 'yellow';
+            reasons.push(`⚠️ CỜ DỰ BỊ [RotoWire Lineups]: ${extracted.name} KHÔNG nằm trong 5 người xuất phát dự kiến của ${extracted.teamAbbr}!`);
+          } else if (isStarter) {
+            const stInfo = hubDB.nbaStarters[subjNorm];
+            reasons.push(`✅ Đội hình [RotoWire]: Đá chính (${stInfo.confirmed ? 'Đã xác nhận' : 'Dự kiến'} - ${stInfo.pos}).`);
+          }
+        }
+      }
+
+      // NHL Official PP TOI & Position Check
+      if (extracted.league === 'NHL' && leg.metric === 'SOG') {
+        const avgPP = extracted.ppMins.length
+          ? (extracted.ppMins.slice(0, 5).reduce((a, b) => a + b, 0) / Math.min(5, extracted.ppMins.length))
+          : 0;
+        const onPP1 = !!hubDB.nhlPP1[subjNorm];
+        if (extracted.pos === 'D' && !onPP1 && avgPP < 1.5) {
+          if (score !== 'red') score = 'yellow';
+          reasons.push(`⚠️ HẬU VỆ KHÔNG ĐÁ PP1 [NHL.com + RotoWire]: ${extracted.name} (Pos D · PP TOI ${avgPP.toFixed(1)}p) — coi chừng bẫy hậu vệ ít sút!`);
+        } else if (onPP1 || avgPP >= 2.0) {
+          reasons.push(`✅ Vai trò sút [NHL.com + RotoWire]: Đánh Power Play (${avgPP.toFixed(1)}p PP/trận${onPP1 ? ' · PP1' : ''}).`);
+        }
+      }
+
+      // B2B & Blowout Check
+      const tKey = `${extracted.league}:${extracted.teamAbbr}`;
+      if (hubDB.b2bTeams[tKey]) reasons.push(`⚡ Thể lực: ${extracted.teamAbbr} đánh Back-to-Back hôm nay.`);
+      const gameObj = hubDB.games.find(g => g.league === extracted.league && (g.awayAbbr === extracted.teamAbbr || g.homeAbbr === extracted.teamAbbr));
+      if (gameObj && gameObj.spreadAbs >= 10.5 && leg.dir === 'OVER') {
+        if (score !== 'red') score = 'yellow';
+        reasons.push(`⚠️ BLOWOUT RISK (${gameObj.spreadDetails}): Cẩn thận starter nghỉ Q4.`);
+      }
+
+      // Cushion 20-25% Math
+      if (extracted.series.length >= 3 && leg.lineVal !== null) {
+        const l5 = extracted.series.slice(0, 5);
+        const l10 = extracted.series.slice(0, 10);
+        const avgMin = extracted.mins.length ? (extracted.mins.slice(0, 5).reduce((a, b) => a + b, 0) / Math.min(5, extracted.mins.length)) : null;
+        const sorted5 = [...l5].sort((a, b) => a - b);
+        const median5 = sorted5[Math.floor(sorted5.length / 2)];
+        const hits5 = l5.filter(v => leg.dir === 'UNDER' ? v < leg.lineVal : v > leg.lineVal).length;
+        const hits10 = l10.filter(v => leg.dir === 'UNDER' ? v < leg.lineVal : v > leg.lineVal).length;
+        const cushionPct = leg.dir === 'UNDER'
+          ? (leg.lineVal > 0 ? ((leg.lineVal - median5) / leg.lineVal) * 100 : 0)
+          : (median5 > 0 ? ((median5 - leg.lineVal) / median5) * 100 : -50);
+
+        leg.statSummary = `📊 [${extracted.sourceLabel}] L5: [${l5.join(', ')}] · Trung vị: ${median5} · Ăn ${hits5}/${l5.length} L5 (${hits10}/${l10.length} L10) · Đệm: ${cushionPct >= 0 ? '+' : ''}${cushionPct.toFixed(0)}%${avgMin ? ` · TB ${avgMin.toFixed(1)}p` : ''}`;
+
+        if (leg.dir === 'UNDER' && avgMin && avgMin >= 29 && leg.metric === 'PTS' && median5 >= 18) {
+          score = 'red';
+          reasons.push(`🔴 NGƯỢC ROLE: ${extracted.name} đánh TB ${avgMin.toFixed(1)}p (Trung vị ${median5} PTS) — Cấm đánh Under người gánh điểm chính!`);
+        } else if (hits5 <= 2 || cushionPct < 4) {
+          score = 'red';
+          reasons.push(`🔴 MẤT ĐỆM / SÁT TRẦN: Chỉ ăn ${hits5}/${l5.length} L5, đệm ${cushionPct.toFixed(0)}% (yêu cầu 20–25%).`);
+        } else if (cushionPct < 18 || hits5 < 4 || (extracted.league === 'NBA' && !leg.isMilestonePlus && ['PTS', 'REB', 'AST'].includes(leg.metric) && leg.dir === 'OVER')) {
+          if (score !== 'red') score = 'yellow';
+          reasons.push(`🟡 ĐỆM CHƯA ĐỦ / KÈO ĐƠN (${cushionPct.toFixed(0)}%): Nên hạ sang Alt line đệm 20–25% hoặc đổi sang Combo (PRA / R+A / P+R / DD).`);
+        } else {
+          reasons.push(`✅ ĐẠT SÀN ĐA NGUỒN: Ăn ${hits5}/${l5.length} L5 (${hits10}/${l10.length} L10) · Đệm +${cushionPct.toFixed(0)}%.`);
+        }
+      }
+    } else {
+      if (score === 'green') score = 'yellow';
+      reasons.push(`🟡 Chưa đối chiếu đủ game log tự động cho "${leg.subject}" — Mặc định giữ VÀNG để kiểm tra tay.`);
+    }
+
+    leg.status = score;
+    leg.reasons = reasons;
+  }
+
+  // ====== RENDER & EXPORT ======
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderLegs() {
+    const container = document.getElementById('legsContainer');
+    const sumBar = document.getElementById('summaryBar');
+    const dock = document.getElementById('actionDock');
+    if (!currentLegs.length) {
+      container.innerHTML = ''; sumBar.style.display = 'none'; dock.style.display = 'none'; return;
+    }
+    sumBar.style.display = 'grid'; dock.style.display = 'grid';
+    let g = 0, y = 0, r = 0;
+    currentLegs.forEach(l => { if (l.status === 'green') g++; else if (l.status === 'yellow') y++; else r++; });
+    document.getElementById('cntG').textContent = g;
+    document.getElementById('cntY').textContent = y;
+    document.getElementById('cntR').textContent = r;
+
+    container.innerHTML = currentLegs.map((leg, idx) => `
+      <div class="leg-card ${leg.status}">
+        <div class="leg-top">
+          <span class="leg-index">CHÂN #${idx + 1} ${leg.odds !== null ? `· Odds: ${leg.odds > 0 ? '+' + leg.odds : leg.odds}` : ''}</span>
+          <button class="del-btn" onclick="removeLeg('${leg.id}')">✕</button>
+        </div>
+        <input class="leg-title-input" value="${escapeHtml(leg.raw)}" onchange="updateLegRaw('${leg.id}', this.value)" />
+        <div class="light-btns">
+          <button class="lbtn ${leg.status === 'green' ? 'active-g' : ''}" onclick="setLegStatus('${leg.id}', 'green')">🟢 Giữ</button>
+          <button class="lbtn ${leg.status === 'yellow' ? 'active-y' : ''}" onclick="setLegStatus('${leg.id}', 'yellow')">🟡 Sửa</button>
+          <button class="lbtn ${leg.status === 'red' ? 'active-r' : ''}" onclick="setLegStatus('${leg.id}', 'red')">🔴 Bỏ</button>
+        </div>
+        ${leg.statSummary ? `<div class="stat-strip">${escapeHtml(leg.statSummary)}</div>` : ''}
+        ${leg.newsSummary ? `<div class="news-strip">${escapeHtml(leg.newsSummary)}</div>` : ''}
+        ${leg.reasons.length ? `<div class="reason-list">${leg.reasons.map(rs => `<div>${escapeHtml(rs)}</div>`).join('')}</div>` : ''}
+        <input class="note-input" placeholder="Ghi chú của bạn (VD: đổi sang R+A hoặc hạ Alt line)..." value="${escapeHtml(leg.note)}" oninput="updateLegNote('${leg.id}', this.value)" />
+      </div>
+    `).join('');
+  }
+
+  function setLegStatus(id, st) { const it = currentLegs.find(x => x.id === id); if (it) { it.status = st; renderLegs(); } }
+  function updateLegRaw(id, val) { const it = currentLegs.find(x => x.id === id); if (it) it.raw = val.trim(); }
+  function updateLegNote(id, val) { const it = currentLegs.find(x => x.id === id); if (it) it.note = val; }
+  function removeLeg(id) { currentLegs = currentLegs.filter(x => x.id !== id); renderLegs(); }
+  function addBlankLeg() {
+    currentLegs.push({
+      id: 'leg_' + Math.random().toString(36).slice(2, 9),
+      raw: 'Nhập chân kèo mới...', subject: '', dir: 'TEAM', lineVal: null, isMilestonePlus: false,
+      metric: 'TEAM', sportHint: '', odds: null, status: 'yellow',
+      reasons: ['🟡 Chân tự thêm — bấm chọn màu đèn hoặc ghi chú.'], statSummary: '', newsSummary: '', note: ''
+    });
+    renderLegs();
+  }
+  function clearSlip() {
+    document.getElementById('slipInput').value = ''; currentLegs = []; renderLegs();
+    document.getElementById('exportPreview').style.display = 'none';
+  }
+
+  function toExactHalfPoint(rawLine) {
+    let s = rawLine.replace(/\([+-]\d{3,4}\)/g, '').replace(/\s+[+-]\d{3,4}$/, '').trim();
+    const dashPlus = s.match(/^(.*?)\s*—\s*(\d+)\+$/);
+    if (dashPlus) return `${dashPlus[1].trim()} Over ${parseInt(dashPlus[2], 10) - 0.5}`;
+    const dashOU = s.match(/^(.*?)\s*—\s*(Over|Under)\s+(\d+(\.\d+)?)$/i);
+    if (dashOU) return `${dashOU[1].trim()} ${dashOU[2]} ${dashOU[3]}`;
+    return s.replace(/\b(\d+)\+\b/g, (_, d) => `Over ${parseInt(d, 10) - 0.5}`);
+  }
+
+  function copyForGemini() {
+    const greens = currentLegs.filter(l => l.status === 'green');
+    const yellows = currentLegs.filter(l => l.status === 'yellow');
+    const reds = currentLegs.filter(l => l.status === 'red');
+    const hw = document.getElementById('hwNotes').value.trim();
+    const fmt = (l) => `- ${l.raw}${l.statSummary ? ' | ' + l.statSummary : ''}${l.reasons[0] ? ' | ' + l.reasons[0] : ''}${l.note ? ' | Ghi chú: ' + l.note : ''}`;
+
+    const out = [
+      `BẢNG KIỂM TOÁN ĐA NGUỒN (Ngày ${document.getElementById('slateDate').value}):`,
+      hw ? `\n[GHI CHÚ HOMEWORK]: ${hw}` : '',
+      `\n🟢 GIỮ NGUYÊN (${greens.length} chân):`,
+      greens.length ? greens.map(fmt).join('\n') : '- (Không có)',
+      `\n🟡 CẦN SỬA SANG COMBO / ALT LINE ĐỆM 20-25% (${yellows.length} chân):`,
+      yellows.length ? yellows.map(fmt).join('\n') : '- (Không có)',
+      `\n🔴 CẮT BỎ HOÀN TOÀN (${reds.length} chân):`,
+      reds.length ? reds.map(fmt).join('\n') : '- (Không có)',
+      `\nYÊU CẦU CHO GEMINI: Giữ nguyên chân 🟢. Sửa chân 🟡 sang đúng cửa Combo (PRA/R+A/P+R/Double-Double) hoặc Alt line đệm 20-25%. Xóa hẳn chân 🔴 và chỉ thay bằng chân mới từ Master Homework (cấm nhìn bảng odd nhặt bừa). Xuất kèm hộp copy Gambly định dạng .5 chuẩn.`
+    ].filter(Boolean).join('\n');
+    copyText(out, 'Đã copy Bảng Đèn Đa Nguồn!');
+  }
+
+  function copyForGambly() {
+    const greens = currentLegs.filter(l => l.status === 'green');
+    if (!greens.length) { showToast('Chưa có chân 🟢 nào!'); return; }
+    const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${greens.map(l => '- ' + toExactHalfPoint(l.raw)).join('\n')}`;
+    copyText(out, `Đã copy ${greens.length} chân 🟢 sang hộp Gambly!`);
+  }
+
+  function copyText(text, msg) {
+    const pre = document.getElementById('exportPreview');
+    pre.style.display = 'block'; pre.textContent = text;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+    } else fallbackCopy(text, msg);
+  }
+  function fallbackCopy(text, msg) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { document.execCommand('copy'); showToast(msg); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 2400);
+  }
+
+  function loadSample(type) {
+    if (type === 'bad27') {
+      document.getElementById('slipInput').value = ['18+','Austin Reaves - Points','-180','Over 11.5','Nikola Jokic - Rebounds OU','-135','Over 14.5','Saddiq Bey - Points OU','-125','11+','Donovan Clingan - Points','-135','6+','Draymond Green - Assists','+120','3+','Brandon Hagel - Shots on Goal','-150'].join('\n');
+    } else if (type === 'under27') {
+      document.getElementById('slipInput').value = ['Under 15.5','Brandin Podziemski Points O/U','-108','Under 22.5','Zion Williamson Points O/U','-115','Under 1.5','Aaron Gordon Three Pointers Made O/U','-160'].join('\n');
+    } else if (type === 'draft28') {
+      document.getElementById('slipInput').value = ['Washington Wizards +9.5 (-165)','Oklahoma City Thunder -4.5 (-190)','Carolina Hurricanes ML (-250)','Montreal Canadiens +1.5 (-210)','Sebastian Aho 2+ Shots on Goal (-210)','Joel Embiid Over 28.5 Points (-115)'].join('\n');
+    }
+    scanAndAuditSlip();
+  }
+</script>
+</body>
+</html>
