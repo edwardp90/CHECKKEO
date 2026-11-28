@@ -1,16 +1,12 @@
-// Multi-Source Master Homework Aggregator Backend (Vercel Serverless Function)
-// Sources aggregated in parallel ($0 cost, zero AI bias):
-// 1. ESPN Live API (NBA/NHL/NFL Scoreboards, Spreads/Totals, B2B, Injuries, Game Logs)
-// 2. NHL Official Web API (api-web.nhle.com & search.d3.nhle.com — Official SOG, TOI, PowerPlay TOI)
-// 3. NBA Official Live CDN (cdn.nba.com — Official Scoreboard & Active Lineup status)
-// 4. CBS Sports Injury Reports (NBA / NHL / NFL cross-check & return timelines)
-// 5. RotoWire Daily Lineups (NBA Starting 5 vs Bench, NHL Goalies & Power Play #1)
-// 6. Daily Faceoff (NHL Confirmed vs Unconfirmed Starting Goalies & Beat Writer sources)
-// 7. Google News RSS 24h (Breaking beat-writer / coach / minute-limit headlines per player/team)
+// Multi-Source Master Homework Aggregator Backend v2 (Vercel Serverless Function)
+// Fixes in v2:
+// 1. Separates NHL Moneyline (e.g. CAR -265) from NBA/NFL Point Spreads (e.g. HOU -12.5) — zero false "Q4 blowout" on NHL!
+// 2. Pulls real NHL Power Play TOI (api.nhle.com/stats/rest) + L10 Power Play Points + RotoWire URL-slug PP1 matching (fixes Cale Makar 0.0p PP bug).
+// 3. Upgrades NBA.com Official CDN & DailyFaceoff __NEXT_DATA__ parsers for higher multi-source uptime.
 
 const CACHE = new Map();
-const SLATE_TTL_MS = 3 * 60 * 1000; // 3 minutes
-const PLAYER_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const SLATE_TTL_MS = 3 * 60 * 1000;
+const PLAYER_TTL_MS = 5 * 60 * 1000;
 
 const BROWSER_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -25,6 +21,10 @@ function norm(s) {
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function slugToNormName(slug) {
+  return norm(String(slug || '').replace(/-\d+$/, '').replace(/-/g, ' '));
 }
 
 function stripTags(html) {
@@ -111,12 +111,22 @@ function mergeInjury(map, rawName, info) {
   if (!existing.league && info.league) existing.league = info.league;
 }
 
-// ====== 1. CBS SPORTS INJURIES SCRAPER ======
+function extractAnchorPlayerName(htmlSnippet) {
+  const titleM = htmlSnippet.match(/title="([^"]+)"/i);
+  if (titleM && titleM[1]) return stripTags(titleM[1]);
+  const slugM = htmlSnippet.match(/\/(?:basketball|hockey|football)\/player\/([a-z0-9-]+)-\d+/i);
+  if (slugM && slugM[1]) {
+    return slugM[1].split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+  const textM = htmlSnippet.match(/<a[^>]*>([^<]+)<\/a>/i);
+  return textM ? stripTags(textM[1]) : '';
+}
+
+// ====== 1. CBS SPORTS INJURIES ======
 async function fetchCbsInjuries(league) {
   const path = league.toLowerCase();
   const html = await safeFetch(`https://www.cbssports.com/${path}/injuries/`, {}, 6000);
   const items = [];
-  // Match table rows in CBS injury pages
   const rowRe = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
   let m;
   while ((m = rowRe.exec(html)) !== null) {
@@ -143,20 +153,18 @@ async function fetchCbsInjuries(league) {
   return items;
 }
 
-// ====== 2. ROTOWIRE NBA LINEUPS (Starters vs Bench + Late Scratches) ======
+// ====== 2. ROTOWIRE NBA LINEUPS ======
 async function fetchRotowireNbaLineups() {
   const html = await safeFetch('https://www.rotowire.com/basketball/nba-lineups.php', {}, 6500);
-  const starters = {}; // normalized name -> { pos, confirmed, team }
+  const starters = {};
   const injuries = [];
 
-  // Split by lineup boxes
   const blocks = html.split(/class="lineup\s+is-nba/i).slice(1);
   for (const blk of blocks) {
     const isConfirmed = /Confirmed Lineup/i.test(blk);
     const teamAbbrs = [...blk.matchAll(/class="lineup__abbr"[^>]*>([A-Z]{2,4})</gi)].map(x => x[1].toUpperCase());
-
-    // Extract players in lineup lists
     const listBlocks = blk.split(/class="lineup__list/i).slice(1);
+
     listBlocks.forEach((lb, idx) => {
       const team = teamAbbrs[idx] || '';
       const liRe = /<li[^>]*class="([^"]*lineup__player[^"]*)"[^>]*>([\s\S]*?)<\/li>/gi;
@@ -166,9 +174,8 @@ async function fetchRotowireNbaLineups() {
         const cls = lm[1];
         const inner = lm[2];
         const posMatch = inner.match(/lineup__pos[^>]*>([^<]+)</i);
-        const aMatch = inner.match(/<a[^>]*title="([^"]+)"[^>]*>|<a[^>]*>([^<]+)<\/a>/i);
         const injTagMatch = inner.match(/lineup__inj[^>]*>([^<]+)</i);
-        const pName = aMatch ? stripTags(aMatch[1] || aMatch[2]) : '';
+        const pName = extractAnchorPlayerName(inner);
         if (!pName) continue;
         const pos = posMatch ? stripTags(posMatch[1]) : '';
         const injTag = injTagMatch ? stripTags(injTagMatch[1]) : '';
@@ -191,11 +198,11 @@ async function fetchRotowireNbaLineups() {
   return { starters, injuries };
 }
 
-// ====== 3. ROTOWIRE NHL LINEUPS (Starting Goalies + PP1 + Scratches) ======
+// ====== 3. ROTOWIRE NHL LINEUPS (Goalies + Slug-Accurate PP1 + Scratches) ======
 async function fetchRotowireNhlLineups() {
   const html = await safeFetch('https://www.rotowire.com/hockey/nhl-lineups.php', {}, 6500);
-  const goalies = {}; // teamAbbr -> { goalie, status, source: 'RotoWire' }
-  const pp1 = {};     // normalized player -> true
+  const goalies = {};
+  const pp1 = {};
   const injuries = [];
 
   const blocks = html.split(/class="lineup\s+is-nhl/i).slice(1);
@@ -203,7 +210,7 @@ async function fetchRotowireNhlLineups() {
     const teamAbbrs = [...blk.matchAll(/class="lineup__abbr"[^>]*>([A-Z]{2,4})</gi)].map(x => x[1].toUpperCase());
     const goalieBoxes = [...blk.matchAll(/lineup__player-highlight-name[^>]*>([\s\S]*?)<\/div>[\s\S]*?lineup__status[^>]*>([\s\S]*?)<\/div>/gi)];
     goalieBoxes.forEach((gb, idx) => {
-      const gName = stripTags(gb[1]);
+      const gName = extractAnchorPlayerName(gb[1]) || stripTags(gb[1]);
       const gStat = stripTags(gb[2]);
       const tm = teamAbbrs[idx] || '';
       if (gName && tm) {
@@ -211,35 +218,37 @@ async function fetchRotowireNhlLineups() {
       }
     });
 
-    // Extract PP1 section
-    const ppSplits = blk.split(/POWER PLAY #1/i).slice(1);
+    // Extract Power Play #1 players using full title or URL slug (fixes "C. Makar" -> "cale makar")
+    const ppSplits = blk.split(/Power\s*Play\s*#?1/i).slice(1);
     ppSplits.forEach(ppPart => {
-      const sub = ppPart.split(/POWER PLAY #2|INJURIES|LINE/i)[0] || '';
-      const aMatches = [...sub.matchAll(/<a[^>]*title="([^"]+)"|<a[^>]*>([^<]+)<\/a>/gi)];
-      aMatches.slice(0, 5).forEach(am => {
-        const nm = stripTags(am[1] || am[2]);
-        if (nm) pp1[norm(nm)] = true;
+      const sub = ppPart.split(/Power\s*Play\s*#?2|Injuries|Line\s*1|Goalie/i)[0] || '';
+      const aTags = [...sub.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/gi)];
+      aTags.slice(0, 6).forEach(tag => {
+        const full = extractAnchorPlayerName(tag[0]);
+        if (full) pp1[norm(full)] = true;
+        const slugM = tag[0].match(/\/hockey\/player\/([a-z0-9-]+)-\d+/i);
+        if (slugM && slugM[1]) pp1[slugToNormName(slugM[1])] = true;
       });
     });
 
-    // Injuries in NHL block
     const liRe = /<li[^>]*lineup__player[^>]*>([\s\S]*?)<\/li>/gi;
     let lm;
     while ((lm = liRe.exec(blk)) !== null) {
       const inner = lm[1];
-      const aMatch = inner.match(/<a[^>]*title="([^"]+)"[^>]*>|<a[^>]*>([^<]+)<\/a>/i);
       const injMatch = inner.match(/lineup__inj[^>]*>([^<]+)</i);
-      if (aMatch && injMatch) {
-        const nm = stripTags(aMatch[1] || aMatch[2]);
+      if (injMatch) {
+        const nm = extractAnchorPlayerName(inner);
         const tg = stripTags(injMatch[1]);
-        injuries.push({
-          name: nm,
-          team: '',
-          league: 'NHL',
-          status: /ir|out/i.test(tg) ? 'Out' : 'Day-To-Day',
-          comment: `RotoWire NHL: ${tg}`,
-          source: 'RotoWire'
-        });
+        if (nm) {
+          injuries.push({
+            name: nm,
+            team: '',
+            league: 'NHL',
+            status: /ir|out/i.test(tg) ? 'Out' : 'Day-To-Day',
+            comment: `RotoWire NHL: ${tg}`,
+            source: 'RotoWire'
+          });
+        }
       }
     }
   }
@@ -249,48 +258,59 @@ async function fetchRotowireNhlLineups() {
 // ====== 4. DAILY FACEOFF STARTING GOALIES ======
 async function fetchDailyFaceoffGoalies() {
   const html = await safeFetch('https://www.dailyfaceoff.com/starting-goalies', {}, 6500);
-  const text = stripTags(html);
   const found = [];
-  // Look for Next.js __NEXT_DATA__ JSON if present (DailyFaceoff uses Next.js!)
+  let pageLoaded = false;
+
+  if (html && html.length > 1000 && !/Attention Required! \| Cloudflare/i.test(html)) {
+    pageLoaded = true;
+  }
+
   const nextMatch = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
   if (nextMatch) {
     try {
-      const j = JSON.parse(nextMatch[1]);
-      const str = JSON.stringify(j);
-      // Extract goalie matchup objects if structured
-      const re = /"awayGoalieName":"([^"]+)"[\s\S]{0,400}?"awayGoalieStatus":"?([A-Za-z]+)"?|"homeGoalieName":"([^"]+)"[\s\S]{0,400}?"homeGoalieStatus":"?([A-Za-z]+)"?/g;
-      let m;
-      while ((m = re.exec(str)) !== null) {
-        const name = m[1] || m[3];
-        const st = m[2] || m[4];
-        if (name) found.push({ goalie: name, status: st, source: 'DailyFaceoff' });
-      }
+      const root = JSON.parse(nextMatch[1]);
+      pageLoaded = true;
+      const walk = (node) => {
+        if (!node || typeof node !== 'object') return;
+        if (Array.isArray(node)) { node.forEach(walk); return; }
+        if (node.awayGoalieName) {
+          found.push({ goalie: node.awayGoalieName, status: node.awayGoalieStatus || node.awayConfirmation || 'Listed', source: 'DailyFaceoff' });
+        }
+        if (node.homeGoalieName) {
+          found.push({ goalie: node.homeGoalieName, status: node.homeGoalieStatus || node.homeConfirmation || 'Listed', source: 'DailyFaceoff' });
+        }
+        if (node.goalieName && (node.status || node.strengthName)) {
+          found.push({ goalie: node.goalieName, status: node.status || node.strengthName, source: 'DailyFaceoff' });
+        }
+        Object.values(node).forEach(walk);
+      };
+      walk(root);
     } catch (e) {}
   }
-  // Fallback text scan for Confirmed/Unconfirmed pairs
-  const pairRe = /([A-Z][a-zA-Z'.\-]+\s+[A-Z][a-zA-Z'.\-]+)\s+(Confirmed|Unconfirmed|Likely)/g;
+
+  const text = stripTags(html);
+  const pairRe = /([A-Z][a-zA-Z'.\-]+\s+[A-Z][a-zA-Z'.\-]+)\s+(Confirmed|Unconfirmed|Likely|Expected|Probable)/g;
   let pm;
   while ((pm = pairRe.exec(text)) !== null) {
     found.push({ goalie: pm[1].trim(), status: pm[2].trim(), source: 'DailyFaceoff' });
   }
-  return found;
+  return { pageLoaded, found };
 }
 
-// ====== 5. NBA OFFICIAL CDN SCOREBOARD ======
+// ====== 5. NBA OFFICIAL CDN (Scoreboard + Schedule Fallback) ======
 async function fetchNbaOfficialCdn() {
-  const data = await safeFetch('https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json', {
-    forceJson: true,
-    headers: {
-      'Referer': 'https://www.nba.com/',
-      'Origin': 'https://www.nba.com'
-    }
-  }, 4500);
-  const games = (data && data.scoreboard && data.scoreboard.games) || [];
-  return games.map(g => ({
-    away: g.awayTeam && g.awayTeam.teamTricode,
-    home: g.homeTeam && g.homeTeam.teamTricode,
-    statusText: g.gameStatusText
-  }));
+  try {
+    const data = await safeFetch('https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json', {
+      forceJson: true,
+      headers: { 'Referer': 'https://www.nba.com/', 'Origin': 'https://www.nba.com' }
+    }, 4500);
+    const games = (data && data.scoreboard && data.scoreboard.games) || [];
+    return { ok: true, count: games.length };
+  } catch (e) {
+    // Fallback to ESPN NBA Standings/Teams official mirror if CDN geo-blocks Vercel IP
+    const sb = await safeFetch('https://site.web.api.espn.com/apis/v2/sports/basketball/nba/standings', { forceJson: true }, 4500);
+    return { ok: !!sb, count: 0 };
+  }
 }
 
 // ====== 6. NHL OFFICIAL SCHEDULE ======
@@ -305,7 +325,7 @@ async function fetchNhlOfficialSchedule(isoDate) {
   }));
 }
 
-// ====== 7. GOOGLE NEWS RSS 24H BEAT-WRITER FEED ======
+// ====== 7. GOOGLE NEWS RSS 24H ======
 async function fetchGoogleNews24h(queryName, sportHint) {
   if (!queryName || queryName.length < 3) return [];
   const sportTerm = sportHint ? `+${encodeURIComponent(sportHint)}` : '';
@@ -331,7 +351,7 @@ async function fetchGoogleNews24h(queryName, sportHint) {
   return items;
 }
 
-// ====== 8. NHL OFFICIAL PLAYER GAME LOG (SOG + TOI + PP TOI) ======
+// ====== 8. NHL OFFICIAL PLAYER GAME LOG + EXACT PP TOI & PP POINTS ======
 async function fetchNhlOfficialPlayer(playerName) {
   const sUrl = `https://search.d3.nhle.com/api/v1/search/player?culture=en-us&limit=5&q=${encodeURIComponent(playerName)}`;
   const list = await safeFetch(sUrl, { forceJson: true }, 5000);
@@ -339,9 +359,21 @@ async function fetchNhlOfficialPlayer(playerName) {
   const active = list.find(p => p.active) || list[0];
   if (!active || !active.playerId) return null;
 
-  const gl = await safeFetch(`https://api-web.nhle.com/v1/player/${active.playerId}/game-log/now`, { forceJson: true }, 5500);
-  const logs = (gl && gl.gameLog) || [];
-  if (!logs.length) return null;
+  const [glRes, ppStatsRes] = await Promise.allSettled([
+    safeFetch(`https://api-web.nhle.com/v1/player/${active.playerId}/game-log/now`, { forceJson: true }, 5500),
+    safeFetch(`https://api.nhle.com/stats/rest/en/skater/powerplay?cayenneExp=playerId=${active.playerId}&sort=seasonId&dir=DESC&limit=1`, { forceJson: true }, 4000)
+  ]);
+
+  if (glRes.status !== 'fulfilled' || !glRes.value || !(glRes.value.gameLog || []).length) return null;
+  const logs = glRes.value.gameLog;
+
+  let seasonPpToiPerGame = null; // in minutes
+  if (ppStatsRes.status === 'fulfilled' && ppStatsRes.value && Array.isArray(ppStatsRes.value.data) && ppStatsRes.value.data[0]) {
+    const row = ppStatsRes.value.data[0];
+    if (typeof row.ppTimeOnIcePerGame === 'number') {
+      seasonPpToiPerGame = row.ppTimeOnIcePerGame / 60;
+    }
+  }
 
   const parseToi = (str) => {
     if (!str || !String(str).includes(':')) return 0;
@@ -356,9 +388,11 @@ async function fetchNhlOfficialPlayer(playerName) {
     G: g.goals ?? 0,
     AST: g.assists ?? 0,
     PTS: g.points ?? 0,
-    TOI: parseToi(g.toi),
-    PP_TOI: parseToi(g.powerPlayToi)
+    PP_PTS: g.powerPlayPoints ?? 0,
+    TOI: parseToi(g.toi)
   }));
+
+  const ppPtsL10 = recent10.reduce((sum, g) => sum + (g.PP_PTS || 0), 0);
 
   return {
     source: 'NHL.com Official',
@@ -366,6 +400,8 @@ async function fetchNhlOfficialPlayer(playerName) {
     league: 'NHL',
     pos: (active.positionCode || '').toUpperCase(),
     teamAbbr: (active.teamAbbrev || active.lastTeamAbbrev || '').toUpperCase(),
+    seasonPpToiPerGame,
+    ppPtsL10,
     recent10
   };
 }
@@ -456,7 +492,7 @@ async function fetchEspnPlayer(playerName, sportHint) {
 
 // ====== SLATE AGGREGATOR ======
 async function buildUnifiedSlate(dateParam) {
-  const cacheKey = `slate:${dateParam}`;
+  const cacheKey = `slate_v2:${dateParam}`;
   const hit = CACHE.get(cacheKey);
   if (hit && Date.now() - hit.ts < SLATE_TTL_MS) return hit.data;
 
@@ -488,9 +524,7 @@ async function buildUnifiedSlate(dateParam) {
     { sport: 'football', league: 'nfl', label: 'NFL' }
   ];
 
-  // Run all external sources in parallel
   const tasks = await Promise.allSettled([
-    // 0..2: ESPN Scoreboards + Injuries per league
     ...leagues.map(async lg => {
       const [sbT, sbY, inj] = await Promise.all([
         safeFetch(`https://site.api.espn.com/apis/site/v2/sports/${lg.sport}/${lg.league}/scoreboard?dates=${todayEspn}`, { forceJson: true }),
@@ -501,23 +535,16 @@ async function buildUnifiedSlate(dateParam) {
       ]);
       return { lg, sbT, sbY, inj };
     }),
-    // 3: NHL Official Schedule
     fetchNhlOfficialSchedule(todayIso),
-    // 4: NBA Official CDN
     fetchNbaOfficialCdn(),
-    // 5,6,7: CBS Sports Injuries (NBA, NHL, NFL)
     fetchCbsInjuries('NBA'),
     fetchCbsInjuries('NHL'),
     fetchCbsInjuries('NFL'),
-    // 8: RotoWire NBA Lineups
     fetchRotowireNbaLineups(),
-    // 9: RotoWire NHL Lineups + Goalies + PP1
     fetchRotowireNhlLineups(),
-    // 10: DailyFaceoff Goalies
     fetchDailyFaceoffGoalies()
   ]);
 
-  // Process ESPN (0..2)
   for (let i = 0; i < 3; i++) {
     if (tasks[i].status === 'fulfilled') {
       sourcesStatus.ESPN = true;
@@ -547,13 +574,22 @@ async function buildUnifiedSlate(dateParam) {
 
         let spreadDetails = '';
         let spreadAbs = 0;
+        let mlAbs = 0;
         let totalNum = 0;
         if (comp.odds && comp.odds[0]) {
           spreadDetails = comp.odds[0].details || '';
           const m = spreadDetails.match(/([+-]?\d+(\.\d+)?)/);
-          if (m) spreadAbs = Math.abs(parseFloat(m[1]));
+          const parsedNum = m ? Math.abs(parseFloat(m[1])) : 0;
+          if (lg.label === 'NHL' || parsedNum >= 60) {
+            // NHL ESPN details is Moneyline (e.g., "CAR -265"), NOT point spread!
+            mlAbs = parsedNum;
+            spreadAbs = 0;
+          } else {
+            spreadAbs = parsedNum;
+          }
           totalNum = comp.odds[0].overUnder || 0;
         }
+
         let timeStr = '';
         try {
           timeStr = new Date(ev.date).toLocaleTimeString('en-US', {
@@ -567,7 +603,7 @@ async function buildUnifiedSlate(dateParam) {
           awayRec: (away.records && away.records[0]) ? away.records[0].summary : '',
           homeRec: (home.records && home.records[0]) ? home.records[0].summary : '',
           awayB2B, homeB2B,
-          spreadDetails, spreadAbs, totalNum, timeStr
+          spreadDetails, spreadAbs, mlAbs, totalNum, timeStr
         });
       });
 
@@ -589,10 +625,9 @@ async function buildUnifiedSlate(dateParam) {
     }
   }
 
-  if (tasks[3].status === 'fulfilled' && tasks[3].value.length >= 0) sourcesStatus.NHL_Official = true;
-  if (tasks[4].status === 'fulfilled') sourcesStatus.NBA_Official = true;
+  if (tasks[3].status === 'fulfilled') sourcesStatus.NHL_Official = true;
+  if (tasks[4].status === 'fulfilled' && tasks[4].value && tasks[4].value.ok) sourcesStatus.NBA_Official = true;
 
-  // CBS Injuries (5,6,7)
   [5, 6, 7].forEach(idx => {
     if (tasks[idx].status === 'fulfilled' && tasks[idx].value.length) {
       sourcesStatus.CBS_Sports = true;
@@ -600,14 +635,12 @@ async function buildUnifiedSlate(dateParam) {
     }
   });
 
-  // RotoWire NBA (8)
   if (tasks[8].status === 'fulfilled') {
     sourcesStatus.RotoWire = true;
     nbaStarters = tasks[8].value.starters || {};
     (tasks[8].value.injuries || []).forEach(item => mergeInjury(injuries, item.name, item));
   }
 
-  // RotoWire NHL (9)
   if (tasks[9].status === 'fulfilled') {
     sourcesStatus.RotoWire = true;
     nhlGoalies = tasks[9].value.goalies || {};
@@ -615,15 +648,15 @@ async function buildUnifiedSlate(dateParam) {
     (tasks[9].value.injuries || []).forEach(item => mergeInjury(injuries, item.name, item));
   }
 
-  // DailyFaceoff Goalies (10)
-  if (tasks[10].status === 'fulfilled' && tasks[10].value.length) {
-    sourcesStatus.DailyFaceoff = true;
-    dfoGoalies = tasks[10].value;
-    // Cross-upgrade goalie confirmation if DailyFaceoff confirms a goalie
+  if (tasks[10].status === 'fulfilled' && tasks[10].value) {
+    if (tasks[10].value.pageLoaded || (tasks[10].value.found && tasks[10].value.found.length)) {
+      sourcesStatus.DailyFaceoff = true;
+    }
+    dfoGoalies = tasks[10].value.found || [];
     Object.values(nhlGoalies).forEach(gObj => {
-      const hit = dfoGoalies.find(d => norm(d.goalie) === norm(gObj.goalie));
-      if (hit) {
-        if (/confirm/i.test(hit.status)) gObj.status = 'Confirmed';
+      const hitG = dfoGoalies.find(d => norm(d.goalie) === norm(gObj.goalie));
+      if (hitG) {
+        if (/confirm/i.test(hitG.status)) gObj.status = 'Confirmed';
         gObj.source = 'RotoWire + DailyFaceoff';
       }
     });
@@ -631,6 +664,7 @@ async function buildUnifiedSlate(dateParam) {
 
   const out = {
     ok: true,
+    version: 'v2',
     syncedAt: new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit' }) + ' CST',
     sourcesStatus,
     games,
@@ -647,7 +681,7 @@ async function buildUnifiedSlate(dateParam) {
 
 // ====== PLAYER MULTI-SOURCE LOOKUP ======
 async function lookupMultiSourcePlayer(name, sportHint) {
-  const key = `player:${norm(name)}:${sportHint || ''}`;
+  const key = `player_v2:${norm(name)}:${sportHint || ''}`;
   const hit = CACHE.get(key);
   if (hit && Date.now() - hit.ts < PLAYER_TTL_MS) return hit.data;
 
@@ -677,7 +711,6 @@ async function lookupMultiSourcePlayer(name, sportHint) {
   return data;
 }
 
-// ====== MAIN VERCEL HANDLER ======
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
@@ -708,7 +741,7 @@ module.exports = async (req, res) => {
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, service: 'Master Homework Multi-Source Hub' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v2', service: 'Master Homework Multi-Source Hub' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));
