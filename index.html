@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#0b0f17" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Chốt Chặn Check Kèo — Auto-Live & Chuyên Gia Độc Lập (v3.4)</title>
+  <title>Chốt Chặn Check Kèo — Auto-Live & Chuyên Gia Độc Lập (v3.5)</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -542,10 +542,39 @@
     }
     .master-table {
       width: 100%;
-      min-width: 680px;
+      min-width: 840px;
       border-collapse: collapse;
       font-size: 12px;
-      line-height: 1.4;
+      line-height: 1.42;
+    }
+    .master-table th:nth-child(1), .master-table td:nth-child(1) { width: 54px; white-space: nowrap; }
+    .master-table th:nth-child(2), .master-table td:nth-child(2) { min-width: 185px; overflow-wrap: break-word; word-break: normal; }
+    .master-table th:nth-child(3), .master-table td:nth-child(3) { min-width: 138px; }
+    .master-table th:nth-child(4), .master-table td:nth-child(4) { min-width: 195px; }
+    .master-table th:nth-child(5), .master-table td:nth-child(5) { min-width: 155px; }
+    .master-table th:nth-child(6), .master-table td:nth-child(6) { min-width: 195px; }
+    .ai-progress-pill {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 11px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.48);
+      color: #e9d5ff;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .btn-ai-mini {
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border-radius: 8px;
+      background: rgba(168, 85, 247, 0.2);
+      color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      white-space: nowrap;
     }
     .master-table th {
       background: var(--card2);
@@ -629,7 +658,7 @@
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Chốt Chặn Master Homework (v3.4)</h1>
+      <h1>🚦 Chốt Chặn Master Homework (v3.5)</h1>
       <p>Auto-Live 7 Cổng · Chuyên Gia Độc Lập (Tỉ Số · Script · Role · Phút) · Không Bias</p>
     </div>
     <button class="btn-ghost" onclick="toggleHwBox()">⚙️ / 📝</button>
@@ -717,10 +746,11 @@
     </div>
 
     <div class="scan-actions">
-      <button class="btn-scan" id="scanBtn" onclick="scanAndAuditSlip()">🔍 PHÂN TÍCH MASTER HOMEWORK & TỰ DỰ ĐOÁN ĐỘC LẬP</button>
-      <button class="btn-ai-deep" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)">🧠 CHẠY LẠI CHUYÊN GIA ĐỘC LẬP (TỈ SỐ · SCRIPT · ROLE · PHÚT)</button>
+      <button class="btn-scan" id="scanBtn" onclick="scanAndAuditSlip()">🔍 PHÂN TÍCH MASTER HOMEWORK & DỰ ĐOÁN ĐỘC LẬP</button>
     </div>
   </div>
+
+  <div class="ai-progress-pill" id="aiLiveProgressPill">🧠 Chuyên gia Độc Lập đang tự dự đoán Tỉ số, Script & Số phút (~3 giây)...</div>
 
   <div class="ai-overview-banner" id="aiOverviewBanner"></div>
 
@@ -730,13 +760,14 @@
     <div class="sum-pill sum-r"><div id="cntR">0</div><span>🔴 Cắt Bỏ</span></div>
   </div>
 
-  <!-- v3.4 MASTER INDEPENDENT RESULTS TABLE FOR 1-CLICK COPY TO GEMINI -->
+  <!-- v3.5 MASTER INDEPENDENT RESULTS TABLE FOR 1-CLICK COPY TO GEMINI -->
   <div class="master-table-box" id="masterTableBox">
     <div class="master-table-head">
       <div>
         <h2>📊 BẢNG TỔNG HỢP DỰ ĐOÁN ĐỘC LẬP (KHÔNG BIAS)</h2>
         <p id="masterTableMeta">Tự phân tích từ dữ liệu thô 7 cổng · Không dựa chuyên gia mạng</p>
       </div>
+      <button class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)" title="Chấm lại riêng phần AI sau khi sửa tay">🧠 Chấm lại AI</button>
     </div>
     <button class="btn-copy-table" onclick="copyForGemini()">📋 COPY NGUYÊN BẢNG KẾT QUẢ NÀY GỬI GEMINI CHECK</button>
     <div class="table-scroll">
@@ -1043,7 +1074,7 @@
 
       if (!hubDB.lastSyncTs) {
         dot.className = 'dot err';
-        txt.textContent = 'Chưa nối được backend v3.4 — Hãy tải đủ index.html & backend.js lên GitHub!';
+        txt.textContent = 'Chưa nối được backend v3.5 — Hãy tải đủ index.html & backend.js lên GitHub!';
       }
       return false;
     })();
@@ -1123,22 +1154,23 @@
   function scoreGeminiModelId(fullName) {
     const id = String(fullName || '').replace(/^models\//, '').toLowerCase();
     if (!id.startsWith('gemini-')) return -999;
-    if (/tts|image|imagen|veo|embedding|aqa|robotics|computer-use|audio|learnlm|gemma|bisheng/.test(id)) return -999;
-    let score = 0;
-    if (id.includes('flash') && !id.includes('lite') && !id.includes('8b')) score += 100;
-    else if (id.includes('flash-lite') || id.includes('lite')) score += 75;
-    else if (id.includes('pro')) score += 50;
-    else score += 20;
-
-    if (/gemini-3(\.\d+)?-/.test(id)) score += 35;
-    else if (/gemini-2\.5-/.test(id)) score += 30;
-    else if (/gemini-flash-latest/.test(id)) score += 28;
-    else if (/gemini-2\.0-/.test(id)) score += 22;
-    else if (/gemini-1\.5-/.test(id)) score += 10;
-
-    if (!/exp|preview-\d{2}-\d{2}/.test(id)) score += 4;
-    if (/thinking/.test(id)) score -= 15;
-    return score;
+    if (/tts|image|imagen|veo|embedding|aqa|robotics|computer-use|audio|learnlm|gemma|bisheng|thinking/.test(id)) return -999;
+    // v3.5 SPEED & QUOTA PRIORITY: gemini-2.5-flash (~2.5s with thinkingBudget:0) > gemini-2.0-flash > gemini-2.5-flash-lite
+    if (id === 'gemini-2.5-flash') return 220;
+    if (id === 'gemini-2.0-flash') return 210;
+    if (id === 'gemini-2.5-flash-lite') return 205;
+    if (id === 'gemini-flash-latest') return 195;
+    if (id === 'gemini-2.0-flash-001') return 190;
+    if (/^gemini-2\.5-flash(?!-lite)/.test(id) && !/preview|exp/.test(id)) return 180;
+    if (/^gemini-2\.5-flash-lite/.test(id)) return 175;
+    if (/^gemini-2\.0-flash/.test(id) && !/exp/.test(id)) return 170;
+    if (/^gemini-2\.5-flash/.test(id)) return 155;
+    if (/^gemini-1\.5-flash/.test(id) && !/8b/.test(id)) return 130;
+    if (/^gemini-2\.5-pro/.test(id)) return 110;
+    if (/^gemini-3/.test(id) && id.includes('flash')) return 85;
+    if (id.includes('flash')) return 80;
+    if (id.includes('pro')) return 60;
+    return 20;
   }
 
   async function resolveClientGeminiModels(rawKey) {
@@ -1345,16 +1377,19 @@
     ];
 
     let lastErr = 'Vision OCR failed';
-    for (const modelId of models.slice(0, 3)) {
+    for (const modelId of models.slice(0, 4)) {
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const vCfg = { temperature: 0 };
+        if (/^gemini-2\.5-flash/.test(modelId)) vCfg.thinkingConfig = { thinkingBudget: 0 };
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0 } })
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: vCfg })
         });
         if (!res.ok) {
           lastErr = `${modelId} HTTP ${res.status}`;
+          if (res.status === 429 || res.status === 503) await new Promise(r => setTimeout(r, 350));
           continue;
         }
         const j = await res.json();
@@ -2339,11 +2374,52 @@
         l.blindProj = 'Kiểm tra thị phần Red-zone / Khối lượng thực tế';
       }
 
-      const firstReason = (l.reasons && l.reasons[0]) ? l.reasons[0].replace(/^[✅🟡🔴🚨⚠️🔗]+\s*/, '') : '';
-      l.aiAction = l.status === 'green'
-        ? `GIỮ NGUYÊN 🟢 — ${firstReason.slice(0, 90)}`
-        : (l.status === 'red' ? `CẮT BỎ 🔴 — ${firstReason.slice(0, 90)}` : `CHỈNH ĐỆM / TỐI ƯU 🟡 — ${firstReason.slice(0, 90)}`);
+      l.aiAction = normalizeActionByLight(l.status, '', l.reasons);
     });
+  }
+
+  function clipClean(str, maxLen = 135) {
+    const s = String(str || '').replace(/\s+/g, ' ').trim();
+    if (s.length <= maxLen) return s;
+    const cut = s.slice(0, maxLen);
+    const lastSpace = cut.lastIndexOf(' ');
+    return (lastSpace > 55 ? cut.slice(0, lastSpace) : cut).replace(/[,;·\-–—]+$/, '') + '…';
+  }
+
+  function pickPrimaryReasonForStatus(reasons, status) {
+    const arr = Array.isArray(reasons) ? reasons : [];
+    if (!arr.length) return '';
+    let chosen = '';
+    if (status === 'red') {
+      chosen = arr.find(r => /^[🔴🚨]/.test(r)) || arr.find(r => !/^🔗/.test(r)) || arr[0];
+    } else if (status === 'yellow') {
+      chosen = arr.find(r => /^[🚨🟡⚠️]/.test(r)) || arr.find(r => !/^🔗/.test(r)) || arr[0];
+    } else {
+      chosen = arr.find(r => /^✅/.test(r)) || arr[0];
+    }
+    return clipClean(chosen.replace(/^[✅🟡🔴🚨⚠️🔗ℹ️🥅⚡]+\s*/, ''), 135);
+  }
+
+  function normalizeActionByLight(light, rawAction, reasons) {
+    const cleanBody = sanitizeIndependentText(rawAction)
+      .replace(/^(?:🟢|🟡|🔴|➡️|\s)*(?:giữ\s*nguyên(?:\s*(?:red|yellow|green|đỏ|vàng|xanh|kèo))?|giữ\s*kèo|cắt\s*bỏ(?:\s*hoàn\s*toàn)?|loại\s*bỏ|chỉnh\s*đệm(?:\s*\/\s*tối\s*ưu)?|hạ\s*đệm(?:\s*\/\s*đổi\s*combo)?|sửa\s*kèo)\s*[-–—:|.]*\s*/i, '')
+      .trim();
+
+    const fallbackReason = pickPrimaryReasonForStatus(reasons, light);
+
+    if (light === 'green') {
+      return `🟢 GIỮ KÈO — ${cleanBody || fallbackReason || 'Đúng kịch bản trận & đạt lớp đệm an toàn.'}`;
+    }
+    if (light === 'red') {
+      const usableRed = (cleanBody && cleanBody.length >= 8 && !/^(?:giữ\s*nguyên|hợp\s*lý|tốt|ổn)\b/i.test(cleanBody))
+        ? cleanBody
+        : (fallbackReason || 'Ngược kịch bản hoặc thiếu đệm an toàn, loại khỏi vé.');
+      return `🔴 CẮT BỎ — ${usableRed}`;
+    }
+    const usableYellow = (cleanBody && cleanBody.length >= 8 && !/^(?:giữ\s*nguyên|hợp\s*lý|đạt\s*chuẩn|tốt|ổn)\b/i.test(cleanBody))
+      ? cleanBody
+      : (fallbackReason || 'Hạ mốc Alt line lấy đệm 20–25% hoặc chuyển sang cửa Combo an toàn hơn.');
+    return `🟡 HẠ ĐỆM / ĐỔI COMBO — ${usableYellow}`;
   }
 
   async function scanAndAuditSlip() {
@@ -2356,6 +2432,7 @@
     btn.disabled = true;
     slipAiOverview = '';
     document.getElementById('aiOverviewBanner').style.display = 'none';
+    document.getElementById('aiLiveProgressPill').style.display = 'none';
 
     try {
       await ensureFreshLiveSyncBeforeScan();
@@ -3023,7 +3100,9 @@
         }
         if (isNba && tLeg.spreadNum >= 5.5 && overProps.length > 0) {
           overProps.forEach(pLeg => {
-            pLeg.reasons.unshift(`🔗 TƯƠNG QUAN DƯƠNG SGP: Đi cặp với ${tLeg.subject} (+${tLeg.spreadNum}) — cửa dưới bám điểm sẽ ép trụ cột cày trọn phút hiệp 4!`);
+            if (pLeg.status !== 'red' && !pLeg.hardRedLock) {
+              pLeg.reasons.unshift(`🔗 TƯƠNG QUAN DƯƠNG SGP: Đi cặp với ${tLeg.subject} (+${tLeg.spreadNum}) — cửa dưới bám điểm sẽ ép trụ cột cày trọn phút hiệp 4!`);
+            }
           });
         }
         if (isFootball && tLeg.spreadNum <= -6.5) {
@@ -3039,14 +3118,20 @@
     });
   }
 
-  // ====== v3.4 INDEPENDENT VETERAN ANALYST AI ENGINE (Zero Bias · Predicts Score, Script, Role & Minutes) ======
+  // ====== v3.5 INDEPENDENT VETERAN ANALYST AI ENGINE (~3s Speed · Zero Double-Call · Zero 429 · Synced Labels) ======
+  let aiInFlight = false;
+
   async function triggerDeepAiAudit(manualClick = true) {
+    if (aiInFlight) {
+      if (manualClick) showToast('⏳ Chuyên gia AI đang chấm, chờ ~2 giây nhé!');
+      return;
+    }
     if (!currentLegs.length) {
       if (manualClick) await scanAndAuditSlip();
       if (!currentLegs.length) return;
     }
 
-    const clientApiKey = (document.getElementById('geminiApiKey').value || '').trim();
+    const clientApiKey = cleanApiKeyStr(document.getElementById('geminiApiKey').value || '');
     if (!hubDB.aiServerReady && !clientApiKey) {
       if (manualClick) {
         document.getElementById('hwBox').style.display = 'block';
@@ -3056,10 +3141,15 @@
       return;
     }
 
+    aiInFlight = true;
     const btn = document.getElementById('aiDeepBtn');
-    const oldText = btn.textContent;
-    btn.textContent = '🧠 Chuyên gia AI đang tự dự đoán Tỉ số, Script, Role & Số phút...';
-    btn.disabled = true;
+    const progPill = document.getElementById('aiLiveProgressPill');
+    const oldText = btn ? btn.textContent : '🧠 Chấm lại AI';
+    if (btn) {
+      btn.textContent = '⏳ Đang chấm...';
+      btn.disabled = true;
+    }
+    if (progPill) progPill.style.display = 'flex';
 
     try {
       const compactLegs = currentLegs.map((l, idx) => ({
@@ -3082,25 +3172,9 @@
 
       let aiData = null;
 
-      if (hubDB.backendOnline) {
-        try {
-          const res = await fetch('/api/ai-homework', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              date: document.getElementById('slateDate').value,
-              clientApiKey,
-              legs: compactLegs
-            })
-          });
-          const j = await res.json();
-          if (j && j.ok) aiData = j;
-        } catch (e) {}
-      }
-
-      if (!aiData && clientApiKey) {
-        const cleanKey = cleanApiKeyStr(clientApiKey);
-        const models = await resolveClientGeminiModels(cleanKey);
+      // Path A: User has saved clientApiKey -> call fast gemini-2.5-flash directly (1 single call ~2.5-3.5s, zero proxy timeout!)
+      if (clientApiKey) {
+        const models = await resolveClientGeminiModels(clientApiKey);
         const sys = [
           'Bạn là Chuyên Gia Phân Tích Chiến Thuật & Định Lượng Thể Thao Độc Lập (hơn 15 năm kinh nghiệm NBA, NHL, NFL, NCAAF, Bóng đá C1/LaLiga/EPL).',
           'ĐỘC LẬP 100% — KHÔNG BIAS: Tự phân tích từ dữ liệu thô thực tế trong JSON (playersProfile, usageTelemetry, matchupDossier, statLog). NGHIÊM CẤM bị ảnh hưởng bởi chuyên gia trên mạng/truyền thông/đám đông; CẤM dùng các cụm từ "theo chuyên gia", "giới chuyên môn", "trên mạng dự đoán", "consensus". Cấm bịa số liệu.',
@@ -3108,25 +3182,33 @@
           '1. Tự dự đoán Tỉ số cụ thể (predScore, thống nhất 100% giữa các chân cùng trận) & Game Script (predScript: nhịp độ, thế trận, hướng dịch chuyển bóng).',
           '2. Tự dự đoán Role chiến thuật (predRole) & Số phút chơi / TOI / số lần chạm bóng dự kiến (predMinutes) dựa trên usageTelemetry, B2B, chấn thương đồng đội và rủi ro Blowout Q4.',
           '3. Đưa ra con số tự dự phóng độc lập (blindProj) rồi đối chiếu mốc kèo (đệm 20-25%).',
-          '4. Chốt aiLight (green|yellow|red) & aiAction. Giữ green cho ML đủ lợi thế kịch bản giá tốt hơn -280; không bao giờ nâng chân có hardRedLock=true lên green.',
-          'Trả về đúng JSON: {"slipOverview": "2 câu nhận định tổng quan độc lập cả vé & tương quan SGP", "results": [{"index": 0, "aiLight": "green|yellow|red", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "2 câu Game Script độc lập", "predRole": "Vai trò chiến thuật", "predMinutes": "Số phút / TOI / khối lượng dự kiến", "blindProj": "Dự phóng độc lập vs mốc kèo", "aiAction": "Giữ nguyên hoặc hướng sửa cụ thể"}]}'
+          '4. Chốt aiLight (green|yellow|red) & aiAction ĐỒNG BỘ 100% VỚI MÀU ĐÈN:',
+          '   - Nếu aiLight="green": mở đầu bằng "🟢 GIỮ KÈO — ..." (ML đủ lợi thế kịch bản giá tốt hơn -280, hoặc Alt/Combo/Under trái sở trường đạt sàn L5 >= 4/5 & đệm >= 20%).',
+          '   - Nếu aiLight="yellow": mở đầu bằng "🟡 HẠ ĐỆM / ĐỔI COMBO — ..." và nêu rõ mốc Alt/Combo nên đổi sang (CẤM ghi "Giữ nguyên" khi đèn vàng!).',
+          '   - Nếu aiLight="red" (hoặc hardRedLock=true): bắt buộc aiLight="red" và mở đầu bằng "🔴 CẮT BỎ — ..." (CẤM ghi "Giữ nguyên Red"!).',
+          'Trả về đúng JSON: {"slipOverview": "2 câu nhận định tổng quan độc lập cả vé & tương quan SGP", "results": [{"index": 0, "aiLight": "green|yellow|red", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "2 câu Game Script độc lập", "predRole": "Vai trò chiến thuật", "predMinutes": "Số phút / TOI / khối lượng dự kiến", "blindProj": "Dự phóng độc lập vs mốc kèo", "aiAction": "🟢 GIỮ KÈO — ... | 🟡 HẠ ĐỆM / ĐỔI COMBO — ... | 🔴 CẮT BỎ — ..."}]}'
         ].join('\n');
 
         let lastClientErr = 'Không gọi được Gemini';
-        for (const modelId of models.slice(0, 3)) {
+        for (const modelId of models.slice(0, 4)) {
           try {
-            const gUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+            const gUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(clientApiKey)}`;
+            const genCfg = { temperature: 0.15, responseMimeType: 'application/json' };
+            if (/^gemini-2\.5-flash/.test(modelId)) genCfg.thinkingConfig = { thinkingBudget: 0 };
             const gRes = await fetch(gUrl, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 systemInstruction: { parts: [{ text: sys }] },
                 contents: [{ parts: [{ text: JSON.stringify({ date: document.getElementById('slateDate').value, legs: compactLegs }) }] }],
-                generationConfig: { temperature: 0.15, responseMimeType: 'application/json' }
+                generationConfig: genCfg
               })
             });
             if (!gRes.ok) {
               lastClientErr = `${modelId} HTTP ${gRes.status}`;
+              if (gRes.status === 429 || gRes.status === 503) {
+                await new Promise(r => setTimeout(r, 450));
+              }
               continue;
             }
             const gj = await gRes.json();
@@ -3138,6 +3220,19 @@
           }
         }
         if (!aiData) throw new Error(lastClientErr);
+      } else if (hubDB.backendOnline && hubDB.aiServerReady) {
+        // Path B: Server-configured GEMINI_API_KEY
+        const res = await fetch('/api/ai-homework', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            date: document.getElementById('slateDate').value,
+            legs: compactLegs
+          })
+        });
+        const j = await res.json();
+        if (j && j.ok) aiData = j;
+        else throw new Error((j && j.error) || 'Backend AI failed');
       }
 
       if (aiData) {
@@ -3160,22 +3255,26 @@
           if (r.predRole) leg.predRole = sanitizeIndependentText(r.predRole);
           if (r.predMinutes) leg.predMinutes = sanitizeIndependentText(r.predMinutes);
           if (r.blindProj) leg.blindProj = sanitizeIndependentText(r.blindProj);
-          if (r.aiAction) leg.aiAction = sanitizeIndependentText(r.aiAction);
 
-          if (!leg.hardRedLock && ['green', 'yellow', 'red'].includes(r.aiLight)) {
-            leg.status = r.aiLight;
-          }
+          // Determine final light FIRST (respecting hardRedLock), then strictly sync aiAction prefix!
+          const finalLight = leg.hardRedLock
+            ? 'red'
+            : (['green', 'yellow', 'red'].includes(r.aiLight) ? r.aiLight : leg.status);
+          leg.status = finalLight;
+          leg.aiAction = normalizeActionByLight(finalLight, r.aiAction || leg.aiAction, leg.reasons);
         });
         renderLegs();
         if (manualClick) showToast('🧠 Đã cập nhật Bảng Dự Đoán Độc Lập!');
-      } else if (manualClick) {
-        showToast('Không gọi được AI — kiểm tra lại API Key trong ⚙️!');
       }
     } catch (err) {
       if (manualClick) showToast('Lỗi AI: ' + String(err && err.message || err));
     } finally {
-      btn.textContent = oldText;
-      btn.disabled = false;
+      aiInFlight = false;
+      if (progPill) progPill.style.display = 'none';
+      if (btn) {
+        btn.textContent = oldText;
+        btn.disabled = false;
+      }
     }
   }
 
@@ -3286,7 +3385,11 @@
 
   function setLegStatus(id, st) {
     const it = currentLegs.find(x => x.id === id);
-    if (it) { it.status = st; renderLegs(); }
+    if (it) {
+      it.status = st;
+      it.aiAction = normalizeActionByLight(st, it.aiAction, it.reasons);
+      renderLegs();
+    }
   }
   function updateLegRaw(id, val) {
     const it = currentLegs.find(x => x.id === id);
@@ -3314,6 +3417,7 @@
     document.getElementById('thumbStrip').innerHTML = '';
     document.getElementById('thumbStrip').style.display = 'none';
     document.getElementById('aiOverviewBanner').style.display = 'none';
+    document.getElementById('aiLiveProgressPill').style.display = 'none';
     slipAiOverview = '';
     setOcrProgress('', 0, false);
     currentLegs = [];
@@ -3361,7 +3465,7 @@
     };
 
     const out = [
-      `BẢNG TỔNG HỢP MASTER HOMEWORK & DỰ ĐOÁN ĐỘC LẬP v3.4 (Ngày ${document.getElementById('slateDate').value} · Live Sync ${hubDB.syncedAtStr || 'Mới nhất'}):`,
+      `BẢNG TỔNG HỢP MASTER HOMEWORK & DỰ ĐOÁN ĐỘC LẬP v3.5 (Ngày ${document.getElementById('slateDate').value} · Live Sync ${hubDB.syncedAtStr || 'Mới nhất'}):`,
       hw ? `\n[GHI CHÚ RIÊNG]: ${hw}` : '',
       slipAiOverview ? `\n[CHUYÊN GIA ĐỘC LẬP TỔNG KẾT VÉ]: ${slipAiOverview}` : '',
       `\n📊 BẢNG LIỆT KÊ TẤT CẢ KẾT QUẢ TỰ DỰ ĐOÁN ĐỘC LẬP (KHÔNG BIAS):`,

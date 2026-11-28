@@ -1,10 +1,10 @@
-// Multi-Source Master Homework & Independent Veteran Analyst Backend v3.4 (Vercel Serverless Function)
-// Upgrades in v3.4 (includes all v3.1-v3.3 patches):
-// 1. Auto-Live Sync support (?fresh=1 bypass + 75s live TTL + Cache-Control: no-store so iOS PWA never caches stale data).
-// 2. Zero-Bias Factual News Filter: strips all pundit/prediction/picks/odds/fantasy opinion pieces from 24h RSS.
-// 3. Rich Usage & Role Telemetry: extracts NBA FGA/3PA/FTA/MIN, NHL TOI/PP_TOI, NFL Carries/Targets/PassAtt & Team scoring stats.
-// 4. Independent Veteran Analyst Engine (/api/ai-homework): 100% first-principles blind projections of Game Script,
-//    Final Score, Tactical Role, Playing Minutes/TOI, and Stat Projection — zero external pundit bias.
+// Multi-Source Master Homework & Independent Veteran Analyst Backend v3.5 (Vercel Serverless Function)
+// Upgrades in v3.5 (includes all v3.1-v3.4 patches):
+// 1. Strict Team-Isolated Injury Parsing on CBS Sports (TableBaseWrapper + <table> boundary) & RotoWire (<ul> boundary)
+//    + Authoritative ESPN/RotoWire team lock so players from other teams NEVER leak into a matchup's injury list.
+// 2. High-Speed, High-Quota Gemini Model Priority: ranks gemini-2.5-flash (thinkingBudget: 0 -> ~3s) & gemini-2.0-flash
+//    & gemini-2.5-flash-lite ahead of slow/low-quota preview models, with 4-model 429/503 auto-rotation.
+// 3. Synchronized Verdict Action Formatter: guarantees 🟢 GIỮ KÈO / 🟡 HẠ ĐỆM / 🔴 CẮT BỎ prefixes always match light color.
 
 const CACHE = new Map();
 const SLATE_TTL_MS = 75 * 1000;
@@ -67,7 +67,7 @@ const TEAM_NAME_TO_ABBR = {
     'atlanta hawks': 'ATL', 'boston celtics': 'BOS', 'brooklyn nets': 'BKN', 'charlotte hornets': 'CHA',
     'chicago bulls': 'CHI', 'cleveland cavaliers': 'CLE', 'dallas mavericks': 'DAL', 'denver nuggets': 'DEN',
     'detroit pistons': 'DET', 'golden state warriors': 'GSW', 'houston rockets': 'HOU', 'indiana pacers': 'IND',
-    'la clippers': 'LAC', 'los angeles clippers': 'LAC', 'los angeles lakers': 'LAL', 'memphis grizzlies': 'MEM',
+    'la clippers': 'LAC', 'los angeles clippers': 'LAC', 'la lakers': 'LAL', 'los angeles lakers': 'LAL', 'memphis grizzlies': 'MEM',
     'miami heat': 'MIA', 'milwaukee bucks': 'MIL', 'minnesota timberwolves': 'MIN', 'new orleans pelicans': 'NOP',
     'new york knicks': 'NYK', 'oklahoma city thunder': 'OKC', 'orlando magic': 'ORL', 'philadelphia 76ers': 'PHI',
     'phoenix suns': 'PHX', 'portland trail blazers': 'POR', 'sacramento kings': 'SAC', 'san antonio spurs': 'SAS',
@@ -235,10 +235,10 @@ function severityRank(status) {
 function mergeInjury(map, teamMap, rawName, info) {
   const k = norm(rawName);
   if (!k || k.length < 3) return;
-  // v3.2 FIX: Never flag players whose status is "Active" / healthy (rank 0) as injured!
   if (severityRank(info.status) === 0) return;
   const lg = (info.league || '').toUpperCase();
   const canonTeam = canonTeamAbbr(lg, info.team || '');
+  const isAuthTeamSource = (info.source === 'ESPN' || info.source === 'RotoWire');
 
   let entry = map[k];
   if (!entry) {
@@ -246,6 +246,7 @@ function mergeInjury(map, teamMap, rawName, info) {
       name: rawName,
       pos: info.pos || '',
       team: canonTeam,
+      teamLocked: !!(canonTeam && isAuthTeamSource),
       league: lg,
       status: info.status || 'Injured',
       comment: info.comment || '',
@@ -256,13 +257,27 @@ function mergeInjury(map, teamMap, rawName, info) {
     if (!entry.sources.includes(info.source)) entry.sources.push(info.source);
     if (severityRank(info.status) > severityRank(entry.status)) entry.status = info.status;
     if (info.comment && (!entry.comment || info.comment.length > entry.comment.length)) entry.comment = info.comment;
-    if (!entry.team && canonTeam) entry.team = canonTeam;
     if (!entry.league && lg) entry.league = lg;
     if (!entry.pos && info.pos) entry.pos = info.pos;
+
+    // v3.5 STRICT TEAM OWNERSHIP LOCK: ESPN/RotoWire authoritative team always wins over CBS HTML scrape
+    if (canonTeam) {
+      if (!entry.team) {
+        entry.team = canonTeam;
+        if (isAuthTeamSource) entry.teamLocked = true;
+      } else if (isAuthTeamSource && !entry.teamLocked && entry.team !== canonTeam) {
+        // Remove stale wrong-team entry if an earlier non-authoritative source misassigned it
+        const oldTk = `${entry.league}:${entry.team}`;
+        if (teamMap && teamMap[oldTk]) delete teamMap[oldTk][k];
+        entry.team = canonTeam;
+        entry.teamLocked = true;
+      }
+    }
   }
 
-  // Also index into per-team injury roster if team & league are known
+  // Only index into per-team injury roster under the verified entry.team
   if (entry.league && entry.team && teamMap) {
+    // If CBS disagrees with an already locked ESPN/RotoWire team, never add to CBS's wrong team!
     const tk = `${entry.league}:${entry.team}`;
     if (!teamMap[tk]) teamMap[tk] = {};
     teamMap[tk][k] = entry;
@@ -301,52 +316,77 @@ function parseRecordGames(summary) {
   return nums.reduce((a, b) => a + b, 0);
 }
 
-// ====== 1. CBS SPORTS INJURIES (v3.0: Team-Aware!) ======
+// ====== 1. CBS SPORTS INJURIES (v3.5: Strict TableBaseWrapper + Header-Before-Table Team Isolation!) ======
 async function fetchCbsInjuries(league) {
   const lg = league.toUpperCase();
   const path = league.toLowerCase();
   const html = await safeFetch(`https://www.cbssports.com/${path}/injuries/`, {}, 6000);
   const items = [];
 
-  // Split by team blocks so we capture the team abbreviation from /nba/teams/ORL/...
-  const chunks = html.split(/class="TeamLogoNameLockup/i);
-  for (let cIdx = 1; cIdx < chunks.length; cIdx++) {
-    const blk = chunks[cIdx];
-    const tmMatch = blk.match(new RegExp(`/${path}/teams/([A-Z]{2,4})/`, 'i'));
-    const rawTeam = tmMatch ? tmMatch[1].toUpperCase() : '';
-    const team = canonTeamAbbr(lg, rawTeam);
+  // Each team's injury table on CBS Sports is strictly enclosed in <div class="TableBaseWrapper">...</table>
+  const wrappers = html.split(/<div[^>]*class="[^"]*TableBaseWrapper[^"]*"[^>]*>/i).slice(1);
+  for (const rawWrap of wrappers) {
+    const cardHtml = rawWrap.split(/<\/table>/i)[0] || '';
+    const tblIdx = cardHtml.search(/<table\b/i);
+    if (tblIdx === -1) continue;
+
+    // Extract team ONLY from the card header BEFORE <table> so links inside comments/sidebars/next-teams never leak!
+    const headerHtml = cardHtml.slice(0, tblIdx);
+    const tableHtml = cardHtml.slice(tblIdx);
+
+    let rawTeam = '';
+    const tmMatch = headerHtml.match(new RegExp(`/${path}/teams/([A-Z]{2,4})/ `, 'i')) ||
+                    headerHtml.match(new RegExp(`/${path}/teams/([A-Z]{2,4})/`, 'i'));
+    if (tmMatch) {
+      rawTeam = tmMatch[1].toUpperCase();
+    } else {
+      const tnMatch = headerHtml.match(/TeamName[^>]*>([\s\S]*?)<\/span>/i) ||
+                      headerHtml.match(/TableBase-title[^>]*>([\s\S]*?)<\/h\d>/i);
+      if (tnMatch) rawTeam = resolveTeamAbbrFromName(lg, stripTags(tnMatch[1]));
+    }
+    const cardTeam = canonTeamAbbr(lg, rawTeam);
 
     const rowRe = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
     let m;
-    while ((m = rowRe.exec(blk)) !== null) {
+    while ((m = rowRe.exec(tableHtml)) !== null) {
       const rowHtml = m[1];
       if (!/CellPlayerName--long/i.test(rowHtml)) continue;
       const nameMatch = rowHtml.match(/CellPlayerName--long[^>]*>([\s\S]*?)<\/span>/i);
-      const tds = [...rowHtml.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(x => stripTags(x[1]));
+      const tdsRaw = [...rowHtml.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(x => x[1]);
+      const tds = tdsRaw.map(x => stripTags(x));
       const pName = nameMatch ? stripTags(nameMatch[1]) : '';
-      if (pName && tds.length >= 4) {
-        const pos = tds[1] && tds[1].length <= 4 ? tds[1] : '';
-        const statusText = tds[tds.length - 1] || '';
-        let st = 'Day-To-Day';
-        if (/out for season|out indefinitely|expected to be out|ir|injured reserve/i.test(statusText)) st = 'Out';
-        else if (/doubtful/i.test(statusText)) st = 'Doubtful';
-        else if (/questionable|game time decision/i.test(statusText)) st = 'Questionable';
-        items.push({
-          name: pName,
-          pos,
-          team,
-          league: lg,
-          status: st,
-          comment: `${tds[tds.length - 2] || ''} — ${statusText}`.trim(),
-          source: 'CBS Sports'
-        });
+      if (!pName || tds.length < 4) continue;
+
+      // If CBS ever renders a flat all-teams table where td[0] holds the team link, check td[0] first
+      let rowTeam = cardTeam;
+      if (!rowTeam && tdsRaw[0] && !/CellPlayerName/i.test(tdsRaw[0])) {
+        const rTm = tdsRaw[0].match(new RegExp(`/${path}/teams/([A-Z]{2,4})/`, 'i'));
+        if (rTm) rowTeam = canonTeamAbbr(lg, rTm[1].toUpperCase());
       }
+
+      const posIdx = (!cardTeam && rowTeam) ? 2 : 1;
+      const pos = tds[posIdx] && tds[posIdx].length <= 4 ? tds[posIdx] : '';
+      const statusText = tds[tds.length - 1] || '';
+      let st = 'Day-To-Day';
+      if (/out for season|out indefinitely|expected to be out|\bir\b|injured reserve/i.test(statusText)) st = 'Out';
+      else if (/doubtful/i.test(statusText)) st = 'Doubtful';
+      else if (/questionable|game time decision/i.test(statusText)) st = 'Questionable';
+
+      items.push({
+        name: pName,
+        pos,
+        team: rowTeam, // Strictly verified header/row team or '' (never guesses next team!)
+        league: lg,
+        status: st,
+        comment: `${tds[tds.length - 2] || ''} — ${statusText}`.trim(),
+        source: 'CBS Sports'
+      });
     }
   }
   return items;
 }
 
-// ====== 2. ROTOWIRE NBA LINEUPS ======
+// ====== 2. ROTOWIRE NBA LINEUPS (v3.5: Strict </ul> & 2-Team Card Boundary!) ======
 async function fetchRotowireNbaLineups() {
   const html = await safeFetch('https://www.rotowire.com/basketball/nba-lineups.php', {}, 6500);
   const starters = {};
@@ -354,14 +394,18 @@ async function fetchRotowireNbaLineups() {
   const injuries = [];
 
   const blocks = html.split(/class="lineup\s+is-nba/i).slice(1);
-  for (const blk of blocks) {
+  for (const rawBlk of blocks) {
+    // Cut off non-game lineup boxes / footer / modals trailing after the last game card
+    const blk = rawBlk.split(/class="lineup\s+(?!is-nba)|<footer\b/i)[0] || '';
     const isConfirmed = /Confirmed Lineup/i.test(blk);
     const teamAbbrs = [...blk.matchAll(/class="lineup__abbr"[^>]*>([A-Z]{2,4})</gi)].map(x => canonTeamAbbr('NBA', x[1]));
-    const listBlocks = blk.split(/class="lineup__list/i).slice(1);
+    const listBlocks = blk.split(/class="lineup__list/i).slice(1, 3); // Strictly 2 teams (away & home) per game card!
 
-    listBlocks.forEach((lb, idx) => {
+    listBlocks.forEach((rawLb, idx) => {
       const team = teamAbbrs[idx] || '';
-      if (team && !teamStarters[team]) teamStarters[team] = [];
+      if (!team) return;
+      const lb = rawLb.split(/<\/ul>/i)[0] || ''; // Strictly stop at closing </ul> of this team's lineup!
+      if (!teamStarters[team]) teamStarters[team] = [];
       const liRe = /<li[^>]*class="([^"]*lineup__player[^"]*)"[^>]*>([\s\S]*?)<\/li>/gi;
       let count = 0;
       let lm;
@@ -378,7 +422,7 @@ async function fetchRotowireNbaLineups() {
         if (count < 5 && !/may-not-play/i.test(cls) && !/out|ir|ofs/i.test(injTag)) {
           const sObj = { name: pName, pos, team, confirmed: isConfirmed };
           starters[norm(pName)] = sObj;
-          if (team) teamStarters[team].push(sObj);
+          teamStarters[team].push(sObj);
           count++;
         }
         if (injTag) {
@@ -395,7 +439,7 @@ async function fetchRotowireNbaLineups() {
   return { starters, teamStarters, injuries };
 }
 
-// ====== 3. ROTOWIRE NHL LINEUPS (v3.0: Canonical Abbr + Team-Linked Injuries!) ======
+// ====== 3. ROTOWIRE NHL LINEUPS (v3.5: Strict </ul> & 2-Team Card Boundary!) ======
 async function fetchRotowireNhlLineups() {
   const html = await safeFetch('https://www.rotowire.com/hockey/nhl-lineups.php', {}, 6500);
   const goalies = {};
@@ -403,10 +447,11 @@ async function fetchRotowireNhlLineups() {
   const injuries = [];
 
   const blocks = html.split(/class="lineup\s+is-nhl/i).slice(1);
-  for (const blk of blocks) {
+  for (const rawBlk of blocks) {
+    const blk = rawBlk.split(/class="lineup\s+(?!is-nhl)|<footer\b/i)[0] || '';
     const teamAbbrs = [...blk.matchAll(/class="lineup__abbr"[^>]*>([A-Z]{2,4})</gi)].map(x => canonTeamAbbr('NHL', x[1]));
     const goalieBoxes = [...blk.matchAll(/lineup__player-highlight-name[^>]*>([\s\S]*?)<\/div>[\s\S]*?lineup__status[^>]*>([\s\S]*?)<\/div>/gi)];
-    goalieBoxes.forEach((gb, idx) => {
+    goalieBoxes.slice(0, 2).forEach((gb, idx) => {
       const gName = extractAnchorPlayerName(gb[1]) || stripTags(gb[1]);
       const gStat = stripTags(gb[2]);
       const tm = teamAbbrs[idx] || '';
@@ -427,9 +472,11 @@ async function fetchRotowireNhlLineups() {
       });
     });
 
-    const listBlocks = blk.split(/class="lineup__list/i).slice(1);
-    listBlocks.forEach((lb, idx) => {
+    const listBlocks = blk.split(/class="lineup__list/i).slice(1, 3);
+    listBlocks.forEach((rawLb, idx) => {
       const tm = teamAbbrs[idx] || '';
+      if (!tm) return;
+      const lb = rawLb.split(/<\/ul>/i)[0] || '';
       const liRe = /<li[^>]*lineup__player[^>]*>([\s\S]*?)<\/li>/gi;
       let lm;
       while ((lm = liRe.exec(lb)) !== null) {
@@ -917,7 +964,7 @@ function synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies) {
 
 // ====== SLATE AGGREGATOR v3.0 ======
 async function buildUnifiedSlate(dateParam, forceFresh = false) {
-  const cacheKey = `slate_v3_4:${dateParam}`;
+  const cacheKey = `slate_v3_5:${dateParam}`;
   const hit = CACHE.get(cacheKey);
   const ttl = forceFresh ? MIN_FRESH_MS : SLATE_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -1102,20 +1149,24 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
         });
       });
 
-      // Parse ESPN injuries (resolving team abbr from tb.team.abbreviation OR tb.displayName!)
+      // Parse ESPN injuries (resolving team abbr from tb.team.abbreviation, tb.displayName, tb.team.displayName, or athlete.team!)
       (inj.injuries || []).forEach(tb => {
-        let rawAbbr = (tb.team && tb.team.abbreviation) || '';
-        if (!rawAbbr && tb.displayName) {
-          rawAbbr = resolveTeamAbbrFromName(lg.label, tb.displayName);
+        let rawAbbr = (tb.team && tb.team.abbreviation) || tb.abbreviation || '';
+        if (!rawAbbr) {
+          const tName = tb.displayName || (tb.team && (tb.team.displayName || tb.team.name)) || '';
+          rawAbbr = resolveTeamAbbrFromName(lg.label, tName);
         }
         const teamAbbr = canonTeamAbbr(lg.label, rawAbbr);
         (tb.injuries || []).forEach(it => {
           const pName = it.athlete && (it.athlete.displayName || it.athlete.fullName);
           const pos = (it.athlete && it.athlete.position && it.athlete.position.abbreviation) || '';
+          const athTeam = (it.athlete && it.athlete.team && it.athlete.team.abbreviation)
+            ? canonTeamAbbr(lg.label, it.athlete.team.abbreviation)
+            : teamAbbr;
           if (pName) {
             mergeInjury(injuries, teamInjuries, pName, {
               pos,
-              team: teamAbbr,
+              team: athTeam,
               league: lg.label,
               status: it.status || 'Injured',
               comment: it.shortComment || it.longComment || '',
@@ -1130,13 +1181,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
   if (tasks[nLeagues].status === 'fulfilled') sourcesStatus.NHL_Official = true;
   if (tasks[nLeagues + 1].status === 'fulfilled' && tasks[nLeagues + 1].value && tasks[nLeagues + 1].value.ok) sourcesStatus.NBA_Official = true;
 
-  [nLeagues + 2, nLeagues + 3, nLeagues + 4].forEach(idx => {
-    if (tasks[idx].status === 'fulfilled' && tasks[idx].value.length) {
-      sourcesStatus.CBS_Sports = true;
-      tasks[idx].value.forEach(item => mergeInjury(injuries, teamInjuries, item.name, item));
-    }
-  });
-
+  // Merge RotoWire Lineups BEFORE CBS Sports so authoritative lineup teams lock first!
   if (tasks[nLeagues + 5].status === 'fulfilled') {
     sourcesStatus.RotoWire = true;
     nbaStarters = tasks[nLeagues + 5].value.starters || {};
@@ -1150,6 +1195,20 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
     nhlPP1 = tasks[nLeagues + 6].value.pp1 || {};
     (tasks[nLeagues + 6].value.injuries || []).forEach(item => mergeInjury(injuries, teamInjuries, item.name, item));
   }
+
+  [nLeagues + 2, nLeagues + 3, nLeagues + 4].forEach(idx => {
+    if (tasks[idx].status === 'fulfilled' && tasks[idx].value.length) {
+      sourcesStatus.CBS_Sports = true;
+      tasks[idx].value.forEach(item => {
+        // Extra guard: if NBA player is a known RotoWire starter on team X, ignore conflicting CBS team Y
+        const stHit = nbaStarters[norm(item.name)];
+        if (stHit && stHit.team && item.team && stHit.team !== item.team) {
+          item.team = stHit.team;
+        }
+        mergeInjury(injuries, teamInjuries, item.name, item);
+      });
+    }
+  });
 
   if (tasks[nLeagues + 7].status === 'fulfilled' && tasks[nLeagues + 7].value) {
     if (tasks[nLeagues + 7].value.pageLoaded || (tasks[nLeagues + 7].value.found && tasks[nLeagues + 7].value.found.length)) {
@@ -1172,7 +1231,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
 
   const out = {
     ok: true,
-    version: 'v3.4',
+    version: 'v3.5',
     date: todayIso,
     serverTs: Date.now(),
     aiServerReady: !!process.env.GEMINI_API_KEY,
@@ -1192,7 +1251,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
 
 // ====== PLAYER MULTI-SOURCE LOOKUP ======
 async function lookupMultiSourcePlayer(name, sportHint, isTeam = false, forceFresh = false) {
-  const key = `player_v3_4:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
+  const key = `player_v3_5:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
   const hit = CACHE.get(key);
   const ttl = forceFresh ? MIN_FRESH_MS : PLAYER_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -1237,42 +1296,46 @@ async function lookupMultiSourcePlayer(name, sportHint, isTeam = false, forceFre
   return data;
 }
 
-// ====== DYNAMIC GEMINI MODEL DISCOVERY & DEEP AI HOMEWORK ENGINE (v3.1 — Zero 404!) ======
+// ====== HIGH-SPEED GEMINI MODEL DISCOVERY & INDEPENDENT VETERAN ANALYST ENGINE (v3.5 — ~3s Speed & Zero 429!) ======
 const MODEL_LIST_CACHE = new Map();
 const MODEL_TTL_MS = 30 * 60 * 1000;
 
 function scoreGeminiModelName(fullName) {
   const id = String(fullName || '').replace(/^models\//, '').toLowerCase();
   if (!id.startsWith('gemini-')) return -999;
-  if (/tts|image|imagen|veo|embedding|aqa|robotics|computer-use|audio|learnlm|gemma|bisheng/.test(id)) return -999;
+  if (/tts|image|imagen|veo|embedding|aqa|robotics|computer-use|audio|learnlm|gemma|bisheng|thinking/.test(id)) return -999;
 
-  let score = 0;
-  // Prefer standard Flash models first (fast + multimodal + generous Free Tier quota)
-  if (id.includes('flash') && !id.includes('lite') && !id.includes('8b')) score += 100;
-  else if (id.includes('flash-lite') || id.includes('lite')) score += 75;
-  else if (id.includes('pro')) score += 50;
-  else score += 20;
-
-  // Version bonus: 3.x > 2.5 > 2.0 > latest > 1.5
-  if (/gemini-3(\.\d+)?-/.test(id)) score += 35;
-  else if (/gemini-2\.5-/.test(id)) score += 30;
-  else if (/gemini-flash-latest/.test(id)) score += 28;
-  else if (/gemini-2\.0-/.test(id)) score += 22;
-  else if (/gemini-1\.5-/.test(id)) score += 10;
-
-  // Prefer stable release names over exp/001 snapshots when same version
-  if (!/exp|preview-\d{2}-\d{2}/.test(id)) score += 4;
-  if (/thinking/.test(id)) score -= 15;
-  return score;
+  // v3.5 SPEED & FREE-QUOTA PRIORITY:
+  // 1. gemini-2.5-flash (supports thinkingBudget:0 -> ~2.5s response + high Free Tier RPM)
+  // 2. gemini-2.0-flash (non-thinking ~2.0s + separate Free Tier quota bucket)
+  // 3. gemini-2.5-flash-lite (ultra-fast ~1.5s + highest Free Tier RPM bucket)
+  // 4. gemini-flash-latest
+  // Demote gemini-3* preview/flash models to last resort because mandatory thinking takes ~25s and Free Tier limit is 5 RPM!
+  if (id === 'gemini-2.5-flash') return 220;
+  if (id === 'gemini-2.0-flash') return 210;
+  if (id === 'gemini-2.5-flash-lite') return 205;
+  if (id === 'gemini-flash-latest') return 195;
+  if (id === 'gemini-2.0-flash-001') return 190;
+  if (/^gemini-2\.5-flash(?!-lite)/.test(id) && !/preview|exp/.test(id)) return 180;
+  if (/^gemini-2\.5-flash-lite/.test(id)) return 175;
+  if (/^gemini-2\.0-flash/.test(id) && !/exp/.test(id)) return 170;
+  if (/^gemini-2\.5-flash/.test(id)) return 155;
+  if (/^gemini-1\.5-flash/.test(id) && !/8b/.test(id)) return 130;
+  if (/^gemini-2\.5-pro/.test(id)) return 110;
+  if (/^gemini-3/.test(id) && id.includes('flash')) return 85;
+  if (id.includes('flash')) return 80;
+  if (id.includes('pro')) return 60;
+  return 20;
 }
 
 async function discoverGeminiModels(apiKey) {
   const cleanKey = String(apiKey || '').replace(/\s+/g, '').trim();
-  const hit = MODEL_LIST_CACHE.get(cleanKey);
+  const cacheKey = `v35:${cleanKey}`;
+  const hit = MODEL_LIST_CACHE.get(cacheKey);
   if (hit && Date.now() - hit.ts < MODEL_TTL_MS) return hit.models;
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`;
-  const data = await safeFetch(url, { forceJson: true }, 5000);
+  const data = await safeFetch(url, { forceJson: true }, 4500);
   const rawModels = (data && Array.isArray(data.models)) ? data.models : [];
 
   const ranked = rawModels
@@ -1284,9 +1347,9 @@ async function discoverGeminiModels(apiKey) {
 
   const finalModels = ranked.length
     ? ranked.slice(0, 5)
-    : ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+    : ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
 
-  MODEL_LIST_CACHE.set(cleanKey, { ts: Date.now(), models: finalModels });
+  MODEL_LIST_CACHE.set(cacheKey, { ts: Date.now(), models: finalModels });
   return finalModels;
 }
 
@@ -1329,6 +1392,23 @@ function sanitizeIndependentText(str) {
     .trim();
 }
 
+function normalizeActionByLight(light, rawAction) {
+  const cleanBody = sanitizeIndependentText(rawAction)
+    .replace(/^(?:🟢|🟡|🔴|➡️|\s)*(?:giữ\s*nguyên(?:\s*(?:red|yellow|green|đỏ|vàng|xanh|kèo))?|giữ\s*kèo|cắt\s*bỏ(?:\s*hoàn\s*toàn)?|loại\s*bỏ|chỉnh\s*đệm(?:\s*\/\s*tối\s*ưu)?|hạ\s*đệm(?:\s*\/\s*đổi\s*combo)?|sửa\s*kèo)\s*[-–—:|.]*\s*/i, '')
+    .trim();
+
+  if (light === 'green') {
+    return `🟢 GIỮ KÈO — ${cleanBody || 'Đúng kịch bản trận & đạt lớp đệm an toàn.'}`;
+  }
+  if (light === 'red') {
+    return `🔴 CẮT BỎ — ${cleanBody || 'Ngược kịch bản hoặc thiếu đệm an toàn, loại khỏi vé.'}`;
+  }
+  const usableYellow = (cleanBody && !/^(?:giữ\s*nguyên|hợp\s*lý|đạt\s*chuẩn|tốt|ổn)$/i.test(cleanBody))
+    ? cleanBody
+    : 'Hạ mốc Alt line lấy đệm 20–25% hoặc chuyển sang cửa Combo an toàn hơn.';
+  return `🟡 HẠ ĐỆM / ĐỔI COMBO — ${usableYellow}`;
+}
+
 async function runDeepAiHomework(payload) {
   const rawKey = (payload && payload.clientApiKey) || process.env.GEMINI_API_KEY || '';
   const apiKey = String(rawKey).replace(/\s+/g, '').trim();
@@ -1342,36 +1422,40 @@ async function runDeepAiHomework(payload) {
   const candidates = await discoverGeminiModels(apiKey);
 
   const systemInstruction = [
-    'Bạn là Chuyên Gia Phân Tích Chiến Thuật & Định Lượng Thể Thao Độc Lập ( hơn 15 năm kinh nghiệm thực chiến NBA, NHL, NFL, NCAAF, Bóng đá C1/LaLiga/EPL).',
+    'Bạn là Chuyên Gia Phân Tích Chiến Thuật & Định Lượng Thể Thao Độc Lập (hơn 15 năm kinh nghiệm thực chiến NBA, NHL, NFL, NCAAF, Bóng đá C1/LaLiga/EPL).',
     'NGUYÊN TẮC ĐỘC LẬP TUYỆT ĐỐI (ZERO-BIAS):',
-    '- Bạn TỰ MÌNH phân tích trực tiếp từ dữ liệu thô thực tế trong JSON (thành tích tổng & sân nhà/khách, lịch nghỉ B2B, danh sách chấn thương OUT/Q của cả 2 đội, đội hình xuất phát/thủ môn, chuỗi game log L5/L10 và thông số khối lượng FGA/3PA/MIN/TOI/Carries/Targets).',
-    '- NGHIÊM CẤM bị bias theo đánh giá của chuyên gia trên mạng, truyền thông, đám đông hay danh tiếng tên tuổi; NGHIÊM CẤM viết các cụm từ dựa dẫm như "theo chuyên gia", "theo giới chuyên môn", "theo truyền thông", "trên mạng dự đoán", "consensus". Mọi dự đoán là nhận định gốc độc lập của riêng bạn. Cấm bịa số liệu ngoài JSON.',
+    '- Bạn TỰ MÌNH phân tích trực tiếp từ dữ liệu thô thực tế trong JSON (thành tích tổng & sân nhà/khách, lịch nghỉ B2B, danh sách chấn thương OUT/Q của 2 đội, đội hình xuất phát/thủ môn, chuỗi game log L5/L10 và thông số khối lượng FGA/3PA/MIN/TOI/Carries/Targets).',
+    '- NGHIÊM CẤM bị bias theo chuyên gia trên mạng/truyền thông/đám đông; CẤM dùng các cụm từ "theo chuyên gia", "giới chuyên môn", "trên mạng dự đoán", "consensus". Cấm bịa số liệu ngoài JSON.',
     'QUY TRÌNH MASTER HOMEWORK 4 BƯỚC BẮT BUỘC CHO TỪNG CHÂN:',
-    '1. TỰ DỰ ĐOÁN TỈ SỐ (predScore) & GAME SCRIPT (predScript): Từ tương quan thực lực sân bãi, thể lực B2B và nhân sự vắng mặt 2 đầu, tự dự đoán nhịp độ (Pace), thế trận hiệp đầu vs hiệp cuối, rủi ro Blowout rút trụ cột hay giằng co, và chốt Tỉ số dự đoán cụ thể (VD: "ORL 108 - 104 WAS", "MTL 3 - 2 VGK", "NO 17 - 30 CIN"). LƯU Ý: Các chân thuộc cùng 1 trận PHẢI có cùng predScore hoàn toàn thống nhất.',
-    '2. TỰ DỰ ĐOÁN ROLE (predRole) & SỐ PHÚT CHƠI / TOI / KHỐI LƯỢNG (predMinutes): Xác định vai trò chiến thuật thực sự trong trận này (cầm bóng chính, cánh bắt ném, trung phong dọn rổ, tiền đạo PP1, RB1 Red-zone...) và số phút thi đấu dự kiến (VD: "35–37 phút", "21.0 phút TOI", "~18 carries + 4 targets", hoặc với kèo Đội thì ghi rõ thể lực luân chuyển đội hình cả trận). Điều chỉnh giảm phút nếu trận dễ Blowout hoặc B2B, tăng Usage nếu đồng đội cùng tuyến OUT.',
-    '3. DỰ PHÓNG ĐỘC LẬP (blindProj): Tự đưa ra con số dự phóng độc lập cho chỉ số/chênh lệch điểm trước, rồi đối chiếu với mốc kèo trên vé xem có đạt đệm an toàn 20–25% hay không.',
-    '4. CHỐT ĐÈN (aiLight) & HÀNH ĐỘNG (aiAction):',
-    '   - Giữ XANH (green) cho kèo Moneyline đủ lợi thế kịch bản thật và giá tốt hơn -280, hoặc Alt Spread/Puck Line +1.5/Combo/Under trái sở trường có đệm 20-25% và sàn L5 >= 4/5.',
-    '   - Hạ VÀNG (yellow) nếu kèo đơn thiếu đệm (<20%), ML kèo cân hoặc juice nặng <= -280, hoặc xung đột nhẹ.',
-    '   - Cắt ĐỎ (red) nếu ngược kịch bản, rủi ro tịt cao (như kèo Novelty 4 hiệp/1st TD âm sâu), hoặc trượt sàn. Không bao giờ nâng chân có hardRedLock=true lên green.',
-    '   - Với kèo kép (isDualPlayer=true): bám sát đúng CLB/đội bóng của cả 2 cầu thủ trong playersProfile, cấm nhầm sang giải cũ.',
+    '1. TỰ DỰ ĐOÁN TỈ SỐ (predScore) & GAME SCRIPT (predScript): Chốt tỉ số cụ thể (VD: "PHI 101 - 118 HOU"). Các chân cùng 1 trận PHẢI có cùng predScore thống nhất 100%.',
+    '2. TỰ DỰ ĐOÁN ROLE (predRole) & SỐ PHÚT CHƠI / TOI / KHỐI LƯỢNG (predMinutes): Điều chỉnh giảm phút nếu dễ Blowout/B2B, tăng Usage nếu đồng đội cùng tuyến OUT.',
+    '3. DỰ PHÓNG ĐỘC LẬP (blindProj): Đưa ra con số tự dự phóng trước rồi so với mốc kèo (đệm 20–25%).',
+    '4. CHỐT ĐÈN (aiLight) & KẾT LUẬN ĐỒNG BỘ 100% VỚI MÀU ĐÈN (aiAction):',
+    '   - Nếu aiLight = "green": aiAction BẮT BUỘC mở đầu bằng "🟢 GIỮ KÈO — ..." (Áp dụng cho ML đủ lợi thế kịch bản giá tốt hơn -280, hoặc Alt Spread/Combo/Under trái sở trường đạt sàn L5 >= 4/5 & đệm >= 20%).',
+    '   - Nếu aiLight = "yellow": aiAction BẮT BUỘC mở đầu bằng "🟡 HẠ ĐỆM / ĐỔI COMBO — ..." và chỉ rõ mốc Alt line / cửa Combo cần hạ xuống (TUYỆT ĐỐI CẤM ghi "Giữ nguyên" khi đèn vàng!).',
+    '   - Nếu aiLight = "red" (hoặc chân có hardRedLock=true): aiLight BẮT BUỘC là "red" và aiAction BẮT BUỘC mở đầu bằng "🔴 CẮT BỎ — ..." (TUYỆT ĐỐI CẤM ghi "Giữ nguyên Red"!).',
     'Trả về ĐÚNG JSON hợp lệ theo mẫu:',
-    '{"slipOverview": "2 câu tổng kết độc lập về cấu trúc toàn vé, tương quan SGP và rủi ro lớn nhất", "results": [{"index": 0, "aiLight": "green|yellow|red", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "2 câu dự đoán độc lập diễn biến trận đấu & hướng dồn bóng", "predRole": "Vai trò chiến thuật cụ thể", "predMinutes": "Số phút / TOI / số lần chạm bóng dự kiến", "blindProj": "Con số tự dự phóng vs mốc kèo", "aiAction": "Giữ nguyên hoặc hướng chỉnh cụ thể chuẩn Master Homework"}]}'
+    '{"slipOverview": "2 câu tổng kết độc lập về cấu trúc toàn vé, tương quan SGP và rủi ro lớn nhất", "results": [{"index": 0, "aiLight": "green|yellow|red", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "2 câu dự đoán độc lập diễn biến trận đấu & hướng dồn bóng", "predRole": "Vai trò chiến thuật cụ thể", "predMinutes": "Số phút / TOI / số lần chạm bóng dự kiến", "blindProj": "Con số tự dự phóng vs mốc kèo", "aiAction": "🟢 GIỮ KÈO — ... | 🟡 HẠ ĐỆM / ĐỔI COMBO — ... | 🔴 CẮT BỎ — ..."}]}'
   ].join('\n');
 
   let lastErr = 'Không gọi được Gemini model';
-  for (const modelId of candidates.slice(0, 3)) {
+  for (const modelId of candidates.slice(0, 4)) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 8500);
+    const timer = setTimeout(() => ctrl.abort(), 7500);
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const genCfg = {
+        temperature: 0.15,
+        responseMimeType: 'application/json'
+      };
+      // Disable hidden thinking delay on gemini-2.5-flash* so response finishes in ~2.5-3.5s!
+      if (/^gemini-2\.5-flash/.test(modelId)) {
+        genCfg.thinkingConfig = { thinkingBudget: 0 };
+      }
       const body = {
         systemInstruction: { parts: [{ text: systemInstruction }] },
         contents: [{ parts: [{ text: JSON.stringify({ date: payload.date, legs: legsPayload }) }] }],
-        generationConfig: {
-          temperature: 0.15,
-          responseMimeType: 'application/json'
-        }
+        generationConfig: genCfg
       };
       const res = await fetch(url, {
         method: 'POST',
@@ -1381,6 +1465,9 @@ async function runDeepAiHomework(payload) {
       });
       if (!res.ok) {
         lastErr = `${modelId} -> HTTP ${res.status}`;
+        if (res.status === 429 || res.status === 503) {
+          await new Promise(r => setTimeout(r, 350));
+        }
         continue;
       }
       const j = await res.json();
@@ -1388,15 +1475,22 @@ async function runDeepAiHomework(payload) {
       const parsed = extractJsonObject(txt);
       if (parsed && Array.isArray(parsed.results)) {
         parsed.slipOverview = sanitizeIndependentText(parsed.slipOverview);
-        parsed.results = parsed.results.map(r => ({
-          ...r,
-          predScore: sanitizeIndependentText(r.predScore),
-          predScript: sanitizeIndependentText(r.predScript),
-          predRole: sanitizeIndependentText(r.predRole),
-          predMinutes: sanitizeIndependentText(r.predMinutes),
-          blindProj: sanitizeIndependentText(r.blindProj),
-          aiAction: sanitizeIndependentText(r.aiAction)
-        }));
+        parsed.results = parsed.results.map(r => {
+          const origLeg = legsPayload.find(lp => lp.index === r.index);
+          const finalLight = (origLeg && origLeg.hardRedLock)
+            ? 'red'
+            : (['green', 'yellow', 'red'].includes(r.aiLight) ? r.aiLight : ((origLeg && origLeg.currentLight) || 'yellow'));
+          return {
+            ...r,
+            aiLight: finalLight,
+            predScore: sanitizeIndependentText(r.predScore),
+            predScript: sanitizeIndependentText(r.predScript),
+            predRole: sanitizeIndependentText(r.predRole),
+            predMinutes: sanitizeIndependentText(r.predMinutes),
+            blindProj: sanitizeIndependentText(r.blindProj),
+            aiAction: normalizeActionByLight(finalLight, r.aiAction)
+          };
+        });
       }
       return { ok: true, modelUsed: modelId, ...parsed };
     } catch (e) {
@@ -1450,7 +1544,7 @@ module.exports = async (req, res) => {
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v3.4', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v3.5', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));
