@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#0b0f17" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Chốt Chặn Check Kèo — Auto-Live & Chuyên Gia Độc Lập (v3.5)</title>
+  <title>Chốt Chặn Check Kèo — Auto-Live & Chuyên Gia Độc Lập (v3.6)</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -652,13 +652,66 @@
       padding: 5px 7px;
       font-size: 11.5px;
     }
+
+    .btn-copy-table.locked, .btn-gemini.locked {
+      background: var(--card2) !important;
+      color: #e9d5ff !important;
+      border: 1px dashed rgba(168, 85, 247, 0.6) !important;
+      cursor: wait;
+    }
+    .ai-done-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .ai-done-badge.ok {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+    .ai-done-badge.warn {
+      background: rgba(234, 179, 8, 0.16);
+      color: #fde047;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+    }
+    .ai-done-badge.run {
+      background: rgba(168, 85, 247, 0.2);
+      color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.55);
+    }
+    .src-chip.ai-running {
+      background: rgba(168, 85, 247, 0.32) !important;
+      color: #fff !important;
+      border-color: #c084fc !important;
+      animation: pulseGlow 1.1s infinite ease-in-out;
+    }
+    .ocr-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-skip-vision {
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      white-space: nowrap;
+      display: none;
+    }
   </style>
 </head>
 <body>
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Chốt Chặn Master Homework (v3.5)</h1>
+      <h1>🚦 Chốt Chặn Master Homework (v3.6)</h1>
       <p>Auto-Live 7 Cổng · Chuyên Gia Độc Lập (Tỉ Số · Script · Role · Phút) · Không Bias</p>
     </div>
     <button class="btn-ghost" onclick="toggleHwBox()">⚙️ / 📝</button>
@@ -680,7 +733,7 @@
       <span class="src-chip" id="chip_RotoWire">RotoWire Lineups</span>
       <span class="src-chip" id="chip_DailyFaceoff">DailyFaceoff Goalies</span>
       <span class="src-chip" id="chip_GoogleNews_24h">Beat Fact 24h (No Bias)</span>
-      <span class="src-chip" id="chip_AI_Engine">🧠 Chuyên Gia Độc Lập</span>
+      <span class="src-chip" id="chip_AI_Engine">🔑 AI Key: Chưa gắn</span>
     </div>
     <div class="live-controls">
       <input type="date" id="slateDate" onchange="onUserDateChange()" />
@@ -732,7 +785,10 @@
     <div class="thumb-strip" id="thumbStrip"></div>
 
     <div class="ocr-status-box" id="ocrStatusBox">
-      <div id="ocrStatusText">⏳ Đang xử lý ảnh...</div>
+      <div class="ocr-top-row">
+        <div id="ocrStatusText">⏳ Đang xử lý ảnh...</div>
+        <button type="button" class="btn-skip-vision" id="skipVisionBtn" onclick="abortVisionToLocalOcr()">⏭️ Đọc máy ngay</button>
+      </div>
       <div class="ocr-bar-bg"><div class="ocr-bar-fill" id="ocrBarFill"></div></div>
     </div>
 
@@ -760,16 +816,17 @@
     <div class="sum-pill sum-r"><div id="cntR">0</div><span>🔴 Cắt Bỏ</span></div>
   </div>
 
-  <!-- v3.5 MASTER INDEPENDENT RESULTS TABLE FOR 1-CLICK COPY TO GEMINI -->
+  <!-- v3.6 MASTER INDEPENDENT RESULTS TABLE FOR 1-CLICK COPY TO GEMINI -->
   <div class="master-table-box" id="masterTableBox">
     <div class="master-table-head">
       <div>
         <h2>📊 BẢNG TỔNG HỢP DỰ ĐOÁN ĐỘC LẬP (KHÔNG BIAS)</h2>
         <p id="masterTableMeta">Tự phân tích từ dữ liệu thô 7 cổng · Không dựa chuyên gia mạng</p>
+        <div id="aiTableStatusBadge" class="ai-done-badge ok">✅ Sẵn sàng</div>
       </div>
       <button class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)" title="Chấm lại riêng phần AI sau khi sửa tay">🧠 Chấm lại AI</button>
     </div>
-    <button class="btn-copy-table" onclick="copyForGemini()">📋 COPY NGUYÊN BẢNG KẾT QUẢ NÀY GỬI GEMINI CHECK</button>
+    <button class="btn-copy-table" id="copyTableBtn" onclick="copyForGemini()">📋 COPY NGUYÊN BẢNG KẾT QUẢ NÀY GỬI GEMINI CHECK</button>
     <div class="table-scroll">
       <table class="master-table">
         <thead>
@@ -790,7 +847,7 @@
   <div id="legsContainer"></div>
 
   <div class="action-dock" id="actionDock" style="display:none;">
-    <button class="btn-gemini" onclick="copyForGemini()">📋 COPY BẢNG TỔNG HỢP DỰ ĐOÁN & ĐÈN GỬI GEMINI CHECK</button>
+    <button class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG TỔNG HỢP DỰ ĐOÁN & ĐÈN GỬI GEMINI CHECK</button>
     <button class="btn-gambly" onclick="copyForGambly()">⚡ COPY HỘP GAMBLY (CHỈ CHÂN 🟢 · ĐỔI .5)</button>
     <div class="preview-out" id="exportPreview"></div>
   </div>
@@ -906,12 +963,23 @@
     return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
   }
 
-  function refreshAiChip() {
+  function refreshAiChip(runningText = '') {
     const hasClientKey = !!(document.getElementById('geminiApiKey').value || '').trim();
     const el = document.getElementById('chip_AI_Engine');
     if (!el) return;
-    if (hubDB.aiServerReady || hasClientKey) el.classList.add('ai-on');
-    else el.classList.remove('ai-on');
+    if (runningText) {
+      el.classList.add('ai-on', 'ai-running');
+      el.textContent = runningText;
+      return;
+    }
+    el.classList.remove('ai-running');
+    if (hubDB.aiServerReady || hasClientKey) {
+      el.classList.add('ai-on');
+      el.textContent = '🔑 AI Key: Sẵn sàng';
+    } else {
+      el.classList.remove('ai-on');
+      el.textContent = '🔑 AI Key: Chưa gắn';
+    }
   }
 
   function autoAdvanceCstDateIfNeeded() {
@@ -1074,7 +1142,7 @@
 
       if (!hubDB.lastSyncTs) {
         dot.className = 'dot err';
-        txt.textContent = 'Chưa nối được backend v3.5 — Hãy tải đủ index.html & backend.js lên GitHub!';
+        txt.textContent = 'Chưa nối được backend v3.6 — Hãy tải đủ index.html & backend.js lên GitHub!';
       }
       return false;
     })();
@@ -1155,7 +1223,7 @@
     const id = String(fullName || '').replace(/^models\//, '').toLowerCase();
     if (!id.startsWith('gemini-')) return -999;
     if (/tts|image|imagen|veo|embedding|aqa|robotics|computer-use|audio|learnlm|gemma|bisheng|thinking/.test(id)) return -999;
-    // v3.5 SPEED & QUOTA PRIORITY: gemini-2.5-flash (~2.5s with thinkingBudget:0) > gemini-2.0-flash > gemini-2.5-flash-lite
+    // v3.6 SPEED & QUOTA PRIORITY: gemini-2.5-flash (~2.5s with thinkingBudget:0) > gemini-2.0-flash > gemini-2.5-flash-lite
     if (id === 'gemini-2.5-flash') return 220;
     if (id === 'gemini-2.0-flash') return 210;
     if (id === 'gemini-2.5-flash-lite') return 205;
@@ -1173,13 +1241,57 @@
     return 20;
   }
 
+  async function fetchWithHardTimeout(url, options = {}, timeoutMs = 8500, externalCtrl = null) {
+    const ctrl = externalCtrl || new AbortController();
+    const timer = setTimeout(() => {
+      try { ctrl.abort(); } catch (e) {}
+    }, timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: ctrl.signal });
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        throw new Error(`Quá thời gian chờ (${Math.round(timeoutMs / 1000)}s)`);
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function postGeminiGenerateSafe(modelId, apiKey, payloadBase, timeoutMs = 8500, externalCtrl = null) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const baseCfg = { ...(payloadBase.generationConfig || {}) };
+    // Try disabling thinking latency on 2.5-flash; if endpoint rejects thinkingConfig (HTTP 400), immediately retry clean!
+    const tryFastNoThink = /^gemini-2\.5-flash/.test(modelId);
+    const firstCfg = tryFastNoThink ? { ...baseCfg, thinkingConfig: { thinkingBudget: 0 } } : baseCfg;
+
+    let res = await fetchWithHardTimeout(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...payloadBase, generationConfig: firstCfg })
+    }, timeoutMs, externalCtrl);
+
+    if (res.status === 400 && tryFastNoThink) {
+      res = await fetchWithHardTimeout(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payloadBase, generationConfig: baseCfg })
+      }, timeoutMs, externalCtrl);
+    }
+    return res;
+  }
+
   async function resolveClientGeminiModels(rawKey) {
     const apiKey = cleanApiKeyStr(rawKey);
     if (!apiKey) return [];
     if (cachedClientModels && cachedClientKey === apiKey && cachedClientModels.length) {
       return cachedClientModels;
     }
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+    const res = await fetchWithHardTimeout(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+      {},
+      5000
+    );
     if (!res.ok) {
       let msg = 'HTTP ' + res.status;
       try {
@@ -1354,9 +1466,49 @@
     return tesseractWorkerPromise;
   }
 
-  async function runGeminiVisionOcr(dataUrls, rawKey) {
+  let activeVisionAbortCtrl = null;
+
+  function abortVisionToLocalOcr() {
+    if (activeVisionAbortCtrl) {
+      try { activeVisionAbortCtrl.abort(); } catch (e) {}
+      activeVisionAbortCtrl = null;
+    }
+  }
+
+  // Compress iPhone Retina PNG/HEIC screenshot from ~6-10MB down to ~130KB JPEG in ~30ms so Vision API never stalls!
+  function compressImageForVision(dataUrl) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width || 1000;
+        let h = img.height || 1800;
+        const maxW = 1240;
+        const maxH = 2400;
+        let scale = 1;
+        if (w > maxW) scale = Math.min(scale, maxW / w);
+        if (h * scale > maxH) scale = Math.min(scale, maxH / h);
+
+        const outW = Math.max(60, Math.round(w * scale));
+        const outH = Math.max(60, Math.round(h * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, outW, outH);
+        ctx.drawImage(img, 0, 0, outW, outH);
+        resolve(canvas.toDataURL('image/jpeg', 0.84));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
+  async function runGeminiVisionOcr(rawUrls, rawKey) {
     const apiKey = cleanApiKeyStr(rawKey);
     const models = await resolveClientGeminiModels(apiKey);
+    const compressedUrls = await Promise.all(rawUrls.map(compressImageForVision));
+
     const parts = [
       {
         text: [
@@ -1369,27 +1521,29 @@
           'STRICTLY IGNORE: Reuse selections, Share, Cash Out, My Bets, matchup lines (Team A @ Team B), game dates/times (Sat Nov 28, 9:00 AM), parlay summary paragraphs, wager, payout, profit boost banners.'
         ].join('\n')
       },
-      ...dataUrls.map(u => {
+      ...compressedUrls.map(u => {
         const [meta, b64] = u.split(',');
         const mime = (meta.match(/data:([^;]+)/) || [null, 'image/jpeg'])[1];
         return { inline_data: { mime_type: mime, data: b64 } };
       })
     ];
 
-    let lastErr = 'Vision OCR failed';
-    for (const modelId of models.slice(0, 4)) {
+    let lastErr = 'Vision OCR timeout';
+    for (let mIdx = 0; mIdx < Math.min(3, models.length); mIdx++) {
+      const modelId = models[mIdx];
+      activeVisionAbortCtrl = new AbortController();
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const vCfg = { temperature: 0 };
-        if (/^gemini-2\.5-flash/.test(modelId)) vCfg.thinkingConfig = { thinkingBudget: 0 };
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts }], generationConfig: vCfg })
-        });
+        setOcrProgress(`⚡ Đang đọc ảnh siêu tốc bằng ${modelId} (${mIdx + 1}/${Math.min(3, models.length)})...`, 45 + mIdx * 12, true);
+        const res = await postGeminiGenerateSafe(
+          modelId,
+          apiKey,
+          { contents: [{ parts }], generationConfig: { temperature: 0 } },
+          8500,
+          activeVisionAbortCtrl
+        );
         if (!res.ok) {
           lastErr = `${modelId} HTTP ${res.status}`;
-          if (res.status === 429 || res.status === 503) await new Promise(r => setTimeout(r, 350));
+          if (res.status === 429 || res.status === 503) await new Promise(r => setTimeout(r, 300));
           continue;
         }
         const j = await res.json();
@@ -1397,6 +1551,10 @@
         if (txt) return txt;
       } catch (e) {
         lastErr = String(e && e.message || e);
+        // If user clicked "⏭️ Đọc máy ngay", break out immediately to local OCR!
+        if (!activeVisionAbortCtrl) break;
+      } finally {
+        activeVisionAbortCtrl = null;
       }
     }
     throw new Error(lastErr);
@@ -1428,10 +1586,11 @@
     const files = [...(fileList || [])].filter(f => f.type && f.type.startsWith('image/'));
     if (!files.length) return;
 
+    const skipBtn = document.getElementById('skipVisionBtn');
     const thumbStrip = document.getElementById('thumbStrip');
     thumbStrip.innerHTML = '';
     thumbStrip.style.display = 'flex';
-    setOcrProgress(`📷 Đang chuẩn bị ${files.length} ảnh chụp màn hình...`, 10, true);
+    setOcrProgress(`📷 Đang nén nhẹ ${files.length} ảnh chụp vé...`, 15, true);
 
     try {
       const rawUrls = await Promise.all(files.map(fileToDataUrl));
@@ -1446,12 +1605,14 @@
       const userApiKey = (document.getElementById('geminiApiKey').value || '').trim();
 
       if (userApiKey) {
+        if (skipBtn) skipBtn.style.display = 'inline-block';
         try {
-          setOcrProgress('⚡ Đang bóc tách chân kèo chuẩn bằng AI Vision...', 45, true);
           extractedText = await runGeminiVisionOcr(rawUrls, userApiKey);
         } catch (visionErr) {
-          showToast('⚠️ AI Vision bận (' + String(visionErr && visionErr.message || '').slice(0, 35) + '), chuyển sang OCR máy...');
+          showToast('⚠️ Chuyển sang đọc ảnh trực tiếp trên máy...');
           extractedText = '';
+        } finally {
+          if (skipBtn) skipBtn.style.display = 'none';
         }
       }
 
@@ -1459,7 +1620,7 @@
         const worker = await loadTesseractWorker();
         const chunks = [];
         for (let i = 0; i < rawUrls.length; i++) {
-          setOcrProgress(`📷 Đang xử lý nền tối & đọc ảnh ${i + 1}/${rawUrls.length}...`, 15 + Math.round((i / rawUrls.length) * 75), true);
+          setOcrProgress(`📷 Đang đọc chữ trực tiếp trên máy (${i + 1}/${rawUrls.length})...`, 20 + Math.round((i / rawUrls.length) * 72), true);
           const enhancedUrl = await preprocessImageForOcr(rawUrls[i]);
           const ret = await worker.recognize(enhancedUrl);
           if (ret && ret.data && ret.data.text) {
@@ -1475,14 +1636,15 @@
       const slipBox = document.getElementById('slipInput');
       if (cleanLines.length) {
         slipBox.value = cleanLines.join('\n');
-        setOcrProgress(`✅ Đã bóc tách ${cleanLines.length} chân kèo! Đang làm Master Homework...`, 100, true);
+        setOcrProgress(`✅ Đã đọc xong ${cleanLines.length} chân kèo! Đang chạy Master Homework & Chốt Tỉ Số...`, 100, true);
         await scanAndAuditSlip();
-        setTimeout(() => setOcrProgress('', 0, false), 2800);
+        setTimeout(() => setOcrProgress('', 0, false), 2000);
       } else {
         slipBox.value = extractedText;
-        setOcrProgress('⚠️ Ảnh hơi mờ — kiểm tra lại ô chữ bên dưới rồi bấm Quét.', 100, true);
+        setOcrProgress('⚠️ Ảnh hơi mờ — kiểm tra lại ô chữ bên dưới rồi bấm Phân Tích.', 100, true);
       }
     } catch (err) {
+      if (skipBtn) skipBtn.style.display = 'none';
       setOcrProgress('❌ Lỗi đọc ảnh: ' + String(err && err.message || err), 100, true);
     } finally {
       document.getElementById('imgUploadInput').value = '';
@@ -2276,16 +2438,21 @@
     const awayW = g.awayWinPct !== null ? g.awayWinPct : 0.5;
     const homeW = g.homeWinPct !== null ? g.homeWinPct : 0.5;
     const hw = g.homework || {};
-    const outDiff = ((hw.awayOut || []).length) - ((hw.homeOut || []).length);
+    // Cap raw OUT count differential to [-2, +2] so deep-bench reserves never flip a lopsided matchup!
+    const rawOutDiff = ((hw.awayOut || []).length) - ((hw.homeOut || []).length);
+    const cappedOutDiff = Math.max(-2, Math.min(2, rawOutDiff));
 
     if (lg === 'NBA') {
       const baseTotal = (g.totalNum && g.totalNum > 180) ? g.totalNum : 224;
       const awayBase = (g.awayMetrics && g.awayMetrics.scoring) ? g.awayMetrics.scoring : (baseTotal / 2);
       const homeBase = (g.homeMetrics && g.homeMetrics.scoring) ? g.homeMetrics.scoring : (baseTotal / 2);
       const avgPaceTotal = (awayBase + homeBase > 180) ? ((awayBase + homeBase + baseTotal) / 2) : baseTotal;
-      const homeMargin = ((homeW - awayW) * 18) + 2.4 + (g.awayB2B ? 2.8 : 0) - (g.homeB2B ? 2.6 : 0) + (outDiff * 1.6);
-      const homePts = Math.round((avgPaceTotal / 2) + (homeMargin / 2));
-      const awayPts = Math.round((avgPaceTotal / 2) - (homeMargin / 2));
+      let homeMargin = ((homeW - awayW) * 24) + 2.2 + (g.awayB2B ? 3.2 : 0) - (g.homeB2B ? 3.0 : 0) + (cappedOutDiff * 1.1);
+      // Avoid 0-point tie in basketball
+      if (Math.abs(homeMargin) < 1.0) homeMargin = homeMargin >= 0 ? 1.5 : -1.5;
+      let homePts = Math.round((avgPaceTotal / 2) + (homeMargin / 2));
+      let awayPts = Math.round((avgPaceTotal / 2) - (homeMargin / 2));
+      if (homePts === awayPts) { if (homeMargin >= 0) homePts += 1; else awayPts += 1; }
       return `${g.awayAbbr} ${awayPts} - ${homePts} ${g.homeAbbr}`;
     }
     if (lg === 'NHL') {
@@ -2422,13 +2589,34 @@
     return `🟡 HẠ ĐỆM / ĐỔI COMBO — ${usableYellow}`;
   }
 
+  let aiStatusMeta = { state: 'idle', label: '✅ Sẵn sàng' };
+
+  function setCopyButtonsLockState(isLocked, secElapsed = 0) {
+    const b1 = document.getElementById('copyTableBtn');
+    const b2 = document.getElementById('copyDockBtn');
+    const badge = document.getElementById('aiTableStatusBadge');
+    if (isLocked) {
+      const waitMsg = `⏳ Đang chờ Chuyên Gia AI chốt Tỉ số & Script (${secElapsed}s)...`;
+      if (b1) { b1.classList.add('locked'); b1.textContent = waitMsg; }
+      if (b2) { b2.classList.add('locked'); b2.textContent = waitMsg; }
+      if (badge) { badge.className = 'ai-done-badge run'; badge.textContent = `⏳ Chuyên Gia AI đang phân tích độc lập (${secElapsed}s)...`; }
+    } else {
+      if (b1) { b1.classList.remove('locked'); b1.textContent = '📋 COPY NGUYÊN BẢNG KẾT QUẢ ĐÃ CHỐT GỬI GEMINI CHECK'; }
+      if (b2) { b2.classList.remove('locked'); b2.textContent = '📋 COPY BẢNG TỔNG HỢP DỰ ĐOÁN & ĐÈN GỬI GEMINI CHECK'; }
+      if (badge) {
+        badge.className = 'ai-done-badge ' + (aiStatusMeta.state === 'ok' ? 'ok' : 'warn');
+        badge.textContent = aiStatusMeta.label;
+      }
+    }
+  }
+
   async function scanAndAuditSlip() {
     const raw = document.getElementById('slipInput').value.trim();
     if (!raw) { showToast('Hãy dán kèo hoặc tải ảnh vé vào ô số 1!'); return; }
 
     const myToken = ++activeScanToken;
     const btn = document.getElementById('scanBtn');
-    btn.textContent = '📡 Đang tự động Live Update 7 cổng & Phân tích...';
+    btn.textContent = '📡 Bước 1/2: Đang kéo Live 7 cổng & Game Log...';
     btn.disabled = true;
     slipAiOverview = '';
     document.getElementById('aiOverviewBanner').style.display = 'none';
@@ -2445,16 +2633,22 @@
       auditCrossLegCorrelations(parsed);
       populateIndependentBaselineForAllLegs(parsed);
       currentLegs = parsed;
-      renderLegs();
 
       const autoAi = document.getElementById('autoRunAiToggle').checked;
       const hasAnyAi = hubDB.aiServerReady || !!(document.getElementById('geminiApiKey').value || '').trim();
+
       if (autoAi && hasAnyAi && currentLegs.length > 0) {
+        aiStatusMeta = { state: 'run', label: '⏳ Chuyên Gia AI đang chốt...' };
+        renderLegs();
         await triggerDeepAiAudit(false);
+      } else {
+        aiStatusMeta = { state: 'warn', label: '⚡ Đã chốt bằng Toán Học Độc Lập (Chưa bật AI Key)' };
+        renderLegs();
+        setCopyButtonsLockState(false);
       }
     } finally {
       if (myToken === activeScanToken) {
-        btn.textContent = '🔍 PHÂN TÍCH MASTER HOMEWORK & TỰ DỰ ĐOÁN ĐỘC LẬP';
+        btn.textContent = '🔍 PHÂN TÍCH MASTER HOMEWORK & DỰ ĐOÁN ĐỘC LẬP';
         btn.disabled = false;
       }
     }
@@ -2948,7 +3142,9 @@
       if (gameObj && gameObj.homework && leg.dir === 'UNDER') {
         const isHome = gameObj.homeAbbr === extracted.teamAbbr;
         const myTeamOuts = (isHome ? gameObj.homework.homeOut : gameObj.homework.awayOut) || [];
-        if (myTeamOuts.length >= 2 && ['PTS', 'REB', 'AST', 'PRA', 'PR', 'PA', 'RA'].includes(leg.metric)) {
+        // v3.6 ROLE-ACCURATE GUARD: Guards (PG/SG/G) absorb ball-handling & shots (PTS/AST/PRA/PR/PA), NOT low-line Rebounds!
+        const isGuardLowReb = (leg.metric === 'REB' && /^(PG|SG|G)$/i.test(extracted.pos || '') && leg.lineVal !== null && leg.lineVal <= 4.5);
+        if (!isGuardLowReb && myTeamOuts.length >= 2 && ['PTS', 'REB', 'AST', 'PRA', 'PR', 'PA', 'RA'].includes(leg.metric)) {
           if (score !== 'red') score = 'yellow';
           reasons.push(`⚠️ CẢNH BÁO DỒN BÓNG KHI ĐÁNH UNDER: ${extracted.teamAbbr} đang vắng ${myTeamOuts.slice(0, 2).map(p => p.name).join(', ')} (${myTeamOuts.length} ca OUT) — coi chừng ${extracted.name} bị ép tăng phút/bóng!`);
         }
@@ -3118,12 +3314,12 @@
     });
   }
 
-  // ====== v3.5 INDEPENDENT VETERAN ANALYST AI ENGINE (~3s Speed · Zero Double-Call · Zero 429 · Synced Labels) ======
+  // ====== v3.6 UNIFIED INDEPENDENT VETERAN ANALYST AI ENGINE (Hard Timeout · Live Timer · Locks Copy Until Ready!) ======
   let aiInFlight = false;
 
   async function triggerDeepAiAudit(manualClick = true) {
     if (aiInFlight) {
-      if (manualClick) showToast('⏳ Chuyên gia AI đang chấm, chờ ~2 giây nhé!');
+      if (manualClick) showToast('⏳ Chuyên gia AI đang chốt nốt, chờ vài giây nhé!');
       return;
     }
     if (!currentLegs.length) {
@@ -3133,23 +3329,42 @@
 
     const clientApiKey = cleanApiKeyStr(document.getElementById('geminiApiKey').value || '');
     if (!hubDB.aiServerReady && !clientApiKey) {
+      aiStatusMeta = { state: 'warn', label: '⚡ Đã chốt bằng Toán Học Độc Lập (Chưa gắn AI Key)' };
+      setCopyButtonsLockState(false);
       if (manualClick) {
         document.getElementById('hwBox').style.display = 'block';
         document.getElementById('geminiApiKey').focus();
-        showToast('Dán Gemini API Key miễn phí vào ô ⚙️ Cài đặt (1 lần duy nhất) để bật Chuyên Gia AI!');
+        showToast('Dán Gemini API Key miễn phí vào ô ⚙️ Cài đặt để bật AI!');
       }
       return;
     }
 
     aiInFlight = true;
+    const t0 = Date.now();
+    let sec = 0;
     const btn = document.getElementById('aiDeepBtn');
+    const mainScanBtn = document.getElementById('scanBtn');
     const progPill = document.getElementById('aiLiveProgressPill');
     const oldText = btn ? btn.textContent : '🧠 Chấm lại AI';
-    if (btn) {
-      btn.textContent = '⏳ Đang chấm...';
-      btn.disabled = true;
+
+    setCopyButtonsLockState(true, 0);
+    refreshAiChip('⏳ AI Đang Chấm...');
+    if (btn) { btn.textContent = '⏳ Đang chấm...'; btn.disabled = true; }
+    if (progPill) {
+      progPill.style.display = 'flex';
+      progPill.textContent = '🧠 Bước 2/2: Chuyên gia Độc Lập đang chốt Tỉ số, Script & Số phút (0s)...';
     }
-    if (progPill) progPill.style.display = 'flex';
+
+    const tickTimer = setInterval(() => {
+      sec += 1;
+      setCopyButtonsLockState(true, sec);
+      if (mainScanBtn && mainScanBtn.disabled) {
+        mainScanBtn.textContent = `🧠 Bước 2/2: Chuyên gia AI đang chốt Tỉ số & Script (${sec}s)...`;
+      }
+      if (progPill) {
+        progPill.textContent = `🧠 Bước 2/2: Chuyên gia Độc Lập đang chốt Tỉ số, Script & Số phút (${sec}s)...`;
+      }
+    }, 1000);
 
     try {
       const compactLegs = currentLegs.map((l, idx) => ({
@@ -3171,8 +3386,8 @@
       }));
 
       let aiData = null;
+      let usedModelLabel = '';
 
-      // Path A: User has saved clientApiKey -> call fast gemini-2.5-flash directly (1 single call ~2.5-3.5s, zero proxy timeout!)
       if (clientApiKey) {
         const models = await resolveClientGeminiModels(clientApiKey);
         const sys = [
@@ -3192,28 +3407,27 @@
         let lastClientErr = 'Không gọi được Gemini';
         for (const modelId of models.slice(0, 4)) {
           try {
-            const gUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(clientApiKey)}`;
-            const genCfg = { temperature: 0.15, responseMimeType: 'application/json' };
-            if (/^gemini-2\.5-flash/.test(modelId)) genCfg.thinkingConfig = { thinkingBudget: 0 };
-            const gRes = await fetch(gUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
+            const gRes = await postGeminiGenerateSafe(
+              modelId,
+              clientApiKey,
+              {
                 systemInstruction: { parts: [{ text: sys }] },
                 contents: [{ parts: [{ text: JSON.stringify({ date: document.getElementById('slateDate').value, legs: compactLegs }) }] }],
-                generationConfig: genCfg
-              })
-            });
+                generationConfig: { temperature: 0.15, responseMimeType: 'application/json' }
+              },
+              9000
+            );
             if (!gRes.ok) {
               lastClientErr = `${modelId} HTTP ${gRes.status}`;
               if (gRes.status === 429 || gRes.status === 503) {
-                await new Promise(r => setTimeout(r, 450));
+                await new Promise(r => setTimeout(r, 350));
               }
               continue;
             }
             const gj = await gRes.json();
             const gTxt = (((gj.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('').trim();
             aiData = extractJsonSafe(gTxt);
+            usedModelLabel = modelId;
             break;
           } catch (loopErr) {
             lastClientErr = `${modelId}: ${String(loopErr && loopErr.message || loopErr)}`;
@@ -3221,21 +3435,25 @@
         }
         if (!aiData) throw new Error(lastClientErr);
       } else if (hubDB.backendOnline && hubDB.aiServerReady) {
-        // Path B: Server-configured GEMINI_API_KEY
-        const res = await fetch('/api/ai-homework', {
+        const res = await fetchWithHardTimeout('/api/ai-homework', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             date: document.getElementById('slateDate').value,
             legs: compactLegs
           })
-        });
+        }, 9500);
         const j = await res.json();
-        if (j && j.ok) aiData = j;
-        else throw new Error((j && j.error) || 'Backend AI failed');
+        if (j && j.ok) {
+          aiData = j;
+          usedModelLabel = j.modelUsed || 'Server AI';
+        } else {
+          throw new Error((j && j.error) || 'Backend AI failed');
+        }
       }
 
       if (aiData) {
+        const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
         slipAiOverview = sanitizeIndependentText(aiData.slipOverview || '');
         const banner = document.getElementById('aiOverviewBanner');
         if (slipAiOverview) {
@@ -3256,20 +3474,33 @@
           if (r.predMinutes) leg.predMinutes = sanitizeIndependentText(r.predMinutes);
           if (r.blindProj) leg.blindProj = sanitizeIndependentText(r.blindProj);
 
-          // Determine final light FIRST (respecting hardRedLock), then strictly sync aiAction prefix!
           const finalLight = leg.hardRedLock
             ? 'red'
             : (['green', 'yellow', 'red'].includes(r.aiLight) ? r.aiLight : leg.status);
           leg.status = finalLight;
           leg.aiAction = normalizeActionByLight(finalLight, r.aiAction || leg.aiAction, leg.reasons);
         });
+
+        aiStatusMeta = {
+          state: 'ok',
+          label: `✅ ĐÃ CHỐT XONG DỰ ĐOÁN AI ĐỘC LẬP (${usedModelLabel} · ${elapsed}s) — Bấm nút Vàng để Copy!`
+        };
         renderLegs();
-        if (manualClick) showToast('🧠 Đã cập nhật Bảng Dự Đoán Độc Lập!');
+        showToast(`✅ Đã chốt xong Tỉ số & Script (${elapsed}s)!`);
       }
     } catch (err) {
-      if (manualClick) showToast('Lỗi AI: ' + String(err && err.message || err));
+      const shortErr = String(err && err.message || err).slice(0, 55);
+      aiStatusMeta = {
+        state: 'warn',
+        label: `⚡ Đã chốt bằng Toán Học Độc Lập (AI bận: ${shortErr}) — Vẫn Copy được ngay!`
+      };
+      renderLegs();
+      showToast('⚠️ AI bận (' + shortErr + ') — Đã chốt bằng Toán Học Độc Lập!');
     } finally {
+      clearInterval(tickTimer);
       aiInFlight = false;
+      refreshAiChip('');
+      setCopyButtonsLockState(false);
       if (progPill) progPill.style.display = 'none';
       if (btn) {
         btn.textContent = oldText;
@@ -3298,6 +3529,7 @@
     }
     box.style.display = 'block';
     meta.textContent = `Live Sync: ${hubDB.syncedAtStr || 'Mới nhất'} · ${currentLegs.length} chân kèo · Độc lập 100% không dựa chuyên gia mạng`;
+    if (!aiInFlight) setCopyButtonsLockState(false);
 
     tbody.innerHTML = currentLegs.map((l, idx) => `
       <tr class="row-${l.status}">
@@ -3444,6 +3676,10 @@
 
   function copyForGemini() {
     if (!currentLegs.length) { showToast('Chưa có chân kèo nào để copy!'); return; }
+    if (aiInFlight) {
+      showToast('⏳ Đợi ~2 giây cho Chuyên Gia AI chốt xong tỉ số rồi bấm lại nhé!');
+      return;
+    }
     const greens = currentLegs.filter(l => l.status === 'green');
     const yellows = currentLegs.filter(l => l.status === 'yellow');
     const reds = currentLegs.filter(l => l.status === 'red');
@@ -3465,7 +3701,7 @@
     };
 
     const out = [
-      `BẢNG TỔNG HỢP MASTER HOMEWORK & DỰ ĐOÁN ĐỘC LẬP v3.5 (Ngày ${document.getElementById('slateDate').value} · Live Sync ${hubDB.syncedAtStr || 'Mới nhất'}):`,
+      `BẢNG TỔNG HỢP MASTER HOMEWORK & DỰ ĐOÁN ĐỘC LẬP v3.6 (Ngày ${document.getElementById('slateDate').value} · Live Sync ${hubDB.syncedAtStr || 'Mới nhất'}):`,
       hw ? `\n[GHI CHÚ RIÊNG]: ${hw}` : '',
       slipAiOverview ? `\n[CHUYÊN GIA ĐỘC LẬP TỔNG KẾT VÉ]: ${slipAiOverview}` : '',
       `\n📊 BẢNG LIỆT KÊ TẤT CẢ KẾT QUẢ TỰ DỰ ĐOÁN ĐỘC LẬP (KHÔNG BIAS):`,
