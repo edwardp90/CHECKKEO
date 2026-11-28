@@ -224,17 +224,20 @@ async function safeFetch(url, opts = {}, timeoutMs = 6000) {
 }
 
 function severityRank(status) {
-  const s = String(status || '').toLowerCase();
-  if (/out|ir|injured reserve|suspended|inactive|scratched/.test(s)) return 4;
-  if (/doubtful/.test(s)) return 3;
-  if (/questionable|gtd|game-time|day-to-day|dtd|may not play|ques/.test(s)) return 2;
-  if (/probable|prob/.test(s)) return 1;
+  const s = String(status || '').toLowerCase().trim();
+  if (!s || /^(active|available|cleared|healthy|playing|normal|full)$/.test(s)) return 0;
+  if (/\b(out|ir|injured reserve|pup|nfi|suspended|inactive|scratched)\b/.test(s)) return 4;
+  if (/\bdoubtful\b/.test(s)) return 3;
+  if (/\b(questionable|gtd|game-time|day-to-day|dtd|may not play|ques|unspecified)\b/.test(s)) return 2;
+  if (/\b(probable|prob)\b/.test(s)) return 1;
   return 0;
 }
 
 function mergeInjury(map, teamMap, rawName, info) {
   const k = norm(rawName);
   if (!k || k.length < 3) return;
+  // v3.2 FIX: Never flag players whose status is "Active" / healthy (rank 0) as injured!
+  if (severityRank(info.status) === 0) return;
   const lg = (info.league || '').toUpperCase();
   const canonTeam = canonTeamAbbr(lg, info.team || '');
 
@@ -645,35 +648,105 @@ async function fetchEspnPlayer(playerName, sportHint) {
 
   const gl = await safeFetch(`https://site.web.api.espn.com/apis/common/v3/sports/${sport}/${league}/athletes/${athId}/gamelog`, { forceJson: true }, 5500);
   const topLabels = (gl.labels || gl.names || []).map(x => x.toUpperCase());
+  const topNames = (gl.names || []).map(x => x.toLowerCase());
   const eventsMeta = gl.events || {};
-  const collected = [];
+  const byEventMap = new Map();
 
   (gl.seasonTypes || []).forEach(st => {
+    // Skip preseason logs if regular/postseason logs exist
+    if (/preseason/i.test(st.displayName || st.name || '')) return;
     (st.categories || []).forEach(cat => {
+      const catName = String(cat.name || cat.displayName || '').toLowerCase();
       const catLabels = ((cat.labels && cat.labels.length) ? cat.labels : topLabels).map(x => x.toUpperCase());
+      const catNames = ((cat.names && cat.names.length) ? cat.names : topNames).map(x => x.toLowerCase());
+
+      // Detect NFL stat category even when ESPN nests passing/rushing/receiving inside a single stats array or separate categories
+      const joinedLabels = catLabels.join(',');
+      const isPassCat = /pass/.test(catName) || (sport === 'football' && (joinedLabels.includes('CMP') || joinedLabels.includes('C/ATT') || joinedLabels.includes('QBR') || joinedLabels.includes('RTG')));
+      const isRushCat = !isPassCat && (/rush/.test(catName) || (sport === 'football' && joinedLabels.includes('CAR')));
+      const isRecCat = !isPassCat && !isRushCat && (/receiv/.test(catName) || (sport === 'football' && (joinedLabels.includes('REC') || joinedLabels.includes('TGTS'))));
+      const isDefCat = /defens/.test(catName) || (sport === 'football' && (joinedLabels.includes('TOT') || joinedLabels.includes('SOLO')));
+
       (cat.events || []).forEach(ev => {
-        const meta = eventsMeta[ev.eventId] || {};
+        const evId = String(ev.eventId || Math.random());
+        const meta = eventsMeta[evId] || {};
         const dt = meta.gameDate ? new Date(meta.gameDate).getTime() : 0;
-        const statsMap = {};
+        if (!byEventMap.has(evId)) {
+          byEventMap.set(evId, { dt, statsMap: {} });
+        }
+        const statsMap = byEventMap.get(evId).statsMap;
+
+        let curSection = isPassCat ? 'PASS' : (isRushCat ? 'RUSH' : (isRecCat ? 'REC' : (isDefCat ? 'DEF' : '')));
+
         (ev.stats || []).forEach((val, idx) => {
           const lb = catLabels[idx];
+          const nm = catNames[idx] || '';
           if (!lb) return;
+
+          // If ESPN flattens multiple football sections into one row (e.g. WR/RB has REC..TD then CAR..TD, or QB has CMP..TD then CAR..TD), switch section dynamically!
+          if (sport === 'football') {
+            if (lb === 'CMP' || lb === 'C/ATT' || /passing/i.test(nm)) curSection = 'PASS';
+            else if (lb === 'CAR' || /rushing/i.test(nm)) curSection = 'RUSH';
+            else if (lb === 'REC' || lb === 'TGTS' || /receiving/i.test(nm)) curSection = 'REC';
+            else if (lb === 'TOT' || lb === 'SOLO' || /tackles/i.test(nm)) curSection = 'DEF';
+          }
+
           let num = 0;
-          const sVal = String(val || '0');
+          const sVal = String(val ?? '0');
           if (sVal.includes(':')) {
             const [mm, ss] = sVal.split(':').map(Number);
             num = (mm || 0) + ((ss || 0) / 60);
-          } else if (sVal.includes('-') && !sVal.startsWith('-') && (lb === '3PT' || lb === 'FG' || lb === 'FT')) {
-            num = parseFloat(sVal.split('-')[0]) || 0;
+          } else if ((sVal.includes('-') || sVal.includes('/')) && !sVal.startsWith('-') && (lb === '3PT' || lb === 'FG' || lb === 'FT' || lb === 'C/ATT')) {
+            const parts = sVal.split(/[-/]/).map(x => parseFloat(x) || 0);
+            num = parts[0];
+            if (lb === 'C/ATT' && parts.length >= 2) {
+              statsMap.PASS_COMP = parts[0];
+              statsMap.PASS_ATT = parts[1];
+            }
           } else {
             num = parseFloat(sVal) || 0;
           }
+
+          if (sport === 'football') {
+            if (curSection === 'PASS') {
+              if (lb === 'CMP') statsMap.PASS_COMP = num;
+              else if (lb === 'ATT') statsMap.PASS_ATT = num;
+              else if (lb === 'YDS') statsMap.PASS_YDS = num;
+              else if (lb === 'TD') statsMap.PASS_TD = num;
+              else if (lb === 'INT') statsMap.PASS_INT = num;
+            } else if (curSection === 'RUSH') {
+              if (lb === 'CAR' || lb === 'ATT') statsMap.RUSH_ATT = num;
+              else if (lb === 'YDS') statsMap.RUSH_YDS = num;
+              else if (lb === 'TD') statsMap.RUSH_TD = num;
+            } else if (curSection === 'REC') {
+              if (lb === 'REC') statsMap.REC = num;
+              else if (lb === 'TGTS' || lb === 'TGT') statsMap.TARGETS = num;
+              else if (lb === 'YDS') statsMap.REC_YDS = num;
+              else if (lb === 'TD') statsMap.REC_TD = num;
+            } else if (curSection === 'DEF') {
+              if (lb === 'TOT' || lb === 'COMB') statsMap.TACKLES = num;
+              else if (lb === 'SACK' || lb === 'SACKS') statsMap.SACKS = num;
+              else if (lb === 'INT') statsMap.DEF_INT = num;
+            }
+          }
+
           if (statsMap[lb] === undefined) statsMap[lb] = num;
         });
-        collected.push({ dt, statsMap });
       });
     });
   });
+
+  // Compute NFL combo & Anytime TD totals per game
+  const collected = [...byEventMap.values()];
+  if (sport === 'football') {
+    collected.forEach(g => {
+      const m = g.statsMap;
+      if (m.RUSH_YDS !== undefined || m.REC_YDS !== undefined) {
+        m.RUSH_REC_YDS = (m.RUSH_YDS || 0) + (m.REC_YDS || 0);
+      }
+      m.ANYTIME_TD = (m.RUSH_TD || 0) + (m.REC_TD || 0);
+    });
+  }
 
   collected.sort((a, b) => b.dt - a.dt);
   const recent10 = collected.slice(0, 10);
@@ -758,7 +831,7 @@ function synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies) {
 
 // ====== SLATE AGGREGATOR v3.0 ======
 async function buildUnifiedSlate(dateParam) {
-  const cacheKey = `slate_v3_1:${dateParam}`;
+  const cacheKey = `slate_v3_2:${dateParam}`;
   const hit = CACHE.get(cacheKey);
   if (hit && Date.now() - hit.ts < SLATE_TTL_MS) return hit.data;
 
@@ -988,7 +1061,7 @@ async function buildUnifiedSlate(dateParam) {
 
   const out = {
     ok: true,
-    version: 'v3.1',
+    version: 'v3.2',
     aiServerReady: !!process.env.GEMINI_API_KEY,
     syncedAt: new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit' }) + ' CST',
     sourcesStatus,
@@ -1006,7 +1079,7 @@ async function buildUnifiedSlate(dateParam) {
 
 // ====== PLAYER MULTI-SOURCE LOOKUP ======
 async function lookupMultiSourcePlayer(name, sportHint, isTeam = false) {
-  const key = `player_v3_0:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
+  const key = `player_v3_2:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
   const hit = CACHE.get(key);
   if (hit && Date.now() - hit.ts < PLAYER_TTL_MS) return hit.data;
 
@@ -1236,7 +1309,7 @@ module.exports = async (req, res) => {
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v3.1', service: 'Master Homework Multi-Source & Matchup Engine' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v3.2', service: 'Master Homework Multi-Source & Matchup Engine' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));

@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#0b0f17" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Chốt Chặn Check Kèo — Master Homework Engine (v3.1)</title>
+  <title>Chốt Chặn Check Kèo — Master Homework Engine (v3.2)</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -481,7 +481,7 @@
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Chốt Chặn Master Homework (v3.1)</h1>
+      <h1>🚦 Chốt Chặn Master Homework (v3.2)</h1>
       <p>Hồ sơ Bằng chứng 2 đội · Mở khóa 🟢 ML chuẩn · AI Game Script & SGP</p>
     </div>
     <button class="btn-ghost" onclick="toggleHwBox()">⚙️ / 📝</button>
@@ -1231,7 +1231,7 @@
 
   // ====== PARSER v3.0 ======
   function hasStatKeyword(s) {
-    return /\b(points|pts|rebounds|reb|assists|ast|threes|three\s*pointers|3-pt|3pt|3pm|pra|p\+r|p\+a|r\+a|shots\s*on\s*goal|sog|double[\s-]*double|receiving\s*yds|receiving\s*yards|rushing\s*yds|rushing\s*yards|passing\s*yds|receptions|money\s*line|moneyline|ml|spread|puck\s*line|total\s*goals|1st\s*quarter)\b/i.test(s);
+    return /\b(points|pts|rebounds|reb|assists|ast|threes|three\s*pointers|3-pt|3pt|3pm|pra|p\+r|p\+a|r\+a|shots\s*on\s*goal|sog|double[\s-]*double|passing\s*touchdowns|passing\s*tds|pass\s*tds|touchdown\s*passes|rushing\s*touchdowns|receiving\s*touchdowns|anytime\s*td|anytime\s*touchdown|receiving\s*yds|receiving\s*yards|rec\s*yds|rushing\s*yds|rushing\s*yards|rush\s*yds|passing\s*yds|passing\s*yards|pass\s*yds|scrimmage\s*yards|receptions|completions|carries|rushing\s*attempts|pass\s*attempts|tackles|sacks|interceptions|money\s*line|moneyline|ml|spread|puck\s*line|total\s*goals|1st\s*quarter)\b/i.test(s);
   }
 
   function isPureStatDescriptorLine(s) {
@@ -1389,23 +1389,30 @@
     const body = oddsMatch ? clean.replace(oddsMatch[0], '').trim() : clean;
 
     let dir = 'TEAM', lineVal = null, isMilestonePlus = false;
+    const isAnytimeTd = /\b(anytime\s+touchdown(?:\s+scorer)?|anytime\s+td(?:\s+scorer)?|to\s+score\s+a\s+touchdown)\b/i.test(body);
     const ouMatch = body.match(/\b(over|under)\s+(\d+(?:\.\d+)?)/i) || body.match(/\b(o|u)\s*(\d+\.\d+)\b/i);
-    const plusPropMatch = body.match(/(?:^|\s|—|-)(\d+)\+(?:\s|$)/);
+    const plusPropMatch = body.match(/(?:^|\s|—|-)(\d+)\+(?=\s|$)/);
 
-    if (/double[\s-]*double/i.test(body)) { dir = 'DD'; lineVal = 0.5; }
-    else if (ouMatch) {
+    if (isAnytimeTd) {
+      dir = /\bno\b/i.test(body) ? 'UNDER' : 'OVER';
+      lineVal = 0.5;
+      isMilestonePlus = true;
+    } else if (/double[\s-]*double/i.test(body)) {
+      dir = 'DD';
+      lineVal = 0.5;
+    } else if (ouMatch) {
       const dRaw = ouMatch[1].toUpperCase();
       dir = (dRaw === 'O' || dRaw === 'OVER') ? 'OVER' : 'UNDER';
       lineVal = parseFloat(ouMatch[2]);
-    }
-    else if (plusPropMatch && !/spread|puck/i.test(body)) {
+    } else if (plusPropMatch && !/spread|puck/i.test(body)) {
       dir = 'OVER';
       lineVal = parseInt(plusPropMatch[1], 10) - 0.5;
       isMilestonePlus = true;
     }
 
     let metric = 'TEAM', sportHint = '';
-    if (/(?:points|pts)\s*\+\s*(?:rebounds|reb)\s*\+\s*(?:assists|ast)|\bpra\b/i.test(body)) { metric = 'PRA'; sportHint = 'NBA'; }
+    if (isAnytimeTd) { metric = 'ANYTIME_TD'; sportHint = 'NFL'; }
+    else if (/(?:points|pts)\s*\+\s*(?:rebounds|reb)\s*\+\s*(?:assists|ast)|\bpra\b/i.test(body)) { metric = 'PRA'; sportHint = 'NBA'; }
     else if (/(?:points|pts)\s*\+\s*(?:rebounds|reb)|\bp\+r\b/i.test(body)) { metric = 'PR'; sportHint = 'NBA'; }
     else if (/(?:points|pts)\s*\+\s*(?:assists|ast)|\bp\+a\b/i.test(body)) { metric = 'PA'; sportHint = 'NBA'; }
     else if (/(?:rebounds|reb)\s*\+\s*(?:assists|ast)|\br\+a\b/i.test(body)) { metric = 'RA'; sportHint = 'NBA'; }
@@ -1413,14 +1420,26 @@
     else if (/three\s*pointers|made\s*threes|3-pointers|3-pt|3pt|\b3pm\b|threes/i.test(body)) { metric = '3PM'; sportHint = 'NBA'; }
     else if (/shots\s*on\s*goal|\bsog\b/i.test(body)) { metric = 'SOG'; sportHint = 'NHL'; }
     else if (/total\s*goals/i.test(body)) { metric = 'NHL_TOTAL'; sportHint = 'NHL'; }
+    // NFL Specific Player Props (v3.2)
+    else if (/(?:rushing|rush)\s*\+\s*(?:receiving|rec)\s*(?:yards|yds)|scrimmage\s*(?:yards|yds)/i.test(body)) { metric = 'RUSH_REC_YDS'; sportHint = 'NFL'; }
+    else if (/passing\s*touchdowns|passing\s*tds|pass\s*tds|touchdown\s*passes|td\s*passes/i.test(body)) { metric = 'PASS_TD'; sportHint = 'NFL'; }
+    else if (/passing\s*yards|passing\s*yds|pass\s*yards|pass\s*yds/i.test(body)) { metric = 'PASS_YDS'; sportHint = 'NFL'; }
+    else if (/rushing\s*yards|rushing\s*yds|rush\s*yards|rush\s*yds/i.test(body)) { metric = 'RUSH_YDS'; sportHint = 'NFL'; }
+    else if (/receiving\s*yards|receiving\s*yds|rec\s*yards|rec\s*yds/i.test(body)) { metric = 'REC_YDS'; sportHint = 'NFL'; }
+    else if (/rushing\s*attempts|rush\s*attempts|\bcarries\b/i.test(body)) { metric = 'RUSH_ATT'; sportHint = 'NFL'; }
+    else if (/\bcompletions\b|pass\s*completions/i.test(body)) { metric = 'PASS_COMP'; sportHint = 'NFL'; }
+    else if (/passing\s*attempts|pass\s*attempts/i.test(body)) { metric = 'PASS_ATT'; sportHint = 'NFL'; }
+    else if (/tackles\s*\+\s*assists|total\s*tackles|combined\s*tackles|\btackles\b/i.test(body)) { metric = 'TACKLES'; sportHint = 'NFL'; }
+    else if (/\bsacks\b|\bsack\b/i.test(body)) { metric = 'SACKS'; sportHint = 'NFL'; }
+    else if (/receptions|\brec\b/i.test(body)) { metric = 'REC'; sportHint = 'NFL'; }
+    else if (/\byards\b|\byds\b/i.test(body)) { metric = 'YDS'; sportHint = 'NFL'; }
+    // NBA Rebounds / Assists / Points
     else if (/rebounds|\breb\b/i.test(body)) { metric = 'REB'; sportHint = 'NBA'; }
     else if (/assists|\bast\b/i.test(body)) {
       metric = 'AST';
       if (/\bnhl\b|power\s*play/i.test(body)) sportHint = 'NHL';
       else if (lineVal !== null && lineVal >= 2.0) sportHint = 'NBA';
     }
-    else if (/receiving\s*yds|receiving\s*yards|rushing\s*yds|rushing\s*yards|passing\s*yds|\byds\b/i.test(body)) { metric = 'YDS'; sportHint = 'NFL'; }
-    else if (/receptions|\brec\b/i.test(body)) { metric = 'REC'; sportHint = 'NFL'; }
     else if (/\bpoints\b|\bpts\b/i.test(body) && !/total\s*points/i.test(body)) {
       metric = 'PTS';
       if (/\bnhl\b|power\s*play/i.test(body)) sportHint = 'NHL';
@@ -1429,27 +1448,33 @@
 
     let subject = body
       .replace(/—.*$/, '')
-      .replace(/\bto\s+record\s+(?:a\s+)?|\bto\s+score\b/ig, '')
+      .replace(/:\s*(?:yes|no)\b.*$/i, '')
+      .replace(/\bto\s+record\s+(?:a\s+)?|\bto\s+score\s+(?:a\s+)?|\bto\s+throw\b/ig, '')
       .replace(/\b(over|under)\s+\d+(?:\.\d+)?/ig, '')
       .replace(/\b(o|u)\s*\d+\.\d+\b/ig, '')
-      .replace(/\b\d+\+\b/g, '')
+      // v3.2 CRITICAL FIX: '+' is non-word, so use (?=\s|$) instead of \b after '+'!
+      .replace(/(?:^|\s)\d+\+(?=\s|$)/g, ' ')
       .replace(/\b(alt|alternate|player)\b/ig, '')
+      .replace(/(?:rushing|rush)\s*\+\s*(?:receiving|rec)\s*(?:yards|yds)|scrimmage\s*(?:yards|yds)|tackles\s*\+\s*assists/ig, '')
       .replace(/(?:points|pts)\s*\+\s*(?:rebounds|reb)\s*\+\s*(?:assists|ast)|(?:points|pts)\s*\+\s*(?:rebounds|reb)|(?:points|pts)\s*\+\s*(?:assists|ast)|(?:rebounds|reb)\s*\+\s*(?:assists|ast)|\bpra\b|\bp\+r\b|\bp\+a\b|\br\+a\b/ig, '')
-      .replace(/\b(three\s*pointers\s*made|three\s*pointers|3-pointers\s*made|3-pointers|made\s*threes|threes\s*made|threes|3-pt|3pt|3pm|shots\s*on\s*goal|sog|double[\s-]*double|receiving\s*yards|receiving\s*yds|rushing\s*yards|rushing\s*yds|passing\s*yards|passing\s*yds|receptions|points|pts|rebounds|reb|assists|ast|o\/u|ou|money\s*line|moneyline|spread|puck\s*line|1st\s*quarter\s*winner|ml)\b/ig, '')
-      .replace(/[-–—+]+$/g, '')
-      .replace(/^[-–—+]+/g, '')
+      .replace(/\b(anytime\s*touchdown\s*scorer|anytime\s*td\s*scorer|anytime\s*touchdown|anytime\s*td|passing\s*touchdowns|passing\s*tds|pass\s*tds|touchdown\s*passes|td\s*passes|rushing\s*touchdowns|receiving\s*touchdowns|touchdowns|touchdown|three\s*pointers\s*made|three\s*pointers|3-pointers\s*made|3-pointers|made\s*threes|threes\s*made|threes|3-pt|3pt|3pm|shots\s*on\s*goal|sog|double[\s-]*double|receiving\s*yards|receiving\s*yds|rec\s*yards|rec\s*yds|rushing\s*yards|rushing\s*yds|rush\s*yards|rush\s*yds|passing\s*yards|passing\s*yds|pass\s*yards|pass\s*yds|rushing\s*attempts|rush\s*attempts|passing\s*attempts|pass\s*attempts|pass\s*completions|completions|carries|receptions|total\s*tackles|combined\s*tackles|tackles|sacks|sack|yards|yds|points|pts|rebounds|reb|assists|ast|o\/u|ou|money\s*line|moneyline|spread|puck\s*line|1st\s*quarter\s*winner|ml|yes|no)\b/ig, '')
+      .replace(/[-–—+:]+$/g, '')
+      .replace(/^[-–—+:]+/g, '')
       .replace(/\s+/g, ' ')
       .trim();
 
-    // Detect Novelty / Derivative / Yes-No / Touchdown Props (e.g. "Notre Dame — Team To Score In Every Quarter: Yes (-190)")
-    const isNoveltyProp = /\b(every\s+quarter|in\s+each\s+quarter|anytime\s+touchdown|anytime\s+td|first\s+touchdown|first\s+basket|both\s+teams\s+to\s+score|overtime)\b|\b(yes|no)\b/i.test(body);
-    if (isNoveltyProp && dir === 'TEAM') {
+    // Detect Novelty / Derivative Game Props (excluding Anytime TD & Passing/Rushing/Receiving TDs which now use real ESPN NFL logs!)
+    const isNoveltyProp = !isAnytimeTd && dir === 'TEAM' && (
+      /\b(every\s+quarter|in\s+each\s+quarter|first\s+touchdown|first\s+td|first\s+basket|both\s+teams\s+to\s+score|overtime)\b/i.test(body) ||
+      (/\b(yes|no)\b/i.test(body) && metric === 'TEAM')
+    );
+    if (isNoveltyProp) {
       dir = 'NOVELTY';
-      metric = /every\s+quarter|each\s+quarter/i.test(body) ? 'EVERY_QTR' : (/touchdown|\btd\b/i.test(body) ? 'TD' : 'NOVELTY');
+      metric = /every\s+quarter|each\s+quarter/i.test(body) ? 'EVERY_QTR' : (/first\s+touchdown|first\s+td/i.test(body) ? 'TD' : 'NOVELTY');
       subject = body
         .replace(/—.*$/, '')
         .replace(/:.*$/, '')
-        .replace(/\b(team\s+to\s+score\s+in\s+every\s+quarter|team\s+in\s+every\s+quarter|to\s+score\s+in\s+every\s+quarter|anytime\s+touchdown\s+scorer|anytime\s+touchdown|both\s+teams\s+to\s+score|yes|no)\b/ig, '')
+        .replace(/\b(team\s+to\s+score\s+in\s+every\s+quarter|team\s+in\s+every\s+quarter|to\s+score\s+in\s+every\s+quarter|first\s+touchdown\s+scorer|first\s+touchdown|both\s+teams\s+to\s+score|yes|no)\b/ig, '')
         .replace(/[-–—:]+$/g, '')
         .replace(/\s+/g, ' ')
         .trim();
@@ -1465,11 +1490,15 @@
         normalizedRaw = `${subject} Moneyline (${odds > 0 ? '+' + odds : odds})`;
       }
     }
-    if (dir === 'OVER' || dir === 'UNDER') {
+    if ((dir === 'OVER' || dir === 'UNDER') && metric !== 'ANYTIME_TD') {
       const statPrettyMap = {
         'PRA': 'Points + Rebounds + Assists', 'PR': 'Points + Rebounds', 'PA': 'Points + Assists',
         'RA': 'Rebounds + Assists', '3PM': 'Three Pointers Made', 'SOG': 'Shots on Goal',
-        'PTS': 'Points', 'REB': 'Rebounds', 'AST': 'Assists', 'REC': 'Receptions', 'YDS': 'Yards'
+        'PTS': 'Points', 'REB': 'Rebounds', 'AST': 'Assists',
+        'PASS_TD': 'Passing Touchdowns', 'PASS_YDS': 'Passing Yards', 'RUSH_YDS': 'Rushing Yards',
+        'REC_YDS': 'Receiving Yards', 'RUSH_REC_YDS': 'Rushing + Receiving Yards',
+        'REC': 'Receptions', 'RUSH_ATT': 'Rushing Attempts', 'PASS_COMP': 'Completions',
+        'PASS_ATT': 'Passing Attempts', 'TACKLES': 'Tackles + Assists', 'SACKS': 'Sacks', 'YDS': 'Yards'
       };
       if (subject && lineVal !== null && statPrettyMap[metric] && !hasStatKeyword(clean)) {
         normalizedRaw = `${subject} ${dir === 'OVER' ? 'Over' : 'Under'} ${lineVal} ${statPrettyMap[metric]}${odds !== null ? ` (${odds > 0 ? '+' + odds : odds})` : ''}`;
@@ -1548,8 +1577,19 @@
           }
         }
         else if (metricCode === 'SOG') v = m.SOG ?? m.S;
-        else if (metricCode === 'REC') v = m.REC;
-        else if (metricCode === 'YDS') v = m.YDS;
+        else if (metricCode === 'PASS_TD') v = m.PASS_TD ?? (p.pos === 'QB' ? m.TD : 0);
+        else if (metricCode === 'PASS_YDS') v = m.PASS_YDS ?? (p.pos === 'QB' ? m.YDS : null);
+        else if (metricCode === 'RUSH_YDS') v = m.RUSH_YDS ?? (p.pos === 'RB' ? m.YDS : 0);
+        else if (metricCode === 'REC_YDS') v = m.REC_YDS ?? ((p.pos === 'WR' || p.pos === 'TE') ? m.YDS : 0);
+        else if (metricCode === 'RUSH_REC_YDS') v = m.RUSH_REC_YDS ?? ((m.RUSH_YDS || 0) + (m.REC_YDS || 0));
+        else if (metricCode === 'RUSH_ATT') v = m.RUSH_ATT ?? m.CAR ?? null;
+        else if (metricCode === 'PASS_COMP') v = m.PASS_COMP ?? m.CMP ?? null;
+        else if (metricCode === 'PASS_ATT') v = m.PASS_ATT ?? null;
+        else if (metricCode === 'TACKLES') v = m.TACKLES ?? m.TOT ?? null;
+        else if (metricCode === 'SACKS') v = m.SACKS ?? m.SACK ?? null;
+        else if (metricCode === 'ANYTIME_TD') v = m.ANYTIME_TD ?? ((p.pos !== 'QB') ? (m.TD ?? 0) : (m.RUSH_TD ?? 0));
+        else if (metricCode === 'REC') v = m.REC ?? 0;
+        else if (metricCode === 'YDS') v = m.REC_YDS ?? m.RUSH_YDS ?? m.PASS_YDS ?? m.YDS;
         if (v !== null && v !== undefined && !Number.isNaN(v)) series.push(v);
       }
       return {
@@ -1770,9 +1810,9 @@
 
     // 1. Cross-Checked Injury Database on Subject
     const injHit = hubDB.injuries[subjNorm];
-    if (injHit) {
+    if (injHit && !/^(active|available|cleared|healthy|playing|normal|full)$/i.test(String(injHit.status || '').trim())) {
       const srcTag = (injHit.sources || []).join(' + ');
-      if (/out|ir|injured reserve|doubtful|suspended|inactive/i.test(injHit.status)) {
+      if (/\b(out|ir|injured reserve|pup|doubtful|suspended|inactive)\b/i.test(injHit.status)) {
         score = 'red';
         leg.hardRedLock = true;
         reasons.push(`🚨 CHẤN THƯƠNG ĐA NGUỒN [${srcTag}]: ${injHit.name} đang ${injHit.status.toUpperCase()} — ${injHit.comment}`);
@@ -2043,7 +2083,18 @@
 
         leg.statSummary = `📊 [${extracted.sourceLabel}] L5: [${l5.join(', ')}] · Trung vị: ${median5} · Ăn ${hits5}/${l5.length} L5 (${hits10}/${l10.length} L10) · Đệm: ${cushionPct >= 0 ? '+' : ''}${cushionPct.toFixed(0)}%${avgMin ? ` · TB ${avgMin.toFixed(1)}p` : ''}`;
 
-        if (leg.dir === 'UNDER' && avgMin && avgMin >= 29 && leg.metric === 'PTS' && median5 >= 18) {
+        if (leg.metric === 'ANYTIME_TD') {
+          if (hits5 >= 4 && hits10 >= 8 && (leg.odds === null || leg.odds < 100)) {
+            reasons.push(`✅ ĐẠT SÀN TOUCHDOWN CHỦ LỰC RED-ZONE: Ghi TD ${hits5}/${l5.length} L5 (${hits10}/${l10.length} L10) — ngoại lệ hiếm đạt độ đều TD cao.`);
+          } else if (hits5 >= 3 || hits10 >= 5) {
+            if (score !== 'red') score = 'yellow';
+            reasons.push(`🟡 KÈO TOUCHDOWN BIẾN SỐ RED-ZONE: Chỉ ăn ${hits5}/${l5.length} L5 (${hits10}/${l10.length} L10) — dễ bị đồng đội chia TD vạch vôi; ưu tiên đổi sang Alt Receptions / Alt Yards có đệm 20–25%!`);
+          } else {
+            score = 'red';
+            leg.hardRedLock = true;
+            reasons.push(`🔴 TỶ LỆ GHI TOUCHDOWN THẤP: Chỉ ghi TD ${hits5}/${l5.length} L5 (${hits10}/${l10.length} L10) — Cắt bỏ khỏi parlay!`);
+          }
+        } else if (leg.dir === 'UNDER' && avgMin && avgMin >= 29 && leg.metric === 'PTS' && median5 >= 18) {
           score = 'red';
           leg.hardRedLock = true;
           reasons.push(`🔴 NGƯỢC ROLE: ${extracted.name} đánh TB ${avgMin.toFixed(1)}p (Trung vị ${median5} PTS) — Cấm đánh Under người gánh điểm chính!`);
@@ -2349,11 +2400,15 @@
 
   function toExactHalfPoint(rawLine) {
     let s = rawLine.replace(/\([+-]\d{3,4}\)/g, '').replace(/\s+[+-]\d{3,4}$/, '').trim();
+    if (/anytime\s+(?:td|touchdown)/i.test(s)) {
+      const pSubj = s.split(/—|:/)[0].replace(/anytime.*/i, '').trim();
+      return `${pSubj} Anytime Touchdown Scorer`;
+    }
     const dashPlus = s.match(/^(.*?)\s*—\s*(\d+)\+$/);
     if (dashPlus) return `${dashPlus[1].trim()} Over ${parseInt(dashPlus[2], 10) - 0.5}`;
     const dashOU = s.match(/^(.*?)\s*—\s*(Over|Under)\s+(\d+(\.\d+)?)$/i);
     if (dashOU) return `${dashOU[1].trim()} ${dashOU[2]} ${dashOU[3]}`;
-    return s.replace(/\b(\d+)\+\b/g, (_, d) => `Over ${parseInt(d, 10) - 0.5}`);
+    return s.replace(/(^|\s)(\d+)\+(?=\s|$)/g, (_, pre, d) => `${pre}Over ${parseInt(d, 10) - 0.5}`);
   }
 
   function copyForGemini() {
@@ -2370,7 +2425,7 @@
     };
 
     const out = [
-      `BẢNG KIỂM TOÁN MASTER HOMEWORK v3.1 (Ngày ${document.getElementById('slateDate').value}):`,
+      `BẢNG KIỂM TOÁN MASTER HOMEWORK v3.2 (Ngày ${document.getElementById('slateDate').value}):`,
       hw ? `\n[GHI CHÚ HOMEWORK]: ${hw}` : '',
       slipAiOverview ? `\n[AI TỔNG KẾT VÉ]: ${slipAiOverview}` : '',
       `\n🟢 GIỮ NGUYÊN — ĐÃ ĐẠT MASTER HOMEWORK (${greens.length} chân, gồm cả ML đủ lợi thế kịch bản & Alt/Combo đủ đệm):`,
@@ -2381,7 +2436,7 @@
       reds.length ? reds.map(fmt).join('\n') : '- (Không có)',
       `\nYÊU CẦU CHO GEMINI: Giữ nguyên toàn bộ chân 🟢 (kể cả chân Moneyline đã đạt chuẩn Homework). Sửa chân 🟡 theo đúng kịch bản trận (Combo PRA/P+R/R+A/DD hoặc Alt line đệm 20-25% qua số khóa, không ép sửa máy móc). Xóa hẳn chân 🔴 và chỉ thay bằng chân mới từ Master Homework. Xuất kèm hộp copy Gambly định dạng .5 chuẩn.`
     ].filter(Boolean).join('\n');
-    copyText(out, 'Đã copy Bảng Đèn + Hồ sơ Homework v3.1!');
+    copyText(out, 'Đã copy Bảng Đèn + Hồ sơ Homework v3.2!');
   }
 
   function copyForGambly() {
