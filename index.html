@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#0b0f17" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Chốt Chặn Check Kèo — Đa Nguồn (7 Sources · v2.2)</title>
+  <title>Chốt Chặn Check Kèo — Đa Nguồn (7 Sources · v2.3 OCR)</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -25,6 +25,8 @@
       --red-bg: rgba(239, 68, 68, 0.15);
       --blue: #38bdf8;
       --blue-bg: rgba(56, 189, 248, 0.14);
+      --purple: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.15);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -174,10 +176,81 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--muted);
-      margin-bottom: 7px;
+      margin-bottom: 8px;
       text-transform: uppercase;
       letter-spacing: 0.4px;
     }
+
+    /* UPLOAD SCREENSHOT BAR (v2.3) */
+    .upload-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .btn-upload {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: var(--purple-bg);
+      color: #d8b4fe;
+      border: 1px dashed rgba(168, 85, 247, 0.55);
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-upload:active { transform: scale(0.98); }
+    .ocr-status-box {
+      display: none;
+      margin-bottom: 9px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+    .ocr-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .ocr-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #a855f7, #38bdf8);
+      transition: width 0.2s ease;
+    }
+    .thumb-strip {
+      display: none;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 9px;
+      padding-bottom: 4px;
+    }
+    .thumb-item {
+      position: relative;
+      flex: 0 0 auto;
+      width: 66px;
+      height: 86px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
     textarea {
       width: 100%;
       background: var(--bg);
@@ -318,6 +391,17 @@
       white-space: pre-wrap;
       display: none;
     }
+    .api-key-input {
+      width: 100%;
+      margin-top: 8px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+    }
     .toast {
       position: fixed;
       bottom: 22px;
@@ -339,10 +423,10 @@
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Chốt Chặn Đa Nguồn (v2.2)</h1>
-      <p>Khóa chuẩn tên NBA/NHL · Lọc chính xác tiêu đề tin nóng 24h</p>
+      <h1>🚦 Chốt Chặn Đa Nguồn (v2.3)</h1>
+      <p>7 nguồn Live · Đọc ảnh chụp màn hình vé (OCR + Dark Mode)</p>
     </div>
-    <button class="btn-ghost" onclick="toggleHwBox()">📝 Ghi chú</button>
+    <button class="btn-ghost" onclick="toggleHwBox()">⚙️ / 📝</button>
   </div>
 
   <div class="live-bar">
@@ -373,18 +457,39 @@
 
   <div class="box" id="hwBox" style="display:none;">
     <div class="box-label">
-      <span>📝 Ghi chú Master Homework riêng (Tùy chọn)</span>
+      <span>📝 Ghi chú Master Homework & Cài đặt Đọc Ảnh</span>
       <button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="saveHwNotes()">Lưu</button>
     </div>
-    <textarea id="hwNotes" style="min-height:80px;" placeholder="Ghi chú kịch bản riêng nếu muốn gửi kèm sang Gemini..."></textarea>
+    <textarea id="hwNotes" style="min-height:72px;" placeholder="Ghi chú kịch bản riêng nếu muốn gửi kèm sang Gemini..."></textarea>
+    <div style="margin-top:10px;font-size:11.5px;color:var(--muted);">
+      ⚡ <strong>Tùy chọn nâng cao (Không bắt buộc):</strong> Mặc định app tự đọc ảnh miễn phí ngay trên máy (OCR nội bộ). Nếu muốn dùng AI Vision siêu tốc (1 giây/ảnh), dán Gemini API Key miễn phí (aistudio.google.com) vào dưới đây:
+    </div>
+    <input type="password" id="geminiApiKey" class="api-key-input" placeholder="AIzaSy... (Bỏ trống vẫn đọc ảnh bình thường 100%)" />
   </div>
 
   <div class="box">
     <div class="box-label">
-      <span>1. Dán vé nháp (FanDuel / DK / Fanatics / Novig / Gambly)</span>
+      <span>1. Tải ảnh chụp vé hoặc dán chữ (FD / DK / Novig / Gambly)</span>
       <button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="clearSlip()">Xóa</button>
     </div>
-    <textarea id="slipInput" placeholder="Dán toàn bộ chữ copy từ vé hoặc hộp Gambly vào đây..."></textarea>
+
+    <!-- SCREENSHOT UPLOAD ROW -->
+    <input type="file" id="imgUploadInput" accept="image/*" multiple style="display:none;" onchange="handleSlipImages(this.files)" />
+    <div class="upload-row">
+      <label for="imgUploadInput" class="btn-upload">
+        📷 Tải ảnh chụp vé (Chọn 1 hoặc nhiều ảnh)
+      </label>
+    </div>
+
+    <div class="thumb-strip" id="thumbStrip"></div>
+
+    <div class="ocr-status-box" id="ocrStatusBox">
+      <div id="ocrStatusText">⏳ Đang xử lý ảnh...</div>
+      <div class="ocr-bar-bg"><div class="ocr-bar-fill" id="ocrBarFill"></div></div>
+    </div>
+
+    <textarea id="slipInput" placeholder="Tải ảnh vé ở nút tím phía trên HOẶC dán chữ trực tiếp vào đây... (Có thể sửa nhanh chữ sau khi quét ảnh)"></textarea>
+
     <div class="sample-row">
       <button class="btn-ghost" onclick="loadSample('bad27')">🧪 Test vé lỗi 27/11</button>
       <button class="btn-ghost" onclick="loadSample('under27')">🧪 Test vé Under 27/11</button>
@@ -424,6 +529,7 @@
   };
 
   let currentLegs = [];
+  let tesseractWorkerPromise = null;
 
   function norm(s) {
     return String(s || '')
@@ -438,7 +544,6 @@
     return normName.split(' ').filter(t => t && !/^(jr|sr|ii|iii|iv|v)$/.test(t));
   }
 
-  // Frontend second-layer guard: ensures a 24h news headline truly names this exact player
   function headlineMentionsPlayer(title, playerName) {
     const nTitle = norm(title);
     const cTitle = nTitle.replace(/\s+/g, '');
@@ -472,7 +577,20 @@
     try {
       const saved = localStorage.getItem('mh_notes_v3');
       if (saved) document.getElementById('hwNotes').value = saved;
+      const savedKey = localStorage.getItem('mh_gemini_key');
+      if (savedKey) document.getElementById('geminiApiKey').value = savedKey;
     } catch (e) {}
+
+    // Support direct paste of screenshot images into page!
+    window.addEventListener('paste', (e) => {
+      if (!e.clipboardData || !e.clipboardData.files || !e.clipboardData.files.length) return;
+      const imgs = [...e.clipboardData.files].filter(f => f.type && f.type.startsWith('image/'));
+      if (imgs.length) {
+        e.preventDefault();
+        handleSlipImages(imgs);
+      }
+    });
+
     syncMultiSource();
   });
 
@@ -578,8 +696,223 @@
     el.style.display = el.style.display === 'none' ? 'block' : 'none';
   }
   function saveHwNotes() {
-    try { localStorage.setItem('mh_notes_v3', document.getElementById('hwNotes').value); } catch (e) {}
-    showToast('Đã lưu ghi chú!');
+    try {
+      localStorage.setItem('mh_notes_v3', document.getElementById('hwNotes').value);
+      localStorage.setItem('mh_gemini_key', document.getElementById('geminiApiKey').value.trim());
+    } catch (e) {}
+    showToast('Đã lưu cài đặt & ghi chú!');
+  }
+
+  // ====== v2.3 SCREENSHOT UPLOAD & OCR ENGINE ======
+  function setOcrProgress(msg, pct, show = true) {
+    const box = document.getElementById('ocrStatusBox');
+    const txt = document.getElementById('ocrStatusText');
+    const bar = document.getElementById('ocrBarFill');
+    box.style.display = show ? 'block' : 'none';
+    if (msg) txt.textContent = msg;
+    if (typeof pct === 'number') bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+  }
+
+  function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Preprocess screenshot on Canvas: crops iOS top status bar if full-screen, auto-inverts Dark Mode, boosts contrast
+  function preprocessImageForOcr(dataUrl) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const isFullPhoneScreen = (img.height / img.width) > 1.75;
+        const cropTop = isFullPhoneScreen ? Math.round(img.height * 0.05) : 0;
+        const cropBottom = isFullPhoneScreen ? Math.round(img.height * 0.035) : 0;
+        const srcH = Math.max(50, img.height - cropTop - cropBottom);
+        const srcW = img.width;
+
+        // Scale to optimal OCR width (~1600px) so decimal points (.5) are crystal clear without blowing up RAM
+        let scale = 1;
+        if (srcW < 1100) scale = 1.6;
+        else if (srcW > 2000) scale = 1600 / srcW;
+
+        const outW = Math.round(srcW * scale);
+        const outH = Math.round(srcH * scale);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, cropTop, srcW, srcH, 0, 0, outW, outH);
+
+        const imgData = ctx.getImageData(0, 0, outW, outH);
+        const d = imgData.data;
+
+        // Pass 1: Compute average luminance to detect Dark Mode (DK / FD Dark / Novig / Gambly)
+        let lumSum = 0;
+        const totalPx = d.length / 4;
+        for (let i = 0; i < d.length; i += 16) {
+          lumSum += (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        }
+        const avgLum = lumSum / Math.ceil(totalPx / 4);
+        const isDark = avgLum < 128;
+
+        // Pass 2: Convert to high-contrast dark-text-on-light-bg grayscale (smooth to preserve '.5' decimal dots!)
+        for (let i = 0; i < d.length; i += 4) {
+          let lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          if (isDark) lum = 255 - lum;
+          // Stretch contrast gently: push background > 195 to pure white 255, darken text < 135
+          let v = (lum - 55) * (255 / 155);
+          if (v < 0) v = 0;
+          if (v > 255) v = 255;
+          d[i] = d[i + 1] = d[i + 2] = v;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.onerror = reject;
+      img.src = dataUrl;
+    });
+  }
+
+  async function loadTesseractWorker() {
+    if (tesseractWorkerPromise) return tesseractWorkerPromise;
+    tesseractWorkerPromise = (async () => {
+      if (!window.Tesseract) {
+        await new Promise((resolve, reject) => {
+          const sc = document.createElement('script');
+          sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          sc.onload = resolve;
+          sc.onerror = () => reject(new Error('Không tải được thư viện OCR'));
+          document.head.appendChild(sc);
+        });
+      }
+      const worker = await window.Tesseract.createWorker('eng', 1, {
+        logger: (m) => {
+          if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+            setOcrProgress(`📷 Đang quét chữ trên vé... ${Math.round(m.progress * 100)}%`, 20 + Math.round(m.progress * 75), true);
+          }
+        }
+      });
+      return worker;
+    })();
+    return tesseractWorkerPromise;
+  }
+
+  // Optional Gemini Flash Vision OCR if user pasted an API key in Settings
+  async function runGeminiVisionOcr(dataUrls, apiKey) {
+    const parts = [
+      {
+        text: 'Extract ONLY the sports betting legs from these betslip screenshots. Output one leg per line in plain English format like "Player Name Over/Under X.5 Stat (Odds)" or "Team Name +X.5 Alternate Spread (Odds)" or "Team Name Moneyline (Odds)". Ignore matchups (@/vs), game times, wager, payout, and UI buttons. No markdown, no numbering.'
+      },
+      ...dataUrls.map(u => {
+        const [meta, b64] = u.split(',');
+        const mime = (meta.match(/data:([^;]+)/) || [null, 'image/jpeg'])[1];
+        return { inline_data: { mime_type: mime, data: b64 } };
+      })
+    ];
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0 } })
+    });
+    if (!res.ok) throw new Error('Gemini API HTTP ' + res.status);
+    const j = await res.json();
+    return (((j.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('\n').trim();
+  }
+
+  // Clean raw OCR quirks from sportsbook screenshots before feeding into slip parser
+  function cleanOcrTextBlock(rawOcr) {
+    return String(rawOcr || '')
+      .split(/\r?\n/)
+      .map(ln => {
+        let s = ln
+          .replace(/[|¦«»©®™•●▪◆◇■□✓✔✕✖✗✘]/g, ' ')
+          // Fix comma decimal OCR glitch: "Over 22,5" or "Under 1,5" -> "22.5", "1.5"
+          .replace(/(\d),(\d)\b/g, '$1.$2')
+          // Fix broken Over/Under spacing: "Ove r 1.5", "Unde r 2.5", "0ver 1.5"
+          .replace(/\b0ver\b/ig, 'Over')
+          .replace(/\bOve\s+r\b/ig, 'Over')
+          .replace(/\bUnde\s+r\b/ig, 'Under')
+          // Strip leading 1-2 char logo/icon artifacts before capitalized name (e.g. "@ Josh Giddey" or "Q Franz Wagner")
+          .replace(/^[^A-Za-z0-9+-]+/, '')
+          .replace(/^(?:[a-z]{1,2}|[0O©@])\s+(?=[A-Z][a-z]{2,})/, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        return s;
+      })
+      .filter(s => s.length >= 2)
+      .join('\n');
+  }
+
+  async function handleSlipImages(fileList) {
+    const files = [...(fileList || [])].filter(f => f.type && f.type.startsWith('image/'));
+    if (!files.length) return;
+
+    const thumbStrip = document.getElementById('thumbStrip');
+    thumbStrip.innerHTML = '';
+    thumbStrip.style.display = 'flex';
+
+    setOcrProgress(`📷 Đang chuẩn bị ${files.length} ảnh chụp màn hình...`, 10, true);
+
+    try {
+      const rawUrls = await Promise.all(files.map(fileToDataUrl));
+      rawUrls.forEach(u => {
+        const div = document.createElement('div');
+        div.className = 'thumb-item';
+        div.innerHTML = `<img src="${u}" alt="slip" />`;
+        thumbStrip.appendChild(div);
+      });
+
+      let extractedText = '';
+      const userApiKey = (document.getElementById('geminiApiKey').value || '').trim();
+
+      if (userApiKey) {
+        try {
+          setOcrProgress('⚡ Đang đọc ảnh bằng AI Vision...', 45, true);
+          extractedText = await runGeminiVisionOcr(rawUrls, userApiKey);
+        } catch (visionErr) {
+          extractedText = '';
+        }
+      }
+
+      if (!extractedText) {
+        const worker = await loadTesseractWorker();
+        const chunks = [];
+        for (let i = 0; i < rawUrls.length; i++) {
+          setOcrProgress(`📷 Đang xử lý nền tối & đọc ảnh ${i + 1}/${rawUrls.length}...`, 15 + Math.round((i / rawUrls.length) * 75), true);
+          const enhancedUrl = await preprocessImageForOcr(rawUrls[i]);
+          const ret = await worker.recognize(enhancedUrl);
+          if (ret && ret.data && ret.data.text) {
+            chunks.push(cleanOcrTextBlock(ret.data.text));
+          }
+        }
+        extractedText = chunks.join('\n');
+      }
+
+      // Parse into structured legs right away so textarea shows clean, human-readable legs!
+      const parsedItems = parseRawSlipToItems(extractedText);
+      const cleanLines = parsedItems.map(it => it.raw).filter(Boolean);
+
+      const slipBox = document.getElementById('slipInput');
+      if (cleanLines.length) {
+        const existing = slipBox.value.trim();
+        slipBox.value = existing ? `${existing}\n${cleanLines.join('\n')}` : cleanLines.join('\n');
+        setOcrProgress(`✅ Đã bóc tách ${cleanLines.length} chân kèo từ ${files.length} ảnh! Đang quét 7 nguồn...`, 100, true);
+        await scanAndAuditSlip();
+        setTimeout(() => setOcrProgress('', 0, false), 2800);
+      } else {
+        slipBox.value = extractedText;
+        setOcrProgress('⚠️ Ảnh hơi mờ hoặc vướng nhiều chữ thừa — kiểm tra lại ô chữ bên dưới rồi bấm Quét.', 100, true);
+      }
+    } catch (err) {
+      setOcrProgress('❌ Lỗi đọc ảnh: ' + String(err && err.message || err), 100, true);
+    } finally {
+      document.getElementById('imgUploadInput').value = '';
+    }
   }
 
   function guessTeamInfo(teamName) {
@@ -626,44 +959,143 @@
     return { abbr: '', league: '' };
   }
 
-  // ====== PARSER ======
+  // ====== UPGRADED PARSER v2.3 (Handles Raw Text + Multi-line FD/DK/Novig/Fanatics Screenshots) ======
+  function hasStatKeyword(s) {
+    return /\b(points|pts|rebounds|reb|assists|ast|threes|three\s*pointers|3-pt|3pt|3pm|pra|p\+r|p\+a|r\+a|shots\s*on\s*goal|sog|double[\s-]*double|receiving\s*yds|receiving\s*yards|rushing\s*yds|rushing\s*yards|passing\s*yds|receptions|money\s*line|moneyline|ml|spread|puck\s*line|total\s*goals|1st\s*quarter)\b/i.test(s);
+  }
+
+  function isPureStatDescriptorLine(s) {
+    // Matches standalone stat sub-lines on FanDuel / DraftKings screenshots:
+    // e.g. "ALT POINTS + REBOUNDS", "PLAYER THREE POINTERS", "Three Pointers Made O/U", "Josh Giddey - Three Pointers Made"
+    const stripped = s.replace(/\([+-]\d{3,4}\)|\s+[+-]\d{3,4}$/g, '').trim();
+    if (/\b(over|under)\s+\d|\b\d+\+/i.test(stripped)) return false;
+    if (/^(?:alt|alternate|player)?\s*(?:points\s*\+\s*rebounds\s*\+\s*assists|pts\s*\+\s*reb\s*\+\s*ast|points\s*\+\s*rebounds|pts\s*\+\s*reb|points\s*\+\s*assists|pts\s*\+\s*ast|rebounds\s*\+\s*assists|reb\s*\+\s*ast|three\s*pointers(?:\s*made)?|made\s*threes|threes(?:\s*made)?|3-pointers(?:\s*made)?|points|rebounds|assists|shots\s*on\s*goal|double[\s-]*double|receiving\s*yards|rushing\s*yards|receptions)(?:\s*o\/u|\s*ou)?$/i.test(stripped)) {
+      return true;
+    }
+    // DraftKings subline: "Josh Giddey - Three Pointers Made" (no numbers, has " - " + stat)
+    if (/^[A-Za-z'.\-\s]+\s+-\s+(?:player\s+|alt\s+)?(?:three\s*pointers|made\s*threes|points|rebounds|assists|shots\s*on\s*goal|pts|reb|ast)/i.test(stripped) && !/\d\.\d/.test(stripped)) {
+      return true;
+    }
+    return false;
+  }
+
+  function extractStatTailFromSubline(s) {
+    const dashSplit = s.split(/\s+-\s+/);
+    const tail = dashSplit.length > 1 ? dashSplit[dashSplit.length - 1] : s;
+    return tail.replace(/\b(o\/u|ou|player)\b/ig, '').replace(/\s+/g, ' ').trim();
+  }
+
   function parseRawSlipToItems(rawText) {
     const rawLines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const cleaned = [];
-    const ignoreRe = /^(wager|total wager|to pay|cashed out|reuse|open|settled|lost|won|final|finished|live|must be 21|gambling problem|gambler|exact lines only|my bets|home|rewards|all sports|\$?\d+\.\d{2}$|\+\d+%\s*(profit|parlay)\s*boost|\d+\s*(leg|pick)\s*(parlay|sgp)|sgp\+?$|nba\s*•|nhl\s*•|nfl\s*•|4th\s*-|q1\s+q2|p1\s+p2|includes overtime|to the team winning|placed:|bet id:)/i;
+
+    const ignoreRe = /^(wager|total\s*wager|to\s*pay|to\s*win|est\.?\s*payout|payout|stake|risk|cashed\s*out|cash\s*out|reuse|open|settled|lost|won|final|finished|live|must\s*be\s*21|gambling\s*problem|gambler|exact\s*lines\s*only|my\s*bets|bet\s*slip|betslip|selections|home|rewards|all\s*sports|place\s*bet|share\s*bet|hide\s*picks|show\s*picks|remove\s*all|clear\s*all|profit\s*boost|odds\s*boost|no\s*sweat|bonus\s*bet|\$?\d+\.\d{2}$|\+\d+%\s*(?:profit|parlay)?\s*boost|\d+\s*(?:leg|pick)s?\s*(?:parlay|sgp|same\s*game)|same\s*game\s*parlay|sgp\+?$|nba\s*•|nhl\s*•|nfl\s*•|4th\s*-|q1\s+q2|p1\s+p2|includes\s*overtime|to\s*the\s*team\s*winning|placed:|bet\s*id:|total\s*odds)/i;
     const scoreRowRe = /^[A-Za-z\s.]+\s+\d{1,2}\s+\d{1,2}\s+\d{1,2}(\s+\d{1,2})?\s+\d{2,3}$/;
+    const iosStatusBarRe = /^\d{1,2}:\d{2}(\s*(am|pm|5g|lte|wifi|\d+%))?$/i;
+    const gameTimeLineRe = /^(mon|tue|wed|thu|fri|sat|sun|today|tomorrow|tonight)\b.*\d{1,2}:\d{2}/i;
+    const matchupLineRe = /\s@\s|\svs\.?\s/i;
 
     for (const ln of rawLines) {
-      if (ignoreRe.test(ln) || scoreRowRe.test(ln) || /^(today|tomorrow)\s+\d{1,2}:\d{2}/i.test(ln)) continue;
+      if (ignoreRe.test(ln) || scoreRowRe.test(ln) || iosStatusBarRe.test(ln) || gameTimeLineRe.test(ln)) continue;
+      // Ignore matchup info lines like "ORL Magic @ WAS Wizards" unless they contain an actual bet keyword
+      if (matchupLineRe.test(ln) && !/\b(over|under|moneyline|money\s*line|spread|puck\s*line)\b/i.test(ln)) continue;
+      if (ln.length <= 2 && !/^\d+\+$/.test(ln)) continue;
       cleaned.push(ln);
     }
 
     const merged = [];
     const pureThresholdRe = /^(over|under|o|u)\s*\d+(\.\d+)?$|^\d+\+$/i;
-    const pureMarketLineRe = /^(money\s*line|moneyline|alternate\s*spread|spread|puck\s*line|1st\s*quarter\s*winner|1st\s*half\s*winner|total\s*goals|total\s*points)$/i;
-    const pureOddsRe = /^[+-]\d{3,4}$/;
+    const pureMarketLineRe = /^(money\s*line|moneyline|alternate\s*spread|alt\s*spread|spread|puck\s*line|1st\s*quarter\s*winner|1st\s*half\s*winner|total\s*goals|total\s*points)$/i;
+    const pureOddsRe = /^\(?[+-]\d{3,4}\)?$/;
+    const toRecordPropRe = /^(?:to\s+record\s+(?:a\s+)?|to\s+score\s+)?(\d+\+|over\s+\d+(?:\.\d+)?|under\s+\d+(?:\.\d+)?|double[\s-]*double)\b/i;
 
     for (let i = 0; i < cleaned.length; i++) {
-      const cur = cleaned[i], nxt = cleaned[i + 1] || '', nxt2 = cleaned[i + 2] || '';
+      const cur = cleaned[i];
+      const nxt = cleaned[i + 1] || '';
+      const nxt2 = cleaned[i + 2] || '';
+
       if (pureOddsRe.test(cur)) {
-        if (merged.length && !/[+-]\d{3,4}/.test(merged[merged.length - 1])) merged[merged.length - 1] += ` (${cur})`;
+        const oddClean = cur.replace(/[()]/g, '');
+        if (merged.length && !/[+-]\d{3,4}/.test(merged[merged.length - 1])) {
+          merged[merged.length - 1] += ` (${oddClean})`;
+        }
         continue;
       }
+
+      // Case 1: Pure threshold on line 1 ("Under 4.5" or "18+") + Player/Stat on line 2
       if (pureThresholdRe.test(cur) && nxt && !pureThresholdRe.test(nxt) && !pureOddsRe.test(nxt)) {
         let combined = `${nxt} — ${cur}`;
-        if (pureOddsRe.test(nxt2)) { combined += ` (${nxt2})`; i += 2; } else { i += 1; }
+        let step = 1;
+        if (!hasStatKeyword(nxt) && nxt2 && isPureStatDescriptorLine(nxt2)) {
+          combined = `${nxt} ${cur} ${extractStatTailFromSubline(nxt2)}`;
+          step = 2;
+        } else if (pureOddsRe.test(nxt2)) {
+          combined += ` (${nxt2.replace(/[()]/g, '')})`;
+          step = 2;
+        }
+        i += step;
         merged.push(combined);
         continue;
       }
+
+      // Case 2: Team name on line 1 ("Washington Wizards +9.5" or "Carolina Hurricanes") + Market on line 2 ("Alternate Spread" / "Moneyline")
       if (nxt && pureMarketLineRe.test(nxt)) {
         let combined = `${cur} ${nxt}`;
-        if (pureOddsRe.test(nxt2)) { combined += ` (${nxt2})`; i += 2; } else { i += 1; }
+        if (pureOddsRe.test(nxt2)) {
+          combined += ` (${nxt2.replace(/[()]/g, '')})`;
+          i += 2;
+        } else {
+          i += 1;
+        }
         merged.push(combined);
         continue;
       }
+
+      // Case 3 (DraftKings / FanDuel 2-line prop): "Josh Giddey Under 2.5 -190" + "Josh Giddey - Three Pointers Made" (or "ALT POINTS + REBOUNDS")
+      if (!hasStatKeyword(cur) && /\b(over|under|o|u)\s*\d+(\.\d+)?|\b\d+\+/i.test(cur) && nxt && isPureStatDescriptorLine(nxt)) {
+        const statTail = extractStatTailFromSubline(nxt);
+        let combined = `${cur} ${statTail}`;
+        if (pureOddsRe.test(nxt2)) {
+          combined += ` (${nxt2.replace(/[()]/g, '')})`;
+          i += 2;
+        } else {
+          i += 1;
+        }
+        merged.push(combined);
+        continue;
+      }
+
+      // Case 4 (FanDuel / Novig 2-line player first): "Jack Hughes" + "To Record 2+ Shots on Goal" (or "Under 4.5 Rebounds")
+      const looksLikePlayerNameOnly = /^[A-Za-z'.\-\s]{4,32}$/.test(cur) && !hasStatKeyword(cur) && cur.split(/\s+/).length <= 4 && !guessTeamInfo(cur).abbr;
+      if (looksLikePlayerNameOnly && nxt && (toRecordPropRe.test(nxt) || /\b(over|under|o|u)\s*\d+(\.\d+)?/i.test(nxt))) {
+        let combined = `${cur} ${nxt}`;
+        let step = 1;
+        if (!hasStatKeyword(combined) && nxt2 && isPureStatDescriptorLine(nxt2)) {
+          combined += ` ${extractStatTailFromSubline(nxt2)}`;
+          step = 2;
+        } else if (pureOddsRe.test(nxt2)) {
+          combined += ` (${nxt2.replace(/[()]/g, '')})`;
+          step = 2;
+        }
+        i += step;
+        merged.push(combined);
+        continue;
+      }
+
+      // Skip orphaned stat descriptor lines that couldn't attach
+      if (isPureStatDescriptorLine(cur)) {
+        if (merged.length && !hasStatKeyword(merged[merged.length - 1])) {
+          merged[merged.length - 1] += ` ${extractStatTailFromSubline(cur)}`;
+        }
+        continue;
+      }
+
       merged.push(cur);
     }
-    return merged.map(analyzeSingleLegStructure);
+
+    return merged
+      .map(analyzeSingleLegStructure)
+      .filter(it => it.subject && it.subject.length >= 2);
   }
 
   function analyzeSingleLegStructure(text) {
@@ -673,11 +1105,15 @@
     const body = oddsMatch ? clean.replace(oddsMatch[0], '').trim() : clean;
 
     let dir = 'TEAM', lineVal = null, isMilestonePlus = false;
-    const ouMatch = body.match(/\b(over|under)\s+(\d+(\.\d+)?)/i);
+    const ouMatch = body.match(/\b(over|under)\s+(\d+(?:\.\d+)?)/i) || body.match(/\b(o|u)\s*(\d+\.\d+)\b/i);
     const plusPropMatch = body.match(/(?:^|\s|—|-)(\d+)\+(?:\s|$)/);
 
     if (/double[\s-]*double/i.test(body)) { dir = 'DD'; lineVal = 0.5; }
-    else if (ouMatch) { dir = ouMatch[1].toUpperCase(); lineVal = parseFloat(ouMatch[2]); }
+    else if (ouMatch) {
+      const dRaw = ouMatch[1].toUpperCase();
+      dir = (dRaw === 'O' || dRaw === 'OVER') ? 'OVER' : 'UNDER';
+      lineVal = parseFloat(ouMatch[2]);
+    }
     else if (plusPropMatch && !/spread|puck/i.test(body)) {
       dir = 'OVER';
       lineVal = parseInt(plusPropMatch[1], 10) - 0.5;
@@ -685,22 +1121,21 @@
     }
 
     let metric = 'TEAM', sportHint = '';
-    if (/points\s*\+\s*rebounds\s*\+\s*assists|\bpra\b/i.test(body)) { metric = 'PRA'; sportHint = 'NBA'; }
-    else if (/points\s*\+\s*rebounds|\bp\+r\b/i.test(body)) { metric = 'PR'; sportHint = 'NBA'; }
-    else if (/points\s*\+\s*assists|\bp\+a\b/i.test(body)) { metric = 'PA'; sportHint = 'NBA'; }
-    else if (/rebounds\s*\+\s*assists|\br\+a\b/i.test(body)) { metric = 'RA'; sportHint = 'NBA'; }
+    if (/(?:points|pts)\s*\+\s*(?:rebounds|reb)\s*\+\s*(?:assists|ast)|\bpra\b/i.test(body)) { metric = 'PRA'; sportHint = 'NBA'; }
+    else if (/(?:points|pts)\s*\+\s*(?:rebounds|reb)|\bp\+r\b/i.test(body)) { metric = 'PR'; sportHint = 'NBA'; }
+    else if (/(?:points|pts)\s*\+\s*(?:assists|ast)|\bp\+a\b/i.test(body)) { metric = 'PA'; sportHint = 'NBA'; }
+    else if (/(?:rebounds|reb)\s*\+\s*(?:assists|ast)|\br\+a\b/i.test(body)) { metric = 'RA'; sportHint = 'NBA'; }
     else if (/double[\s-]*double/i.test(body)) { metric = 'DD'; sportHint = 'NBA'; }
-    else if (/three\s*pointers|3-pt|3pt|\b3pm\b|threes/i.test(body)) { metric = '3PM'; sportHint = 'NBA'; }
+    else if (/three\s*pointers|made\s*threes|3-pointers|3-pt|3pt|\b3pm\b|threes/i.test(body)) { metric = '3PM'; sportHint = 'NBA'; }
     else if (/shots\s*on\s*goal|\bsog\b/i.test(body)) { metric = 'SOG'; sportHint = 'NHL'; }
     else if (/total\s*goals/i.test(body)) { metric = 'NHL_TOTAL'; sportHint = 'NHL'; }
     else if (/rebounds|\breb\b/i.test(body)) { metric = 'REB'; sportHint = 'NBA'; }
     else if (/assists|\bast\b/i.test(body)) {
       metric = 'AST';
-      // v2.2 FIX: Assists >= 2.0 (e.g. 2.5, 3.5, 4.5+) is NBA; only <= 1.5 can be NHL (0.5 / 1.5)
       if (/\bnhl\b|power\s*play/i.test(body)) sportHint = 'NHL';
       else if (lineVal !== null && lineVal >= 2.0) sportHint = 'NBA';
     }
-    else if (/receiving\s*yds|rushing\s*yds|\byds\b/i.test(body)) { metric = 'YDS'; sportHint = 'NFL'; }
+    else if (/receiving\s*yds|receiving\s*yards|rushing\s*yds|rushing\s*yards|passing\s*yds|\byds\b/i.test(body)) { metric = 'YDS'; sportHint = 'NFL'; }
     else if (/receptions|\brec\b/i.test(body)) { metric = 'REC'; sportHint = 'NFL'; }
     else if (/\bpoints\b|\bpts\b/i.test(body) && !/total\s*points/i.test(body)) {
       metric = 'PTS';
@@ -710,18 +1145,36 @@
 
     let subject = body
       .replace(/—.*$/, '')
-      .replace(/\b(over|under)\s+\d+(\.\d+)?/ig, '')
+      .replace(/\bto\s+record\s+(?:a\s+)?|\bto\s+score\b/ig, '')
+      .replace(/\b(over|under)\s+\d+(?:\.\d+)?/ig, '')
+      .replace(/\b(o|u)\s*\d+\.\d+\b/ig, '')
       .replace(/\b\d+\+\b/g, '')
-      .replace(/\b(points\s*\+\s*rebounds\s*\+\s*assists|points\s*\+\s*rebounds|points\s*\+\s*assists|rebounds\s*\+\s*assists|three\s*pointers\s*made|shots\s*on\s*goal|double[\s-]*double|points|rebounds|assists|o\/u|ou|money\s*line|moneyline|alternate\s*spread|alt\s*spread|spread|puck\s*line|1st\s*quarter\s*winner|ml)\b/ig, '')
-      .replace(/[-–—]+$/g, '')
+      .replace(/\b(alt|alternate|player)\b/ig, '')
+      .replace(/(?:points|pts)\s*\+\s*(?:rebounds|reb)\s*\+\s*(?:assists|ast)|(?:points|pts)\s*\+\s*(?:rebounds|reb)|(?:points|pts)\s*\+\s*(?:assists|ast)|(?:rebounds|reb)\s*\+\s*(?:assists|ast)|\bpra\b|\bp\+r\b|\bp\+a\b|\br\+a\b/ig, '')
+      .replace(/\b(three\s*pointers\s*made|three\s*pointers|3-pointers\s*made|3-pointers|made\s*threes|threes\s*made|threes|3-pt|3pt|3pm|shots\s*on\s*goal|sog|double[\s-]*double|receiving\s*yards|receiving\s*yds|rushing\s*yards|rushing\s*yds|passing\s*yards|passing\s*yds|receptions|points|pts|rebounds|reb|assists|ast|o\/u|ou|money\s*line|moneyline|spread|puck\s*line|1st\s*quarter\s*winner|ml)\b/ig, '')
+      .replace(/[-–—+]+$/g, '')
+      .replace(/^[-–—+]+/g, '')
       .replace(/\s+/g, ' ')
       .trim();
 
     if (dir === 'TEAM') subject = subject.replace(/[+-]\d+(\.\d+)?$/, '').trim();
 
+    // Normalize display string cleanly if built from screenshot multi-line
+    let normalizedRaw = clean;
+    if (dir === 'OVER' || dir === 'UNDER') {
+      const statPrettyMap = {
+        'PRA': 'Points + Rebounds + Assists', 'PR': 'Points + Rebounds', 'PA': 'Points + Assists',
+        'RA': 'Rebounds + Assists', '3PM': 'Three Pointers Made', 'SOG': 'Shots on Goal',
+        'PTS': 'Points', 'REB': 'Rebounds', 'AST': 'Assists', 'REC': 'Receptions', 'YDS': 'Yards'
+      };
+      if (subject && lineVal !== null && statPrettyMap[metric] && !hasStatKeyword(clean)) {
+        normalizedRaw = `${subject} ${dir === 'OVER' ? 'Over' : 'Under'} ${lineVal} ${statPrettyMap[metric]}${odds !== null ? ` (${odds > 0 ? '+' + odds : odds})` : ''}`;
+      }
+    }
+
     return {
       id: 'leg_' + Math.random().toString(36).slice(2, 9),
-      raw: clean, subject, dir, lineVal, isMilestonePlus, metric, sportHint, odds,
+      raw: normalizedRaw, subject, dir, lineVal, isMilestonePlus, metric, sportHint, odds,
       status: 'yellow', reasons: [], statSummary: '', newsSummary: '', note: ''
     };
   }
@@ -744,7 +1197,6 @@
 
   function extractSeriesFromMulti(bundle, metricCode, sportHint) {
     if (!bundle) return null;
-    // v2.2 FIX: Never let NHL override a valid NBA/NFL ESPN player!
     const useNhl = bundle.nhlPlayer && (
       metricCode === 'SOG' ||
       sportHint === 'NHL' ||
@@ -808,10 +1260,10 @@
     return null;
   }
 
-  // ====== AUDIT ENGINE v2.2 ======
+  // ====== AUDIT ENGINE v2.3 ======
   async function scanAndAuditSlip() {
     const raw = document.getElementById('slipInput').value.trim();
-    if (!raw) { showToast('Hãy dán vé nháp vào ô số 1 trước!'); return; }
+    if (!raw) { showToast('Hãy tải ảnh vé hoặc dán chữ vào ô số 1!'); return; }
     const btn = document.getElementById('scanBtn');
     btn.textContent = '⏳ Đang đối chiếu chéo 7 nguồn dữ liệu...';
     btn.disabled = true;
@@ -831,7 +1283,6 @@
     let score = 'green';
     const subjNorm = norm(leg.subject);
 
-    // 1. Cross-Checked Injury Database
     const injHit = hubDB.injuries[subjNorm];
     if (injHit) {
       const srcTag = (injHit.sources || []).join(' + ');
@@ -844,7 +1295,6 @@
       }
     }
 
-    // 2. Hard Sport Rules
     if (leg.metric === 'SOG' && leg.dir === 'OVER' && leg.lineVal !== null && leg.lineVal > 1.6) {
       score = 'red';
       reasons.push(`🔴 SAI LUẬT NHL: Đang chọn > 2+ SOG (Over ${leg.lineVal}). Khóa cứng 2+ SOG (Over 1.5).`);
@@ -858,7 +1308,6 @@
       reasons.push(`🔴 BẪY SĂN ODD DƯƠNG (+${leg.odds}): Prop cầu thủ sát trần không đệm.`);
     }
 
-    // 3. Team Market Check
     if (leg.dir === 'TEAM') {
       const tInfo = guessTeamInfo(leg.subject);
       const teamAbbr = tInfo.abbr;
@@ -928,11 +1377,9 @@
       return;
     }
 
-    // 4. Multi-Source Player Audit
     const bundle = await getMultiSourcePlayer(leg.subject, leg.sportHint, false);
     const extracted = extractSeriesFromMulti(bundle, leg.metric, leg.sportHint);
 
-    // v2.2 GUARD: Only display & flag 24h news headlines that explicitly mention THIS player
     if (bundle && bundle.news24h && bundle.news24h.length) {
       const targetName = (extracted && extracted.name) || leg.subject;
       const relevantNews = bundle.news24h.filter(nw =>
@@ -960,7 +1407,6 @@
         reasons.push(`🔴 SAI LUẬT NHL: Không đánh Assist/Point cầu thủ (${extracted.name}) — chỉ giữ 2+ SOG.`);
       }
 
-      // NBA RotoWire Starting Lineup vs Bench Check
       if (extracted.league === 'NBA' && Object.keys(hubDB.nbaStarters).length > 0) {
         const teamStarters = Object.values(hubDB.nbaStarters).filter(s => s.team === extracted.teamAbbr);
         if (teamStarters.length >= 5) {
@@ -975,7 +1421,6 @@
         }
       }
 
-      // NHL Defenseman & Power Play Role Check
       let nhlDefThinFloor = false;
       if (extracted.league === 'NHL' && leg.metric === 'SOG') {
         const onPP1 = !!(hubDB.nhlPP1[subjNorm] || hubDB.nhlPP1[normOfficial]);
@@ -997,7 +1442,6 @@
         }
       }
 
-      // Sport-Accurate B2B, Goalie & Blowout Check
       const tKey = `${extracted.league}:${extracted.teamAbbr}`;
       if (hubDB.b2bTeams[tKey]) reasons.push(`⚡ B2B: ${extracted.teamAbbr} đánh Back-to-Back hôm nay.`);
       const gameObj = hubDB.games.find(g => g.league === extracted.league && (g.awayAbbr === extracted.teamAbbr || g.homeAbbr === extracted.teamAbbr));
@@ -1023,7 +1467,6 @@
         }
       }
 
-      // Cushion 20-25% & Hit-Rate Math
       if (extracted.series.length >= 3 && leg.lineVal !== null) {
         const l5 = extracted.series.slice(0, 5);
         const l10 = extracted.series.slice(0, 10);
@@ -1122,7 +1565,12 @@
     renderLegs();
   }
   function clearSlip() {
-    document.getElementById('slipInput').value = ''; currentLegs = []; renderLegs();
+    document.getElementById('slipInput').value = '';
+    document.getElementById('thumbStrip').innerHTML = '';
+    document.getElementById('thumbStrip').style.display = 'none';
+    setOcrProgress('', 0, false);
+    currentLegs = [];
+    renderLegs();
     document.getElementById('exportPreview').style.display = 'none';
   }
 
@@ -1157,7 +1605,7 @@
       reds.length ? reds.map(fmt).join('\n') : '- (Không có)',
       `\nYÊU CẦU CHO GEMINI: Giữ nguyên chân 🟢. Sửa chân 🟡 sang đúng cửa Combo (PRA/R+A/P+R/Double-Double) hoặc Alt line đệm 20-25%. Xóa hẳn chân 🔴 và chỉ thay bằng chân mới từ Master Homework (cấm nhìn bảng odd nhặt bừa). Xuất kèm hộp copy Gambly định dạng .5 chuẩn.`
     ].filter(Boolean).join('\n');
-    copyText(out, 'Đã copy Bảng Đèn v2.2!');
+    copyText(out, 'Đã copy Bảng Đèn v2.3!');
   }
 
   function copyForGambly() {
