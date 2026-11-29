@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#0b0f17" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Chốt Chặn Check Kèo — Auto-Live & Chuyên Gia Độc Lập (v5.0)</title>
+  <title>Chốt Chặn Check Kèo — Auto-Live & Chuyên Gia Độc Lập (v5.0.1.1)</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -735,7 +735,7 @@
       cursor: pointer;
     }
 
-    /* v5.0 BULLETPROOF iOS COPY FALLBACK MODAL */
+    /* v5.0.1 BULLETPROOF iOS COPY FALLBACK MODAL */
     .copy-modal-backdrop {
       display: none;
       position: fixed;
@@ -785,7 +785,7 @@
       margin-top: 10px;
     }
 
-    /* v5.0 13-BOX GAME MASTER HOMEWORK & LIVE GOOGLE SEARCH PANEL */
+    /* v5.0.1 13-BOX GAME MASTER HOMEWORK & LIVE GOOGLE SEARCH PANEL */
     .game-hw-panel {
       display: none;
       background: linear-gradient(180deg, rgba(20, 184, 166, 0.10), var(--card));
@@ -877,7 +877,7 @@
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Chốt Chặn Master Homework (v5.0)</h1>
+      <h1>🚦 Chốt Chặn Master Homework (v5.0.1.1)</h1>
       <p>AI Google Search Live · Đọc Trận Master Homework 13 BOX Trước → Thẩm Định Leg Sau</p>
     </div>
     <button class="btn-ghost" onclick="toggleHwBox()">⚙️ / 📝</button>
@@ -965,7 +965,7 @@
     <textarea id="slipInput" placeholder="Dán kèo vào đây là máy TỰ ĐỘNG Live Update 7 cổng + Tự dự đoán Tỉ số, Script, Role, Số phút & xuất Bảng Tổng Hợp..."></textarea>
 
     <div class="sample-row">
-      <button class="btn-ghost" onclick="loadSample('nhl_total_v38')">🧪 Test NHL Pts + Total + ML (v5.0)</button>
+      <button class="btn-ghost" onclick="loadSample('nhl_total_v38')">🧪 Test NHL Pts + Total + ML (v5.0.1.1)</button>
       <button class="btn-ghost" onclick="loadSample('dual33')">🧪 Test Kèo Kép A or B</button>
       <button class="btn-ghost" onclick="loadSample('draft28')">🧪 Test SGP & Prop</button>
       <button class="btn-ghost" onclick="addBlankLeg()">➕ Tự thêm 1 chân</button>
@@ -980,7 +980,7 @@
 
   <div class="ai-overview-banner" id="aiOverviewBanner"></div>
 
-  <!-- v5.0 STAGE 1 OUTPUT: 13-BOX GAME MASTER HOMEWORK (BUILT BEFORE LEG AUDITS!) -->
+  <!-- v5.0.1 STAGE 1 OUTPUT: 13-BOX GAME MASTER HOMEWORK (BUILT BEFORE LEG AUDITS!) -->
   <div class="game-hw-panel" id="gameHomeworkBox">
     <div class="game-hw-panel-head">
       <h2>📘 MASTER HOMEWORK TRẬN ĐẤU (13 BOX · ĐỌC TRẬN TRƯỚC KHI CHẤM LEG)</h2>
@@ -1000,14 +1000,14 @@
   <div class="master-table-box" id="masterTableBox">
     <div class="master-table-head">
       <div>
-        <h2>📊 BẢNG THẨM ĐỊNH CHÂN KÈO THEO MASTER HOMEWORK v5.0</h2>
+        <h2>📊 BẢNG THẨM ĐỊNH CHÂN KÈO THEO MASTER HOMEWORK v5.0.1</h2>
         <p id="masterTableMeta">Bước 1: Quét 7 cổng & Lọc Roster · Bước 2: AI Google Search dựng 13 BOX Trận → Chấm từng Leg</p>
         <div id="aiTableStatusBadge" class="ai-done-badge ok">✅ Sẵn sàng</div>
       </div>
       <button class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)" title="Chấm lại riêng phần AI sau khi sửa tay">🧠 Chấm lại AI</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px;">
-      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY NGUYÊN BẢNG KẾT QUẢ v5.0 GỬI GEMINI</button>
+      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY NGUYÊN BẢNG KẾT QUẢ v5.0.1 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 11px;font-size:12.5px;border-radius:10px;" title="Mở hộp Copy / Share iOS dự phòng" onclick="copyForGemini(true)">📤</button>
     </div>
     <div class="table-scroll">
@@ -1031,7 +1031,7 @@
 
   <div class="action-dock" id="actionDock" style="display:none;">
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG TỔNG HỢP v5.0 GỬI GEMINI</button>
+      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG TỔNG HỢP v5.0.1 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 12px;font-size:13px;border-radius:12px;" title="Mở hộp Copy / Share iOS" onclick="copyForGemini(true)">📤</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
@@ -1347,10 +1347,10 @@
           const activeCount = Object.values(st).filter(Boolean).length;
 
           dot.className = 'dot ok';
-          txt.textContent = `LIVE ${activeCount}/7 CỔNG v5.0 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai) · ${Object.keys(hubDB.injuries).length} ca chấn thương`;
+          txt.textContent = `LIVE ${activeCount}/7 CỔNG v5.0.1 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai) · ${Object.keys(hubDB.injuries).length} ca chấn thương`;
           warmActiveLeaguesStandingsV37([...hubDB.games, ...hubDB.nextDayGames]);
           renderSlateDrawer();
-          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng (v5.0 Script+Role+Coach)!');
+          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng (v5.0.1 Script+Role+Coach)!');
           return true;
         }
       } catch (e) {
@@ -1420,7 +1420,7 @@
         goalieLine = `<div style="color:#38bdf8;margin-top:3px;">🥅 ${g.awayAbbr}: ${hw.awayGoalie ? `${hw.awayGoalie.goalie} (${hw.awayGoalie.status})` : 'Chưa chốt'} · ${g.homeAbbr}: ${hw.homeGoalie ? `${hw.homeGoalie.goalie} (${hw.homeGoalie.status})` : 'Chưa chốt'}</div>`;
       }
       const v37Line = g._v37Proj
-        ? `<div style="color:#5eead4;margin-top:3px;font-weight:700;">🎯 Model v5.0 (Zero-Bias): ${escapeHtml(g._v37Proj.predScoreStr)} · RV Trừ: ${g.awayAbbr} -${g._v37Proj.totalAwayLoss.toFixed(1)} / ${g.homeAbbr} -${g._v37Proj.totalHomeLoss.toFixed(1)}</div>`
+        ? `<div style="color:#5eead4;margin-top:3px;font-weight:700;">🎯 Model v5.0.1 (Zero-Bias): ${escapeHtml(g._v37Proj.predScoreStr)} · RV Trừ: ${g.awayAbbr} -${g._v37Proj.totalAwayLoss.toFixed(1)} / ${g.homeAbbr} -${g._v37Proj.totalHomeLoss.toFixed(1)}</div>`
         : '';
       return `<div class="slate-item">
         <div><span class="tag tag-sport">${g.league}</span> <strong>${g.awayAbbr} (${g.awayRec}${g.awaySplit ? ' · Khách ' + g.awaySplit : ''}) @ ${g.homeAbbr} (${g.homeRec}${g.homeSplit ? ' · Nhà ' + g.homeSplit : ''})</strong> · ${g.timeStr} ${g.spreadDetails ? `· ${g.spreadDetails}` : ''} ${g.totalNum ? `· O/U ${g.totalNum}` : ''}</div>
@@ -1440,6 +1440,32 @@
   }
   let cachedClientModels = null;
   let cachedClientKey = '';
+  let verifiedWorkingModel = '';
+  const deadGeminiModels = new Set();
+  try {
+    const savedDead = JSON.parse(sessionStorage.getItem('mh_dead_models_v501') || '[]');
+    if (Array.isArray(savedDead)) savedDead.forEach(m => deadGeminiModels.add(m));
+  } catch (e) {}
+
+  function markModelDead404(modelId) {
+    if (!modelId) return;
+    deadGeminiModels.add(modelId);
+    if (verifiedWorkingModel === modelId) verifiedWorkingModel = '';
+    if (Array.isArray(cachedClientModels)) {
+      cachedClientModels = cachedClientModels.filter(m => m !== modelId);
+    }
+    try {
+      sessionStorage.setItem('mh_dead_models_v501', JSON.stringify([...deadGeminiModels]));
+    } catch (e) {}
+  }
+
+  function promoteWorkingModel(modelId) {
+    if (!modelId || deadGeminiModels.has(modelId)) return;
+    verifiedWorkingModel = modelId;
+    if (Array.isArray(cachedClientModels)) {
+      cachedClientModels = [modelId, ...cachedClientModels.filter(m => m !== modelId && !deadGeminiModels.has(m))];
+    }
+  }
 
   function cleanApiKeyStr(raw) {
     return String(raw || '').replace(/\s+/g, '').trim();
@@ -1448,19 +1474,20 @@
   function scoreGeminiModelId(fullName) {
     const id = String(fullName || '').replace(/^models\//, '').toLowerCase();
     if (!id.startsWith('gemini-')) return -999;
-    // v3.8 ZERO-404 FILTER: Exclude -pro (Free Tier limit:0 / HTTP 404), deprecated 1.5 snapshots, and non-text models!
-    if (/tts|image|imagen|veo|embedding|aqa|robotics|computer-use|audio|learnlm|gemma|bisheng|thinking|\bpro\b|-pro|gemini-1\.5|gemini-1\.0|8b/.test(id)) return -999;
-    if (id === 'gemini-2.5-flash') return 240;
-    if (id === 'gemini-2.5-flash-lite') return 230;
-    if (id === 'gemini-2.0-flash') return 220;
-    if (id === 'gemini-flash-latest') return 212;
-    if (id === 'gemini-flash-lite-latest') return 208;
-    if (id === 'gemini-2.0-flash-lite') return 204;
-    if (/^gemini-2\.5-flash(?!-lite)/.test(id) && !/exp/.test(id)) return 190;
-    if (/^gemini-2\.5-flash-lite/.test(id) && !/exp/.test(id)) return 185;
-    if (/^gemini-2\.0-flash/.test(id) && !/exp|-001/.test(id)) return 175;
-    if (/^gemini-3/.test(id) && id.includes('flash')) return 150;
-    if (id.includes('flash')) return 120;
+    // v5.0.1 ZERO-404 RANKER: Ưu tiên các bản Flash chính thức mới nhất (2.5 / latest / 3.x), đẩy các bản -lite xuống cuối vì dễ 404 hoặc thiếu Google Search!
+    if (/tts|image|imagen|veo|embedding|aqa|robotics|computer-use|audio|learnlm|gemma|bisheng|thinking|\bpro\b|-pro|gemini-1\.5|gemini-1\.0|8b|live|native-audio/.test(id)) return -999;
+    if (id === 'gemini-2.5-flash') return 265;
+    if (id === 'gemini-flash-latest') return 260;
+    if (id === 'gemini-3-flash' || id === 'gemini-3.0-flash') return 258;
+    if (/^gemini-3.*flash(?!-lite)/.test(id)) return 252;
+    if (/^gemini-2\.5-flash(?!-lite)/.test(id) && !/exp/.test(id)) return 242;
+    if (id === 'gemini-2.0-flash') return 228;
+    if (/^gemini-2\.0-flash(?!-lite)/.test(id) && !/exp/.test(id)) return 215;
+    if (id === 'gemini-flash-lite-latest') return 180;
+    if (/^gemini-3.*flash-lite/.test(id)) return 175;
+    if (id === 'gemini-2.5-flash-lite') return 165;
+    if (/^gemini-2\.5-flash-lite/.test(id)) return 160;
+    if (id.includes('flash')) return 135;
     return -999;
   }
 
@@ -1484,8 +1511,7 @@
   async function postGeminiGenerateSafe(modelId, apiKey, payloadBase, timeoutMs = 8500, externalCtrl = null) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const baseCfg = { ...(payloadBase.generationConfig || {}) };
-    // Try disabling thinking latency on 2.5-flash; if endpoint rejects thinkingConfig (HTTP 400), immediately retry clean!
-    const tryFastNoThink = /^gemini-2\.5-flash/.test(modelId);
+    const tryFastNoThink = /^gemini-(?:2\.5|3)/.test(modelId) && !baseCfg.thinkingConfig;
     const firstCfg = tryFastNoThink ? { ...baseCfg, thinkingConfig: { thinkingBudget: 0 } } : baseCfg;
 
     let res = await fetchWithHardTimeout(url, {
@@ -1501,19 +1527,25 @@
         body: JSON.stringify({ ...payloadBase, generationConfig: baseCfg })
       }, timeoutMs, externalCtrl);
     }
+    if (res.status === 404) {
+      markModelDead404(modelId);
+    } else if (res.ok) {
+      promoteWorkingModel(modelId);
+    }
     return res;
   }
 
   async function resolveClientGeminiModels(rawKey) {
     const apiKey = cleanApiKeyStr(rawKey);
     if (!apiKey) return [];
-    if (cachedClientModels && cachedClientKey === apiKey && cachedClientModels.length) {
-      return cachedClientModels;
+    if (cachedClientModels && cachedClientKey === apiKey) {
+      const alive = cachedClientModels.filter(m => !deadGeminiModels.has(m));
+      if (alive.length) return alive;
     }
     const res = await fetchWithHardTimeout(
       `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
       {},
-      5000
+      5500
     );
     if (!res.ok) {
       let msg = 'HTTP ' + res.status;
@@ -1524,16 +1556,27 @@
       throw new Error(msg);
     }
     const data = await res.json();
-    const ranked = ((data && data.models) || [])
+    let ranked = ((data && data.models) || [])
       .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
       .map(m => ({ id: String(m.name || '').replace(/^models\//, ''), score: scoreGeminiModelId(m.name) }))
-      .filter(x => x.score > 0)
+      .filter(x => x.score > 0 && !deadGeminiModels.has(x.id))
       .sort((a, b) => b.score - a.score)
       .map(x => x.id);
 
-    if (!ranked.length) throw new Error('Key hợp lệ nhưng không tìm thấy model generateContent nào');
+    // Luôn chèn thêm các alias chuẩn phòng trường hợp danh sách trang đầu thiếu alias động
+    for (const fallbackAlias of ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash']) {
+      if (!deadGeminiModels.has(fallbackAlias) && !ranked.includes(fallbackAlias)) {
+        ranked.push(fallbackAlias);
+      }
+    }
+
+    if (verifiedWorkingModel && !deadGeminiModels.has(verifiedWorkingModel)) {
+      ranked = [verifiedWorkingModel, ...ranked.filter(m => m !== verifiedWorkingModel)];
+    }
+
+    if (!ranked.length) throw new Error('Key hợp lệ nhưng các model Flash đều báo 404 — hãy tạo API Key mới trên AI Studio');
     cachedClientKey = apiKey;
-    cachedClientModels = ranked.slice(0, 5);
+    cachedClientModels = ranked.slice(0, 9);
     return cachedClientModels;
   }
 
@@ -1548,91 +1591,137 @@
       const first = cleaned.indexOf('{');
       const last = cleaned.lastIndexOf('}');
       if (first !== -1 && last > first) {
-        const sub = cleaned.slice(first, last + 1);
-        return JSON.parse(sub);
+        return JSON.parse(cleaned.slice(first, last + 1));
       }
       throw e;
     }
   }
 
-  // v5.0: Gọi Gemini kèm Google Search Grounding trực tiếp (tự tránh lỗi HTTP 400 responseMimeType + tools, kèm fallback mượt!)
-  async function postGeminiGroundedJson(modelId, apiKey, sysText, userPayloadObj, enableGoogleSearch = true, timeoutMs = 22000) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const userJsonStr = JSON.stringify(userPayloadObj);
+  // NHỊP 2A (v5.0.1): Chạy Google Search Live tách riêng dạng text siêu gọn (~4-7s, tự nhảy qua 404, không bao giờ làm gãy Nhịp 2B!)
+  async function runLiveGoogleSearchReconV501(models, apiKey, slateDateVal, gamesList, compactLegs) {
+    const searchCandidates = models.filter(m => !deadGeminiModels.has(m) && !m.includes('lite')).concat(
+      models.filter(m => !deadGeminiModels.has(m) && m.includes('lite'))
+    );
+    const matchupList = gamesList.length
+      ? gamesList.map(g => `${g.league}: ${g.matchup} (${g.gameDate})`).join('; ')
+      : compactLegs.slice(0, 6).map(l => `${l.playersProfile} (${l.bet})`).join('; ');
 
-    if (enableGoogleSearch) {
-      const is25Flash = /^gemini-2\.5-flash(?!-lite)/.test(modelId);
-      const firstGenCfg = is25Flash
-        ? { temperature: 0.2, thinkingConfig: { thinkingBudget: 512 } }
-        : { temperature: 0.2 };
+    if (!matchupList) return { intelText: '', usedSearch: false, queries: [], sources: [], searchModel: '' };
 
-      let res = await fetchWithHardTimeout(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: sysText }] },
-          contents: [{ parts: [{ text: userJsonStr }] }],
-          tools: [{ google_search: {} }],
-          generationConfig: firstGenCfg
-        })
-      }, timeoutMs);
+    const reconPrompt = [
+      `Ngày thi đấu: ${slateDateVal}. Hãy dùng Google Search tra cứu nhanh thông tin thực địa mới nhất cho các trận/cầu thủ sau: ${matchupList}.`,
+      `Với mỗi trận, tóm tắt ngắn gọn 2-3 gạch đầu dòng thực tế (tổng cộng dưới 260 từ, văn bản thuần, KHÔNG viết JSON):`,
+      `1) Chấn thương/Inactives phút chót, QB/Thủ môn/Starter ra sân & giới hạn phút nếu có.`,
+      `2) Đặc điểm sơ đồ phòng ngự - matchup hai bên (Drop/Switch, Paint/3PT, Pass/Rush funnel, PP/PK) & thời tiết gió/mưa nếu là NFL/NCAAF.`
+    ].join('\n');
 
-      if (res.status === 400 && is25Flash) {
-        res = await fetchWithHardTimeout(url, {
+    for (const modelId of searchCandidates.slice(0, 5)) {
+      if (deadGeminiModels.has(modelId)) continue;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const tryNoThink = /^gemini-(?:2\.5|3)/.test(modelId);
+      const cfg1 = tryNoThink ? { temperature: 0.15, maxOutputTokens: 900, thinkingConfig: { thinkingBudget: 0 } } : { temperature: 0.15, maxOutputTokens: 900 };
+      try {
+        let res = await fetchWithHardTimeout(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: sysText }] },
-            contents: [{ parts: [{ text: userJsonStr }] }],
+            contents: [{ parts: [{ text: reconPrompt }] }],
             tools: [{ google_search: {} }],
-            generationConfig: { temperature: 0.2 }
+            generationConfig: cfg1
           })
-        }, timeoutMs);
-      }
+        }, 10500);
 
-      if (res.ok) {
+        if (res.status === 400 && tryNoThink) {
+          res = await fetchWithHardTimeout(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: reconPrompt }] }],
+              tools: [{ google_search: {} }],
+              generationConfig: { temperature: 0.15, maxOutputTokens: 900 }
+            })
+          }, 10500);
+        }
+
+        if (res.status === 404) {
+          markModelDead404(modelId);
+          continue;
+        }
+        if (res.status === 400) {
+          // Model này không hỗ trợ google_search -> thử model kế tiếp
+          continue;
+        }
+        if (res.status === 429 || res.status === 503) {
+          break; // Hết hạn mức Search phút này -> chuyển ngay sang Nhịp 2B dựng 13 BOX không để người dùng chờ
+        }
+        if (!res.ok) continue;
+
         const gj = await res.json();
         const cand = (gj.candidates || [])[0] || {};
-        const gTxt = (cand.content?.parts || []).map(p => p.text || '').join('').trim();
-        if (gTxt) {
-          try {
-            const parsed = extractJsonSafe(gTxt);
-            const gm = cand.groundingMetadata || {};
-            const queries = Array.isArray(gm.webSearchQueries) ? gm.webSearchQueries.filter(Boolean).slice(0, 8) : [];
-            const sources = [];
-            const seenUris = new Set();
-            for (const ch of (gm.groundingChunks || [])) {
-              const w = ch && ch.web;
-              if (w && w.uri && !seenUris.has(w.uri)) {
-                seenUris.add(w.uri);
-                sources.push({ title: String(w.title || w.uri).slice(0, 46), uri: w.uri });
-              }
-              if (sources.length >= 8) break;
-            }
-            return { data: parsed, usedSearch: true, queries, sources };
-          } catch (parseErr) {
-            // Nếu bản trả về từ Search bị vỡ định dạng JSON, tự động chuyển xuống chế độ Structured JSON sạch bên dưới
+        const txt = (cand.content?.parts || []).map(p => p.text || '').join('\n').trim();
+        const gm = cand.groundingMetadata || {};
+        const queries = Array.isArray(gm.webSearchQueries) ? gm.webSearchQueries.filter(Boolean).slice(0, 8) : [];
+        const sources = [];
+        const seenUris = new Set();
+        for (const ch of (gm.groundingChunks || [])) {
+          const w = ch && ch.web;
+          if (w && w.uri && !seenUris.has(w.uri)) {
+            seenUris.add(w.uri);
+            sources.push({ title: String(w.title || w.uri).slice(0, 46), uri: w.uri });
           }
+          if (sources.length >= 8) break;
         }
-      } else if (res.status === 429 || res.status === 503) {
-        throw new Error(`${modelId} Search HTTP ${res.status}`);
+        if (txt) {
+          promoteWorkingModel(modelId);
+          return { intelText: txt, usedSearch: true, queries, sources, searchModel: modelId };
+        }
+      } catch (e) {
+        // Nếu quá 10.5s ở Search, thoát nhẹ nhàng sang Nhịp 2B để vẫn lên đủ bảng 13 BOX!
+        break;
       }
     }
+    return { intelText: '', usedSearch: false, queries: [], sources: [], searchModel: '' };
+  }
 
-    const gRes = await postGeminiGenerateSafe(
-      modelId,
-      apiKey,
-      {
-        systemInstruction: { parts: [{ text: sysText }] },
-        contents: [{ parts: [{ text: userJsonStr }] }],
-        generationConfig: { temperature: 0.15, responseMimeType: 'application/json' }
-      },
-      14000
-    );
-    if (!gRes.ok) throw new Error(`${modelId} HTTP ${gRes.status}`);
-    const gj2 = await gRes.json();
-    const gTxt2 = (((gj2.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('').trim();
-    return { data: extractJsonSafe(gTxt2), usedSearch: false, queries: [], sources: [] };
+  // NHỊP 2B (v5.0.1): Đóng khung JSON 13 BOX + Chấm từng Leg bằng Structured JSON 100% chuẩn cú pháp, tự vượt mọi model 404!
+  async function runStructuredHomeworkJsonV501(models, apiKey, sysText, payloadObj, timeoutMs = 14000) {
+    const errors = [];
+    const aliveList = models.filter(m => !deadGeminiModels.has(m));
+    for (const modelId of aliveList) {
+      if (deadGeminiModels.has(modelId)) continue;
+      try {
+        const gRes = await postGeminiGenerateSafe(
+          modelId,
+          apiKey,
+          {
+            systemInstruction: { parts: [{ text: sysText }] },
+            contents: [{ parts: [{ text: JSON.stringify(payloadObj) }] }],
+            generationConfig: { temperature: 0.15, responseMimeType: 'application/json' }
+          },
+          timeoutMs
+        );
+        if (gRes.status === 404) {
+          markModelDead404(modelId);
+          errors.push(`${modelId}:404`);
+          continue;
+        }
+        if (!gRes.ok) {
+          errors.push(`${modelId}:HTTP ${gRes.status}`);
+          if (gRes.status === 429 || gRes.status === 503) {
+            await new Promise(r => setTimeout(r, 280));
+          }
+          continue;
+        }
+        const gj = await gRes.json();
+        const gTxt = (((gj.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('').trim();
+        const parsed = extractJsonSafe(gTxt);
+        promoteWorkingModel(modelId);
+        return { data: parsed, modelUsed: modelId };
+      } catch (err) {
+        errors.push(`${modelId}:${String(err && err.message || err).slice(0, 32)}`);
+      }
+    }
+    throw new Error(errors.join(' | ') || 'Không tìm thấy model khả dụng');
   }
 
   function saveHwNotes() {
@@ -1659,17 +1748,37 @@
       return;
     }
     statusEl.style.color = '#38bdf8';
-    statusEl.textContent = '⏳ Đang dò danh sách Model Gemini thực tế trên Key của bạn...';
+    statusEl.textContent = '⏳ Đang bắn thử lệnh thật để lọc bỏ model 404 và khóa Model sống...';
     try {
       cachedClientModels = null;
+      verifiedWorkingModel = '';
       const models = await resolveClientGeminiModels(cleanKey);
+      let liveHit = '';
+      const skipped404 = [];
+      for (const mId of [...models]) {
+        const r = await postGeminiGenerateSafe(
+          mId,
+          cleanKey,
+          { contents: [{ parts: [{ text: 'OK' }] }], generationConfig: { maxOutputTokens: 4, temperature: 0 } },
+          6000
+        );
+        if (r.status === 404) {
+          skipped404.push(mId);
+          continue;
+        }
+        if (r.ok) {
+          liveHit = mId;
+          break;
+        }
+      }
+      if (!liveHit) throw new Error('Các model đều báo bận hoặc hết hạn mức — thử lại sau ít giây');
       statusEl.style.color = '#4ade80';
-      statusEl.textContent = `✅ Kết nối thành công! Tự động khóa Model: ${models[0]} (Dự phòng: ${models.slice(1, 3).join(', ') || 'sẵn sàng'})`;
-      showToast(`✅ Key chuẩn! Đang dùng ${models[0]}`);
+      statusEl.textContent = `✅ Đã xác thực Model sống 100%: ${liveHit}${skipped404.length ? ` (Đã tự loại bỏ ${skipped404.length} model 404 cũ)` : ''}`;
+      showToast(`✅ Đã khóa Model sống: ${liveHit}`);
     } catch (err) {
       statusEl.style.color = '#f87171';
-      statusEl.textContent = `❌ Key lỗi: ${String(err && err.message || err)} — Hãy bấm icon copy ❐ cạnh mã ...7rfA trên AI Studio!`;
-      showToast('❌ Key chưa hợp lệ — xem chi tiết ở ô Cài đặt!');
+      statusEl.textContent = `❌ Key lỗi: ${String(err && err.message || err)}`;
+      showToast('❌ Kiểm tra lại Key ở ô Cài đặt!');
     }
   }
 
@@ -3429,7 +3538,7 @@
           homeTid ? ensureTeamSchedAndRosterV37(lg, homeTid, gDate) : Promise.resolve({ sched: null, roster: null })
         ]);
 
-        // v5.0 ROSTER FIREWALL: Lọc sạch tên cầu thủ đội khác bị lẫn vào danh sách chấn thương (VD: LeBron/Jaylen Brown lọt vào PHI)!
+        // v5.0.1 ROSTER FIREWALL: Lọc sạch tên cầu thủ đội khác bị lẫn vào danh sách chấn thương (VD: LeBron/Jaylen Brown lọt vào PHI)!
         if (awayCtx.roster && Object.keys(awayCtx.roster).length >= 8) {
           hw.awayOut = (hw.awayOut || []).filter(o => !!resolveRosterPlayerV37(o.name, awayCtx.roster));
           hw.awayQ = (hw.awayQ || []).filter(o => !!resolveRosterPlayerV37(o.name, awayCtx.roster));
@@ -3522,7 +3631,7 @@
       if (['AST', 'PA', 'RA', 'PRA', 'DD'].includes(m) && outProf.apg >= 6.5) return true;
       return false;
     }
-    // v5.0: Ở NHL chỉ kích hoạt On/Off khi vắng đầu tàu ghi điểm thực thụ (tránh việc 1 hậu vệ xoay tua nghỉ làm xóa sổ L5 cả dàn tiền đạo!)
+    // v5.0.1: Ở NHL chỉ kích hoạt On/Off khi vắng đầu tàu ghi điểm thực thụ (tránh việc 1 hậu vệ xoay tua nghỉ làm xóa sổ L5 cả dàn tiền đạo!)
     if (league === 'NHL' && ['SOG', 'PTS', 'AST', 'ANYTIME_GOAL'].includes(m)) {
       return (outProf.pos !== 'D' && outProf.ppg >= 0.85) || outProf.ppg >= 1.0;
     }
@@ -3652,7 +3761,7 @@
         const prettyStat = V37_PRETTY_STAT[c.metric] || c.metric;
         return {
           rawLine: `${playerName} Over ${c.line} ${prettyStat}`,
-          buttonLabel: `⚡ Đổi nhanh v5.0: ${playerName} Over ${c.line} ${c.metric} (Role L10 ${c.h10}/${c.n10} · Đệm +${c.cush}%)`,
+          buttonLabel: `⚡ Đổi nhanh v5.0.1: ${playerName} Over ${c.line} ${c.metric} (Role L10 ${c.h10}/${c.n10} · Đệm +${c.cush}%)`,
           detailText: `Over ${c.line} ${prettyStat} (Nền Role ${c.med}, ăn ${c.h10}/${c.n10} L10, đệm +${c.cush}%)`
         };
       }
@@ -3682,7 +3791,7 @@
 
     return {
       rawLine,
-      buttonLabel: `⚡ Đổi nhanh v5.0: ${playerName} ${dirWord} ${chosen.line} ${chosen.metric} (Nền Role ${chosen.med} · ${chosen.h10}/${chosen.n10} L10 · Đệm +${chosen.cush}%)`,
+      buttonLabel: `⚡ Đổi nhanh v5.0.1: ${playerName} ${dirWord} ${chosen.line} ${chosen.metric} (Nền Role ${chosen.med} · ${chosen.h10}/${chosen.n10} L10 · Đệm +${chosen.cush}%)`,
       detailText: `${dirWord} ${chosen.line} ${chosen.metric} (Nền Role ${chosen.med}, ${chosen.h10}/${chosen.n10} L10, đệm +${chosen.cush}%)${altExtra}`
     };
   }
@@ -3697,7 +3806,7 @@
     return sorted.reduce((a, b) => a + b, 0) / sorted.length;
   }
 
-  // ====== v5.0 ROLE + COACH + GAME SCRIPT PROJECTION ENGINE (KHỬ NHIỄU OUTLIER & ĐỒNG BỘ 100% ĐỆM!) ======
+  // ====== v5.0.1 ROLE + COACH + GAME SCRIPT PROJECTION ENGINE (KHỬ NHIỄU OUTLIER & ĐỒNG BỘ 100% ĐỆM!) ======
   function computeRoleScriptProjectionV40({ extracted, seasonLogs, evalSample, evalL10, avgMinRecent, isNbaStarter, hasNhlPPRole, gameObj, p37, primaryStar, onOffBranch, metric, dir }) {
     const lg = extracted.league;
     const minFloor = (dir === 'OVER') ? (lg === 'NBA' ? 18 : (lg === 'NHL' ? 11 : 0)) : 0;
@@ -3706,9 +3815,13 @@
       : [];
     const poolLogs = cleanSeasonLogs.length >= 3 ? cleanSeasonLogs.slice(0, 14) : (seasonLogs || []).slice(0, 10);
 
-    const poolVals = poolLogs.map(g => metricFromSeasonLogV37(g, metric)).filter(v => v !== null && !Number.isNaN(v));
+    const isFootballLg = (lg === 'NFL' || lg === 'NCAAF');
+    const rawPoolVals = poolLogs.map(g => metricFromSeasonLogV37(g, metric)).filter(v => v !== null && !Number.isNaN(v));
+    const poolVals = (isFootballLg && ['PASS_YDS', 'PASS_TD', 'PASS_COMP', 'PASS_ATT'].includes(metric))
+      ? rawPoolVals.filter(v => v > 0)
+      : rawPoolVals;
     const fallbackVals = (evalL10 && evalL10.length) ? evalL10 : (evalSample || []);
-    const activeVals = poolVals.length >= 3 ? poolVals : fallbackVals;
+    const activeVals = (!isFootballLg && poolVals.length >= 3) ? poolVals : (fallbackVals.length ? fallbackVals : poolVals);
     if (!activeVals.length) {
       return { roleScriptProj: null, seasonRoleMed: null, projMin: avgMinRecent || null, scriptEnvMult: 1.0, scriptFavor: 'NEUTRAL', maxRecentSpike: 0 };
     }
@@ -3780,7 +3893,7 @@
     return {
       roleScriptProj,
       seasonRoleMed: Math.round(seasonRoleMed * 10) / 10,
-      projMin: projMin !== null ? Math.round(projMin * 10) / 10 : null,
+      projMin: (!isFootballLg && projMin !== null) ? Math.round(projMin * 10) / 10 : null,
       scriptEnvMult: Math.round(scriptEnvMult * 100) / 100,
       scriptFavor,
       poolVals,
@@ -3917,7 +4030,7 @@
         if (myModelMargin >= 0.55) {
           const mBonus = Math.min(0.9, Math.round(myModelMargin * 0.7 * 10) / 10);
           edgeScore += mBonus;
-          factors.push(`Hiệu suất Bàn thắng v5.0 ủng hộ +${myModelMargin.toFixed(2)} bàn (+${mBonus.toFixed(1)})`);
+          factors.push(`Hiệu suất Bàn thắng v5.0.1 ủng hộ +${myModelMargin.toFixed(2)} bàn (+${mBonus.toFixed(1)})`);
         } else if (myModelMargin <= -0.45) {
           const mPen = Math.max(-0.9, Math.round(myModelMargin * 0.7 * 10) / 10);
           edgeScore += mPen;
@@ -3926,10 +4039,10 @@
       } else if (['NBA', 'NFL', 'NCAAF'].includes(gameObj.league)) {
         if (myModelMargin >= 4.5) {
           edgeScore += 0.6;
-          factors.push(`Mô hình Điểm số v5.0 dẫn +${myModelMargin.toFixed(1)}đ (+0.6)`);
+          factors.push(`Mô hình Điểm số v5.0.1 dẫn +${myModelMargin.toFixed(1)}đ (+0.6)`);
         } else if (myModelMargin <= -3.5) {
           edgeScore -= 0.7;
-          factors.push(`Mô hình Điểm số v5.0 kém ${myModelMargin.toFixed(1)}đ (-0.7)`);
+          factors.push(`Mô hình Điểm số v5.0.1 kém ${myModelMargin.toFixed(1)}đ (-0.7)`);
         }
       }
     }
@@ -3963,7 +4076,7 @@
     const dateBadge = gameObj.isNextDay && gameObj.gameDate ? ` · Ngày ${gameObj.gameDate}` : '';
     const r1 = `🏟️ [${gameObj.league}${dateBadge}] ${awayRankTag}${gameObj.awayAbbr} (${gameObj.awayRec || '—'}${gameObj.awaySplit ? ' · Khách ' + gameObj.awaySplit : ''}) @ ${homeRankTag}${gameObj.homeAbbr} (${gameObj.homeRec || '—'}${gameObj.homeSplit ? ' · Nhà ' + gameObj.homeSplit : ''}) · ${gameObj.timeStr}`;
 
-    const rModel = `🎯 Mô hình v5.0 (Zero-Bias): ${p37.predScoreStr} (Nền ${p37.baseAway.toFixed(0)}-${p37.baseHome.toFixed(0)} · Trừ RV: ${gameObj.awayAbbr} -${p37.awayOffLoss.toFixed(1)}C/-${p37.awayDefLoss.toFixed(1)}T, ${gameObj.homeAbbr} -${p37.homeOffLoss.toFixed(1)}C/-${p37.homeDefLoss.toFixed(1)}T) · Model Spread: ${gameObj.homeAbbr} ${fmtEdge(p37.modelSpreadHome)} · Model Total: ${p37.modelTotal} · Blowout: ${p37.blowoutLevel}`;
+    const rModel = `🎯 Mô hình v5.0.1 (Zero-Bias): ${p37.predScoreStr} (Nền ${p37.baseAway.toFixed(0)}-${p37.baseHome.toFixed(0)} · Trừ RV: ${gameObj.awayAbbr} -${p37.awayOffLoss.toFixed(1)}C/-${p37.awayDefLoss.toFixed(1)}T, ${gameObj.homeAbbr} -${p37.homeOffLoss.toFixed(1)}C/-${p37.homeDefLoss.toFixed(1)}T) · Model Spread: ${gameObj.homeAbbr} ${fmtEdge(p37.modelSpreadHome)} · Model Total: ${p37.modelTotal} · Blowout: ${p37.blowoutLevel}`;
 
     const mlPair = (gameObj.awayML !== null || gameObj.homeML !== null)
       ? ` · ML: ${gameObj.awayAbbr} ${gameObj.awayML !== null ? (gameObj.awayML > 0 ? '+' + gameObj.awayML : gameObj.awayML) : '—'} / ${gameObj.homeAbbr} ${gameObj.homeML !== null ? (gameObj.homeML > 0 ? '+' + gameObj.homeML : gameObj.homeML) : '—'}`
@@ -4007,7 +4120,7 @@
 
     if (edgeInfo && focusTeamAbbr) {
       const factorText = edgeInfo.factors.length ? edgeInfo.factors.join(' · ') : 'Cân bằng hai đầu';
-      rows.push(`🧭 Điểm Homework v5.0 (${focusTeamAbbr}): ${fmtEdge(edgeInfo.edgeScore)} [${factorText}]`);
+      rows.push(`🧭 Điểm Homework v5.0.1 (${focusTeamAbbr}): ${fmtEdge(edgeInfo.edgeScore)} [${factorText}]`);
     }
 
     const compact = `${gameObj.awayAbbr}(${gameObj.awayRec})@${gameObj.homeAbbr}(${gameObj.homeRec}) · Model ${p37.predScoreStr} (RV: ${gameObj.awayAbbr} -${p37.totalAwayLoss.toFixed(1)}, ${gameObj.homeAbbr} -${p37.totalHomeLoss.toFixed(1)}) · Market ${gameObj.spreadDetails || ''}${gameObj.totalNum ? ' O/U ' + gameObj.totalNum : ''} · ${restTxt}${edgeInfo ? ` · Edge(${focusTeamAbbr})=${fmtEdge(edgeInfo.edgeScore)}` : ''}`;
@@ -4114,13 +4227,13 @@
         const diff = l.totalDir === 'OVER' ? (myP - l.lineVal) : (l.lineVal - myP);
         l.blindProj = `Dự phóng ${l.teamAbbr}: ${myP.toFixed(1)} ${unit} · Đệm ${diff >= 0 ? '+' : ''}${diff.toFixed(1)} ${unit} vs ${l.totalDir} ${l.lineVal}`;
       } else if (l.dir === 'TEAM') {
-        l.blindProj = l.predScore !== 'Đợi lịch trận' ? `Đối chiếu tỉ số v5.0 (${l.predScore})` : 'Đối chiếu chênh lệch thực lực';
+        l.blindProj = l.predScore !== 'Đợi lịch trận' ? `Đối chiếu tỉ số v5.0.1 (${l.predScore})` : 'Đối chiếu chênh lệch thực lực';
       } else {
         l.blindProj = 'Kiểm tra thị phần Red-zone / Khối lượng thực tế';
       }
 
       const defaultUpgradeHint = (l.status === 'yellow' && l.v37Upgrade)
-        ? `Đề xuất chỉnh v5.0: Đổi sang ${l.v37Upgrade.detailText}`
+        ? `Đề xuất chỉnh v5.0.1: Đổi sang ${l.v37Upgrade.detailText}`
         : '';
       l.aiAction = normalizeActionByLight(l.status, defaultUpgradeHint, l.reasons);
     });
@@ -4176,18 +4289,18 @@
     const b1 = document.getElementById('copyTableBtn');
     const b2 = document.getElementById('copyDockBtn');
     const badge = document.getElementById('aiTableStatusBadge');
-    // v5.0: TUYỆT ĐỐI KHÔNG BAO GIỜ KHÓA NÚT COPY! Người dùng có thể bấm Copy 1 chạm ngay lập tức kể cả khi AI đang chạy ngầm.
+    // v5.0.1: TUYỆT ĐỐI KHÔNG BAO GIỜ KHÓA NÚT COPY! Người dùng có thể bấm Copy 1 chạm ngay lập tức kể cả khi AI đang chạy ngầm.
     if (b1) {
       b1.classList.remove('locked');
       b1.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI đang chạy ${secElapsed}s)`
-        : '📋 COPY NGUYÊN BẢNG KẾT QUẢ v5.0 GỬI GEMINI';
+        : '📋 COPY NGUYÊN BẢNG KẾT QUẢ v5.0.1 GỬI GEMINI';
     }
     if (b2) {
       b2.classList.remove('locked');
       b2.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI ${secElapsed}s)`
-        : '📋 COPY BẢNG TỔNG HỢP v5.0 GỬI GEMINI';
+        : '📋 COPY BẢNG TỔNG HỢP v5.0.1 GỬI GEMINI';
     }
     if (badge) {
       if (isAiRunning) {
@@ -4236,7 +4349,7 @@
         renderLegs();
         await triggerDeepAiAudit(false);
       } else {
-        aiStatusMeta = { state: 'warn', label: '⚡ Đã chốt bằng Engine v5.0 Script+Role+Coach (RV + On/Off + Totals + NHL Points)' };
+        aiStatusMeta = { state: 'warn', label: '⚡ Đã chốt bằng Engine v5.0.1 Script+Role+Coach (RV + On/Off + Totals + NHL Points)' };
         renderLegs();
         setCopyButtonsLockState(false);
       }
@@ -4292,7 +4405,7 @@
     leg.onOffBranch = '';
     leg.v37Upgrade = null;
 
-    // 1. Hard Sport Rules v5.0 (Script + Role + Coach First — KHÔNG cắt Đỏ tự động chỉ vì giá dương!)
+    // 1. Hard Sport Rules v5.0.1 (Script + Role + Coach First — KHÔNG cắt Đỏ tự động chỉ vì giá dương!)
     if (leg.metric === 'SOG' && leg.dir === 'OVER' && leg.lineVal !== null && leg.lineVal > 1.6) {
       score = 'red';
       leg.hardRedLock = true;
@@ -4634,7 +4747,7 @@
         : p37.modelTotal;
       const edgeU = leg.totalDir === 'OVER' ? (targetProj - leg.lineVal) : (leg.lineVal - targetProj);
 
-      leg.statSummary = `📊 [Model v5.0 Zero-Bias] Dự phóng ${leg.dir === 'TEAM_TOTAL' ? leg.teamAbbr : 'Tổng trận'}: ${targetProj.toFixed(1)} ${unitLbl} (Tỉ số: ${p37.predScoreStr}) · Chênh lệch vs ${leg.totalDir} ${leg.lineVal}: ${edgeU >= 0 ? '+' : ''}${edgeU.toFixed(1)} ${unitLbl}${gameObj.totalNum ? ` · Market O/U gốc: ${gameObj.totalNum}` : ''}`;
+      leg.statSummary = `📊 [Model v5.0.1 Zero-Bias] Dự phóng ${leg.dir === 'TEAM_TOTAL' ? leg.teamAbbr : 'Tổng trận'}: ${targetProj.toFixed(1)} ${unitLbl} (Tỉ số: ${p37.predScoreStr}) · Chênh lệch vs ${leg.totalDir} ${leg.lineVal}: ${edgeU >= 0 ? '+' : ''}${edgeU.toFixed(1)} ${unitLbl}${gameObj.totalNum ? ` · Market O/U gốc: ${gameObj.totalNum}` : ''}`;
 
       const greenReq = gameObj.league === 'NHL'
         ? (leg.dir === 'TEAM_TOTAL' ? 0.55 : 0.65)
@@ -4666,26 +4779,26 @@
           : `${matchStr} ${dirWord} ${safeLine} Alternate Total ${unitEn}`;
         return {
           rawLine: altRaw,
-          buttonLabel: `⚡ Đổi nhanh v5.0: ${dirWord} ${safeLine} Alt Total ${unitEn} (Dự phóng ${targetProj.toFixed(1)} · Đệm +${newEdge.toFixed(1)} ${unitLbl})`,
+          buttonLabel: `⚡ Đổi nhanh v5.0.1: ${dirWord} ${safeLine} Alt Total ${unitEn} (Dự phóng ${targetProj.toFixed(1)} · Đệm +${newEdge.toFixed(1)} ${unitLbl})`,
           detailText: `${altRaw} (Dự phóng ${targetProj.toFixed(1)} ${unitLbl}, đệm +${newEdge.toFixed(1)} ${unitLbl})`
         };
       };
 
       if (edgeU < redFloor) {
         score = 'red';
-        reasons.push(`🔴 NGƯỢC DỰ PHÓNG TỔNG ${unitLbl.toUpperCase()} v5.0: Mô hình độc lập đã trừ RV dự phóng ${targetProj.toFixed(1)} ${unitLbl} (${p37.predScoreStr}), bị âm đệm (${edgeU.toFixed(1)} ${unitLbl}) so với ${leg.totalDir} ${leg.lineVal} — Cắt bỏ!`);
+        reasons.push(`🔴 NGƯỢC DỰ PHÓNG TỔNG ${unitLbl.toUpperCase()} v5.0.1: Mô hình độc lập đã trừ RV dự phóng ${targetProj.toFixed(1)} ${unitLbl} (${p37.predScoreStr}), bị âm đệm (${edgeU.toFixed(1)} ${unitLbl}) so với ${leg.totalDir} ${leg.lineVal} — Cắt bỏ!`);
       } else if (gameObj.league === 'NHL' && leg.dir === 'GAME_TOTAL' && leg.totalDir === 'UNDER' && leg.lineVal <= 5.5 && Math.abs(p37.modelSpreadHome) <= 1.2 && edgeU < 1.1) {
         score = 'yellow';
         leg.v37Upgrade = buildAltTotalUpgrade();
-        reasons.push(`💡 GỢI Ý CHỈNH v5.0: Đổi sang ${leg.v37Upgrade.detailText}`);
+        reasons.push(`💡 GỢI Ý CHỈNH v5.0.1: Đổi sang ${leg.v37Upgrade.detailText}`);
         reasons.push(`⚠️ RỦI RO EMPTY-NET & OVERTIME NHL: Trận giằng co sát nút (${p37.predScoreStr}) rất dễ nổ thêm 1–2 bàn lưới trống cuối hiệp 3 hoặc bàn thắng vàng OT — nên nâng đệm lên Under 6.5!`);
       } else if (edgeU >= greenReq && !isWholeNumberPushRisk) {
         score = 'green';
-        reasons.push(`✅ ĐẠT CHUẨN MASTER HOMEWORK TỔNG ${unitLbl.toUpperCase()} v5.0: Mô hình dự phóng ${targetProj.toFixed(1)} ${unitLbl} (${p37.predScoreStr}), tạo lớp đệm an toàn +${edgeU.toFixed(1)} ${unitLbl} so với ${leg.totalDir} ${leg.lineVal}!`);
+        reasons.push(`✅ ĐẠT CHUẨN MASTER HOMEWORK TỔNG ${unitLbl.toUpperCase()} v5.0.1: Mô hình dự phóng ${targetProj.toFixed(1)} ${unitLbl} (${p37.predScoreStr}), tạo lớp đệm an toàn +${edgeU.toFixed(1)} ${unitLbl} so với ${leg.totalDir} ${leg.lineVal}!`);
       } else {
         score = 'yellow';
         leg.v37Upgrade = buildAltTotalUpgrade();
-        reasons.push(`💡 GỢI Ý CHỈNH v5.0: Đổi sang ${leg.v37Upgrade.detailText}`);
+        reasons.push(`💡 GỢI Ý CHỈNH v5.0.1: Đổi sang ${leg.v37Upgrade.detailText}`);
         if (isWholeNumberPushRisk) {
           reasons.push(`🟡 MỐC NGUYÊN (${leg.lineVal}) DỄ HÒA TIỀN / HỤT HỆ SỐ PARLAY: Nên chuyển sang mốc .5 có đệm (${leg.v37Upgrade.rawLine})!`);
         } else {
@@ -4738,9 +4851,9 @@
           reasons.push(`🟡 Chưa đối chiếu được Hồ sơ trận đấu ngày đang chọn cho kèo ${spStr} — Đổi đúng ngày thi đấu để kiểm tra kịch bản!`);
         } else if (edgeInfo && edgeInfo.edgeScore <= -2.0) {
           if (score === 'green') score = 'yellow';
-          reasons.push(`⚠️ CẢNH BÁO NGƯỢC HOMEWORK v5.0 DÙ CÓ SPREAD (${spStr} · Edge ${fmtEdge(edgeInfo.edgeScore)}): ${teamAbbr} chịu bất lợi lớn về thể lực/sân bãi/RV nhân sự — coi chừng thua xuyên mốc đệm!`);
+          reasons.push(`⚠️ CẢNH BÁO NGƯỢC HOMEWORK v5.0.1 DÙ CÓ SPREAD (${spStr} · Edge ${fmtEdge(edgeInfo.edgeScore)}): ${teamAbbr} chịu bất lợi lớn về thể lực/sân bãi/RV nhân sự — coi chừng thua xuyên mốc đệm!`);
         } else if (resolvedLeague === 'NHL' && sp === 1.5) {
-          reasons.push(`✅ ĐẠT CHUẨN HOMEWORK v5.0 + PUCK LINE +1.5 (Edge ${fmtEdge(edgeInfo.edgeScore)}): Có đệm thua tối đa 1 bàn & kịch bản ủng hộ.`);
+          reasons.push(`✅ ĐẠT CHUẨN HOMEWORK v5.0.1 + PUCK LINE +1.5 (Edge ${fmtEdge(edgeInfo.edgeScore)}): Có đệm thua tối đa 1 bàn & kịch bản ủng hộ.`);
         } else if (['C1', 'LALIGA', 'EPL', 'SOCCER'].includes(resolvedLeague)) {
           if (sp <= -1.5 && edgeInfo && edgeInfo.edgeScore >= 1.2) {
             reasons.push(`✅ KÈO CHẤP BÓNG ĐÁ HỢP KỊCH BẢN (${spStr} · Edge ${fmtEdge(edgeInfo.edgeScore)}).`);
@@ -4761,7 +4874,7 @@
           reasons.push(`⚠️ CHẤP SÂU DỄ DÍNH GARBAGE TIME (${spStr} · Edge ${fmtEdge(edgeInfo.edgeScore)}): Nên hạ xuống Alt Spread (-4.5 đến -6.5) để tránh rút trụ cột cuối trận.`);
         } else {
           const cushNote = (extraPts !== null && extraPts >= 2.0) ? ` · Đệm +${extraPts.toFixed(1)}đ so với gốc ${gameObj.spreadDetails}` : '';
-          reasons.push(`✅ ĐẠT CHUẨN HOMEWORK v5.0 + ALT SPREAD (${spStr}${cushNote} · Edge ${fmtEdge(edgeInfo.edgeScore)}).`);
+          reasons.push(`✅ ĐẠT CHUẨN HOMEWORK v5.0.1 + ALT SPREAD (${spStr}${cushNote} · Edge ${fmtEdge(edgeInfo.edgeScore)}).`);
         }
       } else {
         const effectiveML = leg.odds !== null ? leg.odds : (edgeInfo ? edgeInfo.marketML : null);
@@ -4776,7 +4889,7 @@
           reasons.push(`🟡 ĐÚNG ĐỘI CỬA TRÊN (Edge ${fmtEdge(edgeInfo.edgeScore)}) NHƯNG ML JUICE QUÁ NẶNG (${priceLabel}): Đổi sang Alt Spread (-4.5 đến -6.5) tối ưu hơn hẳn!`);
         } else if (edgeInfo.edgeScore <= -1.2 || (effectiveML !== null && effectiveML >= 185 && edgeInfo.edgeScore < 1.0)) {
           score = 'red';
-          reasons.push(`🔴 MONEYLINE NGƯỢC KỊCH BẢN HOMEWORK v5.0 (Edge ${fmtEdge(edgeInfo.edgeScore)}): Đội chọn thua thiệt rõ rệt về thể lực/sân bãi/RV nhân sự — Cắt bỏ!`);
+          reasons.push(`🔴 MONEYLINE NGƯỢC KỊCH BẢN HOMEWORK v5.0.1 (Edge ${fmtEdge(edgeInfo.edgeScore)}): Đội chọn thua thiệt rõ rệt về thể lực/sân bãi/RV nhân sự — Cắt bỏ!`);
         } else if (edgeInfo.edgeScore >= 1.1) {
           const nhlRestedClearModel = (resolvedLeague === 'NHL' && !edgeInfo.myB2B && edgeInfo.myModelMargin !== null && edgeInfo.myModelMargin >= 0.45 && edgeInfo.myGoalie && edgeInfo.myGoalie.goalie);
           const nhlGoalieReady = resolvedLeague !== 'NHL'
@@ -4785,7 +4898,7 @@
             || edgeInfo.edgeScore >= 2.0;
           if (nhlGoalieReady) {
             const mlStr = effectiveML !== null ? ` · Giá ${effectiveML > 0 ? '+' + effectiveML : effectiveML}` : '';
-            reasons.push(`✅ ĐẠT CHUẨN MASTER HOMEWORK v5.0 MONEYLINE (Edge ${fmtEdge(edgeInfo.edgeScore)}${mlStr}): Hội tụ lợi thế kịch bản + mô hình bàn thắng & không bị ép juice — GIỮ NGUYÊN ML!`);
+            reasons.push(`✅ ĐẠT CHUẨN MASTER HOMEWORK v5.0.1 MONEYLINE (Edge ${fmtEdge(edgeInfo.edgeScore)}${mlStr}): Hội tụ lợi thế kịch bản + mô hình bàn thắng & không bị ép juice — GIỮ NGUYÊN ML!`);
           } else {
             if (score === 'green') score = 'yellow';
             const teamFull = gameObj.homeAbbr === teamAbbr ? gameObj.homeName : gameObj.awayName;
@@ -4793,10 +4906,10 @@
               const plRaw = `${teamFull} +1.5 Puck Line`;
               leg.v37Upgrade = {
                 rawLine: plRaw,
-                buttonLabel: `⚡ Đổi nhanh v5.0: ${plRaw} (Bọc đệm thua 1 bàn / OT cho đội B2B chưa chốt Goalie)`,
+                buttonLabel: `⚡ Đổi nhanh v5.0.1: ${plRaw} (Bọc đệm thua 1 bàn / OT cho đội B2B chưa chốt Goalie)`,
                 detailText: `${plRaw} (Bọc đệm +1.5 bàn khi ${teamAbbr} đánh B2B chưa khóa Confirmed thủ môn)`
               };
-              reasons.push(`💡 GỢI Ý CHỈNH v5.0: Đổi sang ${leg.v37Upgrade.detailText}`);
+              reasons.push(`💡 GỢI Ý CHỈNH v5.0.1: Đổi sang ${leg.v37Upgrade.detailText}`);
             }
             reasons.push(`🟡 ĐẠT KỊCH BẢN ML (Edge ${fmtEdge(edgeInfo.edgeScore)}) NHƯNG ${teamAbbr} ĐÁNH B2B CHƯA CHỐT THỦ MÔN: Sẽ tự lên 🟢 ngay khi thủ môn Confirmed, hoặc bọc +1.5 Puck Line!`);
           }
@@ -4815,7 +4928,7 @@
       return;
     }
 
-    // 4. SINGLE-PLAYER PROP CORE v5.0: SCRIPT + ROLE + COACH LÀM GỐC (ĐỆM 20–25% THEO ROLE+SCRIPT, KHÔNG CẮT OAN VÌ L5!)
+    // 4. SINGLE-PLAYER PROP CORE v5.0.1: SCRIPT + ROLE + COACH LÀM GỐC (ĐỆM 20–25% THEO ROLE+SCRIPT, KHÔNG CẮT OAN VÌ L5!)
     const bundle = await getMultiSourcePlayer(leg.subject, leg.sportHint, false);
     const extracted = extractSeriesFromMulti(bundle, leg.metric, leg.sportHint);
 
@@ -4936,9 +5049,9 @@
         if (['PTS', 'AST', 'ANYTIME_GOAL'].includes(leg.metric) && leg.dir === 'OVER' && gameObj && p37) {
           nhlTeamProjGoals = gameObj.homeAbbr === extracted.teamAbbr ? p37.adjHome : p37.adjAway;
           if (nhlTeamProjGoals < 2.25) {
-            reasons.push(`⚠️ Kịch bản bàn thắng đội thấp [Model v5.0]: ${extracted.teamAbbr} dự phóng ~${nhlTeamProjGoals.toFixed(1)} bàn — khó nổ điểm hơn trận cởi mở.`);
+            reasons.push(`⚠️ Kịch bản bàn thắng đội thấp [Model v5.0.1]: ${extracted.teamAbbr} dự phóng ~${nhlTeamProjGoals.toFixed(1)} bàn — khó nổ điểm hơn trận cởi mở.`);
           } else if (nhlTeamProjGoals >= 3.05) {
-            reasons.push(`🔥 Kịch bản hàng công thuận lợi [Model v5.0]: ${extracted.teamAbbr} dự phóng ~${nhlTeamProjGoals.toFixed(1)} bàn — ủng hộ trực tiếp cửa ${leg.metric}!`);
+            reasons.push(`🔥 Kịch bản hàng công thuận lợi [Model v5.0.1]: ${extracted.teamAbbr} dự phóng ~${nhlTeamProjGoals.toFixed(1)} bàn — ủng hộ trực tiếp cửa ${leg.metric}!`);
           }
         }
       }
@@ -4987,7 +5100,7 @@
         leg.onOffBranch = 'BRANCH_3_LATE_SCRATCH_GUARD';
       }
 
-      // ====== BƯỚC C: CHẤM ĐÈN THEO SCRIPT + ROLE + COACH PROJECTION (v5.0 CORE!) ======
+      // ====== BƯỚC C: CHẤM ĐÈN THEO SCRIPT + ROLE + COACH PROJECTION (v5.0.1 CORE!) ======
       if (evalSample.length >= 3 && leg.lineVal !== null) {
         const avgMin = (leg.onOffBranch === 'BRANCH_2_EMPIRICAL_WOY' && woyLogs.length)
           ? (woyLogs.slice(0, evalSample.length).reduce((a, b) => a + b.min, 0) / evalSample.length)
@@ -5017,7 +5130,7 @@
         });
         const rsProj = rsInfo.roleScriptProj;
 
-        // v5.0 KHÓA NHẤT QUÁN TUYỆT ĐỐI: Số Dự phóng hiển thị bao nhiêu thì % Đệm tính trực tiếp từ đúng con số đó so với mốc Line!
+        // v5.0.1 KHÓA NHẤT QUÁN TUYỆT ĐỐI: Số Dự phóng hiển thị bao nhiêu thì % Đệm tính trực tiếp từ đúng con số đó so với mốc Line!
         const finalProj = (rsProj !== null && !Number.isNaN(rsProj)) ? rsProj : medianS;
         const effectiveCushionPct = leg.dir === 'UNDER'
           ? (leg.lineVal > 0 ? ((leg.lineVal - finalProj) / leg.lineVal) * 100 : -50)
@@ -5094,7 +5207,7 @@
           ) {
             if (score !== 'red') {
               leg.safeRoleGreen = !injHit;
-              reasons.push(`✅ ĐẠT CHUẨN SCRIPT + ROLE NHL v5.0: Chủ lực tuyến trên/PP1 · Đối chiếu ${hitsS}/${evalSample.length} mẫu (${hits10}/${evalL10.length} L10)${nhlTeamProjGoals ? ` · Kịch bản đội ~${nhlTeamProjGoals.toFixed(1)} bàn` : ''}.`);
+              reasons.push(`✅ ĐẠT CHUẨN SCRIPT + ROLE NHL v5.0.1: Chủ lực tuyến trên/PP1 · Đối chiếu ${hitsS}/${evalSample.length} mẫu (${hits10}/${evalL10.length} L10)${nhlTeamProjGoals ? ` · Kịch bản đội ~${nhlTeamProjGoals.toFixed(1)} bàn` : ''}.`);
             }
           } else {
             if (score !== 'red') score = 'yellow';
@@ -5109,14 +5222,14 @@
             reasons.push(`🟡 KÈO GHI BÀN/TD PHƯƠNG SAI CAO (${hitsS}/${evalSample.length} mẫu · ${hits10}/${evalL10.length} L10): Nên đổi sang Alt Yards / Receptions / SOG có đệm 20–25%.`);
           }
         } else {
-          // === LÕI CHÍNH v5.0 CHO NBA / NFL / NHL SOG: ĐÃ HẠ VỀ VÙNG ĐỆM 20–25% + ĐÚNG ROLE LÀ GIỮ XANH 🟢! ===
+          // === LÕI CHÍNH v5.0.1 CHO NBA / NFL / NHL SOG: ĐÃ HẠ VỀ VÙNG ĐỆM 20–25% + ĐÚNG ROLE LÀ GIỮ XANH 🟢! ===
           const seasonPoolVals = rsInfo.poolVals || evalL10;
           const seasonHits = seasonPoolVals.filter(v => leg.dir === 'UNDER' ? v < leg.lineVal : v > leg.lineVal).length;
           const seasonHitRate = seasonPoolVals.length ? (seasonHits / seasonPoolVals.length) : hitRate10;
 
           if (isCushionSafe && (roleStatus === 'STRONG' || isBenchOrOffSkillUnder) && (seasonHitRate >= 0.55 || hitRate10 >= 0.55 || hitRateS >= 0.60 || cushionRoleScript >= 22.0)) {
             if (score !== 'red') leg.safeRoleGreen = !injHit;
-            reasons.push(`✅ ĐẠT CHUẨN SCRIPT + ROLE + ĐỆM v5.0: Kỳ vọng theo Role & Script ~${rsProj !== null ? rsProj : medianS} vs mốc ${leg.lineVal} (Đệm an toàn +${Math.round(effectiveCushionPct)}%) — GIỮ KÈO!`);
+            reasons.push(`✅ ĐẠT CHUẨN SCRIPT + ROLE + ĐỆM v5.0.1: Kỳ vọng theo Role & Script ~${rsProj !== null ? rsProj : medianS} vs mốc ${leg.lineVal} (Đệm an toàn +${Math.round(effectiveCushionPct)}%) — GIỮ KÈO!`);
           } else if (isCushionSafe && roleStatus === 'WARN') {
             if (score !== 'red') score = 'yellow';
             reasons.push(`🟡 ĐÃ CÓ ĐỆM (+${Math.round(effectiveCushionPct)}%) NHƯNG LƯU Ý ROLE XOAY TUA: Kiểm tra chắc suất phút thi đấu của HLV trước giờ bóng lăn.`);
@@ -5185,7 +5298,7 @@
           : `L5: [${rawL5.join(', ')}]`;
         const dispCush = Math.round(effectiveCushionPct);
         const dispProj = finalProj;
-        leg.statSummary = `📊 [Role+Script v5.0${leg.onOffTag ? ' · ' + leg.onOffTag : ''}] Kỳ vọng: ~${dispProj} · Đệm: ${dispCush >= 0 ? '+' : ''}${dispCush}% · Đối chiếu ${sampleLabel} (TV L5: ${medianS} · ${hitsS}/${evalSample.length} mẫu, ${hits10}/${evalL10.length} L10)${rsInfo.projMin ? ` · Dự phóng ~${rsInfo.projMin}p` : ''}`;
+        leg.statSummary = `📊 [Role+Script v5.0.1${leg.onOffTag ? ' · ' + leg.onOffTag : ''}] Kỳ vọng: ~${dispProj} · Đệm: ${dispCush >= 0 ? '+' : ''}${dispCush}% · Đối chiếu ${sampleLabel} (TV L5: ${medianS} · ${hitsS}/${evalSample.length} mẫu, ${hits10}/${evalL10.length} L10)${rsInfo.projMin ? ` · Dự phóng ~${rsInfo.projMin}p` : ''}`;
 
         if (seasonLogs.length >= 3 && (score === 'yellow' || (score === 'red' && !injHit && !leg.hardRedLock) || (extracted.league === 'NHL' && score !== 'green' && !injHit))) {
           const upg = computeVerifiedUpgradeV37(
@@ -5194,7 +5307,7 @@
           );
           if (upg) {
             leg.v37Upgrade = upg;
-            reasons.unshift(`💡 GỢI Ý CHỈNH v5.0: Đổi sang ${upg.detailText}`);
+            reasons.unshift(`💡 GỢI Ý CHỈNH v5.0.1: Đổi sang ${upg.detailText}`);
           }
         }
       } else {
@@ -5502,58 +5615,61 @@
       let usedModelLabel = '';
       let searchMeta = { usedSearch: false, queries: [], sources: [] };
 
+      let clientErrMsg = '';
       if (clientApiKey) {
-        const models = await resolveClientGeminiModels(clientApiKey);
-        const sys = [
-          'Bạn là Hệ Thống Kiểm Định Master Homework 13 BOX Độc Lập (NBA, NFL, NHL, NCAAF, Bóng đá C1/EPL/LaLiga).',
-          'QUY TRÌNH BẮT BUỘC 2 GIAI ĐOẠN (KHÔNG ĐƯỢC NHẢY CÓC CHẤM KÈO KHI CHƯA ĐỌC TRẬN):',
-          '- GIAI ĐOẠN 1 (`gamesHomework` — xuất ra TRƯỚC trong JSON): Với MỖI trận trong `games` (hoặc tự tra trận của cầu thủ nếu `UNMAPPED`), hãy dùng Google Search tra cứu thực tế mới nhất ngày thi đấu (danh sách chấn thương/inactives sát giờ, đội hình xuất phát/thủ môn, sơ đồ phòng ngự & matchup hai bên, phát biểu HLV về phút chơi/rotation, và thời tiết gió/mưa nếu là NFL/NCAAF). Tuyệt đối KHÔNG neo theo kèo chấp nhà cái hay đám đông ("theo chuyên gia", "consensus"). Lập đủ 4 cụm của 13 BOX cho từng trận: `boxEnvAndInjuries` (BOX 1-4), `boxSchemeMatchup` (BOX 5-8: điểm yếu phòng ngự thực sự như Drop/Switch, Paint/3PT góc, Pass/Rush funnel, PP/PK), `boxCoachAndRotation` (BOX 9-11: ý đồ HLV, ai cầm bóng chính, chia phút Starter/Bench), `boxGameScript` (BOX 12-13: kịch bản 4 hiệp & rủi ro rút trụ cột / lính trẻ dự bị xả bóng Garbage Time Q4) và chốt `predScore` nhất quán 100%.',
-          '- GIAI ĐOẠN 2 (`results` — thẩm định từng Leg đối chiếu trực tiếp vào `gamesHomework` vừa lập):',
-          '  1. Kiểm tra chân kèo có KHỚP với `boxSchemeMatchup`, `boxCoachAndRotation`, `boxGameScript` không (`scriptFit`: "KHỚP HOMEWORK" | "CẨN TRỌNG BIẾN SỐ / GIỜ RÁC" | "NGƯỢC SCRIPT / GÃY ROLE").',
-          '  2. Chốt số dự phóng thực tế `aiProjNum` (kiểu SỐ thực, ví dụ 4.2 hoặc 26.5, áp dụng cho prop cầu thủ/tổng bàn; để null cho kèo chấp/ML) và `projNote` (1 cụm ngắn giải thích tại sao tăng/giảm theo Script & Matchup). CẤM tự mâu thuẫn giữa nhận định và con số `aiProjNum`!',
-          '  3. Chốt `aiLight` ("green" | "yellow" | "red") & `aiAction` theo đúng kỷ luật Master Homework:',
-          '     * "green" ("🟢 GIỮ KÈO — ..."): Khớp Game Script + đúng Role HLV + đủ đệm an toàn ~18-25% (hoặc Under dự bị ít phút KHÔNG dính bẫy xả bóng giờ rác Q4; hoặc NHL chủ lực PP1 Over 0.5 Points / Over 1.5 SOG; hoặc ML/Alt Spread đúng kịch bản). Miễn phạt L5 nguội nếu Role + Matchup hôm nay thuận lợi và đã hạ đủ đệm!',
-          '     * "yellow" ("🟡 CHỈNH LINE / ĐỔI CỬA — ..."): Đúng hướng hoặc đúng Role nhưng line sát trần (<18% đệm), HOẶC kèo Under dự bị trẻ dễ bị thả ném Garbage Time Q4 trong trận Blowout, HOẶC GTD chưa rõ -> chỉ rõ mốc Alt/Combo cần sửa (ưu tiên dùng `verifiedAltSuggestion` nếu hợp kịch bản).',
-          '     * "red" ("🔴 CẮT BỎ — ..."): Google Search phát hiện cầu thủ vừa báo nghỉ OUT/Inactive (`liveScratchFound`: true), HOẶC đi NGƯỢC hẳn Game Script (VD: Over ném hiệp 2 đội dẫn sâu chỉ chạy đốt giờ; Over ghi điểm trận mưa bão/thủ bóp nghẹt), HOẶC đánh ngược Role (Under chủ công cày >=29p không có đệm; Over dự bị rìa <16p), hoặc `hardRedLock`=true.',
-          'BẮT BUỘC CHỈ TRẢ VỀ DUY NHẤT 1 OBJECT JSON HỢP LỆ (KHÔNG viết chữ giải thích ngoài JSON):',
-          '{"slipOverview": "2 câu tổng kết chiến thuật toàn vé & tương quan SGP từ Master Homework", "gamesHomework": [{"gameKey": "NBA:PHI@HOU", "matchup": "PHI @ HOU", "predScore": "PHI 102 - 118 HOU", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "..."}], "results": [{"index": 0, "aiLight": "green|yellow|red", "liveScratchFound": false, "scriptFit": "KHỚP HOMEWORK | CẨN TRỌNG BIẾN SỐ / GIỜ RÁC | NGƯỢC SCRIPT / GÃY ROLE", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "Tóm tắt 2 câu kịch bản trận tác động trực tiếp tới chân này", "predRole": "Vai trò chiến thuật & HLV giao", "predMinutes": "Số phút / TOI / Targets dự kiến", "aiProjNum": 4.2, "projNote": "Lý do ngắn gọn theo Script/Matchup", "blindProj": "Dự phóng đối chiếu mốc kèo (dùng cho kèo Đội)", "aiAction": "🟢 GIỮ KÈO — ... | 🟡 CHỈNH LINE / ĐỔI CỬA — ... | 🔴 CẮT BỎ — ..."}]}'
-        ].join('\n');
+        try {
+          const models = await resolveClientGeminiModels(clientApiKey);
+          const gamesArr = [...uniqueGamesMap.values()];
 
-        const aiTimeoutMs = wantGoogleSearch
-          ? (compactLegs.length >= 12 ? 26000 : 22000)
-          : (compactLegs.length >= 12 ? 15000 : 10000);
-
-        const payloadObj = {
-          slateDate: slateDateVal,
-          games: [...uniqueGamesMap.values()],
-          legs: compactLegs
-        };
-
-        let lastClientErr = 'Không gọi được Gemini';
-        for (const modelId of models.slice(0, 2)) {
-          try {
-            const outRes = await postGeminiGroundedJson(
-              modelId,
-              clientApiKey,
-              sys,
-              payloadObj,
-              wantGoogleSearch,
-              aiTimeoutMs
-            );
-            aiData = outRes.data;
+          // NHỊP 2A: Chạy Google Search Live thu thập tin thực địa (tự lướt qua mọi model 404, không bao giờ làm treo bước 13 BOX!)
+          let recon = { intelText: '', usedSearch: false, queries: [], sources: [], searchModel: '' };
+          if (wantGoogleSearch) {
+            if (progPill) progPill.textContent = '🌐 Nhịp 2A/2: Đang tra Google Search Live (Sơ đồ Matchup, HLV, Inactives & Thời tiết)...';
+            recon = await runLiveGoogleSearchReconV501(models, clientApiKey, slateDateVal, gamesArr, compactLegs);
             searchMeta = {
-              usedSearch: outRes.usedSearch,
-              queries: outRes.queries || [],
-              sources: outRes.sources || []
+              usedSearch: recon.usedSearch,
+              queries: recon.queries || [],
+              sources: recon.sources || []
             };
-            usedModelLabel = modelId + (outRes.usedSearch ? ' + Google Search Live' : '');
-            break;
-          } catch (loopErr) {
-            lastClientErr = `${modelId}: ${String(loopErr && loopErr.message || loopErr)}`;
           }
+
+          // NHỊP 2B: Dựng khung 13 BOX từng trận + Thẩm định từng Leg bằng Structured JSON chuẩn 100%
+          if (progPill) progPill.textContent = '📘 Nhịp 2B/2: Đang dựng bảng Master Homework 13 BOX & thẩm định từng Leg...';
+          const sys = [
+            'Bạn là Hệ Thống Kiểm Định Master Homework 13 BOX Độc Lập (NBA, NFL, NHL, NCAAF, Bóng đá C1/EPL/LaLiga).',
+            'QUY TRÌNH BẮT BUỘC 2 GIAI ĐOẠN (ĐỌC TRẬN 13 BOX TRƯỚC → KIỂM ĐỊNH LEG SAU):',
+            '- GIAI ĐOẠN 1 (`gamesHomework` — xuất ra TRƯỚC): Với MỖI trận trong `games` (và trận của cầu thủ `UNMAPPED` nếu có), kết hợp `liveGoogleSearchIntel` + dữ liệu 7 cổng để lập đủ 4 cụm của 13 BOX (TUYỆT ĐỐI không neo kèo chấp nhà cái, cấm dùng "theo chuyên gia", "consensus"):',
+            '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương/Inactives sát giờ, lịch B2B, thủ môn/QB xuất phát, thời tiết sân bãi.',
+            '  * `boxSchemeMatchup` (BOX 5-8): Điểm yếu sơ đồ phòng ngự thực sự (Drop/Switch, Paint/3PT góc, Pass/Rush funnel, PP/PK).',
+            '  * `boxCoachAndRotation` (BOX 9-11): Ý đồ HLV, ai cầm nhịp/hưởng lợi Usage, phân bổ phút Starter vs Bench.',
+            '  * `boxGameScript` (BOX 12-13): Kịch bản 4 hiệp & rủi ro rút trụ cột / dự bị xả bóng Garbage Time Q4; chốt `predScore` thống nhất 100%.',
+            '- GIAI ĐOẠN 2 (`results` — thẩm định từng Leg đối chiếu trực tiếp vào `gamesHomework` vừa lập):',
+            '  1. Gắn nhãn `scriptFit`: "KHỚP HOMEWORK" | "CẨN TRỌNG BIẾN SỐ / GIỜ RÁC" | "NGƯỢC SCRIPT / GÃY ROLE".',
+            '  2. Chốt số dự phóng `aiProjNum` (kiểu SỐ thực cho prop/total; null cho kèo chấp/ML) và `projNote` ngắn gọn nhất quán với `aiProjNum`.',
+            '  3. Chốt `aiLight` ("green"|"yellow"|"red") & `aiAction`:',
+            '     * "green" ("🟢 GIỮ KÈO — ..."): Khớp Script + đúng Role HLV + đủ đệm ~18-25% (hoặc Under dự bị ít phút không dính giờ rác Q4; NHL PP1 Over 0.5 PTS / Over 1.5 SOG).',
+            '     * "yellow" ("🟡 CHỈNH LINE / ĐỔI CỬA — ..."): Đúng Role nhưng đệm mỏng (<18%), dính rủi ro Garbage Time Q4 hoặc GTD -> chỉ rõ mốc cần đổi (`verifiedAltSuggestion`).',
+            '     * "red" ("🔴 CẮT BỎ — ..."): Cầu thủ OUT/Inactive (`liveScratchFound`: true), xung đột/ngược hẳn Game Script, đánh ngược Role, hoặc `hardRedLock`=true.',
+            'Trả về đúng JSON theo cấu trúc: {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "..."}], "results": [{"index": 0, "aiLight": "green|yellow|red", "liveScratchFound": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "..."}]}'
+          ].join('\n');
+
+          const payloadObj = {
+            slateDate: slateDateVal,
+            liveGoogleSearchIntel: recon.intelText || 'Dùng dữ liệu thực tế từ 7 cổng bên dưới.',
+            games: gamesArr,
+            legs: compactLegs
+          };
+
+          const jsonTimeoutMs = compactLegs.length >= 12 ? 17000 : 13500;
+          const outJson = await runStructuredHomeworkJsonV501(models, clientApiKey, sys, payloadObj, jsonTimeoutMs);
+          aiData = outJson.data;
+          usedModelLabel = outJson.modelUsed + (recon.usedSearch ? ' + Google Search Live' : '');
+        } catch (cErr) {
+          clientErrMsg = String(cErr && cErr.message || cErr);
         }
-        if (!aiData) throw new Error(lastClientErr);
-      } else if (hubDB.backendOnline && hubDB.aiServerReady) {
+      }
+
+      if (!aiData && hubDB.backendOnline && hubDB.aiServerReady) {
         const res = await fetchWithHardTimeout('/api/ai-homework', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -5567,8 +5683,12 @@
           aiData = j;
           usedModelLabel = j.modelUsed || 'Server AI';
         } else {
-          throw new Error((j && j.error) || 'Backend AI failed');
+          throw new Error(clientErrMsg || (j && j.error) || 'Backend AI failed');
         }
+      }
+
+      if (!aiData && clientErrMsg) {
+        throw new Error(clientErrMsg);
       }
 
       if (aiData) {
@@ -5611,7 +5731,7 @@
           if (r.predRole) leg.predRole = sanitizeIndependentText(r.predRole);
           if (r.predMinutes) leg.predMinutes = sanitizeIndependentText(r.predMinutes);
 
-          // v5.0 ĐỒNG BỘ 100% SỐ DỰ PHÓNG & % ĐỆM TỪ AI: Không bao giờ cho phép vênh giữa số dự phóng và % đệm!
+          // v5.0.1 ĐỒNG BỘ 100% SỐ DỰ PHÓNG & % ĐỆM TỪ AI: Không bao giờ cho phép vênh giữa số dự phóng và % đệm!
           const parsedProj = (r.aiProjNum !== null && r.aiProjNum !== undefined && !Number.isNaN(Number(r.aiProjNum)))
             ? Math.round(Number(r.aiProjNum) * 10) / 10
             : null;
@@ -5639,7 +5759,7 @@
 
           const finalLight = candidateLight;
           const fallbackHint = (finalLight === 'yellow' && leg.v37Upgrade)
-            ? `Đề xuất chỉnh v5.0: Đổi sang ${leg.v37Upgrade.detailText}`
+            ? `Đề xuất chỉnh v5.0.1: Đổi sang ${leg.v37Upgrade.detailText}`
             : (r.aiAction || leg.aiAction);
           leg.status = finalLight;
           leg.aiAction = normalizeActionByLight(finalLight, (finalLight !== r.aiLight && leg.v37Upgrade && finalLight === 'yellow') ? fallbackHint : (r.aiAction || fallbackHint), leg.reasons);
@@ -5874,9 +5994,9 @@
     );
 
     const fmtRaw = (l) => {
-      const hwTag = l.hwExportSummary ? ` | [HOMEWORK v5.0: ${l.hwExportSummary}]` : '';
+      const hwTag = l.hwExportSummary ? ` | [HOMEWORK v5.0.1: ${l.hwExportSummary}]` : '';
       const useTag = l.usageTelemetry ? ` | [USAGE: ${l.usageTelemetry}]` : '';
-      const upgTag = l.v37Upgrade ? ` | [GỢI Ý v5.0: ${l.v37Upgrade.detailText}]` : '';
+      const upgTag = l.v37Upgrade ? ` | [GỢI Ý v5.0.1: ${l.v37Upgrade.detailText}]` : '';
       const allReasons = (l.reasons && l.reasons.length) ? ` | ${l.reasons.join(' | ')}` : '';
       return `- ${l.raw}${hwTag}${useTag}${upgTag}${l.statSummary ? ' | ' + l.statSummary : ''}${allReasons}${l.note ? ' | Ghi chú: ' + l.note : ''}`;
     };
@@ -5905,7 +6025,7 @@
       : '';
 
     return [
-      `BẢNG TỔNG HỢP MASTER HOMEWORK & KIỂM ĐỊNH KÈO v5.0 (Ngày ${dateTxt} · Live Sync ${hubDB.syncedAtStr || 'Mới nhất'}):`,
+      `BẢNG TỔNG HỢP MASTER HOMEWORK & KIỂM ĐỊNH KÈO v5.0.1 (Ngày ${dateTxt} · Live Sync ${hubDB.syncedAtStr || 'Mới nhất'}):`,
       hw ? `\n[GHI CHÚ RIÊNG]: ${hw}` : '',
       slipAiOverview ? `\n[TỔNG KẾT MASTER HOMEWORK TOÀN VÉ]: ${slipAiOverview}` : '',
       hwGamesBlock,
@@ -5918,7 +6038,7 @@
       `\n🟡 CẦN CHỈNH ĐỆM / TỐI ƯU KỊCH BẢN (${yellows.length} chân):`,
       yellows.length ? yellows.map(fmtRaw).join('\n') : '- (Không có)',
       ...redSection,
-      `\nYÊU CẦU CHO GEMINI: Kiểm tra chéo (Double-Check) theo đúng nguyên tắc Master Homework v5.0 (Game Script + Role + Coach Read làm gốc; L5/L10 chỉ đối chiếu để chỉnh vùng đệm 20–25%, không loại oan chân đã hạ đệm an toàn hoặc chân đúng Script/Role). Giữ chân 🟢 đạt chuẩn, chỉ rõ cách chỉnh chân 🟡, bỏ hẳn chân 🔴 gãy Role/Script/Chấn thương và xuất kèm hộp copy Gambly định dạng .5 chuẩn.`
+      `\nYÊU CẦU CHO GEMINI: Kiểm tra chéo (Double-Check) theo đúng nguyên tắc Master Homework v5.0.1 (Game Script + Role + Coach Read làm gốc; L5/L10 chỉ đối chiếu để chỉnh vùng đệm 20–25%, không loại oan chân đã hạ đệm an toàn hoặc chân đúng Script/Role). Giữ chân 🟢 đạt chuẩn, chỉ rõ cách chỉnh chân 🟡, bỏ hẳn chân 🔴 gãy Role/Script/Chấn thương và xuất kèm hộp copy Gambly định dạng .5 chuẩn.`
     ].filter(Boolean).join('\n');
   }
 
@@ -5927,8 +6047,8 @@
       if (!currentLegs.length) { showToast('Chưa có chân kèo nào để copy!'); return; }
       const out = buildGeminiExportText(false);
       const msg = aiInFlight
-        ? '⚡ Đã copy ngay bảng Toán học v5.0!'
-        : '📋 Đã copy Bảng Tổng Hợp v5.0 gửi Gemini!';
+        ? '⚡ Đã copy ngay bảng Toán học v5.0.1!'
+        : '📋 Đã copy Bảng Tổng Hợp v5.0.1 gửi Gemini!';
       if (forceOpenModal) {
         openCopyModal(out, msg);
         return;
@@ -6081,7 +6201,7 @@
       }
     };
 
-    // v5.0: Gọi navigator.clipboard.writeText ĐẦU TIÊN trước mọi thay đổi DOM (giữ nguyên User Gesture iOS)
+    // v5.0.1: Gọi navigator.clipboard.writeText ĐẦU TIÊN trước mọi thay đổi DOM (giữ nguyên User Gesture iOS)
     // Kèm bộ canh 900ms chống lỗi Safari PWA treo Promise vĩnh viễn!
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       let settled = false;
