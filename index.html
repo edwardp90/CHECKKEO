@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#0b0f17" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Chốt Chặn Check Kèo — Auto-Live & Chuyên Gia Độc Lập (v3.8)</title>
+  <title>Chốt Chặn Check Kèo — Auto-Live & Chuyên Gia Độc Lập (v3.8.1)</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -734,13 +734,63 @@
       text-align: left;
       cursor: pointer;
     }
+
+    /* v3.8.1 BULLETPROOF iOS COPY FALLBACK MODAL */
+    .copy-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.82);
+      z-index: 1200;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    .copy-modal-backdrop.open { display: flex; }
+    .copy-modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1.5px solid rgba(234, 179, 8, 0.65);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .copy-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .copy-modal-head strong { font-size: 14px; color: #fde047; }
+    .copy-modal-ta {
+      width: 100%;
+      min-height: 220px;
+      max-height: 48vh;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      line-height: 1.4;
+      resize: vertical;
+    }
+    .copy-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Chốt Chặn Master Homework (v3.8)</h1>
+      <h1>🚦 Chốt Chặn Master Homework (v3.8.1)</h1>
       <p>Auto-Live 7 Cổng · Đa Môn NBA/NHL/NFL · Mở Khóa NHL Points, Game Totals & Goalie RV</p>
     </div>
     <button class="btn-ghost" onclick="toggleHwBox()">⚙️ / 📝</button>
@@ -824,7 +874,7 @@
     <textarea id="slipInput" placeholder="Dán kèo vào đây là máy TỰ ĐỘNG Live Update 7 cổng + Tự dự đoán Tỉ số, Script, Role, Số phút & xuất Bảng Tổng Hợp..."></textarea>
 
     <div class="sample-row">
-      <button class="btn-ghost" onclick="loadSample('nhl_total_v38')">🧪 Test NHL Pts + Total + ML (v3.8)</button>
+      <button class="btn-ghost" onclick="loadSample('nhl_total_v38')">🧪 Test NHL Pts + Total + ML (v3.8.1)</button>
       <button class="btn-ghost" onclick="loadSample('dual33')">🧪 Test Kèo Kép A or B</button>
       <button class="btn-ghost" onclick="loadSample('draft28')">🧪 Test SGP & Prop</button>
       <button class="btn-ghost" onclick="addBlankLeg()">➕ Tự thêm 1 chân</button>
@@ -878,11 +928,26 @@
   <div class="action-dock" id="actionDock" style="display:none;">
     <button class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG TỔNG HỢP DỰ ĐOÁN & ĐÈN GỬI GEMINI CHECK</button>
     <button class="btn-gambly" onclick="copyForGambly()">⚡ COPY HỘP GAMBLY (CHỈ CHÂN 🟢 · ĐỔI .5)</button>
-    <div class="preview-out" id="exportPreview"></div>
+    <textarea class="preview-out" id="exportPreview" readonly rows="8" style="width:100%;color:var(--text);font-size:13px;" onclick="this.focus();this.setSelectionRange(0,this.value.length);"></textarea>
   </div>
 </div>
 
 <div class="toast" id="toast">Đã copy!</div>
+
+<div class="copy-modal-backdrop" id="copyModal" onclick="if(event.target===this)closeCopyModal()">
+  <div class="copy-modal-card">
+    <div class="copy-modal-head">
+      <strong id="copyModalTitle">📋 Hộp Copy Nhanh (Dự phòng iOS)</strong>
+      <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:12px;" onclick="closeCopyModal()">✕ Đóng</button>
+    </div>
+    <div style="font-size:12px;color:#cbd5e1;margin-bottom:7px;">Trình duyệt vừa chặn tự động Copy — chạm nút <strong>📋 Copy ngay</strong> bên dưới hoặc giữ vào khung chữ chọn <strong>Sao chép (Copy)</strong>:</div>
+    <textarea id="copyModalTextarea" class="copy-modal-ta" readonly onclick="selectAllModalText()"></textarea>
+    <div class="copy-modal-actions">
+      <button type="button" class="btn-gemini" style="padding:11px;font-size:13px;" onclick="retryCopyFromModal()">📋 Copy ngay</button>
+      <button type="button" class="btn-sync" style="padding:11px;font-size:13px;" onclick="selectAllModalText()">✂️ Bôi đen tất cả</button>
+    </div>
+  </div>
+</div>
 
 <script>
   const hubDB = {
@@ -4861,6 +4926,11 @@
     const tickTimer = setInterval(() => {
       sec += 1;
       setCopyButtonsLockState(true, sec);
+      if (sec >= 14 && aiInFlight) {
+        // Watchdog mở khóa nút Copy nếu iOS làm treo kết nối mạng khi chuyển app
+        aiInFlight = false;
+        setCopyButtonsLockState(false);
+      }
       if (mainScanBtn && mainScanBtn.disabled) {
         mainScanBtn.textContent = `🧠 Bước 2/2: Chuyên gia AI đang chốt Tỉ số & Script (${sec}s)...`;
       }
@@ -5199,74 +5269,206 @@
     return String(s || '—').replace(/\|/g, '·').replace(/\r?\n/g, ' ').trim();
   }
 
+  let lastBlockedCopyTapTs = 0;
+  let lastCopySuccessMsg = '✅ Đã copy thành công!';
+
   function copyForGemini() {
-    if (!currentLegs.length) { showToast('Chưa có chân kèo nào để copy!'); return; }
-    if (aiInFlight) {
-      showToast('⏳ Đợi ~2 giây cho Chuyên Gia AI chốt xong tỉ số rồi bấm lại nhé!');
-      return;
+    try {
+      if (!currentLegs.length) { showToast('Chưa có chân kèo nào để copy!'); return; }
+      if (aiInFlight) {
+        const nowTs = Date.now();
+        if (nowTs - lastBlockedCopyTapTs > 5000) {
+          lastBlockedCopyTapTs = nowTs;
+          showToast('⏳ AI đang chốt (~2s) — Bấm thêm 1 lần nữa để ÉP COPY NGAY!');
+          return;
+        }
+        // User tapped a 2nd time within 5s -> Force Copy immediately!
+        lastBlockedCopyTapTs = 0;
+      }
+      const greens = currentLegs.filter(l => l.status === 'green');
+      const yellows = currentLegs.filter(l => l.status === 'yellow');
+      const reds = currentLegs.filter(l => l.status === 'red');
+      const hwEl = document.getElementById('hwNotes');
+      const hw = hwEl ? hwEl.value.trim() : '';
+      const dateEl = document.getElementById('slateDate');
+      const dateTxt = dateEl ? dateEl.value : getCstDateStr();
+
+      const mdTableHeader = [
+        '| # | Đèn | Chân Kèo | Trận & Tỉ Số Tự Dự Đoán (Đã Trừ RV) | Game Script Độc Lập | Role & Số Phút Dự Kiến | Tự Dự Phóng vs Line & Xử Lý |',
+        '|---|---|---|---|---|---|---|'
+      ];
+      const mdTableRows = currentLegs.map((l, idx) =>
+        `| ${idx + 1} | ${lightIcon(l.status)} | ${escMdCell(l.raw)} | ${escMdCell(l.matchupLabel)} · **${escMdCell(l.predScore)}**${l.rvScoreSummary ? ` (${escMdCell(l.rvScoreSummary)})` : ''} | ${escMdCell(l.predScript)} | ${escMdCell(l.predRole)} · **${escMdCell(l.predMinutes)}** | ${escMdCell(l.blindProj)} ➡️ ${escMdCell(l.aiAction)}${l.note ? ` (Ghi chú: ${escMdCell(l.note)})` : ''} |`
+      );
+
+      const fmtRaw = (l) => {
+        const hwTag = l.hwExportSummary ? ` | [HOMEWORK v3.8: ${l.hwExportSummary}]` : '';
+        const useTag = l.usageTelemetry ? ` | [USAGE: ${l.usageTelemetry}]` : '';
+        const upgTag = l.v37Upgrade ? ` | [GỢI Ý v3.8: ${l.v37Upgrade.detailText}]` : '';
+        const allReasons = (l.reasons && l.reasons.length) ? ` | ${l.reasons.join(' | ')}` : '';
+        return `- ${l.raw}${hwTag}${useTag}${upgTag}${l.statSummary ? ' | ' + l.statSummary : ''}${allReasons}${l.note ? ' | Ghi chú: ' + l.note : ''}`;
+      };
+
+      const out = [
+        `BẢNG TỔNG HỢP MASTER HOMEWORK & DỰ ĐOÁN ĐỘC LẬP v3.8 (Ngày ${dateTxt} · Live Sync ${hubDB.syncedAtStr || 'Mới nhất'}):`,
+        hw ? `\n[GHI CHÚ RIÊNG]: ${hw}` : '',
+        slipAiOverview ? `\n[CHUYÊN GIA ĐỘC LẬP TỔNG KẾT VÉ]: ${slipAiOverview}` : '',
+        `\n📊 BẢNG LIỆT KÊ TẤT CẢ KẾT QUẢ TỰ DỰ ĐOÁN ĐỘC LẬP (ZERO-BIAS FIREWALL):`,
+        ...mdTableHeader,
+        ...mdTableRows,
+        `\n🔍 HỒ SƠ SỐ LIỆU THÔ 7 CỔNG ĐỂ GEMINI DOUBLE-CHECK:`,
+        `\n🟢 ĐẠT CHUẨN GIỮ NGUYÊN (${greens.length} chân):`,
+        greens.length ? greens.map(fmtRaw).join('\n') : '- (Không có)',
+        `\n🟡 CẦN CHỈNH ĐỆM / TỐI ƯU KỊCH BẢN (${yellows.length} chân):`,
+        yellows.length ? yellows.map(fmtRaw).join('\n') : '- (Không có)',
+        `\n🔴 CẮT BỎ HOÀN TOÀN (${reds.length} chân):`,
+        reds.length ? reds.map(fmtRaw).join('\n') : '- (Không có)',
+        `\nYÊU CẦU CHO GEMINI: Kiểm tra chéo (Double-Check) độc lập toàn bộ Bảng Dự Đoán v3.8 (Tỉ số đã trừ RV, Game Script, Nhánh On/Off, Role, Số phút chơi) và số liệu thô 7 nguồn ở trên mà không dựa theo bất kỳ nhận định đám đông nào. Giữ nguyên chân 🟢 đạt chuẩn, sửa chân 🟡 sang đúng cửa Combo/Alt line đệm 20-25%, xóa hẳn chân 🔴 và chỉ thay bằng chân mới từ Master Homework. Xuất kèm hộp copy Gambly định dạng .5 chuẩn.`
+      ].filter(Boolean).join('\n');
+
+      copyText(out, aiInFlight ? '⚡ Đã ép Copy bảng Toán học v3.8!' : '📋 Đã copy Bảng Tổng Hợp v3.8 gửi Gemini!');
+    } catch (err) {
+      showToast('❌ Lỗi tạo bảng Copy: ' + String(err && err.message || err));
     }
-    const greens = currentLegs.filter(l => l.status === 'green');
-    const yellows = currentLegs.filter(l => l.status === 'yellow');
-    const reds = currentLegs.filter(l => l.status === 'red');
-    const hw = document.getElementById('hwNotes').value.trim();
-
-    const mdTableHeader = [
-      '| # | Đèn | Chân Kèo | Trận & Tỉ Số Tự Dự Đoán (Đã Trừ RV) | Game Script Độc Lập | Role & Số Phút Dự Kiến | Tự Dự Phóng vs Line & Xử Lý |',
-      '|---|---|---|---|---|---|---|'
-    ];
-    const mdTableRows = currentLegs.map((l, idx) =>
-      `| ${idx + 1} | ${lightIcon(l.status)} | ${escMdCell(l.raw)} | ${escMdCell(l.matchupLabel)} · **${escMdCell(l.predScore)}**${l.rvScoreSummary ? ` (${escMdCell(l.rvScoreSummary)})` : ''} | ${escMdCell(l.predScript)} | ${escMdCell(l.predRole)} · **${escMdCell(l.predMinutes)}** | ${escMdCell(l.blindProj)} ➡️ ${escMdCell(l.aiAction)}${l.note ? ` (Ghi chú: ${escMdCell(l.note)})` : ''} |`
-    );
-
-    const fmtRaw = (l) => {
-      const hwTag = l.hwExportSummary ? ` | [HOMEWORK v3.8: ${l.hwExportSummary}]` : '';
-      const useTag = l.usageTelemetry ? ` | [USAGE: ${l.usageTelemetry}]` : '';
-      const upgTag = l.v37Upgrade ? ` | [GỢI Ý v3.8: ${l.v37Upgrade.detailText}]` : '';
-      const allReasons = (l.reasons && l.reasons.length) ? ` | ${l.reasons.join(' | ')}` : '';
-      return `- ${l.raw}${hwTag}${useTag}${upgTag}${l.statSummary ? ' | ' + l.statSummary : ''}${allReasons}${l.note ? ' | Ghi chú: ' + l.note : ''}`;
-    };
-
-    const out = [
-      `BẢNG TỔNG HỢP MASTER HOMEWORK & DỰ ĐOÁN ĐỘC LẬP v3.8 (Ngày ${document.getElementById('slateDate').value} · Live Sync ${hubDB.syncedAtStr || 'Mới nhất'}):`,
-      hw ? `\n[GHI CHÚ RIÊNG]: ${hw}` : '',
-      slipAiOverview ? `\n[CHUYÊN GIA ĐỘC LẬP TỔNG KẾT VÉ]: ${slipAiOverview}` : '',
-      `\n📊 BẢNG LIỆT KÊ TẤT CẢ KẾT QUẢ TỰ DỰ ĐOÁN ĐỘC LẬP (ZERO-BIAS FIREWALL):`,
-      ...mdTableHeader,
-      ...mdTableRows,
-      `\n🔍 HỒ SƠ SỐ LIỆU THÔ 7 CỔNG ĐỂ GEMINI DOUBLE-CHECK:`,
-      `\n🟢 ĐẠT CHUẨN GIỮ NGUYÊN (${greens.length} chân):`,
-      greens.length ? greens.map(fmtRaw).join('\n') : '- (Không có)',
-      `\n🟡 CẦN CHỈNH ĐỆM / TỐI ƯU KỊCH BẢN (${yellows.length} chân):`,
-      yellows.length ? yellows.map(fmtRaw).join('\n') : '- (Không có)',
-      `\n🔴 CẮT BỎ HOÀN TOÀN (${reds.length} chân):`,
-      reds.length ? reds.map(fmtRaw).join('\n') : '- (Không có)',
-      `\nYÊU CẦU CHO GEMINI: Kiểm tra chéo (Double-Check) độc lập toàn bộ Bảng Dự Đoán v3.8 (Tỉ số đã trừ RV, Game Script, Nhánh On/Off, Role, Số phút chơi) và số liệu thô 7 nguồn ở trên mà không dựa theo bất kỳ nhận định đám đông nào. Giữ nguyên chân 🟢 đạt chuẩn, sửa chân 🟡 sang đúng cửa Combo/Alt line đệm 20-25%, xóa hẳn chân 🔴 và chỉ thay bằng chân mới từ Master Homework. Xuất kèm hộp copy Gambly định dạng .5 chuẩn.`
-    ].filter(Boolean).join('\n');
-
-    copyText(out, '📋 Đã copy Bảng Tổng Hợp Dự Đoán Độc Lập gửi Gemini!');
   }
 
   function copyForGambly() {
-    const greens = currentLegs.filter(l => l.status === 'green');
-    if (!greens.length) { showToast('Chưa có chân 🟢 nào!'); return; }
-    const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${greens.map(l => '- ' + toExactHalfPoint(l.raw)).join('\n')}`;
-    copyText(out, `Đã copy ${greens.length} chân 🟢 sang hộp Gambly!`);
+    try {
+      const greens = currentLegs.filter(l => l.status === 'green');
+      if (!greens.length) { showToast('Chưa có chân 🟢 nào!'); return; }
+      const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${greens.map(l => '- ' + toExactHalfPoint(l.raw)).join('\n')}`;
+      copyText(out, `⚡ Đã copy ${greens.length} chân 🟢 sang hộp Gambly!`);
+    } catch (err) {
+      showToast('❌ Lỗi tạo hộp Gambly: ' + String(err && err.message || err));
+    }
+  }
+
+  function syncExecCopyIOS(text) {
+    const scrollX = window.scrollX || 0;
+    const scrollY = window.scrollY || 0;
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.setAttribute('aria-hidden', 'true');
+    ta.inputMode = 'none';
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:0;outline:0;box-shadow:none;background:transparent;font-size:16px;opacity:0.01;z-index:-1;';
+    document.body.appendChild(ta);
+
+    let ok = false;
+    try {
+      const prevEditable = ta.contentEditable;
+      const prevReadOnly = ta.readOnly;
+      ta.contentEditable = 'true';
+      ta.readOnly = false;
+      ta.focus({ preventScroll: true });
+      ta.select();
+
+      const range = document.createRange();
+      range.selectNodeContents(ta);
+      const sel = window.getSelection();
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      ta.setSelectionRange(0, text.length);
+      ok = !!document.execCommand('copy');
+
+      ta.contentEditable = prevEditable;
+      ta.readOnly = prevReadOnly;
+      if (sel) sel.removeAllRanges();
+    } catch (e) {
+      ok = false;
+    } finally {
+      try { document.body.removeChild(ta); } catch (e) {}
+      try { window.scrollTo(scrollX, scrollY); } catch (e) {}
+    }
+    return ok;
+  }
+
+  function openCopyModal(text, msg) {
+    lastCopySuccessMsg = msg || '✅ Đã copy thành công!';
+    const modal = document.getElementById('copyModal');
+    const ta = document.getElementById('copyModalTextarea');
+    if (!modal || !ta) return;
+    ta.value = text;
+    modal.classList.add('open');
+    setTimeout(() => selectAllModalText(), 60);
+  }
+
+  function closeCopyModal() {
+    const modal = document.getElementById('copyModal');
+    if (modal) modal.classList.remove('open');
+  }
+
+  function selectAllModalText() {
+    const ta = document.getElementById('copyModalTextarea');
+    if (!ta) return;
+    ta.focus();
+    ta.select();
+    try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+  }
+
+  function retryCopyFromModal() {
+    const ta = document.getElementById('copyModalTextarea');
+    if (!ta || !ta.value) return;
+    const ok = syncExecCopyIOS(ta.value);
+    if (ok) {
+      closeCopyModal();
+      showToast(lastCopySuccessMsg);
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value)
+        .then(() => { closeCopyModal(); showToast(lastCopySuccessMsg); })
+        .catch(() => { selectAllModalText(); showToast('✂️ Đã bôi đen — bấm Sao chép (Copy) trên menu iPhone!'); });
+    } else {
+      selectAllModalText();
+      showToast('✂️ Đã bôi đen — bấm Sao chép (Copy) trên menu iPhone!');
+    }
   }
 
   function copyText(text, msg) {
+    lastCopySuccessMsg = msg || '✅ Đã copy!';
     const pre = document.getElementById('exportPreview');
-    pre.style.display = 'block'; pre.textContent = text;
+    if (pre) {
+      pre.style.display = 'block';
+      pre.value = text;
+    }
+
+    // LỚP 1 (CHUẨN iOS SAFARI / PWA): Copy ĐỒNG BỘ ngay trong luồng chạm — không bao giờ bị mất User Gesture!
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      if (syncExecCopyIOS(text)) {
+        showToast(msg);
+        return;
+      }
+      // LỚP 2 (Vẫn đồng bộ trong cùng tick chạm): Thử Clipboard API
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(msg))
+          .catch(() => openCopyModal(text, msg));
+        return;
+      }
+      // LỚP 3: Mở hộp Copy nhanh ngay giữa màn hình
+      openCopyModal(text, msg);
+      return;
+    }
+
+    // Desktop / Android: Thử Clipboard API trước, dự phòng syncExecCopyIOS + Modal nếu bị chặn
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
-    } else fallbackCopy(text, msg);
+      navigator.clipboard.writeText(text)
+        .then(() => showToast(msg))
+        .catch(() => {
+          if (syncExecCopyIOS(text)) showToast(msg);
+          else openCopyModal(text, msg);
+        });
+    } else if (syncExecCopyIOS(text)) {
+      showToast(msg);
+    } else {
+      openCopyModal(text, msg);
+    }
   }
-  function fallbackCopy(text, msg) {
-    const ta = document.createElement('textarea');
-    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.focus(); ta.select();
-    try { document.execCommand('copy'); showToast(msg); } catch (e) {}
-    document.body.removeChild(ta);
-  }
+
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg; t.style.display = 'block';
