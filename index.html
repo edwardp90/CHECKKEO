@@ -6,56 +6,162 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
-  <meta name="theme-color" content="#0b0f17" />
+  <meta name="theme-color" content="#060911" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Chốt Chặn Check Kèo — Auto-Live & Chuyên Gia Độc Lập (v5.0.2)</title>
+  <title>Chốt Chặn Check Kèo — Auto-Live & Chuyên Gia Độc Lập (v5.0.3)</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131a27;
-      --card2: #192234;
-      --border: #263248;
-      --text: #f1f5f9;
+      --bg: #060911;
+      --bg-elev: #0c1220;
+      --card: rgba(16, 23, 38, 0.86);
+      --card-solid: #101726;
+      --card2: rgba(24, 34, 54, 0.88);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.26);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
       --muted: #94a3b8;
       --green: #22c55e;
-      --green-bg: rgba(34, 197, 94, 0.14);
-      --yellow: #eab308;
-      --yellow-bg: rgba(234, 179, 8, 0.15);
+      --green-soft: #4ade80;
+      --green-bg: rgba(34, 197, 94, 0.13);
+      --yellow: #f59e0b;
+      --yellow-soft: #fde047;
+      --yellow-bg: rgba(245, 158, 11, 0.14);
       --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.15);
+      --red-soft: #fca5a5;
+      --red-bg: rgba(239, 68, 68, 0.14);
       --blue: #38bdf8;
-      --blue-bg: rgba(56, 189, 248, 0.14);
+      --blue-bg: rgba(56, 189, 248, 0.13);
       --purple: #a855f7;
-      --purple-bg: rgba(168, 85, 247, 0.16);
+      --purple-bg: rgba(168, 85, 247, 0.15);
       --teal: #14b8a6;
-      --teal-bg: rgba(20, 184, 166, 0.12);
+      --teal-bg: rgba(20, 184, 166, 0.11);
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 9px;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --shadow-btn: 0 6px 20px rgba(0, 0, 0, 0.28);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      color-scheme: dark;
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
-      padding: calc(env(safe-area-inset-top, 12px) + 10px) 14px calc(env(safe-area-inset-bottom, 20px) + 90px);
-      background: var(--bg);
+      min-height: 100vh;
+      padding: calc(env(safe-area-inset-top, 12px) + 12px) 14px calc(env(safe-area-inset-bottom, 22px) + 96px);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 85% 45% at 12% -6%, rgba(56, 189, 248, 0.14), transparent 62%),
+        radial-gradient(ellipse 70% 42% at 92% 4%, rgba(168, 85, 247, 0.12), transparent 58%),
+        radial-gradient(ellipse 65% 40% at 50% 100%, rgba(20, 184, 166, 0.08), transparent 65%);
+      background-attachment: fixed;
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
     }
-    .wrap { max-width: 590px; margin: 0 auto; }
+
+    /* Subtle dark scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+
+    .wrap {
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    /* ====== HERO HEADER ====== */
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 14px 15px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(20, 30, 50, 0.92), rgba(12, 18, 32, 0.88));
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
-    .title-box h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
-    .title-box p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .title-box { min-width: 0; }
+    .title-box h1 {
+      margin: 0;
+      font-size: 18.5px;
+      font-weight: 900;
+      letter-spacing: -0.35px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      background: linear-gradient(100deg, #ffffff 15%, #bae6fd 70%, #a5f3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .ver-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(20, 184, 166, 0.24));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      -webkit-text-fill-color: #7dd3fc;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+    }
+    .title-box p {
+      margin: 4px 0 0;
+      font-size: 11.8px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .btn-gear {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text-soft);
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+    .btn-gear:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #fff;
+    }
+
+    /* ====== LIVE STATUS BAR ====== */
     .live-bar {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 12px;
-      margin-bottom: 12px;
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      margin-bottom: 13px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
     .live-top {
       display: flex;
@@ -67,220 +173,298 @@
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 12px;
+      gap: 7px;
+      font-size: 11.8px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      background: var(--card2);
-      border: 1px solid var(--border);
+      background: rgba(8, 13, 24, 0.78);
+      border: 1px solid var(--border-strong);
+      color: #e2e8f0;
+      max-width: 100%;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-    .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .dot.wait { background: var(--yellow); }
-    .dot.err { background: var(--red); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; display: inline-block; }
+    .dot.ok { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .dot.wait { background: var(--yellow); box-shadow: 0 0 8px rgba(245, 158, 11, 0.65); }
+    .dot.err { background: var(--red); box-shadow: 0 0 8px rgba(239, 68, 68, 0.7); }
+
     .source-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 8px;
+      gap: 5.5px;
+      margin-top: 10px;
     }
     .src-chip {
-      font-size: 11px;
+      font-size: 10.8px;
       font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 6px;
-      background: var(--bg);
+      padding: 3.5px 8px;
+      border-radius: 999px;
+      background: rgba(8, 13, 24, 0.7);
       color: var(--muted);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      transition: all 0.2s ease;
     }
     .src-chip.on {
-      background: var(--green-bg);
-      color: #4ade80;
-      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.13);
+      color: #6ee7b7;
+      border-color: rgba(34, 197, 94, 0.42);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.1);
     }
     .src-chip.ai-on {
-      background: var(--purple-bg);
-      color: #d8b4fe;
+      background: rgba(168, 85, 247, 0.18);
+      color: #e9d5ff;
       border-color: rgba(168, 85, 247, 0.5);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.18);
     }
     .live-controls {
       display: flex;
-      gap: 6px;
-      margin-top: 9px;
+      gap: 7px;
+      margin-top: 11px;
       flex-wrap: wrap;
+      align-items: stretch;
     }
     input[type="date"] {
-      background: var(--card2);
+      background: rgba(8, 13, 24, 0.85);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 8px 11px;
       font-size: 13px;
+      font-weight: 700;
       font-family: inherit;
+      color-scheme: dark;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
+    input[type="date"]:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    /* ====== GLOBAL BUTTONS ====== */
     button {
       border: none;
-      border-radius: 10px;
-      padding: 9px 12px;
+      border-radius: 11px;
+      padding: 9px 13px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
+      transition: transform 0.12s ease, filter 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    button:active { transform: scale(0.97); }
+    button:hover { filter: brightness(1.07); }
+    button:active { transform: scale(0.975); }
+    button:disabled { opacity: 0.72; cursor: not-allowed; filter: none; }
+
     .btn-sync {
-      background: var(--blue-bg);
-      color: var(--blue);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.13);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.36);
       flex: 1;
     }
+    .btn-sync:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
     .btn-ghost {
-      background: var(--card2);
-      color: var(--muted);
+      background: rgba(24, 34, 54, 0.76);
+      color: var(--text-soft);
       border: 1px solid var(--border);
     }
+    .btn-ghost:hover {
+      background: rgba(34, 48, 74, 0.9);
+      border-color: var(--border-strong);
+      color: #fff;
+    }
+
+    /* ====== DRAWER ====== */
     .drawer {
       display: none;
-      margin-top: 10px;
-      padding-top: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
       font-size: 12px;
-      max-height: 320px;
+      max-height: 340px;
       overflow-y: auto;
     }
-    .drawer.open { display: block; }
+    .drawer.open { display: block; animation: fadeSlideIn 0.2s ease; }
     .slate-item {
-      padding: 8px 10px;
-      background: var(--bg);
+      padding: 10px 11px;
+      background: rgba(8, 13, 24, 0.8);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      margin-bottom: 7px;
+      border-radius: 11px;
+      margin-bottom: 8px;
+      transition: border-color 0.15s ease;
     }
+    .slate-item:hover { border-color: rgba(56, 189, 248, 0.32); }
     .tag {
       display: inline-block;
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 11px;
-      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.8px;
+      font-weight: 800;
       margin-right: 4px;
+      letter-spacing: 0.2px;
     }
-    .tag-b2b { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
-    .tag-blowout { background: var(--yellow-bg); color: #fde047; border: 1px solid rgba(234,179,8,0.35); }
-    .tag-sport { background: var(--blue-bg); color: var(--blue); }
+    .tag-b2b { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.38); }
+    .tag-blowout { background: var(--yellow-bg); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.38); }
+    .tag-sport { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
 
+    /* ====== MAIN CARDS / BOXES ====== */
     .box {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 12px;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 13px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
     .box-label {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #93c5fd;
+      margin-bottom: 10px;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.55px;
     }
-    .upload-row { display: flex; gap: 8px; margin-bottom: 9px; }
+
+    /* ====== SCREENSHOT DROPZONE ====== */
+    .upload-row { display: flex; gap: 8px; margin-bottom: 10px; }
     .btn-upload {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      background: var(--purple-bg);
-      color: #d8b4fe;
-      border: 1px dashed rgba(168, 85, 247, 0.55);
-      border-radius: 11px;
-      padding: 11px 12px;
+      gap: 8px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(56, 189, 248, 0.12));
+      color: #e9d5ff;
+      border: 1.5px dashed rgba(168, 85, 247, 0.55);
+      border-radius: 13px;
+      padding: 13px 14px;
       font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
       text-align: center;
+      transition: all 0.18s ease;
     }
-    .btn-upload:active { transform: scale(0.98); }
+    .btn-upload:hover {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(56, 189, 248, 0.18));
+      border-color: rgba(192, 132, 252, 0.85);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.18);
+    }
+    .btn-upload:active { transform: scale(0.985); }
+
     .ocr-status-box {
       display: none;
-      margin-bottom: 9px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: var(--card2);
-      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(168, 85, 247, 0.35);
       font-size: 12.5px;
       color: #e2e8f0;
     }
     .ocr-bar-bg {
       width: 100%;
       height: 6px;
-      background: var(--bg);
+      background: rgba(6, 9, 17, 0.9);
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 6px;
+      margin-top: 7px;
     }
     .ocr-bar-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #a855f7, #38bdf8);
-      transition: width 0.2s ease;
+      background: linear-gradient(90deg, #a855f7, #38bdf8, #14b8a6);
+      border-radius: 999px;
+      transition: width 0.22s ease;
     }
     .thumb-strip {
       display: none;
       gap: 8px;
       overflow-x: auto;
-      margin-bottom: 9px;
+      margin-bottom: 10px;
       padding-bottom: 4px;
     }
     .thumb-item {
       position: relative;
       flex: 0 0 auto;
-      width: 66px;
-      height: 86px;
-      border-radius: 8px;
+      width: 68px;
+      height: 88px;
+      border-radius: 10px;
       overflow: hidden;
-      border: 1px solid var(--border);
+      border: 1.5px solid rgba(168, 85, 247, 0.45);
       background: var(--bg);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
     .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
 
+    /* ====== TEXTAREA & INPUTS ====== */
     textarea {
       width: 100%;
-      background: var(--bg);
+      background: rgba(6, 9, 17, 0.86);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13.5px;
       font-family: inherit;
       resize: vertical;
-      min-height: 112px;
+      min-height: 118px;
+      line-height: 1.5;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
+    textarea::placeholder { color: #64748b; }
+    textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
     .sample-row {
       display: flex;
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 9px;
       flex-wrap: wrap;
     }
-    .sample-row button { font-size: 11.5px; padding: 6px 9px; }
+    .sample-row button {
+      font-size: 11.3px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+    }
+    .sample-row button:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #fff;
+      background: rgba(30, 41, 59, 0.9);
+    }
+
     .scan-actions {
       display: grid;
       grid-template-columns: 1fr;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
     .btn-scan {
       width: 100%;
-      padding: 13px;
+      padding: 14px 16px;
       font-size: 14.5px;
-      font-weight: 800;
-      background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      color: #fff;
-      border-radius: 12px;
+      font-weight: 900;
+      letter-spacing: 0.25px;
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 55%, #14b8a6 100%);
+      color: #ffffff;
+      border-radius: 13px;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-scan:hover {
+      box-shadow: 0 10px 28px rgba(14, 165, 233, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
     .btn-ai-deep {
       width: 100%;
@@ -293,157 +477,310 @@
       border-radius: 12px;
     }
 
+    /* ====== AI OVERVIEW BANNER ====== */
     .ai-overview-banner {
       display: none;
-      margin-bottom: 12px;
-      padding: 11px 13px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(19, 26, 39, 0.95));
-      border: 1px solid rgba(168, 85, 247, 0.5);
+      margin-bottom: 13px;
+      padding: 13px 15px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(16, 23, 38, 0.94));
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      box-shadow: var(--shadow-card);
       font-size: 12.8px;
       color: #f3e8ff;
+      line-height: 1.5;
     }
 
+    /* ====== KPI SUMMARY SCOREBOARD ====== */
     .summary-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 9px;
+      margin-bottom: 13px;
     }
     .sum-pill {
+      position: relative;
+      overflow: hidden;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 8px;
+      border-radius: 15px;
+      padding: 12px 8px 10px;
       text-align: center;
-      font-weight: 800;
-      font-size: 14px;
+      font-weight: 900;
+      font-size: 22px;
+      line-height: 1.15;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(12px);
     }
-    .sum-pill span { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 2px; }
-    .sum-g { border-color: rgba(34,197,94,0.45); color: var(--green); }
-    .sum-y { border-color: rgba(234,179,8,0.45); color: var(--yellow); }
-    .sum-r { border-color: rgba(239,68,68,0.45); color: var(--red); }
+    .sum-pill::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .sum-pill span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 4px;
+      letter-spacing: 0.2px;
+    }
+    .sum-g {
+      border-color: rgba(34, 197, 94, 0.38);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.12), rgba(16, 23, 38, 0.92));
+      color: #4ade80;
+    }
+    .sum-g::before { background: linear-gradient(90deg, #22c55e, #10b981); }
+    .sum-y {
+      border-color: rgba(245, 158, 11, 0.4);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), rgba(16, 23, 38, 0.92));
+      color: #fbbf24;
+    }
+    .sum-y::before { background: linear-gradient(90deg, #f59e0b, #eab308); }
+    .sum-r {
+      border-color: rgba(239, 68, 68, 0.4);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.12), rgba(16, 23, 38, 0.92));
+      color: #f87171;
+    }
+    .sum-r::before { background: linear-gradient(90deg, #ef4444, #f43f5e); }
 
+    /* ====== INDIVIDUAL LEG CARDS ====== */
     .leg-card {
       background: var(--card);
       border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 11px;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, transform 0.16s ease;
     }
-    .leg-card.green { border-color: rgba(34,197,94,0.6); background: linear-gradient(180deg, rgba(34,197,94,0.07), var(--card)); }
-    .leg-card.yellow { border-color: rgba(234,179,8,0.65); background: linear-gradient(180deg, rgba(234,179,8,0.08), var(--card)); }
-    .leg-card.red { border-color: rgba(239,68,68,0.65); background: linear-gradient(180deg, rgba(239,68,68,0.09), var(--card)); }
-    .leg-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .leg-index { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .leg-card.green {
+      border-color: rgba(34, 197, 94, 0.48);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.085) 0%, rgba(16, 23, 38, 0.92) 38%);
+    }
+    .leg-card.yellow {
+      border-color: rgba(245, 158, 11, 0.52);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.09) 0%, rgba(16, 23, 38, 0.92) 38%);
+    }
+    .leg-card.red {
+      border-color: rgba(239, 68, 68, 0.52);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.095) 0%, rgba(16, 23, 38, 0.92) 38%);
+    }
+    .leg-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .leg-index {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+    }
     .leg-title-input {
       width: 100%;
       background: transparent;
       border: none;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.25);
-      color: var(--text);
-      font-size: 15px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.22);
+      color: #ffffff;
+      font-size: 15.5px;
       font-weight: 800;
-      padding: 3px 0;
-      margin: 2px 0 6px;
+      letter-spacing: -0.2px;
+      padding: 5px 0 6px;
+      margin: 2px 0 8px;
       font-family: inherit;
     }
-    .light-btns { display: flex; gap: 5px; margin: 6px 0 8px; }
+    .leg-title-input:focus {
+      outline: none;
+      border-bottom-color: var(--blue);
+    }
+
+    /* Segmented Traffic Light Control */
+    .light-btns {
+      display: flex;
+      gap: 5px;
+      margin: 6px 0 10px;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(6, 9, 17, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
     .lbtn {
       flex: 1;
       padding: 7px 6px;
       font-size: 12px;
-      border-radius: 8px;
-      background: var(--card2);
+      font-weight: 800;
+      border-radius: 9px;
+      background: transparent;
       color: var(--muted);
-      border: 1px solid var(--border);
+      border: 1px solid transparent;
     }
-    .lbtn.active-g { background: var(--green-bg); color: #4ade80; border-color: var(--green); }
-    .lbtn.active-y { background: var(--yellow-bg); color: #facc15; border-color: var(--yellow); }
-    .lbtn.active-r { background: var(--red-bg); color: #f87171; border-color: var(--red); }
+    .lbtn.active-g {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.6);
+      box-shadow: 0 2px 10px rgba(34, 197, 94, 0.18);
+    }
+    .lbtn.active-y {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde047;
+      border-color: rgba(245, 158, 11, 0.62);
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.18);
+    }
+    .lbtn.active-r {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.62);
+      box-shadow: 0 2px 10px rgba(239, 68, 68, 0.18);
+    }
 
-    /* v3.0 TWO-TEAM HOMEWORK EVIDENCE DOSSIER BOX */
+    /* TWO-TEAM HOMEWORK EVIDENCE DOSSIER BOX */
     .hw-dossier {
-      margin: 7px 0;
-      padding: 9px 10px;
-      border-radius: 10px;
-      background: var(--teal-bg);
-      border: 1px solid rgba(20, 184, 166, 0.34);
+      margin: 9px 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.11), rgba(8, 13, 24, 0.76));
+      border: 1px solid rgba(20, 184, 166, 0.28);
       border-left: 3.5px solid var(--teal);
       font-size: 12px;
       color: #e2e8f0;
     }
     .hw-dossier-title {
-      font-size: 11px;
+      font-size: 10.8px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.45px;
       color: #5eead4;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
-    .hw-dossier-row { margin-bottom: 3.5px; line-height: 1.4; }
+    .hw-dossier-row { margin-bottom: 4px; line-height: 1.44; }
     .hw-dossier-row:last-child { margin-bottom: 0; }
 
-    /* v3.0 AI DEEP GAME SCRIPT BOX */
+    /* AI DEEP GAME SCRIPT BOX */
     .ai-leg-strip {
-      margin: 7px 0;
-      padding: 8px 10px;
-      border-radius: 9px;
+      margin: 8px 0;
+      padding: 9px 11px;
+      border-radius: 11px;
       background: rgba(168, 85, 247, 0.13);
-      border: 1px solid rgba(168, 85, 247, 0.38);
+      border: 1px solid rgba(168, 85, 247, 0.35);
       border-left: 3.5px solid #a855f7;
       font-size: 12px;
       color: #f3e8ff;
     }
 
     .reason-list {
-      margin: 6px 0;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: rgba(11, 15, 23, 0.65);
-      font-size: 12.5px;
+      margin: 8px 0;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(6, 9, 17, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 12.3px;
+      line-height: 1.46;
     }
-    .reason-list div { margin-bottom: 4px; }
+    .reason-list div { margin-bottom: 5px; }
     .reason-list div:last-child { margin-bottom: 0; }
+
     .stat-strip {
-      margin-top: 6px;
-      padding: 7px 9px;
-      border-radius: 8px;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.22);
+      margin-top: 7px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.24);
       font-size: 12px;
-      color: #cbd5e1;
+      color: #dbeafe;
     }
     .news-strip {
-      margin-top: 6px;
-      padding: 7px 9px;
-      border-radius: 8px;
+      margin-top: 7px;
+      padding: 8px 11px;
+      border-radius: 10px;
       background: rgba(148, 163, 184, 0.08);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      font-size: 11.5px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 11.6px;
       color: #cbd5e1;
     }
     .note-input {
       width: 100%;
-      margin-top: 7px;
-      background: var(--bg);
+      margin-top: 9px;
+      background: rgba(6, 9, 17, 0.8);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 9px;
+      border-radius: 10px;
+      padding: 8px 11px;
       font-size: 12.5px;
       font-family: inherit;
+      transition: border-color 0.18s ease;
     }
-    .del-btn { background: transparent; color: var(--muted); padding: 2px 6px; font-size: 13px; }
-    .action-dock { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 14px; }
-    .btn-gemini { background: #eab308; color: #0b0f17; font-size: 14px; font-weight: 900; padding: 13px; border-radius: 12px; }
-    .btn-gambly { background: #22c55e; color: #052e16; font-size: 14px; font-weight: 900; padding: 13px; border-radius: 12px; }
+    .note-input:focus {
+      outline: none;
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+    .del-btn {
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      border: 1px solid transparent;
+    }
+    .del-btn:hover {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    /* ====== EXPORT ACTION DOCK ====== */
+    .action-dock {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--card);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: var(--shadow-card);
+    }
+    .dock-heading {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.55px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .btn-gemini {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #0b0f17;
+      font-size: 13.8px;
+      font-weight: 900;
+      padding: 13px 14px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-gambly {
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      color: #042f1a;
+      font-size: 13.8px;
+      font-weight: 900;
+      padding: 13px 14px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    .btn-gambly-short {
+      background: linear-gradient(135deg, #14b8a6, #0ea5e9);
+      color: #04202b;
+      font-size: 13.5px;
+      font-weight: 900;
+      padding: 13px 14px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
     .preview-out {
-      margin-top: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+      margin-top: 6px;
+      background: rgba(6, 9, 17, 0.9);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 11px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       white-space: pre-wrap;
@@ -452,34 +789,52 @@
     .api-key-input {
       width: 100%;
       margin-top: 8px;
-      background: var(--bg);
+      background: rgba(6, 9, 17, 0.88);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 11px;
       font-size: 12.5px;
-      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #f8fafc;
-      color: #0f172a;
-      font-weight: 800;
-      font-size: 13px;
-      padding: 10px 16px;
-      border-radius: 999px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-      display: none;
-      z-index: 999;
+    .api-key-input:focus {
+      outline: none;
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
     }
 
-    /* v3.4 AUTO-LIVE BADGE & INDEPENDENT MASTER RESULTS TABLE */
+    /* ====== TOAST ====== */
+    .toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 16px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(248, 250, 252, 0.96);
+      color: #0b0f17;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+      display: none;
+      z-index: 999;
+      max-width: 90vw;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    /* ====== ANIMATIONS & LIVE BADGE ====== */
     @keyframes pulseGlow {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.88); }
+      50% { opacity: 0.45; transform: scale(0.86); }
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .dot.ok { animation: pulseGlow 2.2s infinite ease-in-out; }
     .auto-live-tag {
@@ -488,169 +843,194 @@
       gap: 4px;
       font-size: 10.5px;
       font-weight: 800;
-      color: #4ade80;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.4);
-      padding: 3px 8px;
+      letter-spacing: 0.3px;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      padding: 4px 9px;
       border-radius: 999px;
     }
+
+    /* ====== MASTER SUMMARY TABLE ====== */
     .master-table-box {
       display: none;
       background: var(--card);
-      border: 1.5px solid rgba(56, 189, 248, 0.45);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 13px;
+      border: 1.5px solid rgba(56, 189, 248, 0.36);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
     }
     .master-table-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 9px;
+      margin-bottom: 11px;
     }
     .master-table-head h2 {
       margin: 0;
-      font-size: 14px;
+      font-size: 14.2px;
       font-weight: 900;
-      color: #38bdf8;
+      color: #7dd3fc;
       letter-spacing: -0.2px;
     }
     .master-table-head p {
-      margin: 2px 0 0;
+      margin: 3px 0 0;
       font-size: 11.5px;
       color: var(--muted);
     }
     .btn-copy-table {
       width: 100%;
       margin-bottom: 10px;
-      background: linear-gradient(135deg, #eab308, #f59e0b);
+      background: linear-gradient(135deg, #facc15, #f59e0b);
       color: #0b0f17;
       font-size: 13.5px;
       font-weight: 900;
-      padding: 11px 12px;
-      border-radius: 10px;
+      padding: 11.5px 13px;
+      border-radius: 11px;
+      box-shadow: 0 5px 16px rgba(245, 158, 11, 0.25);
     }
     .table-scroll {
       width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: rgba(6, 9, 17, 0.92);
     }
     .master-table {
       width: 100%;
-      min-width: 840px;
+      min-width: 860px;
       border-collapse: collapse;
       font-size: 12px;
-      line-height: 1.42;
+      line-height: 1.45;
     }
-    .master-table th:nth-child(1), .master-table td:nth-child(1) { width: 54px; white-space: nowrap; }
-    .master-table th:nth-child(2), .master-table td:nth-child(2) { min-width: 185px; overflow-wrap: break-word; word-break: normal; }
-    .master-table th:nth-child(3), .master-table td:nth-child(3) { min-width: 138px; }
-    .master-table th:nth-child(4), .master-table td:nth-child(4) { min-width: 195px; }
-    .master-table th:nth-child(5), .master-table td:nth-child(5) { min-width: 155px; }
-    .master-table th:nth-child(6), .master-table td:nth-child(6) { min-width: 195px; }
+    .master-table th:nth-child(1), .master-table td:nth-child(1) {
+      width: 58px;
+      white-space: nowrap;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #0b111e;
+    }
+    .master-table th:nth-child(1) {
+      background: #141e33;
+      z-index: 3;
+    }
+    .master-table th:nth-child(2), .master-table td:nth-child(2) { min-width: 190px; overflow-wrap: break-word; word-break: normal; }
+    .master-table th:nth-child(3), .master-table td:nth-child(3) { min-width: 145px; }
+    .master-table th:nth-child(4), .master-table td:nth-child(4) { min-width: 200px; }
+    .master-table th:nth-child(5), .master-table td:nth-child(5) { min-width: 160px; }
+    .master-table th:nth-child(6), .master-table td:nth-child(6) { min-width: 205px; }
+
     .ai-progress-pill {
       display: none;
       align-items: center;
-      gap: 7px;
-      margin-bottom: 11px;
-      padding: 9px 12px;
-      border-radius: 11px;
-      background: rgba(168, 85, 247, 0.16);
-      border: 1px solid rgba(168, 85, 247, 0.48);
-      color: #e9d5ff;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 13px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      color: #f3e8ff;
       font-size: 12.5px;
       font-weight: 700;
+      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.16);
     }
     .btn-ai-mini {
-      padding: 6px 10px;
-      font-size: 11.5px;
+      padding: 7px 11px;
+      font-size: 11.8px;
       font-weight: 800;
-      border-radius: 8px;
+      border-radius: 10px;
       background: rgba(168, 85, 247, 0.2);
       color: #e9d5ff;
       border: 1px solid rgba(168, 85, 247, 0.5);
       white-space: nowrap;
     }
     .master-table th {
-      background: var(--card2);
+      background: #141e33;
       color: #93c5fd;
-      font-size: 11px;
+      font-size: 10.8px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.4px;
       text-align: left;
-      padding: 8px 9px;
-      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-strong);
       white-space: nowrap;
     }
     .master-table td {
-      padding: 8px 9px;
-      border-bottom: 1px solid rgba(38, 50, 72, 0.7);
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(38, 50, 72, 0.55);
       vertical-align: top;
       color: #e2e8f0;
     }
+    .master-table tbody tr:nth-child(even) td { background: rgba(16, 23, 38, 0.45); }
+    .master-table tbody tr:nth-child(even) td:first-child { background: #0e1626; }
     .master-table tr:last-child td { border-bottom: none; }
     .master-table tr.row-green td:first-child { border-left: 3.5px solid var(--green); }
     .master-table tr.row-yellow td:first-child { border-left: 3.5px solid var(--yellow); }
     .master-table tr.row-red td:first-child { border-left: 3.5px solid var(--red); }
+
     .score-pill {
       display: inline-block;
-      margin-top: 3px;
-      padding: 2px 7px;
-      border-radius: 6px;
+      margin-top: 4px;
+      padding: 2.5px 8px;
+      border-radius: 7px;
       font-weight: 800;
-      font-size: 11.5px;
-      background: rgba(56, 189, 248, 0.15);
+      font-size: 11.3px;
+      background: rgba(56, 189, 248, 0.14);
       color: #7dd3fc;
       border: 1px solid rgba(56, 189, 248, 0.35);
       white-space: nowrap;
     }
     .min-pill {
       display: inline-block;
-      margin-top: 3px;
-      padding: 2px 6px;
-      border-radius: 6px;
+      margin-top: 4px;
+      padding: 2.5px 7px;
+      border-radius: 7px;
       font-weight: 800;
-      font-size: 11px;
+      font-size: 10.8px;
       background: rgba(168, 85, 247, 0.16);
       color: #e9d5ff;
       border: 1px solid rgba(168, 85, 247, 0.35);
     }
+
+    /* ====== VETERAN ANALYST BOX ====== */
     .vet-box {
-      margin: 7px 0;
-      padding: 9px 10px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.13), rgba(15, 23, 42, 0.85));
-      border: 1px solid rgba(168, 85, 247, 0.4);
+      margin: 8px 0;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.13), rgba(10, 16, 30, 0.88));
+      border: 1px solid rgba(168, 85, 247, 0.36);
       border-left: 3.5px solid #a855f7;
       font-size: 12px;
       color: #f3e8ff;
     }
     .vet-box-title {
-      font-size: 11px;
+      font-size: 10.8px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.35px;
+      letter-spacing: 0.45px;
       color: #d8b4fe;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .vet-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 5px;
+      gap: 7px;
+      margin-bottom: 7px;
     }
     .vet-cell {
-      background: rgba(11, 15, 23, 0.6);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 7px;
-      padding: 5px 7px;
+      background: rgba(6, 9, 17, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 9px;
+      padding: 7px 9px;
       font-size: 11.5px;
+      line-height: 1.4;
     }
 
     .btn-copy-table.locked, .btn-gemini.locked {
@@ -661,29 +1041,29 @@
     }
     .ai-done-badge {
       display: inline-block;
-      margin-top: 4px;
-      padding: 3px 8px;
-      border-radius: 6px;
+      margin-top: 6px;
+      padding: 3.5px 9px;
+      border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
     }
     .ai-done-badge.ok {
-      background: rgba(34, 197, 94, 0.16);
-      color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(34, 197, 94, 0.42);
     }
     .ai-done-badge.warn {
-      background: rgba(234, 179, 8, 0.16);
+      background: rgba(245, 158, 11, 0.15);
       color: #fde047;
-      border: 1px solid rgba(234, 179, 8, 0.45);
+      border: 1px solid rgba(245, 158, 11, 0.42);
     }
     .ai-done-badge.run {
-      background: rgba(168, 85, 247, 0.2);
+      background: rgba(168, 85, 247, 0.22);
       color: #e9d5ff;
       border: 1px solid rgba(168, 85, 247, 0.55);
     }
     .src-chip.ai-running {
-      background: rgba(168, 85, 247, 0.32) !important;
+      background: rgba(168, 85, 247, 0.34) !important;
       color: #fff !important;
       border-color: #c084fc !important;
       animation: pulseGlow 1.1s infinite ease-in-out;
@@ -695,21 +1075,21 @@
       gap: 8px;
     }
     .btn-skip-vision {
-      padding: 4px 8px;
+      padding: 4px 9px;
       font-size: 11px;
       font-weight: 800;
-      border-radius: 6px;
+      border-radius: 8px;
       background: rgba(239, 68, 68, 0.18);
       color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
+      border: 1px solid rgba(239, 68, 68, 0.42);
       white-space: nowrap;
       display: none;
     }
     .onoff-badge {
       display: inline-block;
-      margin-top: 3px;
-      padding: 2px 7px;
-      border-radius: 6px;
+      margin-top: 4px;
+      padding: 2.5px 8px;
+      border-radius: 999px;
       font-size: 10.5px;
       font-weight: 800;
       background: rgba(20, 184, 166, 0.16);
@@ -723,24 +1103,27 @@
     }
     .btn-v37-fix {
       width: 100%;
-      margin-top: 7px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, rgba(20, 184, 166, 0.22), rgba(34, 197, 94, 0.2));
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.24), rgba(34, 197, 94, 0.22));
       color: #6ee7b7;
-      border: 1px solid rgba(34, 197, 94, 0.5);
+      border: 1px solid rgba(34, 197, 94, 0.52);
       font-size: 12px;
       font-weight: 800;
       text-align: left;
       cursor: pointer;
+      box-shadow: 0 3px 12px rgba(20, 184, 166, 0.16);
     }
 
-    /* v5.0.2 BULLETPROOF iOS COPY FALLBACK MODAL */
+    /* ====== iOS COPY MODAL ====== */
     .copy-modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 15, 0.82);
+      background: rgba(3, 6, 12, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       z-index: 1200;
       padding: 16px;
       align-items: center;
@@ -750,49 +1133,52 @@
     .copy-modal-card {
       width: 100%;
       max-width: 560px;
-      background: var(--card);
-      border: 1.5px solid rgba(234, 179, 8, 0.65);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      background: linear-gradient(180deg, #131c2e, #0c1220);
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
+      animation: modalPop 0.18s ease-out;
     }
     .copy-modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 9px;
     }
-    .copy-modal-head strong { font-size: 14px; color: #fde047; }
+    .copy-modal-head strong { font-size: 14.5px; color: #fde047; }
     .copy-modal-ta {
       width: 100%;
       min-height: 220px;
       max-height: 48vh;
-      background: var(--bg);
+      background: rgba(6, 9, 17, 0.94);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 11px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 16px;
-      line-height: 1.4;
+      font-size: 15px;
+      line-height: 1.44;
       resize: vertical;
     }
     .copy-modal-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 11px;
     }
 
-    /* v5.0.2 13-BOX GAME MASTER HOMEWORK & LIVE GOOGLE SEARCH PANEL */
+    /* ====== 13-BOX GAME MASTER HOMEWORK PANEL ====== */
     .game-hw-panel {
       display: none;
-      background: linear-gradient(180deg, rgba(20, 184, 166, 0.10), var(--card));
-      border: 1.5px solid rgba(20, 184, 166, 0.50);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 13px;
+      background: linear-gradient(180deg, rgba(20, 184, 166, 0.12), rgba(16, 23, 38, 0.92));
+      border: 1.5px solid rgba(20, 184, 166, 0.42);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
     }
     .game-hw-panel-head {
       display: flex;
@@ -800,7 +1186,7 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 9px;
+      margin-bottom: 10px;
     }
     .game-hw-panel-head h2 {
       margin: 0;
@@ -812,21 +1198,21 @@
     .search-live-pill {
       font-size: 10.5px;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 3.5px 9px;
       border-radius: 999px;
       background: rgba(34, 197, 94, 0.16);
-      color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #6ee7b7;
+      border: 1px solid rgba(34, 197, 94, 0.42);
     }
     .game-hw-card {
-      background: rgba(11, 15, 23, 0.72);
-      border: 1px solid var(--border);
+      background: rgba(6, 9, 17, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.16);
       border-left: 3.5px solid #14b8a6;
-      border-radius: 11px;
-      padding: 10px 11px;
-      margin-bottom: 9px;
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
       font-size: 12.2px;
-      line-height: 1.45;
+      line-height: 1.48;
     }
     .game-hw-card:last-child { margin-bottom: 0; }
     .game-hw-card-top {
@@ -835,16 +1221,16 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 6px;
-      padding-bottom: 5px;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.22);
+      margin-bottom: 7px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
     }
-    .game-hw-row { margin-bottom: 4.5px; color: #e2e8f0; }
+    .game-hw-row { margin-bottom: 5px; color: #e2e8f0; }
     .game-hw-row:last-child { margin-bottom: 0; }
-    .game-hw-row strong { color: #93c5fd; }
+    .game-hw-row strong { color: #7dd3fc; }
     .grounding-strip {
-      margin-top: 8px;
-      padding-top: 8px;
+      margin-top: 9px;
+      padding-top: 9px;
       border-top: 1px solid rgba(148, 163, 184, 0.18);
       font-size: 11px;
       color: var(--muted);
@@ -852,35 +1238,46 @@
     .grounding-chip {
       display: inline-block;
       margin: 2px 4px 2px 0;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--card2);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(24, 34, 54, 0.88);
       border: 1px solid var(--border);
       color: #cbd5e1;
       text-decoration: none;
       font-size: 10.5px;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .grounding-chip:hover {
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #fff;
     }
     .script-fit-badge {
       display: inline-block;
       margin-top: 3px;
-      padding: 2px 7px;
-      border-radius: 6px;
+      padding: 2.5px 8px;
+      border-radius: 999px;
       font-size: 10.5px;
       font-weight: 800;
     }
-    .script-fit-ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
-    .script-fit-warn { background: rgba(234, 179, 8, 0.16); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.4); }
-    .script-fit-bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .script-fit-ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.42); }
+    .script-fit-warn { background: rgba(245, 158, 11, 0.16); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.42); }
+    .script-fit-bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.42); }
+
+    @media (max-width: 440px) {
+      .vet-grid { grid-template-columns: 1fr; }
+      .header { padding: 12px 13px; }
+      .title-box h1 { font-size: 17px; }
+    }
   </style>
 </head>
 <body>
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Chốt Chặn Master Homework (v5.0.2)</h1>
-      <p>AI Google Search Live + Khí Tượng Sân NFL (Open-Meteo) · Đọc 13 BOX Trước → Chấm Leg Sau</p>
+      <h1>🚦 Master Homework <span class="ver-badge">v5.0.3</span></h1>
+      <p>Google Search Live · Open-Meteo NFL · QB1/Weather Cap · Lịch +2 Ngày · Gambly Short-Code</p>
     </div>
-    <button class="btn-ghost" onclick="toggleHwBox()">⚙️ / 📝</button>
+    <button class="btn-gear" onclick="toggleHwBox()" title="Cài đặt AI & Ghi chú">⚙️ / 📝</button>
   </div>
 
   <div class="live-bar">
@@ -966,7 +1363,7 @@
     <textarea id="slipInput" placeholder="Dán kèo vào đây là máy TỰ ĐỘNG Live Update 7 cổng + Tự dự đoán Tỉ số, Script, Role, Số phút & xuất Bảng Tổng Hợp..."></textarea>
 
     <div class="sample-row">
-      <button class="btn-ghost" onclick="loadSample('nhl_total_v38')">🧪 Test NHL Pts + Total + ML (v5.0.2)</button>
+      <button class="btn-ghost" onclick="loadSample('nhl_total_v38')">🧪 Test NHL Pts + Total + ML (v5.0.3)</button>
       <button class="btn-ghost" onclick="loadSample('dual33')">🧪 Test Kèo Kép A or B</button>
       <button class="btn-ghost" onclick="loadSample('draft28')">🧪 Test SGP & Prop</button>
       <button class="btn-ghost" onclick="addBlankLeg()">➕ Tự thêm 1 chân</button>
@@ -981,7 +1378,7 @@
 
   <div class="ai-overview-banner" id="aiOverviewBanner"></div>
 
-  <!-- v5.0.2 STAGE 1 OUTPUT: 13-BOX GAME MASTER HOMEWORK (BUILT BEFORE LEG AUDITS!) -->
+  <!-- v5.0.3 STAGE 1 OUTPUT: 13-BOX GAME MASTER HOMEWORK (BUILT BEFORE LEG AUDITS!) -->
   <div class="game-hw-panel" id="gameHomeworkBox">
     <div class="game-hw-panel-head">
       <h2>📘 MASTER HOMEWORK TRẬN ĐẤU (13 BOX · ĐỌC TRẬN TRƯỚC KHI CHẤM LEG)</h2>
@@ -1001,14 +1398,14 @@
   <div class="master-table-box" id="masterTableBox">
     <div class="master-table-head">
       <div>
-        <h2>📊 BẢNG THẨM ĐỊNH CHÂN KÈO THEO MASTER HOMEWORK v5.0.2</h2>
+        <h2>📊 BẢNG THẨM ĐỊNH CHÂN KÈO THEO MASTER HOMEWORK v5.0.3</h2>
         <p id="masterTableMeta">Bước 1: Quét 7 cổng & Lọc Roster · Bước 2: AI Google Search dựng 13 BOX Trận → Chấm từng Leg</p>
         <div id="aiTableStatusBadge" class="ai-done-badge ok">✅ Sẵn sàng</div>
       </div>
       <button class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)" title="Chấm lại riêng phần AI sau khi sửa tay">🧠 Chấm lại AI</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px;">
-      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY NGUYÊN BẢNG KẾT QUẢ v5.0.2 GỬI GEMINI</button>
+      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY NGUYÊN BẢNG KẾT QUẢ v5.0.3 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 11px;font-size:12.5px;border-radius:10px;" title="Mở hộp Copy / Share iOS dự phòng" onclick="copyForGemini(true)">📤</button>
     </div>
     <div class="table-scroll">
@@ -1031,13 +1428,18 @@
   <div id="legsContainer"></div>
 
   <div class="action-dock" id="actionDock" style="display:none;">
+    <div class="dock-heading">⚡ Xuất bảng kiểm định & Copy nhanh sang Gambly</div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG TỔNG HỢP v5.0.2 GỬI GEMINI</button>
+      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG TỔNG HỢP v5.0.3 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 12px;font-size:13px;border-radius:12px;" title="Mở hộp Copy / Share iOS" onclick="copyForGemini(true)">📤</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-      <button type="button" class="btn-gambly" onclick="copyForGambly()">⚡ COPY HỘP GAMBLY (CHỈ CHÂN 🟢 · ĐỔI .5)</button>
+      <button type="button" class="btn-gambly" onclick="copyForGambly()">⚡ COPY HỘP GAMBLY (CHỈ CHÂN 🟢 · FULL .5)</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 12px;font-size:13px;border-radius:12px;" title="Mở hộp Copy / Share iOS cho Gambly" onclick="copyForGambly(true)">📤</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
+      <button type="button" class="btn-gambly-short" onclick="copyForGamblyShort()">🚀 COPY GAMBLY SHORT-CODE (CHỈ CHÂN 🟢 · CHỐNG RỚT CHÂN)</button>
+      <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 12px;font-size:13px;border-radius:12px;" title="Mở hộp Copy / Share iOS Short-Code" onclick="copyForGamblyShort(true)">📤</button>
     </div>
     <textarea class="preview-out" id="exportPreview" rows="8" style="width:100%;color:var(--text);font-size:13px;" onclick="this.focus();this.setSelectionRange(0,this.value.length);"></textarea>
   </div>
@@ -1068,6 +1470,7 @@
     aiServerReady: false,
     games: [],
     nextDayGames: [],
+    nflDay2Games: [],
     b2bTeams: {},
     injuries: {},
     nbaStarters: {},
@@ -1300,33 +1703,35 @@
     }
   }
 
-  // Syncs BOTH Selected Date AND Next Day (+1) in parallel so cross-day slips resolve automatically without date clicks!
+  // v5.0.3: Syncs Selected Date + Next Day (+1) + NFL/NCAAF Day +2 (bắt trọn Monday Night Football từ Thứ Bảy!)
   async function syncMultiSource(opts = {}) {
     if (hubDB.activeSyncPromise) return hubDB.activeSyncPromise;
 
     const run = (async () => {
       const dateVal = document.getElementById('slateDate').value || getCstDateStr();
       const nextDateVal = shiftIsoDate(dateVal, 1);
+      const day2DateVal = shiftIsoDate(dateVal, 2);
       const freshParam = opts.fresh ? '&fresh=1' : '';
       const dot = document.getElementById('liveDot');
       const txt = document.getElementById('liveStatusText');
 
       if (!opts.silent) {
         dot.className = 'dot wait';
-        txt.textContent = 'Đang tự động Live Sync 7 cổng dữ liệu...';
+        txt.textContent = 'Đang tự động Live Sync 7 cổng dữ liệu (mở rộng NFL +2 ngày)...';
       }
 
       try {
-        const [todayRes, nextRes] = await Promise.allSettled([
+        const [todayRes, nextRes, day2Res] = await Promise.allSettled([
           fetchJson(`/api/slate?date=${encodeURIComponent(dateVal)}${freshParam}`, 11500),
-          fetchJson(`/api/slate?date=${encodeURIComponent(nextDateVal)}`, 11500)
+          fetchJson(`/api/slate?date=${encodeURIComponent(nextDateVal)}`, 11500),
+          fetchJson(`/api/slate?date=${encodeURIComponent(day2DateVal)}`, 11500)
         ]);
 
         if (todayRes.status === 'fulfilled' && todayRes.value && todayRes.value.ok) {
           const data = todayRes.value;
           hubDB.backendOnline = true;
           hubDB.aiServerReady = !!data.aiServerReady;
-          hubDB.games = (data.games || []).map(g => ({ ...g, gameDate: dateVal, isNextDay: false }));
+          hubDB.games = (data.games || []).map(g => ({ ...g, gameDate: dateVal, isNextDay: false, dayOffset: 0 }));
           hubDB.b2bTeams = data.b2bTeams || {};
           hubDB.injuries = data.injuries || {};
           hubDB.nbaStarters = data.nbaStarters || {};
@@ -1336,7 +1741,7 @@
           hubDB.syncedAtStr = data.syncedAt || '';
 
           if (nextRes.status === 'fulfilled' && nextRes.value && nextRes.value.ok) {
-            hubDB.nextDayGames = (nextRes.value.games || []).map(g => ({ ...g, gameDate: nextDateVal, isNextDay: true }));
+            hubDB.nextDayGames = (nextRes.value.games || []).map(g => ({ ...g, gameDate: nextDateVal, isNextDay: true, dayOffset: 1 }));
             Object.entries(nextRes.value.injuries || {}).forEach(([k, v]) => {
               if (!hubDB.injuries[k]) hubDB.injuries[k] = v;
             });
@@ -1344,16 +1749,31 @@
             hubDB.nextDayGames = [];
           }
 
+          // v5.0.3: Chỉ nạp các trận NFL/NCAAF của ngày T+2 để tự động bắt MNF (Thứ Hai) khi quét từ Thứ Bảy mà không nhiễu lịch NBA/NHL
+          if (day2Res.status === 'fulfilled' && day2Res.value && day2Res.value.ok) {
+            hubDB.nflDay2Games = (day2Res.value.games || [])
+              .filter(g => g.league === 'NFL' || g.league === 'NCAAF')
+              .map(g => ({ ...g, gameDate: day2DateVal, isNextDay: true, dayOffset: 2 }));
+            if (hubDB.nflDay2Games.length) {
+              Object.entries(day2Res.value.injuries || {}).forEach(([k, v]) => {
+                if (!hubDB.injuries[k]) hubDB.injuries[k] = v;
+              });
+            }
+          } else {
+            hubDB.nflDay2Games = [];
+          }
+
           const st = data.sourcesStatus || {};
           Object.keys(st).forEach(k => setChip(k, !!st[k]));
           refreshAiChip();
           const activeCount = Object.values(st).filter(Boolean).length;
+          const nflT2Badge = hubDB.nflDay2Games.length ? ` · +${hubDB.nflDay2Games.length} NFL T+2` : '';
 
           dot.className = 'dot ok';
-          txt.textContent = `LIVE ${activeCount}/7 CỔNG v5.0.2 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai) · ${Object.keys(hubDB.injuries).length} ca chấn thương`;
-          warmActiveLeaguesStandingsV37([...hubDB.games, ...hubDB.nextDayGames]);
+          txt.textContent = `LIVE ${activeCount}/7 CỔNG v5.0.3 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai${nflT2Badge}) · ${Object.keys(hubDB.injuries).length} ca chấn thương`;
+          warmActiveLeaguesStandingsV37([...hubDB.games, ...hubDB.nextDayGames, ...hubDB.nflDay2Games]);
           renderSlateDrawer();
-          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng (v5.0.2 Script+Role+Coach)!');
+          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng (v5.0.3 Script+Role+Coach)!');
           return true;
         }
       } catch (e) {
@@ -1399,11 +1819,16 @@
 
   function renderSlateDrawer() {
     const box = document.getElementById('slateContent');
-    if (!hubDB.games.length) {
+    const upcomingNflExtra = [
+      ...(hubDB.nextDayGames || []).filter(g => g.league === 'NFL' || g.league === 'NCAAF'),
+      ...(hubDB.nflDay2Games || [])
+    ];
+    const renderList = [...(hubDB.games || []), ...upcomingNflExtra];
+    if (!renderList.length) {
       box.innerHTML = '<div>Chưa có danh sách trận đấu cho ngày đã chọn.</div>';
       return;
     }
-    box.innerHTML = hubDB.games.map(g => {
+    box.innerHTML = renderList.map(g => {
       const hw = g.homework || {};
       const b2b = [
         g.awayB2B ? `<span class="tag tag-b2b">${g.awayAbbr} Road B2B</span>` : '',
@@ -1423,13 +1848,13 @@
         goalieLine = `<div style="color:#38bdf8;margin-top:3px;">🥅 ${g.awayAbbr}: ${hw.awayGoalie ? `${hw.awayGoalie.goalie} (${hw.awayGoalie.status})` : 'Chưa chốt'} · ${g.homeAbbr}: ${hw.homeGoalie ? `${hw.homeGoalie.goalie} (${hw.homeGoalie.status})` : 'Chưa chốt'}</div>`;
       }
       const v37Line = g._v37Proj
-        ? `<div style="color:#5eead4;margin-top:3px;font-weight:700;">🎯 Model v5.0.2 (Zero-Bias): ${escapeHtml(g._v37Proj.predScoreStr)} · RV Trừ: ${g.awayAbbr} -${g._v37Proj.totalAwayLoss.toFixed(1)} / ${g.homeAbbr} -${g._v37Proj.totalHomeLoss.toFixed(1)}</div>`
+        ? `<div style="color:#5eead4;margin-top:3px;font-weight:700;">🎯 Model v5.0.3 (Zero-Bias): ${escapeHtml(g._v37Proj.predScoreStr)} · RV Trừ: ${g.awayAbbr} -${g._v37Proj.totalAwayLoss.toFixed(1)} / ${g.homeAbbr} -${g._v37Proj.totalHomeLoss.toFixed(1)}</div>`
         : '';
       const wxLine = (g._v37Proj && g._v37Proj.weather && g._v37Proj.weather.badgeText)
         ? `<div style="color:#fde047;margin-top:3px;">${escapeHtml(g._v37Proj.weather.badgeText)}</div>`
         : '';
       return `<div class="slate-item">
-        <div><span class="tag tag-sport">${g.league}</span> <strong>${g.awayAbbr} (${g.awayRec}${g.awaySplit ? ' · Khách ' + g.awaySplit : ''}) @ ${g.homeAbbr} (${g.homeRec}${g.homeSplit ? ' · Nhà ' + g.homeSplit : ''})</strong> · ${g.timeStr} ${g.spreadDetails ? `· ${g.spreadDetails}` : ''} ${g.totalNum ? `· O/U ${g.totalNum}` : ''}</div>
+        <div><span class="tag tag-sport">${g.league}${g.isNextDay && g.gameDate ? ' · ' + g.gameDate.slice(5) : ''}</span> <strong>${g.awayAbbr} (${g.awayRec}${g.awaySplit ? ' · Khách ' + g.awaySplit : ''}) @ ${g.homeAbbr} (${g.homeRec}${g.homeSplit ? ' · Nhà ' + g.homeSplit : ''})</strong> · ${g.timeStr} ${g.spreadDetails ? `· ${g.spreadDetails}` : ''} ${g.totalNum ? `· O/U ${g.totalNum}` : ''}</div>
         <div style="margin-top:3px;">${b2b}${riskBadge}</div>
         ${v37Line}
         ${wxLine}
@@ -1481,7 +1906,7 @@
   function scoreGeminiModelId(fullName) {
     const id = String(fullName || '').replace(/^models\//, '').toLowerCase();
     if (!id.startsWith('gemini-')) return -999;
-    // v5.0.2 ZERO-404 RANKER: Ưu tiên các bản Flash chính thức mới nhất (2.5 / latest / 3.x), đẩy các bản -lite xuống cuối vì dễ 404 hoặc thiếu Google Search!
+    // v5.0.3 ZERO-404 RANKER: Ưu tiên các bản Flash chính thức mới nhất (2.5 / latest / 3.x), đẩy các bản -lite xuống cuối vì dễ 404 hoặc thiếu Google Search!
     if (/tts|image|imagen|veo|embedding|aqa|robotics|computer-use|audio|learnlm|gemma|bisheng|thinking|\bpro\b|-pro|gemini-1\.5|gemini-1\.0|8b|live|native-audio/.test(id)) return -999;
     if (id === 'gemini-2.5-flash') return 265;
     if (id === 'gemini-flash-latest') return 260;
@@ -1604,7 +2029,7 @@
     }
   }
 
-  // NHỊP 2A (v5.0.2): Chạy Google Search Live tách riêng dạng text siêu gọn (~4-7s, tự nhảy qua 404, không bao giờ làm gãy Nhịp 2B!)
+  // NHỊP 2A (v5.0.3): Chạy Google Search Live tách riêng dạng text siêu gọn (~4-7s, tự nhảy qua 404, không bao giờ làm gãy Nhịp 2B!)
   async function runLiveGoogleSearchReconV501(models, apiKey, slateDateVal, gamesList, compactLegs) {
     const searchCandidates = models.filter(m => !deadGeminiModels.has(m) && !m.includes('lite')).concat(
       models.filter(m => !deadGeminiModels.has(m) && m.includes('lite'))
@@ -1690,7 +2115,7 @@
     return { intelText: '', usedSearch: false, queries: [], sources: [], searchModel: '' };
   }
 
-  // NHỊP 2B (v5.0.2): Đóng khung JSON 13 BOX + Chấm từng Leg bằng Structured JSON 100% chuẩn cú pháp, tự vượt mọi model 404!
+  // NHỊP 2B (v5.0.3): Đóng khung JSON 13 BOX + Chấm từng Leg bằng Structured JSON 100% chuẩn cú pháp, tự vượt mọi model 404!
   async function runStructuredHomeworkJsonV501(models, apiKey, sysText, payloadObj, timeoutMs = 14000) {
     const errors = [];
     const aliveList = models.filter(m => !deadGeminiModels.has(m));
@@ -2186,6 +2611,9 @@
 
     const hitNext = searchPoolForSubject(hubDB.nextDayGames, sNorm, preferredLeague, abbr, lg);
     if (hitNext) return hitNext;
+
+    const hitDay2 = searchPoolForSubject(hubDB.nflDay2Games, sNorm, preferredLeague, abbr, lg);
+    if (hitDay2) return hitDay2;
 
     return { gameObj: null, teamAbbr: abbr };
   }
@@ -2762,7 +3190,7 @@
 
   function findGameForExtractedPlayer(extracted) {
     if (!extracted) return null;
-    const searchPools = [hubDB.games, hubDB.nextDayGames];
+    const searchPools = [hubDB.games, hubDB.nextDayGames, hubDB.nflDay2Games];
     const isSoccer = extracted.sport === 'SOCCER' || ['C1', 'LALIGA', 'EPL', 'SERIEA', 'BUNDESLIGA', 'LIGUE1', 'SOCCER'].includes(extracted.league);
     const tNorm = norm(extracted.teamName);
 
@@ -2842,7 +3270,7 @@
     SACKS: 'Sacks'
   };
 
-  // ====== v5.0.2 32 SÂN NFL + KHÍ TƯỢNG OPEN-METEO GIỜ KICKOFF (MIỄN PHÍ 100%, ZERO API KEY!) ======
+  // ====== v5.0.3 32 SÂN NFL + KHÍ TƯỢNG OPEN-METEO GIỜ KICKOFF (MIỄN PHÍ 100%, ZERO API KEY!) ======
   const NFL_STADIUMS_V502 = {
     ARI: { stadium: 'State Farm Stadium', city: 'Glendale', roof: 'RETRACTABLE', lat: 33.5276, lon: -112.2626 },
     ATL: { stadium: 'Mercedes-Benz Stadium', city: 'Atlanta', roof: 'RETRACTABLE', lat: 33.7554, lon: -84.4010 },
@@ -3036,16 +3464,16 @@
         let icon = '☀️';
         let impactNote = 'Thời tiết ngoài trời thuận lợi, không cản trở đường ném';
 
-        if (windMph >= 20 || gustMph >= 32 || precipIn3h >= 0.28 || snowIn3h >= 0.30 || (windMph >= 16 && precipIn3h >= 0.12)) {
+        if (windMph >= 20 || gustMph >= 32 || precipIn3h >= 0.25 || snowIn3h >= 0.28 || (windMph >= 16 && precipIn3h >= 0.12) || (precipProb >= 85 && precipIn3h >= 0.15 && gustMph >= 28)) {
           impactTier = 'SEVERE_IMPACT';
-          totalPtsAdj = -4.5;
+          totalPtsAdj = -5.5;
           passMult = 0.84;
           rushMult = 1.10;
           icon = '⛈️';
-          impactNote = 'BÁO ĐỘNG GIÓ LỐC / MƯA TUYẾT NẶNG: Cản trở mạnh ném xa & FG — Ưu tiên Under Pass/Total & Over RB Rush Attempts';
+          impactNote = 'BÁO ĐỘNG GIÓ LỐC / MƯA TUYẾT NẶNG (-5.5đ tổng): Cản trở mạnh ném xa & FG — Ưu tiên Under Pass/Total & Over RB Rush Attempts';
         } else if (windMph >= 15 || gustMph >= 25 || precipIn3h >= 0.10 || snowIn3h >= 0.10 || tempF <= 26) {
           impactTier = 'MODERATE_IMPACT';
-          totalPtsAdj = -2.0;
+          totalPtsAdj = -2.5;
           passMult = 0.93;
           rushMult = 1.05;
           icon = '🌬️';
@@ -3630,11 +4058,18 @@
     }
 
     const a = profile.avgs;
-    if (playedRatio <= 0.14) {
+    const effPos = String(profile.pos || outItem.pos || '').toUpperCase();
+    const seasonGamesTotal = Math.max(1, (teamSched && teamSched.allSet && teamSched.allSet.size) ? teamSched.allSet.size : 10);
+    const qbSeasonShare = (effPos === 'QB' && profile.logs.length)
+      ? Math.min(1.0, profile.logs.length / seasonGamesTotal)
+      : 0;
+    const isVerifiedQb1 = (league === 'NFL' || league === 'NCAAF') && effPos === 'QB' && a.passYds >= 120 && (playedRatio >= 0.15 || qbSeasonShare >= 0.30);
+
+    if (playedRatio <= 0.14 && !isVerifiedQb1) {
       return {
-        name: baseName, pos: profile.pos, mpg: a.mpg, ppg: a.ppg, rpg: a.rpg, apg: a.apg, fga: a.fga,
+        name: baseName, pos: effPos, mpg: a.mpg, ppg: a.ppg, rpg: a.rpg, apg: a.apg, fga: a.fga,
         offLoss: 0, defLoss: 0, netLoss: 0, playedRatio, gamesInL5,
-        isLongTermOut: true, playedEvIds: profile.playedEvIds
+        isLongTermOut: true, isQb1Out: false, playedEvIds: profile.playedEvIds
       };
     }
 
@@ -3647,22 +4082,25 @@
         defLoss = Math.max(0, rawDef - (0.11 * a.mpg)) * 0.60 * playedRatio;
       }
     } else if (league === 'NHL') {
-      if (profile.pos === 'G' || (a.svPct !== null && a.svPct !== undefined)) {
+      if (effPos === 'G' || (a.svPct !== null && a.svPct !== undefined)) {
         if (playedRatio >= 0.32) {
           const qualityBonus = (a.svPct && a.svPct >= 0.908) ? Math.min(0.16, (a.svPct - 0.900) * 8.0) : 0.04;
           defLoss = (0.28 + qualityBonus) * Math.min(1.0, playedRatio * 1.35);
         }
       } else if (a.mpg >= 12.0 || a.ppg >= 0.40 || a.sog >= 1.8) {
         offLoss = Math.max(0, (a.ppg - 0.30) * 0.36 + Math.max(0, a.sog - 1.7) * 0.05) * playedRatio;
-        defLoss = (profile.pos === 'D' && (a.mpg >= 19.0 || a.ppg >= 0.45) ? 0.18 : (a.ppg >= 0.75 ? 0.06 : 0.03)) * playedRatio;
+        defLoss = (effPos === 'D' && (a.mpg >= 19.0 || a.ppg >= 0.45) ? 0.18 : (a.ppg >= 0.75 ? 0.06 : 0.03)) * playedRatio;
       }
     } else if (league === 'NFL' || league === 'NCAAF') {
-      if (profile.pos === 'QB' && a.passYds >= 135) {
-        offLoss = 4.2 * playedRatio;
+      if (isVerifiedQb1) {
+        // v5.0.3: Khấu trừ trực tiếp -4.5 đến -5.8 điểm cho mỗi QB1 vắng mặt (kể cả vừa nghỉ 2-3 tuần, PPG mùa vẫn chứa QB1!)
+        const qbWeight = Math.max(0.78, Math.max(playedRatio, qbSeasonShare));
+        const qbBase = Math.min(5.8, Math.max(4.5, 4.5 + Math.max(0, (a.passYds - 185) / 80)));
+        offLoss = qbBase * qbWeight;
       } else if ((a.rushYds + a.recYds) >= 65) {
-        offLoss = 1.35 * playedRatio;
+        offLoss = 1.45 * playedRatio;
       } else if ((a.rushYds + a.recYds) >= 38) {
-        offLoss = 0.65 * playedRatio;
+        offLoss = 0.70 * playedRatio;
       } else if (a.tackles >= 5.0 || a.sacks >= 0.45) {
         defLoss = 0.75 * playedRatio;
       }
@@ -3672,13 +4110,14 @@
     defLoss = Math.round(defLoss * 100) / 100;
     return {
       name: baseName,
-      pos: profile.pos,
+      pos: effPos,
       mpg: a.mpg, ppg: a.ppg, rpg: a.rpg, apg: a.apg, fga: a.fga,
       offLoss, defLoss,
       netLoss: Math.round((offLoss + defLoss) * 100) / 100,
       playedRatio,
       gamesInL5,
       isLongTermOut: false,
+      isQb1Out: isVerifiedQb1,
       playedEvIds: profile.playedEvIds
     };
   }
@@ -3804,7 +4243,8 @@
       outProfilesByTeam: extra?.outProfilesByTeam || {},
       teamSchedules: extra?.teamSchedules || {},
       teamRosters: extra?.teamRosters || {},
-      weather: extra?.weather || null
+      weather: extra?.weather || null,
+      qb1OutNames: extra?.qb1OutNames || []
     };
   }
 
@@ -3843,7 +4283,7 @@
           (lg === 'NFL' || lg === 'NCAAF') ? fetchFootballKickoffWeatherV502(gameObj, sbVenueMeta) : Promise.resolve(null)
         ]);
 
-        // v5.0.2 ROSTER FIREWALL: Lọc sạch tên cầu thủ đội khác bị lẫn vào danh sách chấn thương (VD: LeBron/Jaylen Brown lọt vào PHI)!
+        // v5.0.3 ROSTER FIREWALL: Lọc sạch tên cầu thủ đội khác bị lẫn vào danh sách chấn thương (VD: LeBron/Jaylen Brown lọt vào PHI)!
         if (awayCtx.roster && Object.keys(awayCtx.roster).length >= 8) {
           hw.awayOut = (hw.awayOut || []).filter(o => !!resolveRosterPlayerV37(o.name, awayCtx.roster));
           hw.awayQ = (hw.awayQ || []).filter(o => !!resolveRosterPlayerV37(o.name, awayCtx.roster));
@@ -3852,8 +4292,20 @@
           hw.homeOut = (hw.homeOut || []).filter(o => !!resolveRosterPlayerV37(o.name, homeCtx.roster));
           hw.homeQ = (hw.homeQ || []).filter(o => !!resolveRosterPlayerV37(o.name, homeCtx.roster));
         }
-        const awayOutsRaw = (hw.awayOut || []).slice(0, 6);
-        const homeOutsRaw = (hw.homeOut || []).slice(0, 6);
+        const isFootballLgV503 = (lg === 'NFL' || lg === 'NCAAF');
+        const prioritizeOutsV503 = (list, rosterMap) => {
+          const arr = [...(list || [])];
+          if (isFootballLgV503 && rosterMap) {
+            arr.sort((a, b) => {
+              const pa = (resolveRosterPlayerV37(a.name, rosterMap)?.pos || a.pos || '').toUpperCase();
+              const pb = (resolveRosterPlayerV37(b.name, rosterMap)?.pos || b.pos || '').toUpperCase();
+              return (pb === 'QB' ? 1 : 0) - (pa === 'QB' ? 1 : 0);
+            });
+          }
+          return arr.slice(0, isFootballLgV503 ? 10 : 6);
+        };
+        const awayOutsRaw = prioritizeOutsV503(hw.awayOut, awayCtx.roster);
+        const homeOutsRaw = prioritizeOutsV503(hw.homeOut, homeCtx.roster);
 
         const [awayOutProfiles, homeOutProfiles] = await Promise.all([
           Promise.all(awayOutsRaw.map(async (o) => {
@@ -3866,8 +4318,12 @@
           }))
         ]);
 
-        const offCap = lg === 'NBA' ? 7.5 : (lg === 'NHL' ? 0.85 : 6.5);
-        const defCap = lg === 'NBA' ? 5.5 : (lg === 'NHL' ? 0.55 : 4.0);
+        const qb1OutNames = [
+          ...awayOutProfiles.filter(x => x.isQb1Out).map(x => `${x.name} (${gameObj.awayAbbr})`),
+          ...homeOutProfiles.filter(x => x.isQb1Out).map(x => `${x.name} (${gameObj.homeAbbr})`)
+        ];
+        const offCap = lg === 'NBA' ? 7.5 : (lg === 'NHL' ? 0.85 : 8.5);
+        const defCap = lg === 'NBA' ? 5.5 : (lg === 'NHL' ? 0.55 : 4.5);
 
         const awayOffLoss = Math.round(Math.min(offCap, awayOutProfiles.reduce((s, x) => s + x.offLoss, 0)) * 100) / 100;
         const awayDefLoss = Math.round(Math.min(defCap, awayOutProfiles.reduce((s, x) => s + x.defLoss, 0)) * 100) / 100;
@@ -3914,7 +4370,8 @@
             [gameObj.awayAbbr]: awayCtx.roster,
             [gameObj.homeAbbr]: homeCtx.roster
           },
-          weather: weatherInfo || null
+          weather: weatherInfo || null,
+          qb1OutNames
         });
 
         gameObj._v37Proj = proj;
@@ -3937,7 +4394,7 @@
       if (['AST', 'PA', 'RA', 'PRA', 'DD'].includes(m) && outProf.apg >= 6.5) return true;
       return false;
     }
-    // v5.0.2: Ở NHL chỉ kích hoạt On/Off khi vắng đầu tàu ghi điểm thực thụ (tránh việc 1 hậu vệ xoay tua nghỉ làm xóa sổ L5 cả dàn tiền đạo!)
+    // v5.0.3: Ở NHL chỉ kích hoạt On/Off khi vắng đầu tàu ghi điểm thực thụ (tránh việc 1 hậu vệ xoay tua nghỉ làm xóa sổ L5 cả dàn tiền đạo!)
     if (league === 'NHL' && ['SOG', 'PTS', 'AST', 'ANYTIME_GOAL'].includes(m)) {
       return (outProf.pos !== 'D' && outProf.ppg >= 0.85) || outProf.ppg >= 1.0;
     }
@@ -4073,7 +4530,7 @@
         const prettyStat = V37_PRETTY_STAT[c.metric] || c.metric;
         return {
           rawLine: `${playerName} Over ${c.line} ${prettyStat}`,
-          buttonLabel: `⚡ Đổi nhanh v5.0.2: ${playerName} Over ${c.line} ${c.metric} (Role L10 ${c.h10}/${c.n10} · Đệm +${c.cush}%)`,
+          buttonLabel: `⚡ Đổi nhanh v5.0.3: ${playerName} Over ${c.line} ${c.metric} (Role L10 ${c.h10}/${c.n10} · Đệm +${c.cush}%)`,
           detailText: `Over ${c.line} ${prettyStat} (Nền Role ${c.med}, ăn ${c.h10}/${c.n10} L10, đệm +${c.cush}%)`
         };
       }
@@ -4103,7 +4560,7 @@
 
     return {
       rawLine,
-      buttonLabel: `⚡ Đổi nhanh v5.0.2: ${playerName} ${dirWord} ${chosen.line} ${chosen.metric} (Nền Role ${chosen.med} · ${chosen.h10}/${chosen.n10} L10 · Đệm +${chosen.cush}%)`,
+      buttonLabel: `⚡ Đổi nhanh v5.0.3: ${playerName} ${dirWord} ${chosen.line} ${chosen.metric} (Nền Role ${chosen.med} · ${chosen.h10}/${chosen.n10} L10 · Đệm +${chosen.cush}%)`,
       detailText: `${dirWord} ${chosen.line} ${chosen.metric} (Nền Role ${chosen.med}, ${chosen.h10}/${chosen.n10} L10, đệm +${chosen.cush}%)${altExtra}`
     };
   }
@@ -4118,7 +4575,7 @@
     return sorted.reduce((a, b) => a + b, 0) / sorted.length;
   }
 
-  // ====== v5.0.2 ROLE + COACH + GAME SCRIPT PROJECTION ENGINE (KHỬ NHIỄU OUTLIER & ĐỒNG BỘ 100% ĐỆM!) ======
+  // ====== v5.0.3 ROLE + COACH + GAME SCRIPT PROJECTION ENGINE (KHỬ NHIỄU OUTLIER & ĐỒNG BỘ 100% ĐỆM!) ======
   function computeRoleScriptProjectionV40({ extracted, seasonLogs, evalSample, evalL10, avgMinRecent, isNbaStarter, hasNhlPPRole, gameObj, p37, primaryStar, onOffBranch, metric, dir }) {
     const lg = extracted.league;
     const minFloor = (dir === 'OVER') ? (lg === 'NBA' ? 18 : (lg === 'NHL' ? 11 : 0)) : 0;
@@ -4351,7 +4808,7 @@
         if (myModelMargin >= 0.55) {
           const mBonus = Math.min(0.9, Math.round(myModelMargin * 0.7 * 10) / 10);
           edgeScore += mBonus;
-          factors.push(`Hiệu suất Bàn thắng v5.0.2 ủng hộ +${myModelMargin.toFixed(2)} bàn (+${mBonus.toFixed(1)})`);
+          factors.push(`Hiệu suất Bàn thắng v5.0.3 ủng hộ +${myModelMargin.toFixed(2)} bàn (+${mBonus.toFixed(1)})`);
         } else if (myModelMargin <= -0.45) {
           const mPen = Math.max(-0.9, Math.round(myModelMargin * 0.7 * 10) / 10);
           edgeScore += mPen;
@@ -4360,10 +4817,10 @@
       } else if (['NBA', 'NFL', 'NCAAF'].includes(gameObj.league)) {
         if (myModelMargin >= 4.5) {
           edgeScore += 0.6;
-          factors.push(`Mô hình Điểm số v5.0.2 dẫn +${myModelMargin.toFixed(1)}đ (+0.6)`);
+          factors.push(`Mô hình Điểm số v5.0.3 dẫn +${myModelMargin.toFixed(1)}đ (+0.6)`);
         } else if (myModelMargin <= -3.5) {
           edgeScore -= 0.7;
-          factors.push(`Mô hình Điểm số v5.0.2 kém ${myModelMargin.toFixed(1)}đ (-0.7)`);
+          factors.push(`Mô hình Điểm số v5.0.3 kém ${myModelMargin.toFixed(1)}đ (-0.7)`);
         }
       }
     }
@@ -4397,7 +4854,7 @@
     const dateBadge = gameObj.isNextDay && gameObj.gameDate ? ` · Ngày ${gameObj.gameDate}` : '';
     const r1 = `🏟️ [${gameObj.league}${dateBadge}] ${awayRankTag}${gameObj.awayAbbr} (${gameObj.awayRec || '—'}${gameObj.awaySplit ? ' · Khách ' + gameObj.awaySplit : ''}) @ ${homeRankTag}${gameObj.homeAbbr} (${gameObj.homeRec || '—'}${gameObj.homeSplit ? ' · Nhà ' + gameObj.homeSplit : ''}) · ${gameObj.timeStr}`;
 
-    const rModel = `🎯 Mô hình v5.0.2 (Zero-Bias): ${p37.predScoreStr} (Nền ${p37.baseAway.toFixed(0)}-${p37.baseHome.toFixed(0)} · Trừ RV: ${gameObj.awayAbbr} -${p37.awayOffLoss.toFixed(1)}C/-${p37.awayDefLoss.toFixed(1)}T, ${gameObj.homeAbbr} -${p37.homeOffLoss.toFixed(1)}C/-${p37.homeDefLoss.toFixed(1)}T) · Model Spread: ${gameObj.homeAbbr} ${fmtEdge(p37.modelSpreadHome)} · Model Total: ${p37.modelTotal} · Blowout: ${p37.blowoutLevel}`;
+    const rModel = `🎯 Mô hình v5.0.3 (Zero-Bias): ${p37.predScoreStr} (Nền ${p37.baseAway.toFixed(0)}-${p37.baseHome.toFixed(0)} · Trừ RV: ${gameObj.awayAbbr} -${p37.awayOffLoss.toFixed(1)}C/-${p37.awayDefLoss.toFixed(1)}T, ${gameObj.homeAbbr} -${p37.homeOffLoss.toFixed(1)}C/-${p37.homeDefLoss.toFixed(1)}T) · Model Spread: ${gameObj.homeAbbr} ${fmtEdge(p37.modelSpreadHome)} · Model Total: ${p37.modelTotal} · Blowout: ${p37.blowoutLevel}`;
 
     const mlPair = (gameObj.awayML !== null || gameObj.homeML !== null)
       ? ` · ML: ${gameObj.awayAbbr} ${gameObj.awayML !== null ? (gameObj.awayML > 0 ? '+' + gameObj.awayML : gameObj.awayML) : '—'} / ${gameObj.homeAbbr} ${gameObj.homeML !== null ? (gameObj.homeML > 0 ? '+' + gameObj.homeML : gameObj.homeML) : '—'}`
@@ -4444,11 +4901,12 @@
 
     if (edgeInfo && focusTeamAbbr) {
       const factorText = edgeInfo.factors.length ? edgeInfo.factors.join(' · ') : 'Cân bằng hai đầu';
-      rows.push(`🧭 Điểm Homework v5.0.2 (${focusTeamAbbr}): ${fmtEdge(edgeInfo.edgeScore)} [${factorText}]`);
+      rows.push(`🧭 Điểm Homework v5.0.3 (${focusTeamAbbr}): ${fmtEdge(edgeInfo.edgeScore)} [${factorText}]`);
     }
 
     const wxCompact = (p37.weather && p37.weather.compactTag) ? ` · Sân: ${p37.weather.compactTag}` : '';
-    const compact = `${gameObj.awayAbbr}(${gameObj.awayRec})@${gameObj.homeAbbr}(${gameObj.homeRec}) · Model ${p37.predScoreStr} (RV: ${gameObj.awayAbbr} -${p37.totalAwayLoss.toFixed(1)}, ${gameObj.homeAbbr} -${p37.totalHomeLoss.toFixed(1)}) · Market ${gameObj.spreadDetails || ''}${gameObj.totalNum ? ' O/U ' + gameObj.totalNum : ''} · ${restTxt}${wxCompact}${edgeInfo ? ` · Edge(${focusTeamAbbr})=${fmtEdge(edgeInfo.edgeScore)}` : ''}`;
+    const qb1Compact = (p37.qb1OutNames && p37.qb1OutNames.length) ? ` · QB1 OUT: ${p37.qb1OutNames.join(', ')}` : '';
+    const compact = `${gameObj.awayAbbr}(${gameObj.awayRec})@${gameObj.homeAbbr}(${gameObj.homeRec}) · Model ${p37.predScoreStr} (RV: ${gameObj.awayAbbr} -${p37.totalAwayLoss.toFixed(1)}, ${gameObj.homeAbbr} -${p37.totalHomeLoss.toFixed(1)}) · Market ${gameObj.spreadDetails || ''}${gameObj.totalNum ? ' O/U ' + gameObj.totalNum : ''} · ${restTxt}${wxCompact}${qb1Compact}${edgeInfo ? ` · Edge(${focusTeamAbbr})=${fmtEdge(edgeInfo.edgeScore)}` : ''}`;
     return { rows, compact };
   }
 
@@ -4460,7 +4918,7 @@
 
   function findGameByKey(gameKey) {
     if (!gameKey) return null;
-    const all = [...(hubDB.games || []), ...(hubDB.nextDayGames || [])];
+    const all = [...(hubDB.games || []), ...(hubDB.nextDayGames || []), ...(hubDB.nflDay2Games || [])];
     return all.find(g => `${g.league}:${g.awayAbbr}@${g.homeAbbr}` === gameKey) || null;
   }
 
@@ -4553,13 +5011,13 @@
         const diff = l.totalDir === 'OVER' ? (myP - l.lineVal) : (l.lineVal - myP);
         l.blindProj = `Dự phóng ${l.teamAbbr}: ${myP.toFixed(1)} ${unit} · Đệm ${diff >= 0 ? '+' : ''}${diff.toFixed(1)} ${unit} vs ${l.totalDir} ${l.lineVal}`;
       } else if (l.dir === 'TEAM') {
-        l.blindProj = l.predScore !== 'Đợi lịch trận' ? `Đối chiếu tỉ số v5.0.2 (${l.predScore})` : 'Đối chiếu chênh lệch thực lực';
+        l.blindProj = l.predScore !== 'Đợi lịch trận' ? `Đối chiếu tỉ số v5.0.3 (${l.predScore})` : 'Đối chiếu chênh lệch thực lực';
       } else {
         l.blindProj = 'Kiểm tra thị phần Red-zone / Khối lượng thực tế';
       }
 
       const defaultUpgradeHint = (l.status === 'yellow' && l.v37Upgrade)
-        ? `Đề xuất chỉnh v5.0.2: Đổi sang ${l.v37Upgrade.detailText}`
+        ? `Đề xuất chỉnh v5.0.3: Đổi sang ${l.v37Upgrade.detailText}`
         : '';
       l.aiAction = normalizeActionByLight(l.status, defaultUpgradeHint, l.reasons);
     });
@@ -4615,18 +5073,18 @@
     const b1 = document.getElementById('copyTableBtn');
     const b2 = document.getElementById('copyDockBtn');
     const badge = document.getElementById('aiTableStatusBadge');
-    // v5.0.2: TUYỆT ĐỐI KHÔNG BAO GIỜ KHÓA NÚT COPY! Người dùng có thể bấm Copy 1 chạm ngay lập tức kể cả khi AI đang chạy ngầm.
+    // v5.0.3: TUYỆT ĐỐI KHÔNG BAO GIỜ KHÓA NÚT COPY! Người dùng có thể bấm Copy 1 chạm ngay lập tức kể cả khi AI đang chạy ngầm.
     if (b1) {
       b1.classList.remove('locked');
       b1.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI đang chạy ${secElapsed}s)`
-        : '📋 COPY NGUYÊN BẢNG KẾT QUẢ v5.0.2 GỬI GEMINI';
+        : '📋 COPY NGUYÊN BẢNG KẾT QUẢ v5.0.3 GỬI GEMINI';
     }
     if (b2) {
       b2.classList.remove('locked');
       b2.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI ${secElapsed}s)`
-        : '📋 COPY BẢNG TỔNG HỢP v5.0.2 GỬI GEMINI';
+        : '📋 COPY BẢNG TỔNG HỢP v5.0.3 GỬI GEMINI';
     }
     if (badge) {
       if (isAiRunning) {
@@ -4675,7 +5133,7 @@
         renderLegs();
         await triggerDeepAiAudit(false);
       } else {
-        aiStatusMeta = { state: 'warn', label: '⚡ Đã chốt bằng Engine v5.0.2 Script+Role+Coach (RV + On/Off + Totals + NHL Points)' };
+        aiStatusMeta = { state: 'warn', label: '⚡ Đã chốt bằng Engine v5.0.3 Script+Role+Coach (RV + On/Off + Totals + NHL Points)' };
         renderLegs();
         setCopyButtonsLockState(false);
       }
@@ -4731,7 +5189,7 @@
     leg.onOffBranch = '';
     leg.v37Upgrade = null;
 
-    // 1. Hard Sport Rules v5.0.2 (Script + Role + Coach First — KHÔNG cắt Đỏ tự động chỉ vì giá dương!)
+    // 1. Hard Sport Rules v5.0.3 (Script + Role + Coach First — KHÔNG cắt Đỏ tự động chỉ vì giá dương!)
     if (leg.metric === 'SOG' && leg.dir === 'OVER' && leg.lineVal !== null && leg.lineVal > 1.6) {
       score = 'red';
       leg.hardRedLock = true;
@@ -5073,12 +5531,24 @@
         : p37.modelTotal;
       const edgeU = leg.totalDir === 'OVER' ? (targetProj - leg.lineVal) : (leg.lineVal - targetProj);
 
-      leg.statSummary = `📊 [Model v5.0.2 Zero-Bias] Dự phóng ${leg.dir === 'TEAM_TOTAL' ? leg.teamAbbr : 'Tổng trận'}: ${targetProj.toFixed(1)} ${unitLbl} (Tỉ số: ${p37.predScoreStr}) · Chênh lệch vs ${leg.totalDir} ${leg.lineVal}: ${edgeU >= 0 ? '+' : ''}${edgeU.toFixed(1)} ${unitLbl}${gameObj.totalNum ? ` · Market O/U gốc: ${gameObj.totalNum}` : ''}`;
+      leg.statSummary = `📊 [Model v5.0.3 Zero-Bias] Dự phóng ${leg.dir === 'TEAM_TOTAL' ? leg.teamAbbr : 'Tổng trận'}: ${targetProj.toFixed(1)} ${unitLbl} (Tỉ số: ${p37.predScoreStr}) · Chênh lệch vs ${leg.totalDir} ${leg.lineVal}: ${edgeU >= 0 ? '+' : ''}${edgeU.toFixed(1)} ${unitLbl}${gameObj.totalNum ? ` · Market O/U gốc: ${gameObj.totalNum}` : ''}`;
 
       const greenReq = gameObj.league === 'NHL'
         ? (leg.dir === 'TEAM_TOTAL' ? 0.55 : 0.65)
         : (gameObj.league === 'NBA' ? (leg.dir === 'TEAM_TOTAL' ? 3.5 : 5.0) : (isGoals ? 0.55 : 4.0));
       const redFloor = isGoals ? -0.75 : -5.0;
+      const maxMktOffset = isGoals ? 2.5 : 9.5; // v5.0.3 Max Cushion Cap: Cấm gợi ý Alt Total lệch quá +9.5đ / +2.5 bàn so với kèo gốc (chống giá rác -1000)
+      const mktCush = (leg.dir === 'GAME_TOTAL' && gameObj.totalNum && gameObj.totalNum > 0)
+        ? (leg.totalDir === 'OVER' ? (gameObj.totalNum - leg.lineVal) : (leg.lineVal - gameObj.totalNum))
+        : null;
+      const hasMajorUnderDriver = leg.totalDir === 'UNDER' && (
+        (p37.qb1OutNames && p37.qb1OutNames.length > 0) ||
+        (p37.weather && (p37.weather.impactTier === 'SEVERE_IMPACT' || p37.weather.impactTier === 'MODERATE_IMPACT'))
+      );
+      const isMarketCushionSafeV503 = !isWholeNumberPushRisk && mktCush !== null && (
+        (mktCush >= (isGoals ? 1.5 : 6.5) && hasMajorUnderDriver && edgeU >= (isGoals ? -0.5 : -4.0)) ||
+        (mktCush >= (isGoals ? 2.0 : 7.0) && edgeU >= (isGoals ? -0.4 : -3.5))
+      );
 
       const buildAltTotalUpgrade = () => {
         let safeLine;
@@ -5096,6 +5566,21 @@
           if (leg.totalDir === 'OVER' && safeLine >= leg.lineVal) safeLine = Math.floor(leg.lineVal - 4.0) + 0.5;
           if (leg.totalDir === 'UNDER' && safeLine <= leg.lineVal) safeLine = Math.ceil(leg.lineVal + 4.0) - 0.5;
         }
+
+        // v5.0.3 MAX CUSHION CAP: Khóa trần không bao giờ gợi ý mốc vượt quá ±9.5đ (±2.5 bàn) so với kèo gốc nhà cái
+        let cappedByMarket = false;
+        if (leg.dir === 'GAME_TOTAL' && gameObj.totalNum && gameObj.totalNum > 0) {
+          if (leg.totalDir === 'UNDER') {
+            const capMax = Math.floor(gameObj.totalNum + maxMktOffset) - 0.5;
+            if (safeLine > capMax) { safeLine = capMax; cappedByMarket = true; }
+            if (safeLine <= leg.lineVal && !isWholeNumberPushRisk) return null;
+          } else {
+            const capMin = Math.max(isGoals ? 1.5 : 10.5, Math.ceil(gameObj.totalNum - maxMktOffset) + 0.5);
+            if (safeLine < capMin) { safeLine = capMin; cappedByMarket = true; }
+            if (safeLine >= leg.lineVal && !isWholeNumberPushRisk) return null;
+          }
+        }
+
         const newEdge = leg.totalDir === 'OVER' ? (targetProj - safeLine) : (safeLine - targetProj);
         const dirWord = leg.totalDir === 'OVER' ? 'Over' : 'Under';
         const matchStr = `${gameObj.awayName} vs ${gameObj.homeName}`;
@@ -5103,32 +5588,39 @@
         const altRaw = leg.dir === 'TEAM_TOTAL'
           ? `${teamNameFull} Team Total ${dirWord} ${safeLine} ${unitEn}`
           : `${matchStr} ${dirWord} ${safeLine} Alternate Total ${unitEn}`;
+        const capTag = cappedByMarket ? ` · Trần ±${maxMktOffset}${unitLbl} chống giá -1000` : '';
         return {
           rawLine: altRaw,
-          buttonLabel: `⚡ Đổi nhanh v5.0.2: ${dirWord} ${safeLine} Alt Total ${unitEn} (Dự phóng ${targetProj.toFixed(1)} · Đệm +${newEdge.toFixed(1)} ${unitLbl})`,
-          detailText: `${altRaw} (Dự phóng ${targetProj.toFixed(1)} ${unitLbl}, đệm +${newEdge.toFixed(1)} ${unitLbl})`
+          buttonLabel: `⚡ Đổi nhanh v5.0.3: ${dirWord} ${safeLine} Alt Total ${unitEn} (Dự phóng ${targetProj.toFixed(1)} · Đệm ${newEdge >= 0 ? '+' : ''}${newEdge.toFixed(1)} ${unitLbl}${capTag})`,
+          detailText: `${altRaw} (Dự phóng ${targetProj.toFixed(1)} ${unitLbl}, đệm ${newEdge >= 0 ? '+' : ''}${newEdge.toFixed(1)} ${unitLbl}${capTag})`
         };
       };
 
-      if (edgeU < redFloor) {
+      if (isMarketCushionSafeV503) {
+        score = 'green';
+        const driverTxt = (p37.qb1OutNames && p37.qb1OutNames.length)
+          ? `QB1 OUT (${p37.qb1OutNames.join(', ')})`
+          : (p37.weather && p37.weather.impactTier !== 'CLEAR' ? `thời tiết ${p37.weather.impactTier}` : 'bối cảnh kèo gốc thấp');
+        reasons.push(`✅ ĐẠT ĐỆM THỰC TẾ v5.0.3 (+${mktCush.toFixed(1)} ${unitLbl} so với kèo gốc ${gameObj.totalNum}): Đã tính ${driverTxt} & chặn bẫy nâng Alt Total vượt trần +${maxMktOffset} ${unitLbl} (chống giá rác -1000) — GIỮ NGUYÊN!`);
+      } else if (edgeU < redFloor) {
         score = 'red';
-        reasons.push(`🔴 NGƯỢC DỰ PHÓNG TỔNG ${unitLbl.toUpperCase()} v5.0.2: Mô hình độc lập đã trừ RV dự phóng ${targetProj.toFixed(1)} ${unitLbl} (${p37.predScoreStr}), bị âm đệm (${edgeU.toFixed(1)} ${unitLbl}) so với ${leg.totalDir} ${leg.lineVal} — Cắt bỏ!`);
+        reasons.push(`🔴 NGƯỢC DỰ PHÓNG TỔNG ${unitLbl.toUpperCase()} v5.0.3: Mô hình độc lập đã trừ RV dự phóng ${targetProj.toFixed(1)} ${unitLbl} (${p37.predScoreStr}), bị âm đệm (${edgeU.toFixed(1)} ${unitLbl}) so với ${leg.totalDir} ${leg.lineVal} — Cắt bỏ!`);
       } else if (gameObj.league === 'NHL' && leg.dir === 'GAME_TOTAL' && leg.totalDir === 'UNDER' && leg.lineVal <= 5.5 && Math.abs(p37.modelSpreadHome) <= 1.2 && edgeU < 1.1) {
         score = 'yellow';
         leg.v37Upgrade = buildAltTotalUpgrade();
-        reasons.push(`💡 GỢI Ý CHỈNH v5.0.2: Đổi sang ${leg.v37Upgrade.detailText}`);
+        if (leg.v37Upgrade) reasons.push(`💡 GỢI Ý CHỈNH v5.0.3: Đổi sang ${leg.v37Upgrade.detailText}`);
         reasons.push(`⚠️ RỦI RO EMPTY-NET & OVERTIME NHL: Trận giằng co sát nút (${p37.predScoreStr}) rất dễ nổ thêm 1–2 bàn lưới trống cuối hiệp 3 hoặc bàn thắng vàng OT — nên nâng đệm lên Under 6.5!`);
       } else if (edgeU >= greenReq && !isWholeNumberPushRisk) {
         score = 'green';
-        reasons.push(`✅ ĐẠT CHUẨN MASTER HOMEWORK TỔNG ${unitLbl.toUpperCase()} v5.0.2: Mô hình dự phóng ${targetProj.toFixed(1)} ${unitLbl} (${p37.predScoreStr}), tạo lớp đệm an toàn +${edgeU.toFixed(1)} ${unitLbl} so với ${leg.totalDir} ${leg.lineVal}!`);
+        reasons.push(`✅ ĐẠT CHUẨN MASTER HOMEWORK TỔNG ${unitLbl.toUpperCase()} v5.0.3: Mô hình dự phóng ${targetProj.toFixed(1)} ${unitLbl} (${p37.predScoreStr}), tạo lớp đệm an toàn +${edgeU.toFixed(1)} ${unitLbl} so với ${leg.totalDir} ${leg.lineVal}!`);
       } else {
         score = 'yellow';
         leg.v37Upgrade = buildAltTotalUpgrade();
-        reasons.push(`💡 GỢI Ý CHỈNH v5.0.2: Đổi sang ${leg.v37Upgrade.detailText}`);
+        if (leg.v37Upgrade) reasons.push(`💡 GỢI Ý CHỈNH v5.0.3: Đổi sang ${leg.v37Upgrade.detailText}`);
         if (isWholeNumberPushRisk) {
-          reasons.push(`🟡 MỐC NGUYÊN (${leg.lineVal}) DỄ HÒA TIỀN / HỤT HỆ SỐ PARLAY: Nên chuyển sang mốc .5 có đệm (${leg.v37Upgrade.rawLine})!`);
+          reasons.push(`🟡 MỐC NGUYÊN (${leg.lineVal}) DỄ HÒA TIỀN / HỤT HỆ SỐ PARLAY: Nên chuyển sang mốc .5 có đệm${leg.v37Upgrade ? ` (${leg.v37Upgrade.rawLine})` : ''}!`);
         } else {
-          reasons.push(`🟡 ĐỆM TỔNG ${unitLbl.toUpperCase()} CÒN MỎNG (+${edgeU.toFixed(1)} ${unitLbl} < +${greenReq} ${unitLbl}): Đúng chiều dự phóng (${targetProj.toFixed(1)} ${unitLbl}) nhưng sát kèo gốc — nên mua Alt Total để lấy đủ đệm!`);
+          reasons.push(`🟡 ĐỆM TỔNG ${unitLbl.toUpperCase()} CÒN MỎNG (${edgeU >= 0 ? '+' : ''}${edgeU.toFixed(1)} ${unitLbl} < +${greenReq} ${unitLbl}): Sát vùng dự phóng (${targetProj.toFixed(1)} ${unitLbl}) — cân nhắc chỉnh Alt Total trong trần ±${maxMktOffset} ${unitLbl} so với gốc!`);
         }
       }
 
@@ -5180,9 +5672,9 @@
           reasons.push(`🟡 Chưa đối chiếu được Hồ sơ trận đấu ngày đang chọn cho kèo ${spStr} — Đổi đúng ngày thi đấu để kiểm tra kịch bản!`);
         } else if (edgeInfo && edgeInfo.edgeScore <= -2.0) {
           if (score === 'green') score = 'yellow';
-          reasons.push(`⚠️ CẢNH BÁO NGƯỢC HOMEWORK v5.0.2 DÙ CÓ SPREAD (${spStr} · Edge ${fmtEdge(edgeInfo.edgeScore)}): ${teamAbbr} chịu bất lợi lớn về thể lực/sân bãi/RV nhân sự — coi chừng thua xuyên mốc đệm!`);
+          reasons.push(`⚠️ CẢNH BÁO NGƯỢC HOMEWORK v5.0.3 DÙ CÓ SPREAD (${spStr} · Edge ${fmtEdge(edgeInfo.edgeScore)}): ${teamAbbr} chịu bất lợi lớn về thể lực/sân bãi/RV nhân sự — coi chừng thua xuyên mốc đệm!`);
         } else if (resolvedLeague === 'NHL' && sp === 1.5) {
-          reasons.push(`✅ ĐẠT CHUẨN HOMEWORK v5.0.2 + PUCK LINE +1.5 (Edge ${fmtEdge(edgeInfo.edgeScore)}): Có đệm thua tối đa 1 bàn & kịch bản ủng hộ.`);
+          reasons.push(`✅ ĐẠT CHUẨN HOMEWORK v5.0.3 + PUCK LINE +1.5 (Edge ${fmtEdge(edgeInfo.edgeScore)}): Có đệm thua tối đa 1 bàn & kịch bản ủng hộ.`);
         } else if (['C1', 'LALIGA', 'EPL', 'SOCCER'].includes(resolvedLeague)) {
           if (sp <= -1.5 && edgeInfo && edgeInfo.edgeScore >= 1.2) {
             reasons.push(`✅ KÈO CHẤP BÓNG ĐÁ HỢP KỊCH BẢN (${spStr} · Edge ${fmtEdge(edgeInfo.edgeScore)}).`);
@@ -5203,7 +5695,7 @@
           reasons.push(`⚠️ CHẤP SÂU DỄ DÍNH GARBAGE TIME (${spStr} · Edge ${fmtEdge(edgeInfo.edgeScore)}): Nên hạ xuống Alt Spread (-4.5 đến -6.5) để tránh rút trụ cột cuối trận.`);
         } else {
           const cushNote = (extraPts !== null && extraPts >= 2.0) ? ` · Đệm +${extraPts.toFixed(1)}đ so với gốc ${gameObj.spreadDetails}` : '';
-          reasons.push(`✅ ĐẠT CHUẨN HOMEWORK v5.0.2 + ALT SPREAD (${spStr}${cushNote} · Edge ${fmtEdge(edgeInfo.edgeScore)}).`);
+          reasons.push(`✅ ĐẠT CHUẨN HOMEWORK v5.0.3 + ALT SPREAD (${spStr}${cushNote} · Edge ${fmtEdge(edgeInfo.edgeScore)}).`);
         }
       } else {
         const effectiveML = leg.odds !== null ? leg.odds : (edgeInfo ? edgeInfo.marketML : null);
@@ -5218,7 +5710,7 @@
           reasons.push(`🟡 ĐÚNG ĐỘI CỬA TRÊN (Edge ${fmtEdge(edgeInfo.edgeScore)}) NHƯNG ML JUICE QUÁ NẶNG (${priceLabel}): Đổi sang Alt Spread (-4.5 đến -6.5) tối ưu hơn hẳn!`);
         } else if (edgeInfo.edgeScore <= -1.2 || (effectiveML !== null && effectiveML >= 185 && edgeInfo.edgeScore < 1.0)) {
           score = 'red';
-          reasons.push(`🔴 MONEYLINE NGƯỢC KỊCH BẢN HOMEWORK v5.0.2 (Edge ${fmtEdge(edgeInfo.edgeScore)}): Đội chọn thua thiệt rõ rệt về thể lực/sân bãi/RV nhân sự — Cắt bỏ!`);
+          reasons.push(`🔴 MONEYLINE NGƯỢC KỊCH BẢN HOMEWORK v5.0.3 (Edge ${fmtEdge(edgeInfo.edgeScore)}): Đội chọn thua thiệt rõ rệt về thể lực/sân bãi/RV nhân sự — Cắt bỏ!`);
         } else if (edgeInfo.edgeScore >= 1.1) {
           const nhlRestedClearModel = (resolvedLeague === 'NHL' && !edgeInfo.myB2B && edgeInfo.myModelMargin !== null && edgeInfo.myModelMargin >= 0.45 && edgeInfo.myGoalie && edgeInfo.myGoalie.goalie);
           const nhlGoalieReady = resolvedLeague !== 'NHL'
@@ -5227,7 +5719,7 @@
             || edgeInfo.edgeScore >= 2.0;
           if (nhlGoalieReady) {
             const mlStr = effectiveML !== null ? ` · Giá ${effectiveML > 0 ? '+' + effectiveML : effectiveML}` : '';
-            reasons.push(`✅ ĐẠT CHUẨN MASTER HOMEWORK v5.0.2 MONEYLINE (Edge ${fmtEdge(edgeInfo.edgeScore)}${mlStr}): Hội tụ lợi thế kịch bản + mô hình bàn thắng & không bị ép juice — GIỮ NGUYÊN ML!`);
+            reasons.push(`✅ ĐẠT CHUẨN MASTER HOMEWORK v5.0.3 MONEYLINE (Edge ${fmtEdge(edgeInfo.edgeScore)}${mlStr}): Hội tụ lợi thế kịch bản + mô hình bàn thắng & không bị ép juice — GIỮ NGUYÊN ML!`);
           } else {
             if (score === 'green') score = 'yellow';
             const teamFull = gameObj.homeAbbr === teamAbbr ? gameObj.homeName : gameObj.awayName;
@@ -5235,10 +5727,10 @@
               const plRaw = `${teamFull} +1.5 Puck Line`;
               leg.v37Upgrade = {
                 rawLine: plRaw,
-                buttonLabel: `⚡ Đổi nhanh v5.0.2: ${plRaw} (Bọc đệm thua 1 bàn / OT cho đội B2B chưa chốt Goalie)`,
+                buttonLabel: `⚡ Đổi nhanh v5.0.3: ${plRaw} (Bọc đệm thua 1 bàn / OT cho đội B2B chưa chốt Goalie)`,
                 detailText: `${plRaw} (Bọc đệm +1.5 bàn khi ${teamAbbr} đánh B2B chưa khóa Confirmed thủ môn)`
               };
-              reasons.push(`💡 GỢI Ý CHỈNH v5.0.2: Đổi sang ${leg.v37Upgrade.detailText}`);
+              reasons.push(`💡 GỢI Ý CHỈNH v5.0.3: Đổi sang ${leg.v37Upgrade.detailText}`);
             }
             reasons.push(`🟡 ĐẠT KỊCH BẢN ML (Edge ${fmtEdge(edgeInfo.edgeScore)}) NHƯNG ${teamAbbr} ĐÁNH B2B CHƯA CHỐT THỦ MÔN: Sẽ tự lên 🟢 ngay khi thủ môn Confirmed, hoặc bọc +1.5 Puck Line!`);
           }
@@ -5257,7 +5749,7 @@
       return;
     }
 
-    // 4. SINGLE-PLAYER PROP CORE v5.0.2: SCRIPT + ROLE + COACH LÀM GỐC (ĐỆM 20–25% THEO ROLE+SCRIPT, KHÔNG CẮT OAN VÌ L5!)
+    // 4. SINGLE-PLAYER PROP CORE v5.0.3: SCRIPT + ROLE + COACH LÀM GỐC (ĐỆM 20–25% THEO ROLE+SCRIPT, KHÔNG CẮT OAN VÌ L5!)
     const bundle = await getMultiSourcePlayer(leg.subject, leg.sportHint, false);
     const extracted = extractSeriesFromMulti(bundle, leg.metric, leg.sportHint);
 
@@ -5378,9 +5870,9 @@
         if (['PTS', 'AST', 'ANYTIME_GOAL'].includes(leg.metric) && leg.dir === 'OVER' && gameObj && p37) {
           nhlTeamProjGoals = gameObj.homeAbbr === extracted.teamAbbr ? p37.adjHome : p37.adjAway;
           if (nhlTeamProjGoals < 2.25) {
-            reasons.push(`⚠️ Kịch bản bàn thắng đội thấp [Model v5.0.2]: ${extracted.teamAbbr} dự phóng ~${nhlTeamProjGoals.toFixed(1)} bàn — khó nổ điểm hơn trận cởi mở.`);
+            reasons.push(`⚠️ Kịch bản bàn thắng đội thấp [Model v5.0.3]: ${extracted.teamAbbr} dự phóng ~${nhlTeamProjGoals.toFixed(1)} bàn — khó nổ điểm hơn trận cởi mở.`);
           } else if (nhlTeamProjGoals >= 3.05) {
-            reasons.push(`🔥 Kịch bản hàng công thuận lợi [Model v5.0.2]: ${extracted.teamAbbr} dự phóng ~${nhlTeamProjGoals.toFixed(1)} bàn — ủng hộ trực tiếp cửa ${leg.metric}!`);
+            reasons.push(`🔥 Kịch bản hàng công thuận lợi [Model v5.0.3]: ${extracted.teamAbbr} dự phóng ~${nhlTeamProjGoals.toFixed(1)} bàn — ủng hộ trực tiếp cửa ${leg.metric}!`);
           }
         }
       }
@@ -5433,7 +5925,7 @@
         leg.onOffBranch = 'BRANCH_3_LATE_SCRATCH_GUARD';
       }
 
-      // ====== BƯỚC C: CHẤM ĐÈN THEO SCRIPT + ROLE + COACH PROJECTION (v5.0.2 CORE!) ======
+      // ====== BƯỚC C: CHẤM ĐÈN THEO SCRIPT + ROLE + COACH PROJECTION (v5.0.3 CORE!) ======
       if (evalSample.length >= 3 && leg.lineVal !== null) {
         const avgMin = (leg.onOffBranch === 'BRANCH_2_EMPIRICAL_WOY' && woyLogs.length)
           ? (woyLogs.slice(0, evalSample.length).reduce((a, b) => a + b.min, 0) / evalSample.length)
@@ -5463,7 +5955,7 @@
         });
         const rsProj = rsInfo.roleScriptProj;
 
-        // v5.0.2 KHÓA NHẤT QUÁN TUYỆT ĐỐI: Số Dự phóng hiển thị bao nhiêu thì % Đệm tính trực tiếp từ đúng con số đó so với mốc Line!
+        // v5.0.3 KHÓA NHẤT QUÁN TUYỆT ĐỐI: Số Dự phóng hiển thị bao nhiêu thì % Đệm tính trực tiếp từ đúng con số đó so với mốc Line!
         const finalProj = (rsProj !== null && !Number.isNaN(rsProj)) ? rsProj : medianS;
         const effectiveCushionPct = leg.dir === 'UNDER'
           ? (leg.lineVal > 0 ? ((leg.lineVal - finalProj) / leg.lineVal) * 100 : -50)
@@ -5540,7 +6032,7 @@
           ) {
             if (score !== 'red') {
               leg.safeRoleGreen = !injHit;
-              reasons.push(`✅ ĐẠT CHUẨN SCRIPT + ROLE NHL v5.0.2: Chủ lực tuyến trên/PP1 · Đối chiếu ${hitsS}/${evalSample.length} mẫu (${hits10}/${evalL10.length} L10)${nhlTeamProjGoals ? ` · Kịch bản đội ~${nhlTeamProjGoals.toFixed(1)} bàn` : ''}.`);
+              reasons.push(`✅ ĐẠT CHUẨN SCRIPT + ROLE NHL v5.0.3: Chủ lực tuyến trên/PP1 · Đối chiếu ${hitsS}/${evalSample.length} mẫu (${hits10}/${evalL10.length} L10)${nhlTeamProjGoals ? ` · Kịch bản đội ~${nhlTeamProjGoals.toFixed(1)} bàn` : ''}.`);
             }
           } else {
             if (score !== 'red') score = 'yellow';
@@ -5555,14 +6047,14 @@
             reasons.push(`🟡 KÈO GHI BÀN/TD PHƯƠNG SAI CAO (${hitsS}/${evalSample.length} mẫu · ${hits10}/${evalL10.length} L10): Nên đổi sang Alt Yards / Receptions / SOG có đệm 20–25%.`);
           }
         } else {
-          // === LÕI CHÍNH v5.0.2 CHO NBA / NFL / NHL SOG: ĐÃ HẠ VỀ VÙNG ĐỆM 20–25% + ĐÚNG ROLE LÀ GIỮ XANH 🟢! ===
+          // === LÕI CHÍNH v5.0.3 CHO NBA / NFL / NHL SOG: ĐÃ HẠ VỀ VÙNG ĐỆM 20–25% + ĐÚNG ROLE LÀ GIỮ XANH 🟢! ===
           const seasonPoolVals = rsInfo.poolVals || evalL10;
           const seasonHits = seasonPoolVals.filter(v => leg.dir === 'UNDER' ? v < leg.lineVal : v > leg.lineVal).length;
           const seasonHitRate = seasonPoolVals.length ? (seasonHits / seasonPoolVals.length) : hitRate10;
 
           if (isCushionSafe && (roleStatus === 'STRONG' || isBenchOrOffSkillUnder) && (seasonHitRate >= 0.55 || hitRate10 >= 0.55 || hitRateS >= 0.60 || cushionRoleScript >= 22.0)) {
             if (score !== 'red') leg.safeRoleGreen = !injHit;
-            reasons.push(`✅ ĐẠT CHUẨN SCRIPT + ROLE + ĐỆM v5.0.2: Kỳ vọng theo Role & Script ~${rsProj !== null ? rsProj : medianS} vs mốc ${leg.lineVal} (Đệm an toàn +${Math.round(effectiveCushionPct)}%) — GIỮ KÈO!`);
+            reasons.push(`✅ ĐẠT CHUẨN SCRIPT + ROLE + ĐỆM v5.0.3: Kỳ vọng theo Role & Script ~${rsProj !== null ? rsProj : medianS} vs mốc ${leg.lineVal} (Đệm an toàn +${Math.round(effectiveCushionPct)}%) — GIỮ KÈO!`);
           } else if (isCushionSafe && roleStatus === 'WARN') {
             if (score !== 'red') score = 'yellow';
             reasons.push(`🟡 ĐÃ CÓ ĐỆM (+${Math.round(effectiveCushionPct)}%) NHƯNG LƯU Ý ROLE XOAY TUA: Kiểm tra chắc suất phút thi đấu của HLV trước giờ bóng lăn.`);
@@ -5637,7 +6129,7 @@
           : `L5: [${rawL5.join(', ')}]`;
         const dispCush = Math.round(effectiveCushionPct);
         const dispProj = finalProj;
-        leg.statSummary = `📊 [Role+Script v5.0.2${leg.onOffTag ? ' · ' + leg.onOffTag : ''}] Kỳ vọng: ~${dispProj} · Đệm: ${dispCush >= 0 ? '+' : ''}${dispCush}% · Đối chiếu ${sampleLabel} (TV L5: ${medianS} · ${hitsS}/${evalSample.length} mẫu, ${hits10}/${evalL10.length} L10)${rsInfo.projMin ? ` · Dự phóng ~${rsInfo.projMin}p` : ''}`;
+        leg.statSummary = `📊 [Role+Script v5.0.3${leg.onOffTag ? ' · ' + leg.onOffTag : ''}] Kỳ vọng: ~${dispProj} · Đệm: ${dispCush >= 0 ? '+' : ''}${dispCush}% · Đối chiếu ${sampleLabel} (TV L5: ${medianS} · ${hitsS}/${evalSample.length} mẫu, ${hits10}/${evalL10.length} L10)${rsInfo.projMin ? ` · Dự phóng ~${rsInfo.projMin}p` : ''}`;
 
         if (seasonLogs.length >= 3 && (score === 'yellow' || (score === 'red' && !injHit && !leg.hardRedLock) || (extracted.league === 'NHL' && score !== 'green' && !injHit))) {
           const upg = computeVerifiedUpgradeV37(
@@ -5646,7 +6138,7 @@
           );
           if (upg) {
             leg.v37Upgrade = upg;
-            reasons.unshift(`💡 GỢI Ý CHỈNH v5.0.2: Đổi sang ${upg.detailText}`);
+            reasons.unshift(`💡 GỢI Ý CHỈNH v5.0.3: Đổi sang ${upg.detailText}`);
           }
         }
       } else {
@@ -5914,6 +6406,7 @@
               },
               nhlGoalies: g.league === 'NHL' ? { away: hw.awayGoalie || null, home: hw.homeGoalie || null } : undefined,
               verifiedStadiumWeather: (g._v37Proj && g._v37Proj.weather) ? g._v37Proj.weather.aiLockText : undefined,
+              qb1OutDetected: (g._v37Proj && g._v37Proj.qb1OutNames && g._v37Proj.qb1OutNames.length) ? g._v37Proj.qb1OutNames : undefined,
               zeroBiasMathScore: l.predScore
             });
           }
@@ -5988,7 +6481,7 @@
             '  2. Chốt số dự phóng `aiProjNum` (kiểu SỐ thực cho prop/total; null cho kèo chấp/ML) và `projNote` ngắn gọn nhất quán với `aiProjNum`.',
             '  3. Chốt `aiLight` ("green"|"yellow"|"red") & `aiAction`:',
             '     * "green" ("🟢 GIỮ KÈO — ..."): Khớp Script + đúng Role HLV + đủ đệm ~18-25% (hoặc Under dự bị ít phút không dính giờ rác Q4; NHL PP1 Over 0.5 PTS / Over 1.5 SOG).',
-            '     * "yellow" ("🟡 CHỈNH LINE / ĐỔI CỬA — ..."): Đúng Role nhưng đệm mỏng (<18%), dính rủi ro Garbage Time Q4 hoặc GTD -> chỉ rõ mốc cần đổi (`verifiedAltSuggestion`).',
+            '     * "yellow" ("🟡 CHỈNH LINE / ĐỔI CỬA — ..."): Đúng Role nhưng đệm mỏng (<18%), dính rủi ro Garbage Time Q4 hoặc GTD -> chỉ rõ mốc cần đổi (`verifiedAltSuggestion`); với NFL/NCAAF Total tuyệt đối CẤM gợi ý mua Alt Total lệch quá ±9.5 điểm so với kèo gốc (tránh bẫy giá rác -1000) và luôn trừ đủ -4.5 đến -5.5đ nếu vắng QB1 hoặc mưa bão SEVERE_IMPACT.',
             '     * "red" ("🔴 CẮT BỎ — ..."): Cầu thủ OUT/Inactive (`liveScratchFound`: true), xung đột/ngược hẳn Game Script, đánh ngược Role, hoặc `hardRedLock`=true.',
             'Trả về đúng JSON theo cấu trúc: {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "..."}], "results": [{"index": 0, "aiLight": "green|yellow|red", "liveScratchFound": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "..."}]}'
           ].join('\n');
@@ -6071,7 +6564,7 @@
           if (r.predRole) leg.predRole = sanitizeIndependentText(r.predRole);
           if (r.predMinutes) leg.predMinutes = sanitizeIndependentText(r.predMinutes);
 
-          // v5.0.2 ĐỒNG BỘ 100% SỐ DỰ PHÓNG & % ĐỆM TỪ AI: Không bao giờ cho phép vênh giữa số dự phóng và % đệm!
+          // v5.0.3 ĐỒNG BỘ 100% SỐ DỰ PHÓNG & % ĐỆM TỪ AI: Không bao giờ cho phép vênh giữa số dự phóng và % đệm!
           const parsedProj = (r.aiProjNum !== null && r.aiProjNum !== undefined && !Number.isNaN(Number(r.aiProjNum)))
             ? Math.round(Number(r.aiProjNum) * 10) / 10
             : null;
@@ -6099,7 +6592,7 @@
 
           const finalLight = candidateLight;
           const fallbackHint = (finalLight === 'yellow' && leg.v37Upgrade)
-            ? `Đề xuất chỉnh v5.0.2: Đổi sang ${leg.v37Upgrade.detailText}`
+            ? `Đề xuất chỉnh v5.0.3: Đổi sang ${leg.v37Upgrade.detailText}`
             : (r.aiAction || leg.aiAction);
           leg.status = finalLight;
           leg.aiAction = normalizeActionByLight(finalLight, (finalLight !== r.aiLight && leg.v37Upgrade && finalLight === 'yellow') ? fallbackHint : (r.aiAction || fallbackHint), leg.reasons);
@@ -6334,9 +6827,9 @@
     );
 
     const fmtRaw = (l) => {
-      const hwTag = l.hwExportSummary ? ` | [HOMEWORK v5.0.2: ${l.hwExportSummary}]` : '';
+      const hwTag = l.hwExportSummary ? ` | [HOMEWORK v5.0.3: ${l.hwExportSummary}]` : '';
       const useTag = l.usageTelemetry ? ` | [USAGE: ${l.usageTelemetry}]` : '';
-      const upgTag = l.v37Upgrade ? ` | [GỢI Ý v5.0.2: ${l.v37Upgrade.detailText}]` : '';
+      const upgTag = l.v37Upgrade ? ` | [GỢI Ý v5.0.3: ${l.v37Upgrade.detailText}]` : '';
       const allReasons = (l.reasons && l.reasons.length) ? ` | ${l.reasons.join(' | ')}` : '';
       return `- ${l.raw}${hwTag}${useTag}${upgTag}${l.statSummary ? ' | ' + l.statSummary : ''}${allReasons}${l.note ? ' | Ghi chú: ' + l.note : ''}`;
     };
@@ -6365,7 +6858,7 @@
       : '';
 
     return [
-      `BẢNG TỔNG HỢP MASTER HOMEWORK & KIỂM ĐỊNH KÈO v5.0.2 (Ngày ${dateTxt} · Live Sync ${hubDB.syncedAtStr || 'Mới nhất'}):`,
+      `BẢNG TỔNG HỢP MASTER HOMEWORK & KIỂM ĐỊNH KÈO v5.0.3 (Ngày ${dateTxt} · Live Sync ${hubDB.syncedAtStr || 'Mới nhất'}):`,
       hw ? `\n[GHI CHÚ RIÊNG]: ${hw}` : '',
       slipAiOverview ? `\n[TỔNG KẾT MASTER HOMEWORK TOÀN VÉ]: ${slipAiOverview}` : '',
       hwGamesBlock,
@@ -6378,7 +6871,7 @@
       `\n🟡 CẦN CHỈNH ĐỆM / TỐI ƯU KỊCH BẢN (${yellows.length} chân):`,
       yellows.length ? yellows.map(fmtRaw).join('\n') : '- (Không có)',
       ...redSection,
-      `\nYÊU CẦU CHO GEMINI: Kiểm tra chéo (Double-Check) theo đúng nguyên tắc Master Homework v5.0.2 (Game Script + Role + Coach Read làm gốc; L5/L10 chỉ đối chiếu để chỉnh vùng đệm 20–25%, không loại oan chân đã hạ đệm an toàn hoặc chân đúng Script/Role). Giữ chân 🟢 đạt chuẩn, chỉ rõ cách chỉnh chân 🟡, bỏ hẳn chân 🔴 gãy Role/Script/Chấn thương và xuất kèm hộp copy Gambly định dạng .5 chuẩn.`
+      `\nYÊU CẦU CHO GEMINI: Kiểm tra chéo (Double-Check) theo đúng nguyên tắc Master Homework v5.0.3 (Game Script + Role + Coach Read làm gốc; L5/L10 chỉ đối chiếu để chỉnh vùng đệm 20–25%, không loại oan chân đã hạ đệm an toàn hoặc chân đúng Script/Role). Giữ chân 🟢 đạt chuẩn, chỉ rõ cách chỉnh chân 🟡, bỏ hẳn chân 🔴 gãy Role/Script/Chấn thương và xuất kèm hộp copy Gambly định dạng .5 chuẩn.`
     ].filter(Boolean).join('\n');
   }
 
@@ -6387,8 +6880,8 @@
       if (!currentLegs.length) { showToast('Chưa có chân kèo nào để copy!'); return; }
       const out = buildGeminiExportText(false);
       const msg = aiInFlight
-        ? '⚡ Đã copy ngay bảng Toán học v5.0.2!'
-        : '📋 Đã copy Bảng Tổng Hợp v5.0.2 gửi Gemini!';
+        ? '⚡ Đã copy ngay bảng Toán học v5.0.3!'
+        : '📋 Đã copy Bảng Tổng Hợp v5.0.3 gửi Gemini!';
       if (forceOpenModal) {
         openCopyModal(out, msg);
         return;
@@ -6404,7 +6897,7 @@
       const greens = currentLegs.filter(l => l.status === 'green');
       if (!greens.length) { showToast('Chưa có chân 🟢 nào!'); return; }
       const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${greens.map(l => '- ' + toExactHalfPoint(l.raw)).join('\n')}`;
-      const msg = `⚡ Đã copy ${greens.length} chân 🟢 sang hộp Gambly!`;
+      const msg = `⚡ Đã copy ${greens.length} chân 🟢 (Full .5) sang hộp Gambly!`;
       if (forceOpenModal) {
         openCopyModal(out, msg);
         return;
@@ -6412,6 +6905,86 @@
       copyText(out, msg);
     } catch (err) {
       showToast('❌ Lỗi tạo hộp Gambly: ' + String(err && err.message || err));
+    }
+  }
+
+  // v5.0.3: Gambly Short-Code Formatter (chống rớt chân khi dán 15-20 leg, vẫn giữ chuẩn mốc .5 & Exact-Lines Header!)
+  function toGamblyShortCode(leg) {
+    if (!leg) return '';
+    const g = findGameByKey(leg.gameKey);
+    const halfLine = toExactHalfPoint(leg.raw || '');
+    const fmtHalfNum = (n) => {
+      if (n === null || n === undefined || Number.isNaN(Number(n))) return '';
+      return String(Number(n));
+    };
+
+    if (leg.dir === 'GAME_TOTAL' && leg.lineVal !== null) {
+      const dirWord = leg.totalDir === 'UNDER' ? 'Under' : 'Over';
+      let matchCode = '';
+      if (g && g.awayAbbr && g.homeAbbr) {
+        matchCode = `${g.awayAbbr} vs ${g.homeAbbr}`;
+      } else if (leg.subjects && leg.subjects.length >= 2) {
+        const a1 = guessTeamInfo(leg.subjects[0]).abbr || leg.subjects[0];
+        const a2 = guessTeamInfo(leg.subjects[1]).abbr || leg.subjects[1];
+        matchCode = `${a1} vs ${a2}`;
+      } else {
+        matchCode = leg.subject || '';
+      }
+      return `${matchCode} ${dirWord} ${fmtHalfNum(leg.lineVal)}`.replace(/\s+/g, ' ').trim();
+    }
+
+    if (leg.dir === 'TEAM_TOTAL' && leg.lineVal !== null) {
+      const dirWord = leg.totalDir === 'UNDER' ? 'Under' : 'Over';
+      const tCode = leg.teamAbbr || guessTeamInfo(leg.subject).abbr || leg.subject;
+      return `${tCode} Team Total ${dirWord} ${fmtHalfNum(leg.lineVal)}`.replace(/\s+/g, ' ').trim();
+    }
+
+    if (leg.dir === 'TEAM') {
+      const tCode = leg.teamAbbr || guessTeamInfo(leg.subject).abbr || leg.subject;
+      if (leg.spreadNum !== null && leg.spreadNum !== undefined) {
+        const spStr = leg.spreadNum > 0 ? `+${leg.spreadNum}` : `${leg.spreadNum}`;
+        return `${tCode} ${spStr}`;
+      }
+      return `${tCode} Moneyline`;
+    }
+
+    if ((leg.dir === 'OVER' || leg.dir === 'UNDER') && leg.lineVal !== null && !leg.isMultiPlayer && leg.subject) {
+      const shortStatMap = {
+        SOG: 'SOG', SOT: 'SOT', PTS: 'Points', REB: 'REB', AST: 'AST', '3PM': '3PM',
+        PRA: 'PRA', PR: 'PR', PA: 'PA', RA: 'RA',
+        PASS_YDS: 'Passing Yards', RUSH_YDS: 'Rushing Yards', REC_YDS: 'Receiving Yards',
+        RUSH_REC_YDS: 'Rush+Rec Yards', REC: 'Receptions', PASS_TD: 'Passing TDs',
+        RUSH_ATT: 'Rushing Attempts', PASS_COMP: 'Completions', PASS_ATT: 'Pass Attempts',
+        TACKLES: 'Tackles', SACKS: 'Sacks'
+      };
+      if (leg.metric === 'ANYTIME_TD') return `${leg.subject} Anytime TD`;
+      if (leg.metric === 'ANYTIME_GOAL') return `${leg.subject} Anytime Goal`;
+      if (shortStatMap[leg.metric]) {
+        const dirWord = leg.dir === 'UNDER' ? 'Under' : 'Over';
+        return `${leg.subject} ${dirWord} ${fmtHalfNum(leg.lineVal)} ${shortStatMap[leg.metric]}`;
+      }
+    }
+
+    return halfLine
+      .replace(/\b(?:Alternate|Alt)\s+(?:Total\s+(?:Points|Goals)|Spread)\b/ig, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function copyForGamblyShort(forceOpenModal = false) {
+    try {
+      const greens = currentLegs.filter(l => l.status === 'green');
+      if (!greens.length) { showToast('Chưa có chân 🟢 nào!'); return; }
+      const shortLines = greens.map(l => '- ' + toGamblyShortCode(l));
+      const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${shortLines.join('\n')}`;
+      const msg = `🚀 Đã copy ${greens.length} chân 🟢 dạng Gambly Short-Code (chống rớt chân)!`;
+      if (forceOpenModal) {
+        openCopyModal(out, msg);
+        return;
+      }
+      copyText(out, msg);
+    } catch (err) {
+      showToast('❌ Lỗi tạo Short-Code Gambly: ' + String(err && err.message || err));
     }
   }
 
@@ -6541,7 +7114,7 @@
       }
     };
 
-    // v5.0.2: Gọi navigator.clipboard.writeText ĐẦU TIÊN trước mọi thay đổi DOM (giữ nguyên User Gesture iOS)
+    // v5.0.3: Gọi navigator.clipboard.writeText ĐẦU TIÊN trước mọi thay đổi DOM (giữ nguyên User Gesture iOS)
     // Kèm bộ canh 900ms chống lỗi Safari PWA treo Promise vĩnh viễn!
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       let settled = false;
