@@ -6684,8 +6684,13 @@
           reasons.unshift(`⚠️ V5.0.15 NHL_D3_LINE_CAP: Hậu vệ ${extracted.name} đá cặp ${lineTag} và không đá PP1 [RotoWire] — khóa trần tối đa 🟡!`);
         } else if (extracted.pos === 'D' && !hasNhlPPRole) {
           roleStatus = 'WARN';
+          if (leg.dir === 'OVER') {
+            if (score !== 'red') score = 'yellow';
+            leg.safeRoleGreen = false;
+            leg.yellowCapLock = true;
+          }
           const ppDesc = ppToi !== null ? `PP TOI ${ppToi.toFixed(1)}p/trận` : `${ppPts} điểm PP/10 trận`;
-          reasons.push(`⚠️ Hậu vệ không đá PP1 [NHL.com + RotoWire]: ${extracted.name}${lineTag ? ' (' + lineTag + ')' : ''} (${ppDesc}) — thiếu thời lượng hơn người.`);
+          reasons.unshift(`⚠️ V6 NHL_NON_PP1_D_CAP: Hậu vệ không đá PP1 [NHL.com + RotoWire]: ${extracted.name}${lineTag ? ' (' + lineTag + ')' : ''} (${ppDesc}) — thiếu thời lượng hơn người, khóa trần tối đa 🟡!`);
         } else if (['PTS', 'AST', 'ANYTIME_GOAL'].includes(leg.metric) && leg.dir === 'OVER' && !hasNhlPPRole && skaterAvgMin < 16.0) {
           roleStatus = 'WARN';
           reasons.push(`⚠️ Role tuyến dưới NHL: ${extracted.name}${lineTag ? ' (' + lineTag + ')' : ''} đánh TB ${skaterAvgMin.toFixed(1)}p & không đá PP1.`);
@@ -6885,27 +6890,31 @@
           const seasonHitRate = seasonPoolVals.length ? (seasonHits / seasonPoolVals.length) : hitRate10;
           const isDiscreteLowLineV5012 = (['3PM', 'REC', 'RUSH_ATT'].includes(leg.metric) && leg.lineVal !== null && leg.lineVal <= 3.5);
           const medianPassesLowLineV5012 = !isDiscreteLowLineV5012 || (leg.dir === 'UNDER' ? (medianS < leg.lineVal) : (medianS > leg.lineVal));
+          const isNhlSogOverV6 = (extracted.league === 'NHL' && leg.metric === 'SOG' && leg.dir === 'OVER');
+          const minL5RateV6 = isNhlSogOverV6 ? 0.75 : 0.60;
           const strictL10PassV5012 = (evalL10.length >= 8)
             ? (hitRate10 >= 0.65)
             : (hitRate10 >= 0.65 || seasonHitRate >= 0.65);
-          const strictHitRatePassV5012 = (hitRateS >= 0.60) && strictL10PassV5012;
+          const strictHitRatePassV5012 = (hitRateS >= minL5RateV6) && strictL10PassV5012;
 
           if (isCushionSafe && (roleStatus === 'STRONG' || isBenchOrOffSkillUnder) && strictHitRatePassV5012 && medianPassesLowLineV5012) {
             if (score !== 'red') leg.safeRoleGreen = !injHit;
-            reasons.push(`✅ ĐẠT CHUẨN AND-GATE v5.0.13: Kỳ vọng ~${finalProj} vs mốc ${leg.lineVal} (Đệm +${Math.round(effectiveCushionPct)}% ≥ 20% · L5 ${hitsS}/${evalSample.length} · L10 ${hits10}/${evalL10.length}) — GIỮ KÈO!`);
+            reasons.push(`✅ ĐẠT CHUẨN AND-GATE v6: Kỳ vọng ~${finalProj} vs mốc ${leg.lineVal} (Đệm +${Math.round(effectiveCushionPct)}% ≥ 20% · L5 ${hitsS}/${evalSample.length} · L10 ${hits10}/${evalL10.length}) — GIỮ KÈO!`);
           } else if (isCushionSafe && !medianPassesLowLineV5012) {
             if (score !== 'red') score = 'yellow';
             leg.safeRoleGreen = false;
             leg.yellowCapLock = true;
             reasons.push(`⚠️ V5.0.13 LOW_LINE_MEDIAN_TRAP: Trung vị L5 chỉ là ${medianS} không vượt nổi mốc ${leg.lineVal} (bẫy trung bình ảo do 1–2 trận nổ lẻ như 3PM/REC) — khóa trần 🟡!`);
-          } else if (isCushionSafe && (roleStatus === 'STRONG' || isBenchOrOffSkillUnder) && !strictHitRatePassV5012) {
+          } else if (isCushionSafe && !strictHitRatePassV5012) {
             if (score !== 'red') score = 'yellow';
             leg.safeRoleGreen = false;
             leg.yellowCapLock = true;
-            reasons.push(`⚠️ V5.0.13 STRICT_AND_GATE: Đệm toán học +${Math.round(effectiveCushionPct)}% nhưng thực tế chỉ ăn L5 ${hitsS}/${evalSample.length} (${hits10}/${evalL10.length} L10 — yêu cầu L5 ≥ 3/5 VÀ ${evalL10.length >= 8 ? 'L10 ≥ 65%' : 'L10/Mùa ≥ 65%'}) — khóa trần 🟡!`);
+            reasons.push(`⚠️ V6 STRICT_AND_GATE: Đệm toán học +${Math.round(effectiveCushionPct)}% nhưng thực tế chỉ ăn L5 ${hitsS}/${evalSample.length} (${hits10}/${evalL10.length} L10 — yêu cầu ${isNhlSogOverV6 ? 'NHL SOG L5 ≥ 4/5' : 'L5 ≥ 3/5'} VÀ ${evalL10.length >= 8 ? 'L10 ≥ 65%' : 'L10/Mùa ≥ 65%'}) — khóa trần 🟡!`);
           } else if (isCushionSafe && roleStatus === 'WARN') {
             if (score !== 'red') score = 'yellow';
-            reasons.push(`🟡 ĐÃ CÓ ĐỆM (+${Math.round(effectiveCushionPct)}%) NHƯNG LƯU Ý ROLE XOAY TUA: Kiểm tra chắc suất phút thi đấu của HLV trước giờ bóng lăn.`);
+            leg.safeRoleGreen = false;
+            leg.yellowCapLock = true;
+            reasons.push(`🟡 ĐÃ CÓ ĐỆM (+${Math.round(effectiveCushionPct)}%) NHƯNG LƯU Ý ROLE XOAY TUA: Khóa trần tối đa 🟡 — kiểm tra chắc suất phút thi đấu của HLV trước giờ bóng lăn.`);
           } else if (effectiveCushionPct >= 4.0 && (roleStatus === 'STRONG' || isBenchOrOffSkillUnder)) {
             if (score !== 'red') score = 'yellow';
             reasons.push(`🟡 ĐÚNG SCRIPT & ROLE NHƯNG ĐỆM MỎNG (+${Math.round(effectiveCushionPct)}% < 20%): Kỳ vọng Role ~${finalProj} khá sát mốc ${leg.lineVal} — hạ nhẹ về vùng 20–25% hoặc đổi Combo bên dưới.`);
@@ -7386,8 +7395,8 @@
             leg.h2hSummary = `H2H mùa này vs ${todayOppAbbr}: [${h2hVals.join(', ')}] (${h2hHits}/${h2hVals.length} ăn vs ${leg.dir} ${leg.lineVal})`;
 
             if (leg.dir === 'OVER' && h2hHits === 0 && h2hAvg < leg.lineVal) {
-              const isNhlZeroSogTrap = (extracted.league === 'NHL' && leg.metric === 'SOG' && h2hVals.every(v => v === 0));
-              if (h2hVals.length >= 2 || isNhlZeroSogTrap) {
+              const isNhlColdSogH2h = (extracted.league === 'NHL' && leg.metric === 'SOG' && h2hVals.length >= 1);
+              if (h2hVals.length >= 2 || isNhlColdSogH2h) {
                 if (score === 'green') score = 'yellow';
                 leg.safeRoleGreen = false;
                 leg.yellowCapLock = true;
@@ -7889,7 +7898,7 @@
             '     * "green" ("🟢 GIỮ KÈO — ..."): Khớp Script + đúng Role HLV + đúng QB Habit/Fav Target + đủ đệm ngọt 18–25% (không dính floor line odds rác) và KHÔNG vi phạm bất kỳ Luật cứng v5.0.13 nào.',
             '     * "yellow" ("🟡 CHỈNH LINE / ĐỔI CỬA — ..."): Đúng Role nhưng đệm mỏng (<18%), dính `nonFavTargetTrap`, rủi ro Garbage Time Q4 hoặc GTD -> chỉ rõ mốc cần đổi trong vùng đệm ngọt 18–25% (`verifiedAltSuggestion`); nếu vượt 25% mới sống thì ghi rõ BỎ CHỌN KÈO KHÁC; với NFL/NCAAF Total tuyệt đối CẤM gợi ý mua Alt Total lệch quá ±6.5 điểm so với kèo gốc.',
             '     * "red" ("🔴 CẮT BỎ — ..."): Cầu thủ OUT/Inactive (`liveScratchFound`: true), dính `qbSwitchTrap`/`roleCompressed`, xung đột/ngược hẳn Game Script, đánh ngược Role, hoặc `hardRedLock`=true.',
-            '  5. ĐỀ XUẤT ĐỔI NGƯỜI THEO ROLE & WORKLOAD (`pivotBet`, `pivotReason`): Với MỖI chân bị chấm "yellow" hoặc "red" (do tụt Role/Bench/Line 3, mất workload, H2H lạnh, hoặc không đúng Matchup Funnel ở NFL/NBA/NHL), nếu trong cùng trận có 1 cầu thủ khỏe mạnh khác hưởng lợi trực tiếp về Role/Workload/Funnel (VD: NBA đồng đội Starter/6th Man nhận thêm phút & FGA khi trụ cột OUT; NFL WR/TE/RB đúng phễu thủ đối phương; NHL tiền đạo L1/PP1 không bị khắc hệ), hãy điền `pivotBet` theo chuẩn .5 Gambly (VD: "Jerry Jeudy Over 44.5 Receiving Yards", "Mavrik Bourque Over 1.5 Shots on Goal", "Kenrich Williams Over 12.5 Points + Rebounds + Assists") và `pivotReason` cực gọn (<= 15 từ). Nếu chân là "green" hoặc không cần đổi người thì để `pivotBet`: "".',
+            '  5. ĐỀ XUẤT ĐỔI NGƯỜI THEO ROLE & WORKLOAD (`pivotBet`, `pivotReason`): Với MỖI chân bị chấm "yellow" hoặc "red" (do tụt Role/Bench/Line 3, mất workload, H2H lạnh, hoặc không đúng Matchup Funnel ở NFL/NBA/NHL), nếu trong cùng trận có 1 cầu thủ khỏe mạnh khác hưởng lợi trực tiếp về Role/Workload/Funnel (VD: NBA đồng đội Starter/6th Man nhận thêm phút & FGA khi trụ cột OUT; NFL WR/TE/RB đúng phễu thủ đối phương; NHL tiền đạo L1/PP1 hoặc hậu vệ PP1 không bị khắc hệ — RIÊNG NHL SOG BẮT BUỘC giữ cứng mốc Over 1.5 Shots on Goal, CẤM đề xuất Over 2.5 / Over 3.5 / 3+ SOG; CẤM gợi ý trùng cầu thủ đang có sẵn ở chân khác trên vé và CẤM gợi ý hậu vệ NHL không đá PP1!), hãy điền `pivotBet` theo chuẩn .5 Gambly (VD: "Jerry Jeudy Over 44.5 Receiving Yards", "Mavrik Bourque Over 1.5 Shots on Goal", "Kenrich Williams Over 12.5 Points + Rebounds + Assists") và `pivotReason` cực gọn (<= 15 từ). Nếu chân là "green" hoặc không cần đổi người thì để `pivotBet`: "".',
             'Trả về đúng JSON theo cấu trúc: {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "...", "rolePivots": ["..."]}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "liveScratchFound": false, "qbSwitchTrap": false, "roleCompressed": false, "nonFavTargetTrap": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "...", "pivotBet": "", "pivotReason": ""}]}'
           ].join('\n');
 
@@ -7933,8 +7942,40 @@
 
       if (aiData) {
         const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+        const capNhlSogPivotTextV6 = (txt, isNhlGame) => {
+          let s = sanitizeIndependentText(txt || '').replace(/^[-•*\s]+/, '').trim();
+          if (!s) return '';
+          if (isNhlGame || /\b(shots\s*on\s*goal|sog)\b/i.test(s)) {
+            s = s.replace(/\bOver\s+[2-9](?:\.\d+)?\s+(Shots\s*on\s*Goal|SOG)\b/ig, 'Over 1.5 Shots on Goal');
+            s = s.replace(/\b[2-9]\+\s+(Shots\s*on\s*Goal|SOG)\b/ig, 'Over 1.5 Shots on Goal');
+          }
+          return s;
+        };
+
+        const slipPlayerNormSetV6 = new Set();
+        currentLegs.forEach(cl => {
+          if (cl.dir === 'TEAM' || cl.dir === 'GAME_TOTAL' || cl.dir === 'TEAM_TOTAL') return;
+          const namesArr = [
+            ...(cl.resolvedNames || []),
+            ...(cl.subjects || []),
+            cl.subject || ''
+          ];
+          namesArr.forEach(nm => {
+            const nf = norm(nm);
+            const nb = stripSuffixTokens(nf).join(' ');
+            if (nf && nf.length >= 3) slipPlayerNormSetV6.add(nf);
+            if (nb && nb.length >= 3) slipPlayerNormSetV6.add(nb);
+          });
+        });
+
         slipAiOverview = sanitizeIndependentText(aiData.slipOverview || '');
-        currentGamesHomework = Array.isArray(aiData.gamesHomework) ? aiData.gamesHomework : [];
+        currentGamesHomework = (Array.isArray(aiData.gamesHomework) ? aiData.gamesHomework : []).map(gh => {
+          const isNhlG = !!(gh && gh.gameKey && String(gh.gameKey).startsWith('NHL:'));
+          const cleanPivots = Array.isArray(gh.rolePivots)
+            ? gh.rolePivots.map(pv => capNhlSogPivotTextV6(pv, isNhlG)).filter(Boolean)
+            : [];
+          return { ...gh, rolePivots: cleanPivots };
+        });
         currentSearchMeta = searchMeta;
 
         const banner = document.getElementById('aiOverviewBanner');
@@ -8070,8 +8111,22 @@
           leg.status = finalLight;
           leg.reasons = pruneStaleGreenReasonsV5011(leg.reasons, finalLight);
           leg.aiAction = normalizeActionByLight(finalLight, overriddenDown ? fallbackHint : (r.aiAction || fallbackHint), leg.reasons);
-          const cleanPivot = sanitizeIndependentText(r.pivotBet || '').replace(/^[-•*\s]+/, '').trim();
+          const isNhlLegV6 = !!(leg.gameKey && String(leg.gameKey).startsWith('NHL:')) || leg.sportHint === 'NHL' || leg.metric === 'SOG';
+          let cleanPivot = capNhlSogPivotTextV6(r.pivotBet || '', isNhlLegV6);
           const cleanPivotReason = sanitizeIndependentText(r.pivotReason || '');
+          if (cleanPivot && finalLight !== 'green') {
+            const parsedPv = analyzeSingleLegStructure(cleanPivot);
+            const pvIsPlayerProp = !!(parsedPv && parsedPv.subject && parsedPv.dir !== 'TEAM' && parsedPv.dir !== 'GAME_TOTAL' && parsedPv.dir !== 'TEAM_TOTAL');
+            if (pvIsPlayerProp) {
+              const pvFull = norm(parsedPv.subject);
+              const pvBase = stripSuffixTokens(pvFull).join(' ');
+              const curFull = norm(leg.subject || '');
+              const curBase = stripSuffixTokens(curFull).join(' ');
+              const isSamePlayerSelfAlt = (pvFull === curFull || (pvBase && pvBase === curBase));
+              const isDupOtherLegOnSlip = !isSamePlayerSelfAlt && (slipPlayerNormSetV6.has(pvFull) || (pvBase && slipPlayerNormSetV6.has(pvBase)));
+              if (isDupOtherLegOnSlip) cleanPivot = '';
+            }
+          }
           if (finalLight !== 'green' && cleanPivot && norm(cleanPivot) !== norm(leg.raw)) {
             leg.aiPivot = {
               rawLine: cleanPivot,
