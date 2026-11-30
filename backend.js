@@ -533,7 +533,7 @@ async function fetchRotowireNhlLineups() {
                 defCount += 1;
               }
             }
-            const infoObj = { line: lineCode, team: tm, pos: posTxt };
+            const infoObj = { name: nm, line: lineCode, team: tm, pos: posTxt };
             const nKey = norm(nm);
             if (nKey && !lines[nKey]) lines[nKey] = infoObj;
             const slugM = inner.match(/\/hockey\/player\/([a-z0-9-]+)-\d+/i);
@@ -1036,7 +1036,7 @@ function synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies) {
 
 // ====== SLATE AGGREGATOR v3.0 ======
 async function buildUnifiedSlate(dateParam, forceFresh = false) {
-  const cacheKey = `slate_v3_7:${dateParam}`;
+  const cacheKey = `slate_v6:${dateParam}`;
   const hit = CACHE.get(cacheKey);
   const ttl = forceFresh ? MIN_FRESH_MS : SLATE_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -1323,7 +1323,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
 
   const out = {
     ok: true,
-    version: 'v3.8',
+    version: 'v6',
     date: todayIso,
     serverTs: Date.now(),
     aiServerReady: !!process.env.GEMINI_API_KEY,
@@ -1344,7 +1344,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
 
 // ====== PLAYER MULTI-SOURCE LOOKUP ======
 async function lookupMultiSourcePlayer(name, sportHint, isTeam = false, forceFresh = false) {
-  const key = `player_v3_8:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
+  const key = `player_v6:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
   const hit = CACHE.get(key);
   const ttl = forceFresh ? MIN_FRESH_MS : PLAYER_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -1642,7 +1642,7 @@ module.exports = async (req, res) => {
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v3.8', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v6', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));
