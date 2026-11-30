@@ -225,7 +225,7 @@ async function safeFetch(url, opts = {}, timeoutMs = 6000) {
 function severityRank(status) {
   const s = String(status || '').toLowerCase().trim();
   if (!s || /^(active|available|cleared|healthy|playing|normal|full)$/.test(s)) return 0;
-  if (/\b(out|ir|injured reserve|pup|nfi|suspended|inactive|scratched)\b/.test(s)) return 4;
+  if (/\b(out|ir|ltir|ofs|injured reserve|long-term injured reserve|pup|nfi|suspended|suspension|inactive|scratched|out-for-season)\b/.test(s)) return 4;
   if (/\bdoubtful\b/.test(s)) return 3;
   if (/\b(questionable|gtd|game-time|day-to-day|dtd|may not play|ques|unspecified)\b/.test(s)) return 2;
   if (/\b(probable|prob)\b/.test(s)) return 1;
@@ -368,9 +368,13 @@ async function fetchCbsInjuries(league) {
       const pos = tds[posIdx] && tds[posIdx].length <= 4 ? tds[posIdx] : '';
       const statusText = tds[tds.length - 1] || '';
       let st = 'Day-To-Day';
-      if (/out for season|out indefinitely|expected to be out|\bir\b|injured reserve/i.test(statusText)) st = 'Out';
-      else if (/doubtful/i.test(statusText)) st = 'Doubtful';
-      else if (/questionable|game time decision/i.test(statusText)) st = 'Questionable';
+      if (/\b(out for season|out indefinitely|out through|out until|out at least|out \d+|expected to be out|ruled out|will not play|won't play|placed on ir|injured reserve|ltir|ir|pup|nfi|suspended|suspension|inactive|scratched)\b|^out\b/i.test(statusText)) {
+        st = 'Out';
+      } else if (/\bdoubtful\b/i.test(statusText)) {
+        st = 'Doubtful';
+      } else if (/\b(questionable|game[\s-]*time decision|gtd|day[\s-]*to[\s-]*day|dtd)\b/i.test(statusText)) {
+        st = 'Questionable';
+      }
 
       items.push({
         name: pName,
@@ -899,72 +903,93 @@ async function fetchEspnPlayer(playerName, sportHint) {
   };
 }
 
-// ====== 10. PRE-COMPUTE MASTER HOMEWORK DOSSIER PER GAME (v3.0) ======
+// ====== 10. PRE-COMPUTE ZERO-BIAS FACTUAL DOSSIER PER GAME (v3.6) ======
+function posPriorityForInjury(lg, pos) {
+  const p = String(pos || '').toUpperCase();
+  if (lg === 'NFL' || lg === 'NCAAF') {
+    if (p === 'QB') return 5;
+    if (['RB', 'WR', 'TE'].includes(p)) return 4;
+    if (['CB', 'S', 'FS', 'SS', 'LB', 'ILB', 'OLB', 'MLB', 'DE', 'EDGE', 'DT'].includes(p)) return 3;
+    if (['OT', 'OG', 'C', 'OL', 'T', 'G'].includes(p)) return 2;
+    return 1;
+  }
+  if (lg === 'NHL') {
+    if (p === 'G') return 4;
+    if (['C', 'LW', 'RW', 'F'].includes(p)) return 3;
+    if (p === 'D') return 2;
+    return 1;
+  }
+  return 1;
+}
+
 function synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies) {
   const lg = g.league;
   const awayKey = `${lg}:${g.awayAbbr}`;
   const homeKey = `${lg}:${g.homeAbbr}`;
 
-  const awayInjList = Object.values(teamInjuries[awayKey] || {}).sort((a, b) => severityRank(b.status) - severityRank(a.status));
-  const homeInjList = Object.values(teamInjuries[homeKey] || {}).sort((a, b) => severityRank(b.status) - severityRank(a.status));
+  const sortInj = (list) => list.sort((a, b) =>
+    (severityRank(b.status) - severityRank(a.status)) ||
+    (posPriorityForInjury(lg, b.pos) - posPriorityForInjury(lg, a.pos))
+  );
 
-  const awayOut = awayInjList.filter(x => severityRank(x.status) >= 3).slice(0, 5).map(x => ({ name: x.name, pos: x.pos, status: x.status }));
-  const awayQ = awayInjList.filter(x => severityRank(x.status) === 2).slice(0, 4).map(x => ({ name: x.name, pos: x.pos, status: x.status }));
-  const homeOut = homeInjList.filter(x => severityRank(x.status) >= 3).slice(0, 5).map(x => ({ name: x.name, pos: x.pos, status: x.status }));
-  const homeQ = homeInjList.filter(x => severityRank(x.status) === 2).slice(0, 4).map(x => ({ name: x.name, pos: x.pos, status: x.status }));
+  const awayInjList = sortInj(Object.values(teamInjuries[awayKey] || {}));
+  const homeInjList = sortInj(Object.values(teamInjuries[homeKey] || {}));
+
+  const mapInjItem = (x) => ({
+    name: x.name,
+    pos: x.pos || '',
+    team: x.team || '',
+    status: x.status,
+    comment: x.comment || ''
+  });
+
+  // Giữ đầy đủ tới 20 ca OUT/IR & 12 ca Q để không cắt rớt trụ cột/QB1/IR của NFL và NHL
+  const awayOut = awayInjList.filter(x => severityRank(x.status) >= 3).slice(0, 20).map(mapInjItem);
+  const awayQ = awayInjList.filter(x => severityRank(x.status) === 2).slice(0, 12).map(mapInjItem);
+  const homeOut = homeInjList.filter(x => severityRank(x.status) >= 3).slice(0, 20).map(mapInjItem);
+  const homeQ = homeInjList.filter(x => severityRank(x.status) === 2).slice(0, 12).map(mapInjItem);
 
   const awayGoalie = lg === 'NHL' ? (nhlGoalies[g.awayAbbr] || null) : null;
   const homeGoalie = lg === 'NHL' ? (nhlGoalies[g.homeAbbr] || null) : null;
   const awayStarters = lg === 'NBA' ? (nbaTeamStarters[g.awayAbbr] || []).map(s => s.name) : [];
   const homeStarters = lg === 'NBA' ? (nbaTeamStarters[g.homeAbbr] || []).map(s => s.name) : [];
 
-  // Build deterministic Game Script & Usage Shift read
+  // ZERO-BIAS SCRIPT READ: Chỉ tổng hợp dữ liệu thực địa (thể lực B2B, thành tích, thủ môn, OUT/IR) — không đọc Spread/O-U/ML nhà cái!
   const scriptParts = [];
-  if (lg === 'NBA') {
-    if (g.totalNum >= 233) scriptParts.push(`Nhịp nhanh/điểm cao (O/U ${g.totalNum})`);
-    else if (g.totalNum > 0 && g.totalNum <= 216.5) scriptParts.push(`Nhịp chậm/thiên thủ (O/U ${g.totalNum})`);
-    else if (g.totalNum > 0) scriptParts.push(`Nhịp tiêu chuẩn (O/U ${g.totalNum})`);
+  if (g.awayB2B && g.homeB2B) scriptParts.push(`Cả 2 đội cùng đánh B2B (${g.awayAbbr} Road B2B vs ${g.homeAbbr} Home B2B)`);
+  else if (g.awayB2B) scriptParts.push(`${g.homeAbbr} nghỉ đủ vs ${g.awayAbbr} dính Road B2B`);
+  else if (g.homeB2B) scriptParts.push(`${g.awayAbbr} nghỉ đủ vs ${g.homeAbbr} dính B2B`);
 
-    if (g.spreadAbs >= 10.5) scriptParts.push(`Chênh lệch sâu (${g.spreadDetails}) -> rủi ro Blowout rút starter Q4; ưu tiên Alt Spread vừa phải & Under chỉ số phụ`);
-    else if (g.spreadAbs > 0 && g.spreadAbs <= 5.5) scriptParts.push(`Thế trận giằng co (${g.spreadDetails}) -> trụ cột dự kiến cày trọn 34–37p`);
-    else if (g.spreadDetails) scriptParts.push(`Cửa trên cầm nhịp (${g.spreadDetails})`);
-  } else if (lg === 'NHL') {
-    if (g.totalNum >= 6.5) scriptParts.push(`Thế trận cởi mở nhiều SOG (O/U ${g.totalNum})`);
-    else if (g.totalNum > 0 && g.totalNum <= 5.5) scriptParts.push(`Đấu thủ môn chặt chẽ (O/U ${g.totalNum})`);
-    else if (g.totalNum > 0) scriptParts.push(`Nhịp cân bằng (O/U ${g.totalNum})`);
+  if (g.awayWinPct !== null && g.homeWinPct !== null) {
+    const diff = g.homeWinPct - g.awayWinPct;
+    if (diff >= 0.20) scriptParts.push(`Chênh lệch thành tích nghiêng mạnh về ${g.homeAbbr} (${g.homeRec} vs ${g.awayRec})`);
+    else if (diff <= -0.20) scriptParts.push(`Chênh lệch thành tích nghiêng mạnh về ${g.awayAbbr} (${g.awayRec} vs ${g.homeRec})`);
+  }
 
-    if (g.mlAbs >= 240) scriptParts.push(`Cửa trên sâu (${g.spreadDetails}) -> dễ dẫn sớm giảm sút hiệp 3 (Score Effects)`);
-    else if (g.spreadDetails) scriptParts.push(`Tỷ lệ thị trường: ${g.spreadDetails}`);
-  } else if (['C1', 'LALIGA', 'EPL', 'SOCCER'].includes(lg)) {
-    if (g.totalNum >= 3.0) scriptParts.push(`Thế trận cởi mở nhiều cơ hội dứt điểm (O/U ${g.totalNum})`);
-    else if (g.totalNum > 0 && g.totalNum <= 2.25) scriptParts.push(`Thế trận chặt chẽ ít bàn (O/U ${g.totalNum})`);
-    if (g.spreadDetails) scriptParts.push(`Tỷ lệ thị trường: ${g.spreadDetails} -> ưu tiên SOT / Kèo Chấp thay vì đoán người mở tỷ số`);
-  } else {
-    // NFL & NCAAF
-    if (g.spreadAbs >= 10) scriptParts.push(`Chấp sâu (${g.spreadDetails}) -> đội dẫn chạy bóng đốt giờ hiệp 2, đội thua buộc ném đuổi`);
-    else if (g.spreadAbs > 0) scriptParts.push(`Thế trận bám đuổi (${g.spreadDetails}) -> số khóa 3 & 7 quyết định`);
-    if (g.totalNum >= 51.5) scriptParts.push(`Kịch bản đôi công điểm cao (O/U ${g.totalNum})`);
-    else if (g.totalNum > 0 && g.totalNum <= 40.5) scriptParts.push(`Kịch bản Low-scoring thiên thủ/chạy bộ (O/U ${g.totalNum})`);
+  if (lg === 'NHL' && (awayGoalie || homeGoalie)) {
+    const ag = awayGoalie ? `${g.awayAbbr}: ${awayGoalie.goalie} (${awayGoalie.status})` : `${g.awayAbbr}: Chưa chốt`;
+    const hg = homeGoalie ? `${g.homeAbbr}: ${homeGoalie.goalie} (${homeGoalie.status})` : `${g.homeAbbr}: Chưa chốt`;
+    scriptParts.push(`Thủ môn [${ag} | ${hg}]`);
   }
 
   if (awayOut.length || homeOut.length) {
     const shiftNotes = [];
-    if (awayOut.length) shiftNotes.push(`${g.awayAbbr} vắng ${awayOut.slice(0, 2).map(p => p.name).join(', ')}`);
-    if (homeOut.length) shiftNotes.push(`${g.homeAbbr} vắng ${homeOut.slice(0, 2).map(p => p.name).join(', ')}`);
-    scriptParts.push(`Dịch chuyển Usage: ${shiftNotes.join(' · ')}`);
+    if (awayOut.length) shiftNotes.push(`${g.awayAbbr} vắng ${awayOut.length} ca (${awayOut.slice(0, 3).map(p => p.name).join(', ')})`);
+    if (homeOut.length) shiftNotes.push(`${g.homeAbbr} vắng ${homeOut.length} ca (${homeOut.slice(0, 3).map(p => p.name).join(', ')})`);
+    scriptParts.push(`Nhân sự OUT/IR: ${shiftNotes.join(' · ')}`);
   }
 
   return {
     awayOut, awayQ, homeOut, homeQ,
     awayGoalie, homeGoalie,
     awayStarters, homeStarters,
-    scriptRead: scriptParts.join(' · ') || 'Đối chiếu đội hình xuất phát & biến động line trước giờ bóng lăn.'
+    scriptRead: scriptParts.join(' · ') || 'Cân bằng thể lực & nhân sự — đối chiếu thêm đội hình xuất phát trước giờ bóng lăn.'
   };
 }
 
 // ====== SLATE AGGREGATOR v3.0 ======
 async function buildUnifiedSlate(dateParam, forceFresh = false) {
-  const cacheKey = `slate_v3_5:${dateParam}`;
+  const cacheKey = `slate_v3_6:${dateParam}`;
   const hit = CACHE.get(cacheKey);
   const ttl = forceFresh ? MIN_FRESH_MS : SLATE_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -972,6 +997,17 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
   const todayEspn = toEspnDate(dateParam, 0);
   const yestEspn = toEspnDate(dateParam, -1);
   const todayIso = toIsoDate(dateParam, 0);
+  const cstTodayIso = (() => {
+    try {
+      const p = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date());
+      return `${p.find(x => x.type === 'year').value}-${p.find(x => x.type === 'month').value}-${p.find(x => x.type === 'day').value}`;
+    } catch (e) {
+      return new Date().toISOString().slice(0, 10);
+    }
+  })();
+  const isTodaySlate = (todayIso === cstTodayIso);
 
   const sourcesStatus = {
     ESPN: false,
@@ -1012,7 +1048,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
       const [sbT, sbY, inj] = await Promise.all([
         safeFetch(`https://site.api.espn.com/apis/site/v2/sports/${lg.sport}/${lg.league}/scoreboard?dates=${todayEspn}${extraLimit}`, { forceJson: true }),
         checkB2B
-          ? safeFetch(`https://site.api.espn.com/apis/site/v2/sports/${lg.sport}/${lg.league}/scoreboard?dates=${yestEspn}`, { forceJson: true })
+          ? safeFetch(`https://site.api.espn.com/apis/site/v2/sports/${lg.sport}/${lg.league}/scoreboard?dates=${yestEspn}`, { forceJson: true }).catch(() => ({ events: [] }))
           : Promise.resolve({ events: [] }),
         hasInjEndpoint
           ? safeFetch(`https://site.api.espn.com/apis/site/v2/sports/${lg.sport}/${lg.league}/injuries`, { forceJson: true }).catch(() => ({ injuries: [] }))
@@ -1182,17 +1218,22 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
   if (tasks[nLeagues + 1].status === 'fulfilled' && tasks[nLeagues + 1].value && tasks[nLeagues + 1].value.ok) sourcesStatus.NBA_Official = true;
 
   // Merge RotoWire Lineups BEFORE CBS Sports so authoritative lineup teams lock first!
+  // Only bind today's starters/goalies when requesting today's CST slate (avoid leaking today's goalie into T+1/T+2!)
   if (tasks[nLeagues + 5].status === 'fulfilled') {
     sourcesStatus.RotoWire = true;
-    nbaStarters = tasks[nLeagues + 5].value.starters || {};
-    nbaTeamStarters = tasks[nLeagues + 5].value.teamStarters || {};
+    if (isTodaySlate) {
+      nbaStarters = tasks[nLeagues + 5].value.starters || {};
+      nbaTeamStarters = tasks[nLeagues + 5].value.teamStarters || {};
+    }
     (tasks[nLeagues + 5].value.injuries || []).forEach(item => mergeInjury(injuries, teamInjuries, item.name, item));
   }
 
   if (tasks[nLeagues + 6].status === 'fulfilled') {
     sourcesStatus.RotoWire = true;
-    nhlGoalies = tasks[nLeagues + 6].value.goalies || {};
-    nhlPP1 = tasks[nLeagues + 6].value.pp1 || {};
+    if (isTodaySlate) {
+      nhlGoalies = tasks[nLeagues + 6].value.goalies || {};
+      nhlPP1 = tasks[nLeagues + 6].value.pp1 || {};
+    }
     (tasks[nLeagues + 6].value.injuries || []).forEach(item => mergeInjury(injuries, teamInjuries, item.name, item));
   }
 
@@ -1214,14 +1255,16 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
     if (tasks[nLeagues + 7].value.pageLoaded || (tasks[nLeagues + 7].value.found && tasks[nLeagues + 7].value.found.length)) {
       sourcesStatus.DailyFaceoff = true;
     }
-    dfoGoalies = tasks[nLeagues + 7].value.found || [];
-    Object.values(nhlGoalies).forEach(gObj => {
-      const hitG = dfoGoalies.find(d => norm(d.goalie) === norm(gObj.goalie));
-      if (hitG) {
-        if (/confirm/i.test(hitG.status)) gObj.status = 'Confirmed';
-        gObj.source = 'RotoWire + DailyFaceoff';
-      }
-    });
+    dfoGoalies = isTodaySlate ? (tasks[nLeagues + 7].value.found || []) : [];
+    if (isTodaySlate) {
+      Object.values(nhlGoalies).forEach(gObj => {
+        const hitG = dfoGoalies.find(d => norm(d.goalie) === norm(gObj.goalie));
+        if (hitG) {
+          if (/confirm/i.test(hitG.status)) gObj.status = 'Confirmed';
+          gObj.source = 'RotoWire + DailyFaceoff';
+        }
+      });
+    }
   }
 
   // Attach full Two-Team Master Homework Dossier to every game on the slate!
@@ -1231,7 +1274,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
 
   const out = {
     ok: true,
-    version: 'v3.5',
+    version: 'v3.6',
     date: todayIso,
     serverTs: Date.now(),
     aiServerReady: !!process.env.GEMINI_API_KEY,
@@ -1303,29 +1346,18 @@ const MODEL_TTL_MS = 30 * 60 * 1000;
 function scoreGeminiModelName(fullName) {
   const id = String(fullName || '').replace(/^models\//, '').toLowerCase();
   if (!id.startsWith('gemini-')) return -999;
-  if (/tts|image|imagen|veo|embedding|aqa|robotics|computer-use|audio|learnlm|gemma|bisheng|thinking/.test(id)) return -999;
-
-  // v3.5 SPEED & FREE-QUOTA PRIORITY:
-  // 1. gemini-2.5-flash (supports thinkingBudget:0 -> ~2.5s response + high Free Tier RPM)
-  // 2. gemini-2.0-flash (non-thinking ~2.0s + separate Free Tier quota bucket)
-  // 3. gemini-2.5-flash-lite (ultra-fast ~1.5s + highest Free Tier RPM bucket)
-  // 4. gemini-flash-latest
-  // Demote gemini-3* preview/flash models to last resort because mandatory thinking takes ~25s and Free Tier limit is 5 RPM!
-  if (id === 'gemini-2.5-flash') return 220;
-  if (id === 'gemini-2.0-flash') return 210;
-  if (id === 'gemini-2.5-flash-lite') return 205;
-  if (id === 'gemini-flash-latest') return 195;
-  if (id === 'gemini-2.0-flash-001') return 190;
-  if (/^gemini-2\.5-flash(?!-lite)/.test(id) && !/preview|exp/.test(id)) return 180;
-  if (/^gemini-2\.5-flash-lite/.test(id)) return 175;
-  if (/^gemini-2\.0-flash/.test(id) && !/exp/.test(id)) return 170;
-  if (/^gemini-2\.5-flash/.test(id)) return 155;
-  if (/^gemini-1\.5-flash/.test(id) && !/8b/.test(id)) return 130;
-  if (/^gemini-2\.5-pro/.test(id)) return 110;
-  if (/^gemini-3/.test(id) && id.includes('flash')) return 85;
-  if (id.includes('flash')) return 80;
-  if (id.includes('pro')) return 60;
-  return 20;
+  if (/tts|image|imagen|veo|embedding|aqa|robotics|computer-use|audio|learnlm|gemma|bisheng|thinking|\bpro\b|-pro|gemini-1\.5|gemini-1\.0|8b|live|native-audio/.test(id)) return -999;
+  if (id === 'gemini-2.5-flash') return 265;
+  if (id === 'gemini-flash-latest') return 260;
+  if (id === 'gemini-3-flash' || id === 'gemini-3.0-flash') return 258;
+  if (/^gemini-3.*flash(?!-lite)/.test(id)) return 252;
+  if (/^gemini-2\.5-flash(?!-lite)/.test(id) && !/exp/.test(id)) return 242;
+  if (id === 'gemini-2.0-flash') return 228;
+  if (/^gemini-2\.0-flash(?!-lite)/.test(id) && !/exp/.test(id)) return 215;
+  if (id === 'gemini-flash-lite-latest') return 180;
+  if (/^gemini-2\.5-flash-lite/.test(id)) return 165;
+  if (id.includes('flash')) return 135;
+  return -999;
 }
 
 async function discoverGeminiModels(apiKey) {
@@ -1416,32 +1448,47 @@ async function runDeepAiHomework(payload) {
     return { ok: false, needKey: true, error: 'Chưa có Gemini API Key (dán key miễn phí trong ⚙️ Cài đặt).' };
   }
 
-  const legsPayload = (payload && payload.legs) || [];
+  const stripMarketLeak = (txt) => String(txt || '')
+    .replace(/\s*\(?[+-]\d{3,4}\)?/g, '')
+    .replace(/Thị trường:\s*[^·)]+/gi, '')
+    .replace(/so với gốc\s+[^)·|]+/gi, '')
+    .replace(/Market\s+O\/U[^·|]+/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const legsPayload = ((payload && payload.legs) || []).map(lp => ({
+    ...lp,
+    odds: null,
+    scannerLight: undefined,
+    bet: stripMarketLeak(lp.bet),
+    statLog: stripMarketLeak(lp.statLog),
+    matchupDossier: stripMarketLeak(lp.matchupDossier),
+    scannerFlags: stripMarketLeak(lp.scannerFlags),
+    verifiedAltSuggestion: stripMarketLeak(lp.verifiedAltSuggestion)
+  }));
   if (!legsPayload.length) return { ok: false, error: 'Không có chân kèo để phân tích.' };
 
   const candidates = await discoverGeminiModels(apiKey);
 
   const systemInstruction = [
-    'Bạn là Chuyên Gia Phân Tích Chiến Thuật & Định Lượng Thể Thao Độc Lập (hơn 15 năm kinh nghiệm thực chiến NBA, NHL, NFL, NCAAF, Bóng đá C1/LaLiga/EPL).',
+    'Bạn là Hệ Thống Kiểm Định Master Homework 13 BOX Độc Lập (NBA, NHL, NFL, NCAAF, Bóng đá C1/LaLiga/EPL).',
     'NGUYÊN TẮC ĐỘC LẬP TUYỆT ĐỐI (ZERO-BIAS):',
-    '- Bạn TỰ MÌNH phân tích trực tiếp từ dữ liệu thô thực tế trong JSON (thành tích tổng & sân nhà/khách, lịch nghỉ B2B, danh sách chấn thương OUT/Q của 2 đội, đội hình xuất phát/thủ môn, chuỗi game log L5/L10 và thông số khối lượng FGA/3PA/MIN/TOI/Carries/Targets).',
-    '- NGHIÊM CẤM bị bias theo chuyên gia trên mạng/truyền thông/đám đông; CẤM dùng các cụm từ "theo chuyên gia", "giới chuyên môn", "trên mạng dự đoán", "consensus". Cấm bịa số liệu ngoài JSON.',
-    'QUY TRÌNH MASTER HOMEWORK 4 BƯỚC BẮT BUỘC CHO TỪNG CHÂN:',
-    '1. TỰ DỰ ĐOÁN TỈ SỐ (predScore) & GAME SCRIPT (predScript): Chốt tỉ số cụ thể (VD: "PHI 101 - 118 HOU"). Các chân cùng 1 trận PHẢI có cùng predScore thống nhất 100%.',
-    '2. TỰ DỰ ĐOÁN ROLE (predRole) & SỐ PHÚT CHƠI / TOI / KHỐI LƯỢNG (predMinutes): Điều chỉnh giảm phút nếu dễ Blowout/B2B, tăng Usage nếu đồng đội cùng tuyến OUT.',
-    '3. DỰ PHÓNG ĐỘC LẬP (blindProj): Đưa ra con số tự dự phóng trước rồi so với mốc kèo (đệm 20–25%).',
-    '4. CHỐT ĐÈN (aiLight) & KẾT LUẬN ĐỒNG BỘ 100% VỚI MÀU ĐÈN (aiAction):',
-    '   - Nếu aiLight = "green": aiAction BẮT BUỘC mở đầu bằng "🟢 GIỮ KÈO — ..." (Áp dụng cho ML đủ lợi thế kịch bản giá tốt hơn -280, hoặc Alt Spread/Combo/Under trái sở trường đạt sàn L5 >= 4/5 & đệm >= 20%).',
-    '   - Nếu aiLight = "yellow": aiAction BẮT BUỘC mở đầu bằng "🟡 HẠ ĐỆM / ĐỔI COMBO — ..." và chỉ rõ mốc Alt line / cửa Combo cần hạ xuống (TUYỆT ĐỐI CẤM ghi "Giữ nguyên" khi đèn vàng!).',
-    '   - Nếu aiLight = "red" (hoặc chân có hardRedLock=true): aiLight BẮT BUỘC là "red" và aiAction BẮT BUỘC mở đầu bằng "🔴 CẮT BỎ — ..." (TUYỆT ĐỐI CẤM ghi "Giữ nguyên Red"!).',
+    '- Phân tích trực tiếp từ dữ liệu thô thực tế trong JSON (thành tích tổng & sân nhà/khách, lịch nghỉ B2B, danh sách chấn thương OUT/IR/Q, đội hình xuất phát/thủ môn, chuỗi game log L5/L10 và khối lượng FGA/3PA/MIN/TOI/Carries/Targets).',
+    '- NGHIÊM CẤM neo theo kèo chấp/tài xỉu nhà cái hay nhận định chuyên gia mạng; CẤM dùng "theo chuyên gia", "giới chuyên môn", "consensus". Cấm bịa số liệu ngoài JSON.',
+    'QUY TRÌNH 2 GIAI ĐOẠN BẮT BUỘC:',
+    '1. Dựng `gamesHomework` (13 BOX theo từng trận trước): chốt `predScore` thống nhất 100% cho mọi chân cùng trận cùng 4 cụm `boxEnvAndInjuries`, `boxSchemeMatchup`, `boxCoachAndRotation`, `boxGameScript`.',
+    '2. Thẩm định từng chân trong `results` (trả đúng `legId` và `bet` gốc): chấm theo Game Script + Role HLV + Coach Read + đệm an toàn 20–25%. Giữ `hardRedLock=true` là "red".',
+    '   - "green": "🟢 GIỮ KÈO — ..." (khớp kịch bản trận, đúng Role & đủ đệm an toàn).',
+    '   - "yellow": "🟡 CHỈNH LINE / ĐỔI CỬA — ..." (đệm mỏng hoặc có biến số cần hạ Alt line / đổi Combo).',
+    '   - "red": "🔴 CẮT BỎ — ..." (chấn thương OUT/IR, gãy Role, ngược Game Script hoặc hardRedLock=true).',
     'Trả về ĐÚNG JSON hợp lệ theo mẫu:',
-    '{"slipOverview": "2 câu tổng kết độc lập về cấu trúc toàn vé, tương quan SGP và rủi ro lớn nhất", "results": [{"index": 0, "aiLight": "green|yellow|red", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "2 câu dự đoán độc lập diễn biến trận đấu & hướng dồn bóng", "predRole": "Vai trò chiến thuật cụ thể", "predMinutes": "Số phút / TOI / số lần chạm bóng dự kiến", "blindProj": "Con số tự dự phóng vs mốc kèo", "aiAction": "🟢 GIỮ KÈO — ... | 🟡 HẠ ĐỆM / ĐỔI COMBO — ... | 🔴 CẮT BỎ — ..."}]}'
+    '{"slipOverview": "2 câu tổng kết độc lập về cấu trúc toàn vé", "gamesHomework": [{"gameKey": "LEAGUE:AWAY@HOME", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "..."}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": null, "projNote": "...", "blindProj": "...", "aiAction": "🟢 GIỮ KÈO — ... | 🟡 CHỈNH LINE / ĐỔI CỬA — ... | 🔴 CẮT BỎ — ..."}]}'
   ].join('\n');
 
   let lastErr = 'Không gọi được Gemini model';
   for (const modelId of candidates.slice(0, 4)) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 7500);
+    const timer = setTimeout(() => ctrl.abort(), 15000);
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const genCfg = {
@@ -1476,12 +1523,13 @@ async function runDeepAiHomework(payload) {
       if (parsed && Array.isArray(parsed.results)) {
         parsed.slipOverview = sanitizeIndependentText(parsed.slipOverview);
         parsed.results = parsed.results.map(r => {
-          const origLeg = legsPayload.find(lp => lp.index === r.index);
+          const origLeg = legsPayload.find(lp => (r.legId && lp.legId === r.legId) || lp.index === r.index);
           const finalLight = (origLeg && origLeg.hardRedLock)
             ? 'red'
-            : (['green', 'yellow', 'red'].includes(r.aiLight) ? r.aiLight : ((origLeg && origLeg.currentLight) || 'yellow'));
+            : (['green', 'yellow', 'red'].includes(r.aiLight) ? r.aiLight : 'yellow');
           return {
             ...r,
+            legId: r.legId || (origLeg && origLeg.legId) || '',
             aiLight: finalLight,
             predScore: sanitizeIndependentText(r.predScore),
             predScript: sanitizeIndependentText(r.predScript),
@@ -1544,7 +1592,7 @@ module.exports = async (req, res) => {
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v3.5', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v3.6', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));
