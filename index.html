@@ -3790,6 +3790,14 @@
       tasks.push((async () => {
         const raw = await fetchCorsJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/${cfg.sport}/${cfg.league}/teams/${teamId}/schedule`, 4500);
         if (!raw || !Array.isArray(raw.events)) return;
+        const parseScoreNum = (cObj) => {
+          if (!cObj || cObj.score === undefined || cObj.score === null) return null;
+          const rawVal = (typeof cObj.score === 'object')
+            ? (cObj.score.value !== undefined ? cObj.score.value : cObj.score.displayValue)
+            : cObj.score;
+          const num = parseFloat(rawVal);
+          return (!Number.isNaN(num) && num >= 0) ? num : null;
+        };
         const completed = [];
         for (const ev of raw.events) {
           const stType = ev.seasonType || {};
@@ -3798,15 +3806,35 @@
           if (!comp || !comp.status || !comp.status.type || !comp.status.type.completed) continue;
           const evCstDate = isoToCstDateV37(ev.date || '');
           if (cutoffDateIso && evCstDate && evCstDate >= cutoffDateIso) continue;
-          completed.push({ id: String(ev.id || ''), ts: new Date(ev.date || 0).getTime() || 0 });
+          let pf = null, pa = null;
+          const comps = comp.competitors || [];
+          if (comps.length === 2) {
+            const myC = comps.find(c => String(c.id || (c.team && c.team.id) || '') === String(teamId));
+            const oppC = comps.find(c => c !== myC);
+            if (myC && oppC) {
+              const sMy = parseScoreNum(myC);
+              const sOpp = parseScoreNum(oppC);
+              if (sMy !== null && sOpp !== null && (sMy + sOpp) > 0) {
+                pf = sMy;
+                pa = sOpp;
+              }
+            }
+          }
+          completed.push({ id: String(ev.id || ''), ts: new Date(ev.date || 0).getTime() || 0, pf, pa });
         }
         completed.sort((a, b) => b.ts - a.ts);
         const allIds = completed.map(x => x.id).filter(Boolean);
+        const l7Scored = completed.filter(x => x.pf !== null && x.pa !== null).slice(0, 7);
+        const l7Ppg = l7Scored.length >= 3 ? (l7Scored.reduce((s, x) => s + x.pf, 0) / l7Scored.length) : null;
+        const l7Oppg = l7Scored.length >= 3 ? (l7Scored.reduce((s, x) => s + x.pa, 0) / l7Scored.length) : null;
         sched = {
           _ts: Date.now(),
           allSet: new Set(allIds),
           last10List: allIds.slice(0, 10),
-          last5List: allIds.slice(0, 5)
+          last5List: allIds.slice(0, 5),
+          l7Ppg,
+          l7Oppg,
+          l7Count: l7Scored.length
         };
         hubDB.espnTeamSchedules[sKey] = sched;
       })());
@@ -4398,15 +4426,27 @@
     const awayDefLoss = extra ? extra.awayDefLoss : 0;
     const homeOffLoss = extra ? extra.homeOffLoss : 0;
     const homeDefLoss = extra ? extra.homeDefLoss : 0;
+    const teamScheds = (extra && extra.teamSchedules) || {};
+    const awayL7 = teamScheds[g.awayAbbr] || null;
+    const homeL7 = teamScheds[g.homeAbbr] || null;
+    const blendL7 = (seasonVal, l7Val, minOk, maxOk) => (
+      l7Val !== null && l7Val !== undefined && !Number.isNaN(l7Val) && l7Val >= minOk && l7Val <= maxOk
+        ? (0.50 * seasonVal + 0.50 * l7Val)
+        : seasonVal
+    );
 
     let baseAway = 0, baseHome = 0, adjAway = 0, adjHome = 0, awayInt = 0, homeInt = 0;
 
     if (lg === 'NBA') {
       const lgAvg = 113.8;
-      const aPpg = standings[g.awayAbbr]?.ppg || sbMap[g.awayAbbr]?.avgPoints || g.awayMetrics?.scoring || (lgAvg + (awayW - 0.5) * 18);
-      const aOppg = standings[g.awayAbbr]?.oppg || g.awayMetrics?.allowed || g.awayMetrics?.defense || (lgAvg - (awayW - 0.5) * 16);
-      const hPpg = standings[g.homeAbbr]?.ppg || sbMap[g.homeAbbr]?.avgPoints || g.homeMetrics?.scoring || (lgAvg + (homeW - 0.5) * 18);
-      const hOppg = standings[g.homeAbbr]?.oppg || g.homeMetrics?.allowed || g.homeMetrics?.defense || (lgAvg - (homeW - 0.5) * 16);
+      const aPpgS = standings[g.awayAbbr]?.ppg || sbMap[g.awayAbbr]?.avgPoints || g.awayMetrics?.scoring || (lgAvg + (awayW - 0.5) * 17);
+      const aOppgS = standings[g.awayAbbr]?.oppg || g.awayMetrics?.allowed || g.awayMetrics?.defense || (lgAvg - (awayW - 0.5) * 17);
+      const hPpgS = standings[g.homeAbbr]?.ppg || sbMap[g.homeAbbr]?.avgPoints || g.homeMetrics?.scoring || (lgAvg + (homeW - 0.5) * 17);
+      const hOppgS = standings[g.homeAbbr]?.oppg || g.homeMetrics?.allowed || g.homeMetrics?.defense || (lgAvg - (homeW - 0.5) * 17);
+      const aPpg = blendL7(aPpgS, awayL7?.l7Ppg, 82, 145);
+      const aOppg = blendL7(aOppgS, awayL7?.l7Oppg, 82, 145);
+      const hPpg = blendL7(hPpgS, homeL7?.l7Ppg, 82, 145);
+      const hOppg = blendL7(hOppgS, homeL7?.l7Oppg, 82, 145);
 
       baseAway = (aPpg + hOppg - lgAvg) - 1.1 - (g.awayB2B ? 2.2 : 0);
       baseHome = (hPpg + aOppg - lgAvg) + 1.1 - (g.homeB2B ? 2.0 : 0);
@@ -4420,10 +4460,14 @@
       }
     } else if (lg === 'NHL') {
       const lgAvg = 3.08;
-      const aGf = standings[g.awayAbbr]?.ppg || (lgAvg + (awayW - 0.5) * 1.35);
-      const aGa = standings[g.awayAbbr]?.oppg || (lgAvg - (awayW - 0.5) * 1.25);
-      const hGf = standings[g.homeAbbr]?.ppg || (lgAvg + (homeW - 0.5) * 1.35);
-      const hGa = standings[g.homeAbbr]?.oppg || (lgAvg - (homeW - 0.5) * 1.25);
+      const aGfS = standings[g.awayAbbr]?.ppg || (lgAvg + (awayW - 0.5) * 1.30);
+      const aGaS = standings[g.awayAbbr]?.oppg || (lgAvg - (awayW - 0.5) * 1.30);
+      const hGfS = standings[g.homeAbbr]?.ppg || (lgAvg + (homeW - 0.5) * 1.30);
+      const hGaS = standings[g.homeAbbr]?.oppg || (lgAvg - (homeW - 0.5) * 1.30);
+      const aGf = blendL7(aGfS, awayL7?.l7Ppg, 1.0, 6.2);
+      const aGa = blendL7(aGaS, awayL7?.l7Oppg, 1.0, 6.2);
+      const hGf = blendL7(hGfS, homeL7?.l7Ppg, 1.0, 6.2);
+      const hGa = blendL7(hGaS, homeL7?.l7Oppg, 1.0, 6.2);
       const awayGoalieSvAdj = extra?.awayGoalieSvAdj || 0;
       const homeGoalieSvAdj = extra?.homeGoalieSvAdj || 0;
 
@@ -4446,13 +4490,17 @@
       awayInt = Math.max(0, Math.round(adjAway));
       homeInt = Math.max(0, Math.round(adjHome));
     } else {
-      // NFL & NCAAF (100% độc lập khỏi g.totalNum & sửa triệt để lỗi outDiff!)
+      // NFL & NCAAF (100% độc lập khỏi g.totalNum · Trộn 50% Mùa + 50% L7 + Cân bằng hệ số dự phòng!)
       const lgAvg = lg === 'NCAAF' ? 27.6 : 22.4;
       const hca = lg === 'NCAAF' ? 2.8 : 2.3;
-      const aPpg = standings[g.awayAbbr]?.ppg || g.awayMetrics?.scoring || (lgAvg + (awayW - 0.5) * 16);
-      const aOppg = standings[g.awayAbbr]?.oppg || g.awayMetrics?.allowed || (lgAvg - (awayW - 0.5) * 14);
-      const hPpg = standings[g.homeAbbr]?.ppg || g.homeMetrics?.scoring || (lgAvg + (homeW - 0.5) * 16);
-      const hOppg = standings[g.homeAbbr]?.oppg || g.homeMetrics?.allowed || (lgAvg - (homeW - 0.5) * 14);
+      const aPpgS = standings[g.awayAbbr]?.ppg || g.awayMetrics?.scoring || (lgAvg + (awayW - 0.5) * 15);
+      const aOppgS = standings[g.awayAbbr]?.oppg || g.awayMetrics?.allowed || (lgAvg - (awayW - 0.5) * 15);
+      const hPpgS = standings[g.homeAbbr]?.ppg || g.homeMetrics?.scoring || (lgAvg + (homeW - 0.5) * 15);
+      const hOppgS = standings[g.homeAbbr]?.oppg || g.homeMetrics?.allowed || (lgAvg - (homeW - 0.5) * 15);
+      const aPpg = blendL7(aPpgS, awayL7?.l7Ppg, 5, 65);
+      const aOppg = blendL7(aOppgS, awayL7?.l7Oppg, 5, 65);
+      const hPpg = blendL7(hPpgS, homeL7?.l7Ppg, 5, 65);
+      const hOppg = blendL7(hOppgS, homeL7?.l7Oppg, 5, 65);
       const rankSwing = (g.homeRank && !g.awayRank) ? 4.5 : ((!g.homeRank && g.awayRank) ? -4.5 : 0);
 
       const wxTotalAdj = (extra && extra.weather && typeof extra.weather.totalPtsAdj === 'number') ? extra.weather.totalPtsAdj : 0;
@@ -7889,7 +7937,7 @@
             '     * "green" ("🟢 GIỮ KÈO — ..."): Khớp Script + đúng Role HLV + đúng QB Habit/Fav Target + đủ đệm ngọt 18–25% (không dính floor line odds rác) và KHÔNG vi phạm bất kỳ Luật cứng v5.0.13 nào.',
             '     * "yellow" ("🟡 CHỈNH LINE / ĐỔI CỬA — ..."): Đúng Role nhưng đệm mỏng (<18%), dính `nonFavTargetTrap`, rủi ro Garbage Time Q4 hoặc GTD -> chỉ rõ mốc cần đổi trong vùng đệm ngọt 18–25% (`verifiedAltSuggestion`); nếu vượt 25% mới sống thì ghi rõ BỎ CHỌN KÈO KHÁC; với NFL/NCAAF Total tuyệt đối CẤM gợi ý mua Alt Total lệch quá ±6.5 điểm so với kèo gốc.',
             '     * "red" ("🔴 CẮT BỎ — ..."): Cầu thủ OUT/Inactive (`liveScratchFound`: true), dính `qbSwitchTrap`/`roleCompressed`, xung đột/ngược hẳn Game Script, đánh ngược Role, hoặc `hardRedLock`=true.',
-            '  5. ĐỀ XUẤT ĐỔI NGƯỜI THEO ROLE & WORKLOAD (`pivotBet`, `pivotReason`): Với MỖI chân bị chấm "yellow" hoặc "red" (do tụt Role/Bench/Line 3, mất workload, H2H lạnh, hoặc không đúng Matchup Funnel ở NFL/NBA/NHL), nếu trong cùng trận có 1 cầu thủ khỏe mạnh khác hưởng lợi trực tiếp về Role/Workload/Funnel (VD: NBA đồng đội Starter/6th Man nhận thêm phút & FGA khi trụ cột OUT; NFL WR/TE/RB đúng phễu thủ đối phương; NHL tiền đạo L1/PP1 không bị khắc hệ), hãy điền `pivotBet` theo chuẩn .5 Gambly (VD: "Jerry Jeudy Over 44.5 Receiving Yards", "Mavrik Bourque Over 1.5 Shots on Goal", "Kenrich Williams Over 12.5 Points + Rebounds + Assists") và `pivotReason` cực gọn (<= 15 từ). Nếu chân là "green" hoặc không cần đổi người thì để `pivotBet`: "".',
+            '  5. ĐỀ XUẤT ĐỔI NGƯỜI THEO ROLE & WORKLOAD (`pivotBet`, `pivotReason`): Với MỖI chân bị chấm "yellow" hoặc "red" (do tụt Role/Bench/Line 3, mất workload, H2H lạnh, hoặc không đúng Matchup Funnel ở NFL/NBA/NHL), nếu trong cùng trận có 1 cầu thủ khỏe mạnh khác hưởng lợi trực tiếp về Role/Workload/Funnel (CHỈ ĐƯỢC CHỌN cầu thủ đang nằm trong danh sách đội hình khỏe mạnh hôm nay của 2 đội, CẤM chọn người chấn thương/đã chuyển đội; riêng NHL SOG BẮT BUỘC giữ trần Over 1.5 Shots on Goal, CẤM đề xuất Over 2.5 hoặc 3+ SOG!), hãy điền `pivotBet` theo chuẩn .5 Gambly (VD: "Jerry Jeudy Over 44.5 Receiving Yards", "Mavrik Bourque Over 1.5 Shots on Goal", "Kenrich Williams Over 12.5 Points + Rebounds + Assists") và `pivotReason` cực gọn (<= 15 từ). Nếu chân là "green" hoặc không cần đổi người thì để `pivotBet`: "".',
             'Trả về đúng JSON theo cấu trúc: {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "...", "rolePivots": ["..."]}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "liveScratchFound": false, "qbSwitchTrap": false, "roleCompressed": false, "nonFavTargetTrap": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "...", "pivotBet": "", "pivotReason": ""}]}'
           ].join('\n');
 
@@ -7933,8 +7981,82 @@
 
       if (aiData) {
         const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+        // v6 PIVOT ROSTER + INJURY + NHL 1.5 SOG CAP GUARD (Chặn sạch gợi ý cầu thủ sai đội / đang OUT / NHL Over 2.5 SOG!)
+        const isPlayerHealthyOnGameRostersV6 = (playerName, gameObj) => {
+          const nFull = norm(playerName);
+          const nBase = stripSuffixTokens(nFull).join(' ');
+          if (!nBase || nBase.length < 3) return false;
+          const injHit = hubDB.injuries[nFull] || hubDB.injuries[nBase];
+          if (injHit && /\b(out|ir|ltir|ofs|injured reserve|pup|nfi|doubtful|suspended|inactive|scratched)\b/i.test(String(injHit.status || ''))) {
+            return false;
+          }
+          if (!gameObj) return true;
+          const hw = gameObj.homework || {};
+          const outList = [...(hw.awayOut || []), ...(hw.homeOut || [])];
+          if (outList.some(o => stripSuffixTokens(norm(o.name)).join(' ') === nBase || norm(o.name) === nFull)) {
+            return false;
+          }
+          const rosters = gameObj._v37Proj && gameObj._v37Proj.teamRosters;
+          if (rosters) {
+            const awayR = rosters[gameObj.awayAbbr];
+            const homeR = rosters[gameObj.homeAbbr];
+            const hasBothRosters = !!(awayR && Object.keys(awayR).length >= 8 && homeR && Object.keys(homeR).length >= 8);
+            if (hasBothRosters) {
+              const inAway = !!resolveRosterPlayerV37(playerName, awayR);
+              const inHome = !!resolveRosterPlayerV37(playerName, homeR);
+              if (!inAway && !inHome) return false;
+            }
+          }
+          return true;
+        };
+
+        const sanitizePivotBetV6 = (rawBet, gameObj) => {
+          let s = sanitizeIndependentText(rawBet || '').replace(/^[-•*\s]+/, '').trim();
+          if (!s) return '';
+          const isNhlCtx = (gameObj && gameObj.league === 'NHL') || /\b(shots\s*on\s*goal|sog)\b/i.test(s);
+          if (isNhlCtx) {
+            if (/\b(total\s*goals|game\s*total|team\s*total)\b/i.test(s)) return '';
+            s = s.replace(/\bOver\s+[2-9](?:\.\d+)?\s+(Shots\s*on\s*Goal|SOG)\b/ig, 'Over 1.5 Shots on Goal');
+            s = s.replace(/\b[2-9]\+\s+(Shots\s*on\s*Goal|SOG)\b/ig, 'Over 1.5 Shots on Goal');
+          }
+          const parsedP = analyzeSingleLegStructure(s);
+          if (!parsedP || !parsedP.subject) return '';
+          if (parsedP.dir === 'TEAM' || parsedP.dir === 'GAME_TOTAL' || parsedP.dir === 'TEAM_TOTAL') {
+            return isNhlCtx && parsedP.dir !== 'TEAM' ? '' : s;
+          }
+          const subjCheck = (parsedP.subjects && parsedP.subjects.length) ? parsedP.subjects : [parsedP.subject];
+          for (const nm of subjCheck) {
+            if (!isPlayerHealthyOnGameRostersV6(nm, gameObj)) return '';
+          }
+          return s;
+        };
+
+        const sanitizeGameRolePivotsV6 = (pivotsArr, gameObj) => {
+          if (!Array.isArray(pivotsArr)) return [];
+          const isNhlG = !!(gameObj && gameObj.league === 'NHL');
+          return pivotsArr.map(pv => {
+            let txt = sanitizeIndependentText(pv || '');
+            if (!txt) return '';
+            const namePart = txt.split(/[—–(]/)[0].trim();
+            if (namePart && namePart.split(/\s+/).length >= 2 && !guessTeamInfo(namePart).abbr) {
+              if (!isPlayerHealthyOnGameRostersV6(namePart, gameObj)) return '';
+            }
+            if (isNhlG) {
+              txt = txt.replace(/\b(?:Over\s+)?[2-9]\.5\s*(?:Shots\s*on\s*Goal|SOG)\b/ig, 'Over 1.5 SOG');
+              txt = txt.replace(/\b[3-9]\+\s*(?:Shots\s*on\s*Goal|SOG)\b/ig, 'Over 1.5 SOG');
+            }
+            return txt;
+          }).filter(Boolean);
+        };
+
         slipAiOverview = sanitizeIndependentText(aiData.slipOverview || '');
-        currentGamesHomework = Array.isArray(aiData.gamesHomework) ? aiData.gamesHomework : [];
+        currentGamesHomework = (Array.isArray(aiData.gamesHomework) ? aiData.gamesHomework : []).map(gh => {
+          const gMatch = gh && gh.gameKey ? findGameByKey(gh.gameKey) : null;
+          return {
+            ...gh,
+            rolePivots: sanitizeGameRolePivotsV6(gh.rolePivots, gMatch)
+          };
+        });
         currentSearchMeta = searchMeta;
 
         const banner = document.getElementById('aiOverviewBanner');
@@ -8070,7 +8192,8 @@
           leg.status = finalLight;
           leg.reasons = pruneStaleGreenReasonsV5011(leg.reasons, finalLight);
           leg.aiAction = normalizeActionByLight(finalLight, overriddenDown ? fallbackHint : (r.aiAction || fallbackHint), leg.reasons);
-          const cleanPivot = sanitizeIndependentText(r.pivotBet || '').replace(/^[-•*\s]+/, '').trim();
+          const gForPivot = findGameByKey(leg.gameKey);
+          const cleanPivot = sanitizePivotBetV6(r.pivotBet || '', gForPivot);
           const cleanPivotReason = sanitizeIndependentText(r.pivotReason || '');
           if (finalLight !== 'green' && cleanPivot && norm(cleanPivot) !== norm(leg.raw)) {
             leg.aiPivot = {
