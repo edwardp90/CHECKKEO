@@ -4317,15 +4317,28 @@
           (lg === 'NFL' || lg === 'NCAAF') ? fetchFootballKickoffWeatherV502(gameObj, sbVenueMeta) : Promise.resolve(null)
         ]);
 
-        // v5.0.11 ROSTER FIREWALL: Lọc sạch tên cầu thủ đội khác bị lẫn vào danh sách chấn thương (VD: LeBron/Jaylen Brown lọt vào PHI)!
-        if (awayCtx.roster && Object.keys(awayCtx.roster).length >= 8) {
-          hw.awayOut = (hw.awayOut || []).filter(o => !!resolveRosterPlayerV37(o.name, awayCtx.roster));
-          hw.awayQ = (hw.awayQ || []).filter(o => !!resolveRosterPlayerV37(o.name, awayCtx.roster));
-        }
-        if (homeCtx.roster && Object.keys(homeCtx.roster).length >= 8) {
-          hw.homeOut = (hw.homeOut || []).filter(o => !!resolveRosterPlayerV37(o.name, homeCtx.roster));
-          hw.homeQ = (hw.homeQ || []).filter(o => !!resolveRosterPlayerV37(o.name, homeCtx.roster));
-        }
+        // v5.0.11 ROSTER FIREWALL + DEDUPE BY ATHLETE_ID: Lọc sạch cầu thủ sai đội & khử trùng tên OUT (VD: Jimmy Butler + Jimmy Butler III) để chống trừ đúp RV!
+        const filterAndDedupeInjV5011 = (list, rosterMap) => {
+          const hasRoster = !!(rosterMap && Object.keys(rosterMap).length >= 8);
+          const seenKeys = new Set();
+          const out = [];
+          for (const item of (list || [])) {
+            if (!item || !item.name) continue;
+            const rHit = hasRoster ? resolveRosterPlayerV37(item.name, rosterMap) : null;
+            if (hasRoster && !rHit) continue;
+            const dedupeKey = (rHit && rHit.athleteId)
+              ? `id:${rHit.athleteId}`
+              : `nm:${stripSuffixTokens(norm(item.name)).join(' ')}`;
+            if (!dedupeKey || seenKeys.has(dedupeKey)) continue;
+            seenKeys.add(dedupeKey);
+            out.push(rHit ? { ...item, name: rHit.name, athleteId: rHit.athleteId } : item);
+          }
+          return out;
+        };
+        hw.awayOut = filterAndDedupeInjV5011(hw.awayOut, awayCtx.roster);
+        hw.awayQ = filterAndDedupeInjV5011(hw.awayQ, awayCtx.roster);
+        hw.homeOut = filterAndDedupeInjV5011(hw.homeOut, homeCtx.roster);
+        hw.homeQ = filterAndDedupeInjV5011(hw.homeQ, homeCtx.roster);
         const isFootballLgV503 = (lg === 'NFL' || lg === 'NCAAF');
         const prioritizeOutsV503 = (list, rosterMap) => {
           const arr = [...(list || [])];
@@ -4341,7 +4354,19 @@
         const awayOutsRaw = prioritizeOutsV503(hw.awayOut, awayCtx.roster);
         const homeOutsRaw = prioritizeOutsV503(hw.homeOut, homeCtx.roster);
 
-        const [awayOutProfiles, homeOutProfiles] = await Promise.all([
+        const dedupeRvProfilesV5011 = (arr) => {
+          const byKey = new Map();
+          for (const p of (arr || [])) {
+            if (!p || !p.name) continue;
+            const k = stripSuffixTokens(norm(p.name)).join(' ') || norm(p.name);
+            const prev = byKey.get(k);
+            if (!prev || (p.netLoss || 0) > (prev.netLoss || 0) || (p.ppg || 0) > (prev.ppg || 0)) {
+              byKey.set(k, p);
+            }
+          }
+          return [...byKey.values()];
+        };
+        const [awayOutProfilesRaw, homeOutProfilesRaw] = await Promise.all([
           Promise.all(awayOutsRaw.map(async (o) => {
             const prof = await getAthleteSeasonProfileV37(lg, o.name, awayCtx.roster);
             return calcPlayerRvV37(o, prof, awayCtx.sched, lg, gDate);
@@ -4351,6 +4376,8 @@
             return calcPlayerRvV37(o, prof, homeCtx.sched, lg, gDate);
           }))
         ]);
+        const awayOutProfiles = dedupeRvProfilesV5011(awayOutProfilesRaw);
+        const homeOutProfiles = dedupeRvProfilesV5011(homeOutProfilesRaw);
 
         const qb1OutNames = [
           ...awayOutProfiles.filter(x => x.isQb1Out).map(x => `${x.name} (${gameObj.awayAbbr})`),
@@ -5512,6 +5539,12 @@
     return rawSt;
   }
 
+  // v5.0.11 CLEANUP: Ẩn các dòng kết luận xanh cũ ("✅ ĐẠT CHUẨN ... GIỮ KÈO!") nếu chân đã bị cổng lọc hạ xuống 🟡 hoặc 🔴
+  function pruneStaleGreenReasonsV5011(reasons, status) {
+    if (!Array.isArray(reasons) || status === 'green') return reasons || [];
+    return reasons.filter(r => !/^✅\s*(?:ĐẠT CHUẨN|KÈO CHẤP|KÈO ĐỘI|ĐẠT SÀN)/i.test(String(r || '').trim()));
+  }
+
   async function evaluateLegMultiSource(leg) {
     const reasons = [];
     let score = 'green';
@@ -6132,7 +6165,7 @@
         leg.newsSummary = '📰 Tin 24h: ' + teamBundle.news24h.map(n => `[${n.source}] ${n.title}`).join(' · ');
       }
       leg.status = score;
-      leg.reasons = reasons;
+      leg.reasons = pruneStaleGreenReasonsV5011(reasons, score);
       return;
     }
 
@@ -6798,7 +6831,7 @@
     }
 
     leg.status = score;
-    leg.reasons = reasons;
+    leg.reasons = pruneStaleGreenReasonsV5011(reasons, score);
   }
 
   // ====== v3.7 CROSS-LEG SGP CORRELATION & DUPLICATE EXPOSURE AUDITOR (Idempotent!) ======
@@ -6806,7 +6839,7 @@
     // Xóa các nhãn tương quan cũ trước khi quét lại để không bao giờ bị nhân đôi khi bấm nút đổi nhanh
     legs.forEach(l => {
       if (Array.isArray(l.reasons)) {
-        l.reasons = l.reasons.filter(r => !/^(?:⚠️ TRÙNG CẦU THỦ|⚠️ V5\.0\.[4-9] TRÙNG (?:LB|2 RB)|🚨 XUNG ĐỘT|🔗 TƯƠNG QUAN)/.test(r));
+        l.reasons = l.reasons.filter(r => !/^(?:⚠️ TRÙNG CẦU THỦ|⚠️ V5\.0\.\d+ TRÙNG (?:LB|2 RB)|🚨 XUNG ĐỘT|🔗 TƯƠNG QUAN)/.test(r));
       }
     });
 
@@ -6943,6 +6976,12 @@
             });
           }
         });
+      }
+    });
+
+    legs.forEach(l => {
+      if (l.status !== 'green' && Array.isArray(l.reasons)) {
+        l.reasons = pruneStaleGreenReasonsV5011(l.reasons, l.status);
       }
     });
   }
@@ -7359,6 +7398,7 @@
             ? `Đề xuất chỉnh v5.0.11: Đổi sang ${leg.v37Upgrade.detailText}`
             : (overriddenDown ? '' : (r.aiAction || leg.aiAction));
           leg.status = finalLight;
+          leg.reasons = pruneStaleGreenReasonsV5011(leg.reasons, finalLight);
           leg.aiAction = normalizeActionByLight(finalLight, overriddenDown ? fallbackHint : (r.aiAction || fallbackHint), leg.reasons);
         });
 
