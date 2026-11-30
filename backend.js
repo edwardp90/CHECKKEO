@@ -448,6 +448,7 @@ async function fetchRotowireNhlLineups() {
   const html = await safeFetch('https://www.rotowire.com/hockey/nhl-lineups.php', {}, 6500);
   const goalies = {};
   const pp1 = {};
+  const lines = {};
   const injuries = [];
 
   const blocks = html.split(/class="lineup\s+is-nhl/i).slice(1);
@@ -481,15 +482,32 @@ async function fetchRotowireNhlLineups() {
       const tm = teamAbbrs[idx] || '';
       if (!tm) return;
       const lb = rawLb.split(/<\/ul>/i)[0] || '';
-      const liRe = /<li[^>]*lineup__player[^>]*>([\s\S]*?)<\/li>/gi;
-      let lm;
-      while ((lm = liRe.exec(lb)) !== null) {
-        const inner = lm[1];
-        const injMatch = inner.match(/lineup__inj[^>]*>([^<]+)</i);
-        if (injMatch) {
+      const itemRe = /<li\b[^>]*class="([^"]*)"[^>]*>([\s\S]*?)<\/li>/gi;
+      let curSection = 'FWD'; // 'FWD' | 'DEF' | 'PP' | 'INJ'
+      let explicitLine = '';
+      let fwdCount = 0;
+      let defCount = 0;
+      let im;
+      while ((im = itemRe.exec(lb)) !== null) {
+        const cls = im[1] || '';
+        const inner = im[2] || '';
+        if (/lineup__title/i.test(cls)) {
+          const titleTxt = stripTags(inner).toLowerCase();
+          const lineM = titleTxt.match(/\bline\s*([1-4])\b/i);
+          const pairM = titleTxt.match(/\b(?:defense|defensive|d-?pair|pair)\s*([1-3])\b/i);
+          if (/injur/i.test(titleTxt)) { curSection = 'INJ'; explicitLine = ''; }
+          else if (/power\s*play|\bpp\b/i.test(titleTxt)) { curSection = 'PP'; explicitLine = ''; }
+          else if (lineM) { curSection = 'FWD'; explicitLine = 'L' + lineM[1]; }
+          else if (pairM) { curSection = 'DEF'; explicitLine = 'D' + pairM[1]; }
+          else if (/defense/i.test(titleTxt)) { curSection = 'DEF'; explicitLine = ''; }
+          else if (/forward/i.test(titleTxt)) { curSection = 'FWD'; explicitLine = ''; }
+          continue;
+        }
+        if (/lineup__player/i.test(cls)) {
           const nm = extractAnchorPlayerName(inner);
-          const tg = stripTags(injMatch[1]);
-          if (nm) {
+          const injMatch = inner.match(/lineup__inj[^>]*>([^<]+)</i);
+          if (injMatch && nm) {
+            const tg = stripTags(injMatch[1]);
             injuries.push({
               name: nm,
               team: tm,
@@ -499,11 +517,36 @@ async function fetchRotowireNhlLineups() {
               source: 'RotoWire'
             });
           }
+          if (nm && (curSection === 'FWD' || curSection === 'DEF') && !/may-not-play/i.test(cls)) {
+            const posM = inner.match(/lineup__pos[^>]*>([^<]+)</i);
+            const posTxt = posM ? stripTags(posM[1]).toUpperCase() : '';
+            if (curSection === 'FWD' && posTxt === 'D' && !explicitLine) {
+              curSection = 'DEF';
+            }
+            let lineCode = explicitLine;
+            if (!lineCode) {
+              if (curSection === 'FWD') {
+                lineCode = 'L' + Math.min(4, Math.floor(fwdCount / 3) + 1);
+                fwdCount += 1;
+              } else {
+                lineCode = 'D' + Math.min(3, Math.floor(defCount / 2) + 1);
+                defCount += 1;
+              }
+            }
+            const infoObj = { line: lineCode, team: tm, pos: posTxt };
+            const nKey = norm(nm);
+            if (nKey && !lines[nKey]) lines[nKey] = infoObj;
+            const slugM = inner.match(/\/hockey\/player\/([a-z0-9-]+)-\d+/i);
+            if (slugM && slugM[1]) {
+              const sKey = slugToNormName(slugM[1]);
+              if (sKey && !lines[sKey]) lines[sKey] = infoObj;
+            }
+          }
         }
       }
     });
   }
-  return { goalies, pp1, injuries };
+  return { goalies, pp1, lines, injuries };
 }
 
 // ====== 4. DAILY FACEOFF STARTING GOALIES ======
@@ -637,7 +680,7 @@ async function fetchNhlOfficialPlayer(playerName) {
     return (m || 0) + ((s || 0) / 60);
   };
 
-  const recent10 = logs.slice(0, 10).map(g => ({
+  const mapNhlLog = (g) => ({
     date: g.gameDate,
     opp: canonTeamAbbr('NHL', g.opponentAbbrev),
     SOG: g.shots ?? 0,
@@ -646,7 +689,9 @@ async function fetchNhlOfficialPlayer(playerName) {
     PTS: g.points ?? 0,
     PP_PTS: g.powerPlayPoints ?? 0,
     TOI: parseToi(g.toi)
-  }));
+  });
+  const seasonLogs = logs.slice(0, 35).map(mapNhlLog);
+  const recent10 = seasonLogs.slice(0, 10);
 
   const ppPtsL10 = recent10.reduce((sum, g) => sum + (g.PP_PTS || 0), 0);
   const l5Nhl = recent10.slice(0, 5);
@@ -662,7 +707,8 @@ async function fetchNhlOfficialPlayer(playerName) {
     seasonPpToiPerGame,
     ppPtsL10,
     usageTelemetry: `TOI L5 [${l5Nhl.map(g => (g.TOI || 0).toFixed(1)).join(', ')}]p (TB ${avgToi5 ?? 0}p/trận)${seasonPpToiPerGame !== null ? ` · PP TOI ${seasonPpToiPerGame.toFixed(1)}p/trận` : ''} · ${ppPtsL10} điểm PP/10 trận · TB ${avgSog5 ?? 0} SOG/trận`,
-    recent10
+    recent10,
+    seasonLogs
   };
 }
 
@@ -768,8 +814,9 @@ async function fetchEspnPlayer(playerName, sportHint) {
             const evId = String(ev.eventId || Math.random());
             const meta = eventsMeta[evId] || {};
             const dt = meta.gameDate ? new Date(meta.gameDate).getTime() : 0;
+            const oppAbbr = canonTeamAbbr(lgUpper, (meta.opponent && meta.opponent.abbreviation) || '');
             if (!byEventMap.has(evId)) {
-              byEventMap.set(evId, { evId, dt, statsMap: {} });
+              byEventMap.set(evId, { evId, dt, opp: oppAbbr, statsMap: {} });
             }
             const statsMap = byEventMap.get(evId).statsMap;
             let curSection = isPassCat ? 'PASS' : (isRushCat ? 'RUSH' : (isRecCat ? 'REC' : (isDefCat ? 'DEF' : '')));
@@ -989,7 +1036,7 @@ function synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies) {
 
 // ====== SLATE AGGREGATOR v3.0 ======
 async function buildUnifiedSlate(dateParam, forceFresh = false) {
-  const cacheKey = `slate_v3_6:${dateParam}`;
+  const cacheKey = `slate_v3_7:${dateParam}`;
   const hit = CACHE.get(cacheKey);
   const ttl = forceFresh ? MIN_FRESH_MS : SLATE_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -1027,6 +1074,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
   let nbaTeamStarters = {};
   let nhlGoalies = {};
   let nhlPP1 = {};
+  let nhlLines = {};
   let dfoGoalies = [];
 
   const leagues = [
@@ -1233,6 +1281,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
     if (isTodaySlate) {
       nhlGoalies = tasks[nLeagues + 6].value.goalies || {};
       nhlPP1 = tasks[nLeagues + 6].value.pp1 || {};
+      nhlLines = tasks[nLeagues + 6].value.lines || {};
     }
     (tasks[nLeagues + 6].value.injuries || []).forEach(item => mergeInjury(injuries, teamInjuries, item.name, item));
   }
@@ -1274,7 +1323,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
 
   const out = {
     ok: true,
-    version: 'v3.6',
+    version: 'v3.8',
     date: todayIso,
     serverTs: Date.now(),
     aiServerReady: !!process.env.GEMINI_API_KEY,
@@ -1286,7 +1335,8 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
     nbaStarters,
     nhlGoalies,
     dfoGoalies,
-    nhlPP1
+    nhlPP1,
+    nhlLines
   };
   CACHE.set(cacheKey, { ts: Date.now(), data: out });
   return out;
@@ -1294,7 +1344,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
 
 // ====== PLAYER MULTI-SOURCE LOOKUP ======
 async function lookupMultiSourcePlayer(name, sportHint, isTeam = false, forceFresh = false) {
-  const key = `player_v3_5:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
+  const key = `player_v3_8:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
   const hit = CACHE.get(key);
   const ttl = forceFresh ? MIN_FRESH_MS : PLAYER_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -1592,7 +1642,7 @@ module.exports = async (req, res) => {
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v3.6', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v3.8', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));

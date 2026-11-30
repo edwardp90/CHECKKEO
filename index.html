@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#060911" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Chốt Chặn Check Kèo — Auto-Live & Chuyên Gia Độc Lập (v5.0.14)</title>
+  <title>Chốt Chặn Check Kèo — Auto-Live & Chuyên Gia Độc Lập (v5.0.17)</title>
   <style>
     :root {
       --bg: #060911;
@@ -1274,8 +1274,8 @@
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Master Homework <span class="ver-badge">v5.0.14</span></h1>
-      <p>Strict L10≥65% · ML Model Margin & Juice Guard · 5-Yd NFL Steps · NHL L5 SOG Drop Cap</p>
+      <h1>🚦 Master Homework <span class="ver-badge">v5.0.17</span></h1>
+      <p>H2H Matchup Gate · Positional Funnel · NFL Depth Chart · NBA L3/L10 Role · NHL L1–L4</p>
     </div>
     <button class="btn-gear" onclick="toggleHwBox()" title="Cài đặt AI & Ghi chú">⚙️ / 📝</button>
   </div>
@@ -1476,11 +1476,13 @@
     nbaStarters: {},
     nhlGoalies: {},
     nhlPP1: {},
+    nhlLines: {},
     playerCache: {},
     espnStandings: {},
     espnScoreboardMap: {},
     espnTeamSchedules: {},
     espnTeamRosters: {},
+    espnTeamDepthCharts: {},
     espnAthleteLogs: {},
     weatherCache: {},
     geoCache: {},
@@ -1739,6 +1741,7 @@
           hubDB.nbaStarters = data.nbaStarters || {};
           hubDB.nhlGoalies = data.nhlGoalies || {};
           hubDB.nhlPP1 = data.nhlPP1 || {};
+          hubDB.nhlLines = data.nhlLines || {};
           hubDB.lastSyncTs = Date.now();
           hubDB.syncedAtStr = data.syncedAt || '';
 
@@ -1772,7 +1775,7 @@
           const nflT2Badge = hubDB.nflDay2Games.length ? ` · +${hubDB.nflDay2Games.length} NFL T+2` : '';
 
           dot.className = 'dot ok';
-          txt.textContent = `LIVE ${activeCount}/7 CỔNG v5.0.13 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai${nflT2Badge}) · ${Object.keys(hubDB.injuries).length} ca chấn thương`;
+          txt.textContent = `LIVE ${activeCount}/7 CỔNG v5.0.17 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai${nflT2Badge}) · ${Object.keys(hubDB.injuries).length} ca chấn thương`;
           warmActiveLeaguesStandingsV37([...hubDB.games, ...hubDB.nextDayGames, ...hubDB.nflDay2Games]);
           renderSlateDrawer();
           if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng (v5.0.13 Script+Role+Coach)!');
@@ -2045,8 +2048,8 @@
     const reconPrompt = [
       `Ngày thi đấu: ${slateDateVal}. Hãy dùng Google Search tra cứu nhanh thông tin thực địa mới nhất cho các trận/cầu thủ sau: ${matchupList}.`,
       `Với mỗi trận, tóm tắt ngắn gọn 3 gạch đầu dòng thực tế (tổng cộng dưới 320 từ, văn bản thuần, KHÔNG viết JSON):`,
-      `1) Chấn thương/Inactives phút chót, QB/Thủ môn/Starter ra sân & giới hạn phút nếu có.`,
-      `2) Sơ đồ phòng ngự - matchup hai bên (Drop/Switch, Paint/3PT, Pass/Rush funnel, PP/PK) & thời tiết gió/mưa nếu là NFL/NCAAF.`,
+      `1) Chấn thương/Inactives phút chót, đội hình xuất phát/tuyến đá thật hôm nay (NBA Starter, NHL Line 1-4/PP1, NFL Depth Chart #1) & giới hạn phút nếu có.`,
+      `2) PHỄU PHÒNG NGỰ THEO VỊ TRÍ (Positional Matchup Funnel) & H2H: Hàng thủ đối thủ đang để hở vị trí nào nhất và khóa chặt vị trí nào (NFL: WR biên vs Slot vs TE vs RB checkdown; NBA: PG/Wing/Center/3PT góc; NHL: bóp trung lộ/slot hay hở cánh, đối đầu PP% vs PK%) & thời tiết gió/mưa nếu là NFL/NCAAF.`,
       `3) THÓI QUEN QB & CHIA BÓNG (NFL/NCAAF): QB xuất phát hay tự chạy (scrambler/dual-threat) hay đứng pocket? Top 2 mục tiêu ruột (Fav Targets) của QB? Xu hướng đánh dọc ra biên hay xả checkdown cho RB/TE? Backfield chia carry 50/50 hay RB1 độc chiếm?`
     ].join('\n');
 
@@ -2191,19 +2194,23 @@
       let liveHit = '';
       const skipped404 = [];
       for (const mId of [...models]) {
-        const r = await postGeminiGenerateSafe(
-          mId,
-          cleanKey,
-          { contents: [{ parts: [{ text: 'OK' }] }], generationConfig: { maxOutputTokens: 4, temperature: 0 } },
-          6000
-        );
-        if (r.status === 404) {
-          skipped404.push(mId);
+        try {
+          const r = await postGeminiGenerateSafe(
+            mId,
+            cleanKey,
+            { contents: [{ parts: [{ text: 'OK' }] }], generationConfig: { maxOutputTokens: 4, temperature: 0 } },
+            12000
+          );
+          if (r.status === 404) {
+            skipped404.push(mId);
+            continue;
+          }
+          if (r.ok) {
+            liveHit = mId;
+            break;
+          }
+        } catch (e) {
           continue;
-        }
-        if (r.ok) {
-          liveHit = mId;
-          break;
         }
       }
       if (!liveHit) throw new Error('Các model đều báo bận hoặc hết hạn mức — thử lại sau ít giây');
@@ -2663,16 +2670,16 @@
 
   // ====== PARSER v3.3 (Supports Dual-Player "A or B" / "A & B" + NFL/NBA/NHL/NCAAF/Soccer) ======
   function hasStatKeyword(s) {
-    return /\b(points|pts|rebounds|reb|assists|ast|threes|three\s*pointers|3-pt|3pt|3pm|pra|p\+r|p\+a|r\+a|shots\s*on\s*goal|sog|shots\s*on\s*target|sot|anytime\s*goal(?:scorer)?|score\s*first|first\s*goal(?:scorer)?|1st\s*goal(?:scorer)?|double[\s-]*double|passing\s*touchdowns|passing\s*tds|pass\s*tds|touchdown\s*passes|rushing\s*touchdowns|receiving\s*touchdowns|1st\s*touchdown|first\s*touchdown|1st\s*td|first\s*td|anytime\s*td|anytime\s*touchdown|receiving\s*yds|receiving\s*yards|rec\s*yds|rushing\s*yds|rushing\s*yards|rush\s*yds|passing\s*yds|passing\s*yards|pass\s*yds|scrimmage\s*yards|receptions|completions|carries|rushing\s*attempts|pass\s*attempts|tackles|sacks|interceptions|money\s*line|moneyline|ml|spread|puck\s*line|total\s*goals|total\s*points|game\s*total|team\s*total|1st\s*quarter)\b/i.test(s);
+    return /\b(points|pts|rebounds|rebs?|assists|asts?|threes|three\s*pointers|3-pt|3ptm|3pt|3pm|pra|p\+r|p\+a|r\+a|shots\s*on\s*goal|sog|shots\s*on\s*target|sot|anytime\s*goal(?:scorer)?|score\s*first|first\s*goal(?:scorer)?|1st\s*goal(?:scorer)?|double[\s-]*double|passing\s*touchdowns|passing\s*tds|pass\s*tds|touchdown\s*passes|rushing\s*touchdowns|receiving\s*touchdowns|1st\s*touchdown|first\s*touchdown|1st\s*td|first\s*td|anytime\s*td|anytime\s*touchdown|receiving\s*yds|receiving\s*yards|rec\s*yds|rushing\s*yds|rushing\s*yards|rush\s*yds|passing\s*yds|passing\s*yards|pass\s*yds|scrimmage\s*yards|receptions|completions|carries|rushing\s*attempts|pass\s*attempts|tackles|sacks|interceptions|money\s*line|moneyline|ml|spread|puck\s*line|total\s*goals|total\s*points|game\s*total|team\s*total|1st\s*quarter)\b/i.test(s);
   }
 
   function isPureStatDescriptorLine(s) {
     const stripped = s.replace(/\([+-]\d{3,4}\)|\s+[+-]\d{3,4}$/g, '').trim();
     if (/\b(over|under)\s+\d|\b\d+\+/i.test(stripped)) return false;
-    if (/^(?:alt|alternate|player)?\s*(?:points\s*\+\s*rebounds\s*\+\s*assists|pts\s*\+\s*reb\s*\+\s*ast|points\s*\+\s*rebounds|pts\s*\+\s*reb|points\s*\+\s*assists|pts\s*\+\s*ast|rebounds\s*\+\s*assists|reb\s*\+\s*ast|three\s*pointers(?:\s*made)?|made\s*threes|threes(?:\s*made)?|3-pointers(?:\s*made)?|points|rebounds|assists|shots\s*on\s*goal|shots\s*on\s*target|double[\s-]*double|receiving\s*yards|rushing\s*yards|passing\s*yards|receptions)(?:\s*o\/u|\s*ou)?$/i.test(stripped)) {
+    if (/^(?:alt|alternate|player)?\s*(?:points\s*\+\s*rebounds\s*\+\s*assists|pts\s*\+\s*rebs?\s*\+\s*asts?|points\s*\+\s*rebounds|pts\s*\+\s*rebs?|points\s*\+\s*assists|pts\s*\+\s*asts?|rebounds\s*\+\s*assists|rebs?\s*\+\s*asts?|three\s*pointers(?:\s*made)?|made\s*threes|threes(?:\s*made)?|3-pointers(?:\s*made)?|3ptm|3pm|points|rebounds|rebs|assists|asts|shots\s*on\s*goal|shots\s*on\s*target|double[\s-]*double|receiving\s*yards|rushing\s*yards|passing\s*yards|receptions)(?:\s*o\/u|\s*ou)?$/i.test(stripped)) {
       return true;
     }
-    if (/^[A-Za-z'.\-\s]+\s+-\s+(?:player\s+|alt\s+)?(?:three\s*pointers|made\s*threes|points|rebounds|assists|shots\s*on\s*goal|shots\s*on\s*target|pts|reb|ast)/i.test(stripped) && !/\d\.\d/.test(stripped)) {
+    if (/^[A-Za-z'.\-\s]+\s+-\s+(?:player\s+|alt\s+)?(?:three\s*pointers|made\s*threes|3ptm|3pm|points|rebounds|rebs|assists|asts|shots\s*on\s*goal|shots\s*on\s*target|pts|reb|ast)/i.test(stripped) && !/\d\.\d/.test(stripped)) {
       return true;
     }
     return false;
@@ -2883,7 +2890,7 @@
   }
 
   function isPurePlayerPropStatBody(body) {
-    return /\b(rebounds|reb|assists|ast|threes|three\s*pointers|made\s*threes|3-pointers|3-pt|3pt|3pm|pra|p\+r|p\+a|r\+a|shots\s*on\s*goal|sog|shots\s*on\s*target|sot|double[\s-]*double|passing|rushing|receiving|scrimmage|receptions|completions|carries|tackles|sacks|interceptions|anytime|1st\s*td|first\s*td|touchdown\s*scorer|goalscorer|score\s*first)\b/i.test(body);
+    return /\b(rebounds|rebs?|assists|asts?|threes|three\s*pointers|made\s*threes|3-pointers|3-pt|3ptm|3pt|3pm|pra|p\+r|p\+a|r\+a|shots\s*on\s*goal|sog|shots\s*on\s*target|sot|double[\s-]*double|passing|rushing|receiving|scrimmage|receptions|completions|carries|tackles|sacks|interceptions|anytime|1st\s*td|first\s*td|touchdown\s*scorer|goalscorer|score\s*first)\b/i.test(body);
   }
 
   function analyzeSingleLegStructure(text) {
@@ -3005,12 +3012,12 @@
     else if (isAnytimeTd) { metric = 'ANYTIME_TD'; sportHint = 'NFL'; }
     else if (isAnytimeGoal) { metric = 'ANYTIME_GOAL'; sportHint = soccerExplicit ? 'SOCCER' : ''; }
     else if (/shots\s*on\s*target|\bsot\b/i.test(body)) { metric = 'SOT'; sportHint = 'SOCCER'; }
-    else if (/(?:points|pts)\s*\+\s*(?:rebounds|reb)\s*\+\s*(?:assists|ast)|\bpra\b/i.test(body)) { metric = 'PRA'; sportHint = 'NBA'; }
-    else if (/(?:points|pts)\s*\+\s*(?:rebounds|reb)|\bp\+r\b/i.test(body)) { metric = 'PR'; sportHint = 'NBA'; }
-    else if (/(?:points|pts)\s*\+\s*(?:assists|ast)|\bp\+a\b/i.test(body)) { metric = 'PA'; sportHint = 'NBA'; }
-    else if (/(?:rebounds|reb)\s*\+\s*(?:assists|ast)|\br\+a\b/i.test(body)) { metric = 'RA'; sportHint = 'NBA'; }
+    else if (/(?:points|pts)\s*\+\s*(?:rebounds|rebs?)\s*\+\s*(?:assists|asts?)|\bpra\b/i.test(body)) { metric = 'PRA'; sportHint = 'NBA'; }
+    else if (/(?:points|pts)\s*\+\s*(?:rebounds|rebs?)|\bp\+r\b/i.test(body)) { metric = 'PR'; sportHint = 'NBA'; }
+    else if (/(?:points|pts)\s*\+\s*(?:assists|asts?)|\bp\+a\b/i.test(body)) { metric = 'PA'; sportHint = 'NBA'; }
+    else if (/(?:rebounds|rebs?)\s*\+\s*(?:assists|asts?)|\br\+a\b/i.test(body)) { metric = 'RA'; sportHint = 'NBA'; }
     else if (/double[\s-]*double/i.test(body)) { metric = 'DD'; sportHint = 'NBA'; }
-    else if (/three\s*pointers|made\s*threes|3-pointers|3-pt|3pt|\b3pm\b|threes/i.test(body)) { metric = '3PM'; sportHint = 'NBA'; }
+    else if (/three\s*pointers|made\s*threes|3-pointers|3-pt|3ptm|3pt|\b3pm\b|threes/i.test(body)) { metric = '3PM'; sportHint = 'NBA'; }
     else if (/shots\s*on\s*goal|\bsog\b/i.test(body)) { metric = 'SOG'; sportHint = 'NHL'; }
     else if (/(?:rushing|rush)\s*\+\s*(?:receiving|rec)\s*(?:yards|yds)|scrimmage\s*(?:yards|yds)/i.test(body)) { metric = 'RUSH_REC_YDS'; sportHint = 'NFL'; }
     else if (/passing\s*touchdowns|passing\s*tds|pass\s*tds|touchdown\s*passes|td\s*passes/i.test(body)) { metric = 'PASS_TD'; sportHint = 'NFL'; }
@@ -3024,8 +3031,8 @@
     else if (/\bsacks\b|\bsack\b/i.test(body)) { metric = 'SACKS'; sportHint = 'NFL'; }
     else if (/receptions|\brec\b/i.test(body)) { metric = 'REC'; sportHint = 'NFL'; }
     else if (/\byards\b|\byds\b/i.test(body)) { metric = 'YDS'; sportHint = 'NFL'; }
-    else if (/rebounds|\breb\b/i.test(body)) { metric = 'REB'; sportHint = 'NBA'; }
-    else if (/assists|\bast\b/i.test(body)) {
+    else if (/rebounds|\brebs?\b/i.test(body)) { metric = 'REB'; sportHint = 'NBA'; }
+    else if (/assists|\basts?\b/i.test(body)) {
       metric = 'AST';
       if (/\bnhl\b|power\s*play/i.test(body)) sportHint = 'NHL';
       else if (lineVal !== null && lineVal >= 2.0) sportHint = 'NBA';
@@ -3048,8 +3055,8 @@
       .replace(/(?:^|\s)\d+\+(?=\s|$)/g, ' ')
       .replace(/\b(alt|alternate|player)\b/ig, '')
       .replace(/(?:rushing|rush)\s*\+\s*(?:receiving|rec)\s*(?:yards|yds)|scrimmage\s*(?:yards|yds)|tackles\s*\+\s*assists/ig, '')
-      .replace(/(?:points|pts)\s*\+\s*(?:rebounds|reb)\s*\+\s*(?:assists|ast)|(?:points|pts)\s*\+\s*(?:rebounds|reb)|(?:points|pts)\s*\+\s*(?:assists|ast)|(?:rebounds|reb)\s*\+\s*(?:assists|ast)|\bpra\b|\bp\+r\b|\bp\+a\b|\br\+a\b/ig, '')
-      .replace(/\b(anytime\s*touchdown\s*scorer|anytime\s*td\s*scorer|anytime\s*touchdown|anytime\s*td|anytime\s*goalscorer|anytime\s*goal|shots\s*on\s*target|sot|passing\s*touchdowns|passing\s*tds|pass\s*tds|touchdown\s*passes|td\s*passes|rushing\s*touchdowns|receiving\s*touchdowns|touchdowns|touchdown|three\s*pointers\s*made|three\s*pointers|3-pointers\s*made|3-pointers|made\s*threes|threes\s*made|threes|3-pt|3pt|3pm|shots\s*on\s*goal|sog|double[\s-]*double|receiving\s*yards|receiving\s*yds|rec\s*yards|rec\s*yds|rushing\s*yards|rushing\s*yds|rush\s*yards|rush\s*yds|passing\s*yards|passing\s*yds|pass\s*yards|pass\s*yds|rushing\s*attempts|rush\s*attempts|passing\s*attempts|pass\s*attempts|pass\s*completions|completions|carries|receptions|total\s*tackles|combined\s*tackles|tackles|sacks|sack|yards|yds|points|pts|rebounds|reb|assists|ast|o\/u|ou|money\s*line|moneyline|spread|puck\s*line|1st\s*quarter\s*winner|ml|yes|no)\b/ig, '')
+      .replace(/(?:points|pts)\s*\+\s*(?:rebounds|rebs?)\s*\+\s*(?:assists|asts?)|(?:points|pts)\s*\+\s*(?:rebounds|rebs?)|(?:points|pts)\s*\+\s*(?:assists|asts?)|(?:rebounds|rebs?)\s*\+\s*(?:assists|asts?)|\bpra\b|\bp\+r\b|\bp\+a\b|\br\+a\b/ig, '')
+      .replace(/\b(anytime\s*touchdown\s*scorer|anytime\s*td\s*scorer|anytime\s*touchdown|anytime\s*td|anytime\s*goalscorer|anytime\s*goal|shots\s*on\s*target|sot|passing\s*touchdowns|passing\s*tds|pass\s*tds|touchdown\s*passes|td\s*passes|rushing\s*touchdowns|receiving\s*touchdowns|touchdowns|touchdown|three\s*pointers\s*made|three\s*pointers|3-pointers\s*made|3-pointers|made\s*threes|threes\s*made|threes|3-pt|3ptm|3pt|3pm|shots\s*on\s*goal|sog|double[\s-]*double|receiving\s*yards|receiving\s*yds|rec\s*yards|rec\s*yds|rushing\s*yards|rushing\s*yds|rush\s*yards|rush\s*yds|passing\s*yards|passing\s*yds|pass\s*yards|pass\s*yds|rushing\s*attempts|rush\s*attempts|passing\s*attempts|pass\s*attempts|pass\s*completions|completions|carries|receptions|total\s*tackles|combined\s*tackles|tackles|sacks|sack|yards|yds|points|pts|rebounds|rebs|reb|assists|asts|ast|o\/u|ou|money\s*line|moneyline|spread|puck\s*line|1st\s*quarter\s*winner|ml|yes|no)\b/ig, '')
       .replace(/[-–—+:]+$/g, '')
       .replace(/^[-–—+:]+/g, '')
       .replace(/\s+/g, ' ')
@@ -3808,8 +3815,157 @@
       })());
     }
 
+    let depthChart = hubDB.espnTeamDepthCharts[rKey];
+    if ((league === 'NFL' || league === 'NCAAF') && (!depthChart || (Date.now() - (depthChart._ts || 0)) > 20 * 60 * 1000)) {
+      tasks.push((async () => {
+        const raw = await fetchCorsJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/${cfg.sport}/${cfg.league}/teams/${teamId}/depthcharts`, 4500);
+        if (!raw || !Array.isArray(raw.depthchart)) return;
+        const byName = {};
+        const offStartersMap = new Map();
+        const normSlotPos = (rawPos) => {
+          const p = String(rawPos || '').toUpperCase().trim();
+          if (/^QB/.test(p)) return 'QB';
+          if (/^(RB|HB|FB)/.test(p)) return 'RB';
+          if (/WR$/.test(p) || p === 'WR') return 'WR';
+          if (/^TE/.test(p)) return 'TE';
+          if (/LB$/.test(p) || p === 'LB') return 'LB';
+          if (/^(CB|LCB|RCB|NB)/.test(p)) return 'CB';
+          if (/^(FS|SS|S)$/.test(p)) return 'S';
+          return p;
+        };
+        for (const form of raw.depthchart) {
+          const fName = String(form.name || '').toLowerCase();
+          if (fName.includes('special')) continue;
+          const positions = form.positions || {};
+          for (const posObj of Object.values(positions)) {
+            if (!posObj || !Array.isArray(posObj.athletes)) continue;
+            const slotAbbr = String((posObj.position && posObj.position.abbreviation) || '').toUpperCase();
+            const posGroup = normSlotPos(slotAbbr);
+            posObj.athletes.forEach((ath, dIdx) => {
+              const full = String(ath && (ath.fullName || ath.displayName) || '').trim();
+              if (!full) return;
+              const rank = dIdx + 1;
+              const rec = {
+                athleteId: String(ath.id || ''),
+                name: full,
+                slotPos: slotAbbr || posGroup,
+                posGroup,
+                rank
+              };
+              const nFull = norm(full);
+              const nBase = stripSuffixTokens(nFull).join(' ');
+              const putBest = (k) => {
+                if (!k) return;
+                if (!byName[k] || rank < byName[k].rank) byName[k] = rec;
+              };
+              putBest(nFull);
+              putBest(nBase);
+              if (V37_NICKNAME_ALIASES[nBase]) putBest(V37_NICKNAME_ALIASES[nBase]);
+              if (rank === 1 && ['QB', 'RB', 'WR', 'TE'].includes(posGroup)) {
+                const sk = nBase || nFull;
+                if (sk && !offStartersMap.has(sk)) offStartersMap.set(sk, rec);
+              }
+            });
+          }
+        }
+        depthChart = { _ts: Date.now(), byName, offStarters: [...offStartersMap.values()] };
+        hubDB.espnTeamDepthCharts[rKey] = depthChart;
+      })());
+    }
+
     if (tasks.length) await Promise.all(tasks);
-    return { sched: sched || null, roster: roster ? roster.byName : null };
+    return {
+      sched: sched || null,
+      roster: roster ? roster.byName : null,
+      depthChart: depthChart || null
+    };
+  }
+
+  function resolveDepthChartPlayerV516(rawName, depthChart) {
+    if (!rawName || !depthChart || !depthChart.byName) return null;
+    const nFull = norm(rawName);
+    if (depthChart.byName[nFull]) return depthChart.byName[nFull];
+    const nBase = stripSuffixTokens(nFull).join(' ');
+    if (depthChart.byName[nBase]) return depthChart.byName[nBase];
+    if (V37_NICKNAME_ALIASES[nBase] && depthChart.byName[V37_NICKNAME_ALIASES[nBase]]) {
+      return depthChart.byName[V37_NICKNAME_ALIASES[nBase]];
+    }
+    return null;
+  }
+
+  // v5.0.16 REVERSE ON/OFF: Phát hiện Trụ cột vừa bình phục trở lại đội hình xuất phát (vắng >= 3/5 trận gần nhất)
+  async function detectReturningStarsV516(gameObj, p37, teamAbbr) {
+    if (!gameObj || !p37 || !teamAbbr) return [];
+    const lg = gameObj.league;
+    if (lg !== 'NBA' && lg !== 'NFL' && lg !== 'NCAAF') return [];
+    const teamSched = p37.teamSchedules && p37.teamSchedules[teamAbbr];
+    const last5Ids = (teamSched && Array.isArray(teamSched.last5List)) ? teamSched.last5List : [];
+    if (last5Ids.length < 4) return [];
+
+    if (!gameObj._returningStarsCache) gameObj._returningStarsCache = {};
+    if (gameObj._returningStarsCache[teamAbbr]) return gameObj._returningStarsCache[teamAbbr];
+
+    const runPromise = (async () => {
+      try {
+        const rosterMap = (p37.teamRosters && p37.teamRosters[teamAbbr]) || null;
+        const cands = [];
+        const seen = new Set();
+        const isCurrentlyInjured = (nm) => {
+          const hit = hubDB.injuries[norm(nm)];
+          return !!(hit && /\b(out|ir|ltir|doubtful|questionable|gtd|day-to-day|suspended|inactive)\b/i.test(String(hit.status || '')));
+        };
+
+        if (lg === 'NBA') {
+          const starters = Object.values(hubDB.nbaStarters || {}).filter(s => s && s.team === teamAbbr);
+          for (const st of starters.slice(0, 5)) {
+            const k = stripSuffixTokens(norm(st.name)).join(' ');
+            if (!k || seen.has(k) || isCurrentlyInjured(st.name)) continue;
+            seen.add(k);
+            cands.push({ name: st.name, pos: st.pos || '' });
+          }
+        } else {
+          const dc = p37.teamDepthCharts && p37.teamDepthCharts[teamAbbr];
+          const offStarts = (dc && Array.isArray(dc.offStarters)) ? dc.offStarters : [];
+          for (const st of offStarts.slice(0, 5)) {
+            const k = stripSuffixTokens(norm(st.name)).join(' ');
+            if (!k || seen.has(k) || isCurrentlyInjured(st.name)) continue;
+            seen.add(k);
+            cands.push({ name: st.name, pos: st.posGroup || st.slotPos || '' });
+          }
+        }
+
+        if (!cands.length) return [];
+        const profs = await Promise.all(
+          cands.map(c => getAthleteSeasonProfileV37(lg, c.name, rosterMap).catch(() => null))
+        );
+        const returning = [];
+        profs.forEach((pr, i) => {
+          if (!pr || !pr.logs || pr.logs.length < 2) return;
+          const playedInL5 = last5Ids.filter(id => pr.playedEvIds && pr.playedEvIds.has(id)).length;
+          if (playedInL5 > 2) return; // Đã đánh >= 3/5 trận gần nhất -> L5 của đồng đội đã phản ánh rồi
+          const a = pr.avgs || {};
+          const posUp = String(pr.pos || cands[i].pos || '').toUpperCase();
+          const isMeaningful = (lg === 'NBA')
+            ? (a.ppg >= 14.0 || a.rpg >= 7.5 || a.apg >= 5.0)
+            : (a.passYds >= 150 || (a.rushYds + a.recYds) >= 45);
+          if (isMeaningful) {
+            returning.push({
+              name: pr.name || cands[i].name,
+              pos: posUp,
+              playedInL5,
+              ppg: Math.round((a.ppg || 0) * 10) / 10,
+              scrimYds: Math.round(((a.rushYds || 0) + (a.recYds || 0)) * 10) / 10
+            });
+          }
+        });
+        return returning;
+      } catch (e) {
+        return [];
+      }
+    })();
+
+    gameObj._returningStarsCache[teamAbbr] = runPromise;
+    return runPromise;
   }
 
   function resolveRosterPlayerV37(rawName, rosterMap) {
@@ -3828,10 +3984,11 @@
     if (!bundle) return null;
     if (league === 'NHL' && bundle.nhlPlayer) {
       const p = bundle.nhlPlayer;
-      const r10 = p.recent10 || [];
-      const logs = r10.map((g, idx) => ({
+      const rAll = (Array.isArray(p.seasonLogs) && p.seasonLogs.length) ? p.seasonLogs : (p.recent10 || []);
+      const logs = rAll.map((g, idx) => ({
         evId: String(g.evId || g.date || `nhl_${idx}`),
         gameDate: g.date || '',
+        opp: canonTeamAbbr('NHL', g.opp || ''),
         min: Number(g.TOI || 0),
         pts: Number(g.PTS || 0),
         reb: 0,
@@ -3867,6 +4024,7 @@
         logs.push({
           evId: String(g.evId || ''),
           gameDate: g.date || '',
+          opp: canonTeamAbbr(p.league, g.opp || ''),
           min: minVal,
           pts: Number(m.PTS || 0),
           reb: Number(m.REB || 0),
@@ -3959,6 +4117,7 @@
               const existing = byEvId.get(eid) || {
                 evId: eid,
                 gameDate: (eventsMeta[eid] && eventsMeta[eid].gameDate) ? String(eventsMeta[eid].gameDate) : '',
+                opp: canonTeamAbbr(league, (eventsMeta[eid] && eventsMeta[eid].opponent && eventsMeta[eid].opponent.abbreviation) || ''),
                 min: 0, pts: 0, reb: 0, ast: 0, tpm: 0, fga: 0, tpa: 0, fta: 0,
                 stl: 0, blk: 0, tov: 0, pf: 0, sog: 0, goals: 0,
                 rec: 0, rushAtt: 0, passComp: 0, passAtt: 0, rushYds: 0, recYds: 0, passYds: 0, passTd: 0, anytimeTd: 0, tackles: 0, sacks: 0
@@ -4329,6 +4488,7 @@
       outProfilesByTeam: extra?.outProfilesByTeam || {},
       teamSchedules: extra?.teamSchedules || {},
       teamRosters: extra?.teamRosters || {},
+      teamDepthCharts: extra?.teamDepthCharts || {},
       weather: extra?.weather || null,
       qb1OutNames: extra?.qb1OutNames || [],
       teamQbOutMap: extra?.teamQbOutMap || {},
@@ -4658,11 +4818,11 @@
           ]);
           if (agProf?.avgs?.svPct) {
             awayGoalieSvPct = agProf.avgs.svPct;
-            awayGoalieSvAdj = Math.max(-0.24, Math.min(0.28, (0.903 - awayGoalieSvPct) * 8.5));
+            awayGoalieSvAdj = Math.max(-0.38, Math.min(0.32, (0.903 - awayGoalieSvPct) * 11.0));
           }
           if (hgProf?.avgs?.svPct) {
             homeGoalieSvPct = hgProf.avgs.svPct;
-            homeGoalieSvAdj = Math.max(-0.24, Math.min(0.28, (0.903 - homeGoalieSvPct) * 8.5));
+            homeGoalieSvAdj = Math.max(-0.38, Math.min(0.32, (0.903 - homeGoalieSvPct) * 11.0));
           }
         }
 
@@ -4688,6 +4848,10 @@
           teamRosters: {
             [gameObj.awayAbbr]: awayCtx.roster,
             [gameObj.homeAbbr]: homeCtx.roster
+          },
+          teamDepthCharts: {
+            [gameObj.awayAbbr]: awayCtx.depthChart,
+            [gameObj.homeAbbr]: homeCtx.depthChart
           },
           weather: weatherInfo || null,
           qb1OutNames,
@@ -5409,19 +5573,7 @@
         }
       }
 
-      if (l.statSummary) {
-        const expM = l.statSummary.match(/Kỳ vọng:\s*~([\d.]+)/) || l.statSummary.match(/Trung vị(?:\s*mẫu)?:\s*([\d.]+)/);
-        const cushM = l.statSummary.match(/Đệm:\s*([+-]?\d+%)/);
-        const branchBadge = l.onOffTag ? ` [${l.onOffTag}]` : '';
-        if (expM) {
-          const rawCushTxt = cushM ? cushM[1] : '';
-          const cushLabel = rawCushTxt.startsWith('-') ? `Âm đệm ${rawCushTxt}` : `Đệm ${rawCushTxt}`;
-          const dirLbl = l.dir === 'UNDER' ? 'Under ' : (l.dir === 'OVER' ? 'Over ' : 'mốc ');
-          l.blindProj = `Dự phóng: ~${expM[1]} ${l.metric}${rawCushTxt ? ` (${cushLabel} vs ${dirLbl}${l.lineVal})` : ''}${branchBadge}`;
-        } else {
-          l.blindProj = l.statSummary.replace(/^📊\s*/, '').slice(0, 95) + branchBadge;
-        }
-      } else if (l.dir === 'GAME_TOTAL' && g) {
+      if (l.dir === 'GAME_TOTAL' && g) {
         const p37 = g._v37Proj || computeZeroBiasProjectionSync(g, null);
         const unit = ['NHL', 'C1', 'LALIGA', 'EPL', 'SOCCER'].includes(g.league) ? 'bàn' : 'điểm';
         const diff = l.totalDir === 'OVER' ? (p37.modelTotal - l.lineVal) : (l.lineVal - p37.modelTotal);
@@ -5433,6 +5585,18 @@
         const unit = ['NHL', 'C1', 'LALIGA', 'EPL', 'SOCCER'].includes(g.league) ? 'bàn' : 'điểm';
         const diff = l.totalDir === 'OVER' ? (myP - l.lineVal) : (l.lineVal - myP);
         l.blindProj = `Dự phóng ${l.teamAbbr}: ${myP.toFixed(1)} ${unit} · Đệm ${diff >= 0 ? '+' : ''}${diff.toFixed(1)} ${unit} vs ${l.totalDir} ${l.lineVal}`;
+      } else if (l.statSummary) {
+        const expM = l.statSummary.match(/Kỳ vọng:\s*~([\d.]+)/) || l.statSummary.match(/Trung vị(?:\s*mẫu)?:\s*([\d.]+)/);
+        const cushM = l.statSummary.match(/Đệm:\s*([+-]?\d+%)/);
+        const branchBadge = l.onOffTag ? ` [${l.onOffTag}]` : '';
+        if (expM) {
+          const rawCushTxt = cushM ? cushM[1] : '';
+          const cushLabel = rawCushTxt.startsWith('-') ? `Âm đệm ${rawCushTxt}` : `Đệm ${rawCushTxt}`;
+          const dirLbl = l.dir === 'UNDER' ? 'Under ' : (l.dir === 'OVER' ? 'Over ' : 'mốc ');
+          l.blindProj = `Dự phóng: ~${expM[1]} ${l.metric}${rawCushTxt ? ` (${cushLabel} vs ${dirLbl}${l.lineVal})` : ''}${branchBadge}`;
+        } else {
+          l.blindProj = l.statSummary.replace(/^📊\s*/, '').slice(0, 120) + branchBadge;
+        }
       } else if (l.dir === 'TEAM') {
         l.blindProj = l.predScore !== 'Đợi lịch trận' ? `Đối chiếu tỉ số v5.0.13 (${l.predScore})` : 'Đối chiếu chênh lệch thực lực';
       } else {
@@ -6083,6 +6247,10 @@
         score = 'red';
         leg.hardRedLock = true;
         reasons.push(`🚨 V5.0.13 FLOOR_LINE_JUICE_BAN (Odds ${leg.odds} <= -265): Kèo Total bị ép giá rác — CẮT BỎ hoàn toàn, không mua sâu bóp payout!`);
+      } else if (gameObj.league === 'NHL' && leg.dir === 'GAME_TOTAL' && leg.totalDir === 'OVER' && p37 && p37.awayGoalieSvPct >= 0.912 && p37.homeGoalieSvPct >= 0.912) {
+        score = 'yellow';
+        leg.yellowCapLock = true;
+        reasons.unshift(`⚠️ V5.0.15 NHL_GOALIE_DUEL_CAP: Đấu thủ môn đỉnh (${(p37.awayGoalieSvPct * 100).toFixed(1)}% vs ${(p37.homeGoalieSvPct * 100).toFixed(1)}% SV% ≥ 91.2%) — dễ kẹt bàn dù nền mùa cao, khóa trần tối đa 🟡 cho cửa Over Total!`);
       } else if (leg.dir === 'GAME_TOTAL' && (mktCush !== null && mktCush > maxMktOffset + 0.6)) {
         score = 'yellow';
         leg.yellowCapLock = true;
@@ -6390,6 +6558,12 @@
       let hasNhlPPRole = false;
       let nhlTeamProjGoals = null;
       const quickAvgMin = seasonProf?.avgs?.mpg || (extracted.mins.length ? (extracted.mins.slice(0, 5).reduce((a, b) => a + b, 0) / Math.min(5, extracted.mins.length)) : null);
+      const recentMinsL3 = seasonLogs.length >= 3
+        ? seasonLogs.slice(0, 3).map(g => g.min)
+        : (extracted.mins.length >= 3 ? extracted.mins.slice(0, 3) : []);
+      const avgMinL3 = recentMinsL3.length === 3
+        ? (recentMinsL3.reduce((a, b) => a + b, 0) / 3)
+        : quickAvgMin;
 
       if (extracted.league === 'NBA' && Object.keys(hubDB.nbaStarters).length > 0) {
         const teamStarters = Object.values(hubDB.nbaStarters).filter(s => s.team === extracted.teamAbbr);
@@ -6399,12 +6573,21 @@
             const stInfo = hubDB.nbaStarters[subjNorm] || hubDB.nbaStarters[normOfficial];
             reasons.push(`✅ Role HLV [RotoWire]: Đá chính (${stInfo.confirmed ? 'Đã xác nhận' : 'Dự kiến'} - ${stInfo.pos}).`);
           } else if (leg.dir === 'OVER') {
-            if (quickAvgMin !== null && quickAvgMin >= 23.5) {
+            if (quickAvgMin !== null && quickAvgMin >= 27.0) {
+              roleStatus = 'WARN';
+              if (score !== 'red') score = 'yellow';
+              leg.safeRoleGreen = false;
+              leg.yellowCapLock = true;
+              reasons.unshift(`⚠️ V5.0.16 NBA_BENCH_DEMOTION_CAP: ${extracted.name} vốn đánh chính (TB mùa ${quickAvgMin.toFixed(1)}p) nhưng hôm nay RotoWire đẩy xuống ghế dự bị — khóa trần tối đa 🟡!`);
+            } else if (avgMinL3 !== null && avgMinL3 >= 23.5) {
               roleStatus = 'STRONG';
-              reasons.push(`✅ Role HLV: Dự bị chủ lực (6th Man · TB ${quickAvgMin.toFixed(1)}p/trận) — đủ thời lượng đánh Over.`);
+              reasons.push(`✅ Role HLV: Dự bị chủ lực (6th Man · TB L3 ${avgMinL3.toFixed(1)}p/trận) — đủ thời lượng đánh Over.`);
             } else {
               roleStatus = 'WARN';
-              reasons.push(`⚠️ CỜ DỰ BỊ [RotoWire]: ${extracted.name} đánh dự bị (${quickAvgMin ? 'TB ' + quickAvgMin.toFixed(1) + 'p' : extracted.teamAbbr}) — lưu ý biến động số phút.`);
+              if (score !== 'red') score = 'yellow';
+              leg.safeRoleGreen = false;
+              leg.yellowCapLock = true;
+              reasons.unshift(`⚠️ CỜ DỰ BỊ [RotoWire · v5.0.16]: ${extracted.name} đánh dự bị & phút L3 chỉ ${avgMinL3 !== null ? avgMinL3.toFixed(1) + 'p' : 'thấp'} (< 23.5p) — khóa trần tối đa 🟡!`);
             }
           } else if (leg.dir === 'UNDER') {
             roleStatus = 'STRONG';
@@ -6415,6 +6598,10 @@
 
       if (extracted.league === 'NHL' && ['SOG', 'PTS', 'AST', 'ANYTIME_GOAL'].includes(leg.metric)) {
         const onPP1 = !!(hubDB.nhlPP1[subjNorm] || hubDB.nhlPP1[normOfficial]);
+        const lineHit = hubDB.nhlLines[subjNorm] || hubDB.nhlLines[normOfficial] || null;
+        const lineTag = (lineHit && (!lineHit.team || canonTeamAbbr('NHL', lineHit.team) === extracted.teamAbbr)) ? lineHit.line : '';
+        const isBottom6Fwd = /^L[34]$/.test(lineTag);
+        const isBottomPairD = (lineTag === 'D3');
         const ppToi = extracted.seasonPpToi;
         const ppPts = extracted.ppPtsL10 || 0;
         const skaterAvgMin = quickAvgMin || 18;
@@ -6425,15 +6612,28 @@
           reasons.push(`⚠️ MỐC ĐA ĐIỂM NHL (Over ${leg.lineVal} ${leg.metric}): Phương sai cao hơn mốc chuẩn Over 0.5 Points.`);
         }
 
-        if (extracted.pos === 'D' && !hasNhlPPRole) {
+        if (isBottom6Fwd && leg.dir === 'OVER') {
+          roleStatus = 'WARN';
+          if (score !== 'red') score = 'yellow';
+          leg.safeRoleGreen = false;
+          leg.yellowCapLock = true;
+          reasons.unshift(`⚠️ V5.0.15 NHL_BOTTOM6_LINE_CAP: ${extracted.name} bị xếp xuống ${lineTag} [RotoWire] — mất thời lượng 5v5, khóa trần tối đa 🟡!`);
+        } else if (isBottomPairD && leg.dir === 'OVER' && !hasNhlPPRole) {
+          roleStatus = 'WARN';
+          if (score !== 'red') score = 'yellow';
+          leg.safeRoleGreen = false;
+          leg.yellowCapLock = true;
+          reasons.unshift(`⚠️ V5.0.15 NHL_D3_LINE_CAP: Hậu vệ ${extracted.name} đá cặp ${lineTag} và không đá PP1 [RotoWire] — khóa trần tối đa 🟡!`);
+        } else if (extracted.pos === 'D' && !hasNhlPPRole) {
           roleStatus = 'WARN';
           const ppDesc = ppToi !== null ? `PP TOI ${ppToi.toFixed(1)}p/trận` : `${ppPts} điểm PP/10 trận`;
-          reasons.push(`⚠️ Hậu vệ không đá PP1 [NHL.com + RotoWire]: ${extracted.name} (${ppDesc}) — thiếu thời lượng hơn người.`);
+          reasons.push(`⚠️ Hậu vệ không đá PP1 [NHL.com + RotoWire]: ${extracted.name}${lineTag ? ' (' + lineTag + ')' : ''} (${ppDesc}) — thiếu thời lượng hơn người.`);
         } else if (['PTS', 'AST', 'ANYTIME_GOAL'].includes(leg.metric) && leg.dir === 'OVER' && !hasNhlPPRole && skaterAvgMin < 16.0) {
           roleStatus = 'WARN';
-          reasons.push(`⚠️ Role tuyến dưới NHL: ${extracted.name} đánh TB ${skaterAvgMin.toFixed(1)}p & không đá PP1.`);
-        } else if (hasNhlPPRole || skaterAvgMin >= 17.5) {
+          reasons.push(`⚠️ Role tuyến dưới NHL: ${extracted.name}${lineTag ? ' (' + lineTag + ')' : ''} đánh TB ${skaterAvgMin.toFixed(1)}p & không đá PP1.`);
+        } else if (hasNhlPPRole || skaterAvgMin >= 17.5 || /^L[12]$/.test(lineTag)) {
           const ppParts = [];
+          if (lineTag) ppParts.push(lineTag);
           if (onPP1) ppParts.push('PP1');
           if (ppToi !== null && ppToi > 0) ppParts.push(`${ppToi.toFixed(1)}p PP/trận`);
           if (ppPts > 0) ppParts.push(`${ppPts} điểm PP/10 trận`);
@@ -6810,6 +7010,121 @@
           }
         }
 
+        // v5.0.16 PATCH A: NFL OFFICIAL DEPTH CHART GATE (Đọc Depth Chart ESPN ngày đá: RB2/WR3-4 Over & #1 Promotion Under!)
+        const teamDepthChartV516 = (isFootballPropV504 && p37 && p37.teamDepthCharts && p37.teamDepthCharts[extracted.teamAbbr]) || null;
+        const depthHitV516 = teamDepthChartV516
+          ? (resolveDepthChartPlayerV516(extracted.name, teamDepthChartV516) || resolveDepthChartPlayerV516(leg.subject, teamDepthChartV516))
+          : null;
+        if (isFootballPropV504 && depthHitV516 && score !== 'red') {
+          const isSkillOrQb = ['QB', 'RB', 'WR', 'TE'].includes(depthHitV516.posGroup);
+          if (leg.dir === 'OVER' && isSkillOrQb && depthHitV516.rank >= 2 && teamSamePosOutsV504.length === 0) {
+            if (score === 'green') score = 'yellow';
+            leg.safeRoleGreen = false;
+            leg.yellowCapLock = true;
+            if (['WR', 'TE'].includes(depthHitV516.posGroup) && ['REC', 'REC_YDS'].includes(leg.metric)) {
+              preferQbAggregatorV506 = true;
+            }
+            reasons.unshift(`⚠️ V5.0.16 NFL_DEPTH_ROLE_CAP: ${extracted.name} đang xếp dự bị (#${depthHitV516.rank} ${depthHitV516.slotPos}) trên Depth Chart ESPN khi tuyến ${depthHitV516.posGroup} đủ quân — khóa trần tối đa 🟡!`);
+          } else if (leg.dir === 'UNDER' && isSkillOrQb && depthHitV516.rank === 1 && seasonLogs.length >= 3) {
+            const l5Dc = seasonLogs.slice(0, 5);
+            const avgCar5 = l5Dc.reduce((s, g) => s + (g.rushAtt || 0), 0) / l5Dc.length;
+            const avgRec5 = l5Dc.reduce((s, g) => s + (g.rec || 0), 0) / l5Dc.length;
+            const avgPass5 = l5Dc.reduce((s, g) => s + (g.passAtt || 0), 0) / l5Dc.length;
+            const promotedFromBackup =
+              (depthHitV516.posGroup === 'RB' && ['RUSH_YDS', 'RUSH_ATT', 'RUSH_REC_YDS', 'REC_YDS', 'REC'].includes(leg.metric) && avgCar5 < 10.5) ||
+              (['WR', 'TE'].includes(depthHitV516.posGroup) && ['REC_YDS', 'REC'].includes(leg.metric) && avgRec5 < 3.0) ||
+              (depthHitV516.posGroup === 'QB' && ['PASS_YDS', 'PASS_ATT', 'PASS_COMP', 'PASS_TD'].includes(leg.metric) && avgPass5 < 18.0);
+            if (promotedFromBackup) {
+              score = 'red';
+              leg.hardRedLock = true;
+              leg.roleProtectedFromRed = false;
+              leg.safeRoleGreen = false;
+              leg.onOffTag = `ĐÔN LÊN #1 (${depthHitV516.slotPos})`;
+              reasons.unshift(`🚨 V5.0.16 NFL_STARTER_PROMOTION_BAN: ${extracted.name} đã lên suất #1 (${depthHitV516.slotPos}) trên Depth Chart ESPN nhưng mẫu L5 cũ mang số liệu dự bị — CẤM dùng L5 cũ để đánh Under!`);
+            }
+          } else if (leg.dir === 'OVER' && depthHitV516.rank === 1) {
+            reasons.push(`✅ Depth Chart [ESPN]: Đá chính #1 (${depthHitV516.slotPos}).`);
+          }
+        }
+
+        // v5.0.16 PATCH B: BỘ DÒ ĐỔI ROLE L3 vs L10 (NBA Phút chơi & NFL Carries / Receptions / Pass Att / Tackles)
+        if ((extracted.league === 'NBA' || isFootballPropV504) && seasonLogs.length >= 5 && score !== 'red') {
+          let volSeries = [];
+          let volUnit = '';
+          let minL10Floor = 0;
+          if (extracted.league === 'NBA') {
+            volSeries = seasonLogs.slice(0, 10).map(g => g.min).filter(v => v > 0);
+            volUnit = 'phút';
+            minL10Floor = 14.0;
+          } else if (['RUSH_YDS', 'RUSH_ATT', 'RUSH_REC_YDS'].includes(leg.metric) && posUpperV504 === 'RB') {
+            volSeries = seasonLogs.slice(0, 10).map(g => g.rushAtt || 0);
+            volUnit = 'carries';
+            minL10Floor = 6.0;
+          } else if (['REC_YDS', 'REC'].includes(leg.metric) && ['WR', 'TE'].includes(posUpperV504)) {
+            volSeries = seasonLogs.slice(0, 10).map(g => g.rec || 0);
+            volUnit = 'receptions';
+            minL10Floor = 2.5;
+          } else if (['PASS_YDS', 'PASS_ATT', 'PASS_COMP', 'PASS_TD'].includes(leg.metric) && posUpperV504 === 'QB') {
+            volSeries = seasonLogs.slice(0, 10).map(g => g.passAtt || 0).filter(v => v >= 8);
+            volUnit = 'lần ném';
+            minL10Floor = 18.0;
+          } else if (leg.metric === 'TACKLES') {
+            volSeries = seasonLogs.slice(0, 10).map(g => g.tackles || 0);
+            volUnit = 'tackles';
+            minL10Floor = 4.5;
+          }
+
+          if (volSeries.length >= 5) {
+            const avgV3 = volSeries.slice(0, 3).reduce((a, b) => a + b, 0) / 3;
+            const avgV10 = volSeries.reduce((a, b) => a + b, 0) / volSeries.length;
+            if (avgV10 >= minL10Floor) {
+              const changeRatio = (avgV3 - avgV10) / avgV10;
+              if (leg.dir === 'OVER' && changeRatio <= -0.20) {
+                if (score === 'green') score = 'yellow';
+                leg.safeRoleGreen = false;
+                leg.yellowCapLock = true;
+                reasons.unshift(`⚠️ V5.0.16 RECENT_ROLE_DROP_CAP: Khối lượng 3 trận gần nhất tụt ${Math.round(Math.abs(changeRatio) * 100)}% (TB L3 ${avgV3.toFixed(1)} vs L10 ${avgV10.toFixed(1)} ${volUnit}) — dấu hiệu tụt Role, khóa trần tối đa 🟡!`);
+              } else if (leg.dir === 'UNDER' && changeRatio >= 0.25 && (extracted.league !== 'NBA' || avgV3 >= 22.0)) {
+                const isExtremeSpike = (extracted.league === 'NBA' ? changeRatio >= 0.40 : changeRatio >= 0.45);
+                if (isExtremeSpike) {
+                  score = 'red';
+                  leg.hardRedLock = true;
+                  leg.roleProtectedFromRed = false;
+                  leg.safeRoleGreen = false;
+                  reasons.unshift(`🚨 V5.0.16 RECENT_ROLE_SPIKE_TRAP: Khối lượng L3 vọt +${Math.round(changeRatio * 100)}% (TB L3 ${avgV3.toFixed(1)} vs L10 ${avgV10.toFixed(1)} ${volUnit}) — cầu thủ đã tăng vai trò mạnh, CẤM đánh Under!`);
+                } else {
+                  if (score === 'green') score = 'yellow';
+                  leg.safeRoleGreen = false;
+                  leg.yellowCapLock = true;
+                  reasons.unshift(`⚠️ V5.0.16 RECENT_ROLE_SPIKE_TRAP: Khối lượng L3 tăng +${Math.round(changeRatio * 100)}% (TB L3 ${avgV3.toFixed(1)} vs L10 ${avgV10.toFixed(1)} ${volUnit}) — cẩn trọng đổi Role khi đánh Under, khóa trần tối đa 🟡!`);
+                }
+              }
+            }
+          }
+        }
+
+        // v5.0.16 PATCH C: REVERSE ON/OFF — PHÁT HIỆN TRỤ CỘT VỪA BÌNH PHỤC TRỞ LẠI CHIẾM LẠI BÓNG (NBA & NFL)
+        if (leg.dir === 'OVER' && (extracted.league === 'NBA' || isFootballPropV504) && gameObj && p37 && score !== 'red') {
+          const retStars = await detectReturningStarsV516(gameObj, p37, extracted.teamAbbr);
+          const relevantRet = (retStars || []).filter(rs => {
+            if (norm(rs.name) === normOfficial) return false;
+            if (extracted.league === 'NBA') {
+              return (seasonProf?.avgs?.ppg || 0) < 24.0;
+            }
+            if (posUpperV504 === 'RB') return rs.pos === 'RB';
+            if (posUpperV504 === 'WR' || posUpperV504 === 'TE') return rs.pos === 'WR' || rs.pos === 'TE';
+            return false;
+          });
+          if (relevantRet.length > 0) {
+            if (score === 'green') score = 'yellow';
+            leg.safeRoleGreen = false;
+            leg.yellowCapLock = true;
+            const retNames = relevantRet.map(x => x.name).join(', ');
+            leg.onOffTag = `TRỤ CỘT TRỞ LẠI (${retNames})`;
+            reasons.unshift(`⚠️ V5.0.16 RETURNING_STAR_COMPRESSION: Trụ cột ${retNames} vừa bình phục trở lại đội hình xuất phát (vắng ≥3/5 trận gần nhất) — mẫu L5 của ${extracted.name} dễ bị phình ảo, khóa trần tối đa 🟡!`);
+          }
+        }
+
         // PATCH 2B + v5.0.13 UPGRADE 1: DEPTH WR / TE COMPRESSION -> GỢI Ý GỘP LÊN QB ALT PASSING YARDS
         if (isFootballPropV504 && leg.dir === 'OVER' && score !== 'red') {
           if ((posUpperV504 === 'WR' || posUpperV504 === 'TE') && ['REC', 'REC_YDS'].includes(leg.metric) && teamSamePosOutsV504.length === 0) {
@@ -6972,9 +7287,65 @@
         const sampleLabel = leg.onOffBranch === 'BRANCH_2_EMPIRICAL_WOY'
           ? `Mẫu WOY (${evalSample.length} trận): [${evalSample.join(', ')}]`
           : `L5: [${rawL5.join(', ')}]`;
+        // v5.0.17 PATCH: ĐỐI CHIẾU H2H TRỰC TIẾP CÙNG MÙA VỚI ĐỐI THỦ HÔM NAY (Chặn bẫy khắc hệ kiểu Pinto/Greig 0 SOG vs NSH!)
+        let h2hTagStr = '';
+        leg.h2hSummary = '';
+        if (gameObj && extracted.teamAbbr) {
+          const todayOppAbbr = (canonTeamAbbr(extracted.league, gameObj.homeAbbr) === extracted.teamAbbr)
+            ? canonTeamAbbr(extracted.league, gameObj.awayAbbr)
+            : canonTeamAbbr(extracted.league, gameObj.homeAbbr);
+
+          let h2hSourceLogs = seasonLogs.filter(g => g.opp && canonTeamAbbr(extracted.league, g.opp) === todayOppAbbr);
+          if (!h2hSourceLogs.length && extracted.league === 'NHL' && bundle && bundle.nhlPlayer) {
+            const nhlAll = (Array.isArray(bundle.nhlPlayer.seasonLogs) && bundle.nhlPlayer.seasonLogs.length)
+              ? bundle.nhlPlayer.seasonLogs
+              : (bundle.nhlPlayer.recent10 || []);
+            h2hSourceLogs = nhlAll
+              .filter(g => g.opp && canonTeamAbbr('NHL', g.opp) === todayOppAbbr)
+              .map(g => ({
+                opp: canonTeamAbbr('NHL', g.opp),
+                sog: Number(g.SOG ?? 0),
+                pts: Number(g.PTS ?? 0),
+                ast: Number(g.AST ?? 0),
+                goals: Number(g.G ?? 0),
+                min: Number(g.TOI ?? 0)
+              }));
+          }
+
+          const h2hVals = h2hSourceLogs
+            .map(g => metricFromSeasonLogV37(g, leg.metric))
+            .filter(v => v !== null && !Number.isNaN(v));
+
+          if (h2hVals.length >= 1) {
+            const h2hHits = h2hVals.filter(v => leg.dir === 'UNDER' ? v < leg.lineVal : v > leg.lineVal).length;
+            const h2hAvg = h2hVals.reduce((a, b) => a + b, 0) / h2hVals.length;
+            h2hTagStr = ` · H2H vs ${todayOppAbbr}: [${h2hVals.join(', ')}] (${h2hHits}/${h2hVals.length})`;
+            leg.h2hSummary = `H2H mùa này vs ${todayOppAbbr}: [${h2hVals.join(', ')}] (${h2hHits}/${h2hVals.length} ăn vs ${leg.dir} ${leg.lineVal})`;
+
+            if (leg.dir === 'OVER' && h2hHits === 0 && h2hAvg < leg.lineVal) {
+              const isNhlZeroSogTrap = (extracted.league === 'NHL' && leg.metric === 'SOG' && h2hVals.every(v => v === 0));
+              if (h2hVals.length >= 2 || isNhlZeroSogTrap) {
+                if (score === 'green') score = 'yellow';
+                leg.safeRoleGreen = false;
+                leg.yellowCapLock = true;
+                reasons.unshift(`⚠️ V5.0.17 H2H_MATCHUP_COLD_CAP: Đối đầu trực tiếp ${todayOppAbbr} mùa này tịt hoàn toàn ([${h2hVals.join(', ')}] · 0/${h2hVals.length} vượt mốc ${leg.lineVal}) — hệ thống phòng ngự ${todayOppAbbr} khắc chế vị trí này, khóa trần tối đa 🟡!`);
+              } else {
+                reasons.push(`ℹ️ Lưu ý H2H vs ${todayOppAbbr}: Lần gặp trước chỉ đạt [${h2hVals.join(', ')}] (0/1 vs mốc ${leg.lineVal}) — kiểm tra kỹ matchup phòng ngự ${todayOppAbbr}.`);
+              }
+            } else if (leg.dir === 'UNDER' && h2hHits === 0) {
+              if (score === 'green') score = 'yellow';
+              leg.safeRoleGreen = false;
+              leg.yellowCapLock = true;
+              reasons.unshift(`⚠️ V5.0.17 H2H_MATCHUP_OVER_TRAP: Mùa này gặp ${todayOppAbbr} toàn nổ vượt mốc ([${h2hVals.join(', ')}] · 0/${h2hVals.length} ăn Under ${leg.lineVal}) — ${todayOppAbbr} dễ hở không gian cho vị trí này, khóa trần tối đa 🟡!`);
+            } else if (h2hHits === h2hVals.length) {
+              reasons.push(`🔥 H2H Thuận Matchup vs ${todayOppAbbr}: Mùa này gặp ${todayOppAbbr} đạt [${h2hVals.join(', ')}] (${h2hHits}/${h2hVals.length} vượt mốc)!`);
+            }
+          }
+        }
+
         const dispCush = Math.round(effectiveCushionPct);
         const dispProj = finalProj;
-        leg.statSummary = `📊 [Role+Script v5.0.13${leg.onOffTag ? ' · ' + leg.onOffTag : ''}] Kỳ vọng: ~${dispProj} · Đệm: ${dispCush >= 0 ? '+' : ''}${dispCush}% · Đối chiếu ${sampleLabel} (TV L5: ${medianS} · ${hitsS}/${evalSample.length} mẫu, ${hits10}/${evalL10.length} L10)${rsInfo.projMin ? ` · Dự phóng ~${rsInfo.projMin}p` : ''}`;
+        leg.statSummary = `📊 [Role+Script v5.0.17${leg.onOffTag ? ' · ' + leg.onOffTag : ''}] Kỳ vọng: ~${dispProj} · Đệm: ${dispCush >= 0 ? '+' : ''}${dispCush}% · Đối chiếu ${sampleLabel} (TV L5: ${medianS} · ${hitsS}/${evalSample.length} mẫu, ${hits10}/${evalL10.length} L10)${h2hTagStr}${rsInfo.projMin ? ` · Dự phóng ~${rsInfo.projMin}p` : ''}`;
 
         // v5.0.13 UPGRADE 1: Ưu tiên đề xuất gộp thẳng sang QB Alt Passing Yards nếu là WR/TE phụ bị nén target hoặc QB Pass Attempts cửa trên!
         if (preferQbAggregatorV506 && score === 'yellow' && !injHit && !leg.hardRedLock) {
@@ -7354,6 +7725,7 @@
           onOffContext: l.onOffTag || 'MẪU L5 SẠCH',
           verifiedAltSuggestion: l.v37Upgrade ? stripMarketLeak(l.v37Upgrade.detailText) : '',
           statLog: stripMarketLeak(l.statSummary),
+          h2hVsOpponent: l.h2hSummary || '',
           matchupDossier: cleanDossier,
           scannerFlags: cleanReasons,
           beatFacts24h: l.newsSummary
@@ -7389,7 +7761,7 @@
             'QUY TRÌNH BẮT BUỘC 2 GIAI ĐOẠN (ĐỌC TRẬN 13 BOX TRƯỚC → KIỂM ĐỊNH LEG SAU):',
             '- GIAI ĐOẠN 1 (`gamesHomework` — xuất ra TRƯỚC): Với MỖI trận trong `games` (và trận của cầu thủ `UNMAPPED` nếu có), kết hợp `liveGoogleSearchIntel` + dữ liệu 7 cổng để lập đủ 4 cụm của 13 BOX (TUYỆT ĐỐI không neo kèo chấp nhà cái, cấm dùng "theo chuyên gia", "consensus"):',
             '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương/Inactives sát giờ, lịch B2B, thủ môn/QB xuất phát, và BẮT BUỘC dùng đúng thông số `verifiedStadiumWeather` (từ Open-Meteo + Cờ Mái Vòm) cho NFL/NCAAF — TUYỆT ĐỐI CẤM bịa mưa gió cho Sân Mái Vòm Kín và CẤM thổi phồng mưa nhẹ / gió < 15 mph thành bão lớn đè bẹp đường ném!',
-            '  * `boxSchemeMatchup` (BOX 5-8): Điểm yếu sơ đồ phòng ngự thực sự (Drop/Switch, Paint/3PT góc, Pass/Rush funnel, PP/PK).',
+            '  * `boxSchemeMatchup` (BOX 5-8): PHỄU PHÒNG NGỰ THEO VỊ TRÍ (Matchup Funnel) & H2H thực sự — chỉ rõ hàng thủ đối thủ đang nhả sản lượng cho vị trí nào và khóa chặt vị trí nào (VD NFL: mở WR biên nhưng khóa TE như LV khóa Fannin thả Jeudy; NHL: PK khóa trung lộ như NSH khóa Pinto/Greig; NBA: Drop/Switch, Paint/3PT góc).',
             '  * `boxCoachAndRotation` (BOX 9-11): Ý đồ HLV, phân bổ phút/carry (bellcow vs chia đôi 50/50), và BẮT BUỘC phân tích THÓI QUEN QB (QB Habit từ `verifiedQbHabits` + Google Search: QB có hay tự chạy scramble/goal-line không? 2 mục tiêu ruột Fav Targets là ai? QB thiên về ném dọc ra biên hay xả checkdown cho TE/RB?).',
             '  * `boxGameScript` (BOX 12-13): Kịch bản 4 hiệp & rủi ro rút trụ cột / dự bị xả bóng Garbage Time Q4; chốt `predScore` thống nhất 100%.',
             '- GIAI ĐOẠN 2 (`results` — thẩm định từng Leg đối chiếu trực tiếp vào `gamesHomework` vừa lập):',
@@ -7572,7 +7944,12 @@
             candidateLight = 'yellow';
           }
 
-          // v5.0.13: AI không được phép tự nâng đèn lên 🟢 nếu chân đã dính cổng khóa trần 🟡 (AND-Gate, Blowout, Foul Trouble, QB Rush Att, Small Sample, Depleted Under, Weak NFL Fav)
+          // v5.0.15: Cấm AI tự giáng chân UNMAPPED (chưa có game log, không dính scratch/hardRedLock) từ 🟡 xuống 🔴!
+          if (!leg.gameKey && !leg.statSummary && candidateLight === 'red' && !leg.hardRedLock && r.liveScratchFound !== true) {
+            candidateLight = 'yellow';
+          }
+
+          // v5.0.15: AI không được phép tự nâng đèn lên 🟢 nếu chân đã dính cổng khóa trần 🟡 (AND-Gate, Blowout, Foul Trouble, QB Rush Att, Small Sample, Depleted Under, Weak NFL Fav, NHL L3/L4, NHL Goalie Duel)
           if (leg.yellowCapLock && candidateLight === 'green') {
             candidateLight = 'yellow';
           }
@@ -7847,7 +8224,7 @@
       : '';
 
     return [
-      `BẢNG TỔNG HỢP MASTER HOMEWORK & KIỂM ĐỊNH KÈO v5.0.14 (Ngày ${dateTxt} · Live Sync ${hubDB.syncedAtStr || 'Mới nhất'}):`,
+      `BẢNG TỔNG HỢP MASTER HOMEWORK & KIỂM ĐỊNH KÈO v5.0.17 (Ngày ${dateTxt} · Live Sync ${hubDB.syncedAtStr || 'Mới nhất'}):`,
       hw ? `\n[GHI CHÚ RIÊNG]: ${hw}` : '',
       slipAiOverview ? `\n[TỔNG KẾT MASTER HOMEWORK TOÀN VÉ]: ${slipAiOverview}` : '',
       hwGamesBlock,
