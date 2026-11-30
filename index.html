@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#060911" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Chốt Chặn Check Kèo — Auto-Live & Chuyên Gia Độc Lập (v5.0.12)</title>
+  <title>Chốt Chặn Check Kèo — Auto-Live & Chuyên Gia Độc Lập (v5.0.13)</title>
   <style>
     :root {
       --bg: #060911;
@@ -1274,8 +1274,8 @@
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Master Homework <span class="ver-badge">v5.0.12</span></h1>
-      <p>Strict L10≥65% AND-Gate · Hard-Red ≤-265 · Smart Under/Low-Count Upgrade · Sacks Cap</p>
+      <h1>🚦 Master Homework <span class="ver-badge">v5.0.13</span></h1>
+      <p>Strict L10≥65% · ML Model Margin & Juice Guard · 5-Yd NFL Steps · NHL L5 SOG Drop Cap</p>
     </div>
     <button class="btn-gear" onclick="toggleHwBox()" title="Cài đặt AI & Ghi chú">⚙️ / 📝</button>
   </div>
@@ -1363,7 +1363,7 @@
     <textarea id="slipInput" placeholder="Dán kèo vào đây là máy TỰ ĐỘNG Live Update 7 cổng + Tự dự đoán Tỉ số, Script, Role, Số phút & xuất Bảng Tổng Hợp..."></textarea>
 
     <div class="sample-row">
-      <button class="btn-ghost" onclick="loadSample('nhl_total_v38')">🧪 Test NHL Pts + Total + ML (v5.0.12)</button>
+      <button class="btn-ghost" onclick="loadSample('nhl_total_v38')">🧪 Test NHL Pts + Total + ML (v5.0.13)</button>
       <button class="btn-ghost" onclick="loadSample('dual33')">🧪 Test Kèo Kép A or B</button>
       <button class="btn-ghost" onclick="loadSample('draft28')">🧪 Test SGP & Prop</button>
       <button class="btn-ghost" onclick="addBlankLeg()">➕ Tự thêm 1 chân</button>
@@ -1378,7 +1378,7 @@
 
   <div class="ai-overview-banner" id="aiOverviewBanner"></div>
 
-  <!-- v5.0.12 STAGE 1 OUTPUT: 13-BOX GAME MASTER HOMEWORK (BUILT BEFORE LEG AUDITS!) -->
+  <!-- v5.0.13 STAGE 1 OUTPUT: 13-BOX GAME MASTER HOMEWORK (BUILT BEFORE LEG AUDITS!) -->
   <div class="game-hw-panel" id="gameHomeworkBox">
     <div class="game-hw-panel-head">
       <h2>📘 MASTER HOMEWORK TRẬN ĐẤU (13 BOX · ĐỌC TRẬN TRƯỚC KHI CHẤM LEG)</h2>
@@ -1398,14 +1398,14 @@
   <div class="master-table-box" id="masterTableBox">
     <div class="master-table-head">
       <div>
-        <h2>📊 BẢNG THẨM ĐỊNH CHÂN KÈO THEO MASTER HOMEWORK v5.0.12</h2>
+        <h2>📊 BẢNG THẨM ĐỊNH CHÂN KÈO THEO MASTER HOMEWORK v5.0.13</h2>
         <p id="masterTableMeta">Bước 1: Quét 7 cổng & Lọc Roster · Bước 2: AI Google Search dựng 13 BOX Trận → Chấm từng Leg</p>
         <div id="aiTableStatusBadge" class="ai-done-badge ok">✅ Sẵn sàng</div>
       </div>
       <button class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)" title="Chấm lại riêng phần AI sau khi sửa tay">🧠 Chấm lại AI</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px;">
-      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY NGUYÊN BẢNG KẾT QUẢ v5.0.12 GỬI GEMINI</button>
+      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY NGUYÊN BẢNG KẾT QUẢ v5.0.13 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 11px;font-size:12.5px;border-radius:10px;" title="Mở hộp Copy / Share iOS dự phòng" onclick="copyForGemini(true)">📤</button>
     </div>
     <div class="table-scroll">
@@ -1430,7 +1430,7 @@
   <div class="action-dock" id="actionDock" style="display:none;">
     <div class="dock-heading">⚡ Xuất bảng kiểm định & Copy nhanh sang Gambly</div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG TỔNG HỢP v5.0.12 GỬI GEMINI</button>
+      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG TỔNG HỢP v5.0.13 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 12px;font-size:13px;border-radius:12px;" title="Mở hộp Copy / Share iOS" onclick="copyForGemini(true)">📤</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
@@ -1705,7 +1705,7 @@
     }
   }
 
-  // v5.0.12: Syncs Selected Date + Next Day (+1) + NFL/NCAAF Day +2 (bắt trọn Monday Night Football từ Thứ Bảy!)
+  // v5.0.13: Syncs Selected Date + Next Day (+1) + NFL/NCAAF Day +2 (bắt trọn Monday Night Football từ Thứ Bảy!)
   async function syncMultiSource(opts = {}) {
     if (hubDB.activeSyncPromise) return hubDB.activeSyncPromise;
 
@@ -1751,7 +1751,7 @@
             hubDB.nextDayGames = [];
           }
 
-          // v5.0.12: Chỉ nạp các trận NFL/NCAAF của ngày T+2 để tự động bắt MNF (Thứ Hai) khi quét từ Thứ Bảy mà không nhiễu lịch NBA/NHL
+          // v5.0.13: Chỉ nạp các trận NFL/NCAAF của ngày T+2 để tự động bắt MNF (Thứ Hai) khi quét từ Thứ Bảy mà không nhiễu lịch NBA/NHL
           if (day2Res.status === 'fulfilled' && day2Res.value && day2Res.value.ok) {
             hubDB.nflDay2Games = (day2Res.value.games || [])
               .filter(g => g.league === 'NFL' || g.league === 'NCAAF')
@@ -1772,10 +1772,10 @@
           const nflT2Badge = hubDB.nflDay2Games.length ? ` · +${hubDB.nflDay2Games.length} NFL T+2` : '';
 
           dot.className = 'dot ok';
-          txt.textContent = `LIVE ${activeCount}/7 CỔNG v5.0.12 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai${nflT2Badge}) · ${Object.keys(hubDB.injuries).length} ca chấn thương`;
+          txt.textContent = `LIVE ${activeCount}/7 CỔNG v5.0.13 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai${nflT2Badge}) · ${Object.keys(hubDB.injuries).length} ca chấn thương`;
           warmActiveLeaguesStandingsV37([...hubDB.games, ...hubDB.nextDayGames, ...hubDB.nflDay2Games]);
           renderSlateDrawer();
-          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng (v5.0.12 Script+Role+Coach)!');
+          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng (v5.0.13 Script+Role+Coach)!');
           return true;
         }
       } catch (e) {
@@ -1850,7 +1850,7 @@
         goalieLine = `<div style="color:#38bdf8;margin-top:3px;">🥅 ${g.awayAbbr}: ${hw.awayGoalie ? `${hw.awayGoalie.goalie} (${hw.awayGoalie.status})` : 'Chưa chốt'} · ${g.homeAbbr}: ${hw.homeGoalie ? `${hw.homeGoalie.goalie} (${hw.homeGoalie.status})` : 'Chưa chốt'}</div>`;
       }
       const v37Line = g._v37Proj
-        ? `<div style="color:#5eead4;margin-top:3px;font-weight:700;">🎯 Model v5.0.12 (Zero-Bias): ${escapeHtml(g._v37Proj.predScoreStr)} · RV Trừ: ${g.awayAbbr} -${g._v37Proj.totalAwayLoss.toFixed(1)} / ${g.homeAbbr} -${g._v37Proj.totalHomeLoss.toFixed(1)}</div>`
+        ? `<div style="color:#5eead4;margin-top:3px;font-weight:700;">🎯 Model v5.0.13 (Zero-Bias): ${escapeHtml(g._v37Proj.predScoreStr)} · RV Trừ: ${g.awayAbbr} -${g._v37Proj.totalAwayLoss.toFixed(1)} / ${g.homeAbbr} -${g._v37Proj.totalHomeLoss.toFixed(1)}</div>`
         : '';
       const wxLine = (g._v37Proj && g._v37Proj.weather && g._v37Proj.weather.badgeText)
         ? `<div style="color:#fde047;margin-top:3px;">${escapeHtml(g._v37Proj.weather.badgeText)}</div>`
@@ -1908,7 +1908,7 @@
   function scoreGeminiModelId(fullName) {
     const id = String(fullName || '').replace(/^models\//, '').toLowerCase();
     if (!id.startsWith('gemini-')) return -999;
-    // v5.0.12 ZERO-404 RANKER: Ưu tiên các bản Flash chính thức mới nhất (2.5 / latest / 3.x), đẩy các bản -lite xuống cuối vì dễ 404 hoặc thiếu Google Search!
+    // v5.0.13 ZERO-404 RANKER: Ưu tiên các bản Flash chính thức mới nhất (2.5 / latest / 3.x), đẩy các bản -lite xuống cuối vì dễ 404 hoặc thiếu Google Search!
     if (/tts|image|imagen|veo|embedding|aqa|robotics|computer-use|audio|learnlm|gemma|bisheng|thinking|\bpro\b|-pro|gemini-1\.5|gemini-1\.0|8b|live|native-audio/.test(id)) return -999;
     if (id === 'gemini-2.5-flash') return 265;
     if (id === 'gemini-flash-latest') return 260;
@@ -2031,7 +2031,7 @@
     }
   }
 
-  // NHỊP 2A (v5.0.12): Chạy Google Search Live tách riêng dạng text siêu gọn (~4-7s, tự nhảy qua 404, không bao giờ làm gãy Nhịp 2B!)
+  // NHỊP 2A (v5.0.13): Chạy Google Search Live tách riêng dạng text siêu gọn (~4-7s, tự nhảy qua 404, không bao giờ làm gãy Nhịp 2B!)
   async function runLiveGoogleSearchReconV501(models, apiKey, slateDateVal, gamesList, compactLegs) {
     const searchCandidates = models.filter(m => !deadGeminiModels.has(m) && !m.includes('lite')).concat(
       models.filter(m => !deadGeminiModels.has(m) && m.includes('lite'))
@@ -2118,7 +2118,7 @@
     return { intelText: '', usedSearch: false, queries: [], sources: [], searchModel: '' };
   }
 
-  // NHỊP 2B (v5.0.12): Đóng khung JSON 13 BOX + Chấm từng Leg bằng Structured JSON 100% chuẩn cú pháp, tự vượt mọi model 404!
+  // NHỊP 2B (v5.0.13): Đóng khung JSON 13 BOX + Chấm từng Leg bằng Structured JSON 100% chuẩn cú pháp, tự vượt mọi model 404!
   async function runStructuredHomeworkJsonV501(models, apiKey, sysText, payloadObj, timeoutMs = 14000) {
     const errors = [];
     const aliveList = models.filter(m => !deadGeminiModels.has(m));
@@ -3273,7 +3273,7 @@
     SACKS: 'Sacks'
   };
 
-  // ====== v5.0.12 32 SÂN NFL + KHÍ TƯỢNG OPEN-METEO GIỜ KICKOFF (MIỄN PHÍ 100%, ZERO API KEY!) ======
+  // ====== v5.0.13 32 SÂN NFL + KHÍ TƯỢNG OPEN-METEO GIỜ KICKOFF (MIỄN PHÍ 100%, ZERO API KEY!) ======
   const NFL_STADIUMS_V502 = {
     ARI: { stadium: 'State Farm Stadium', city: 'Glendale', roof: 'RETRACTABLE', lat: 33.5276, lon: -112.2626 },
     ATL: { stadium: 'Mercedes-Benz Stadium', city: 'Atlanta', roof: 'RETRACTABLE', lat: 33.7554, lon: -84.4010 },
@@ -3956,7 +3956,7 @@
                   if (row.SOG !== undefined || row.S !== undefined) existing.sog = parseFloat(row.SOG ?? row.S) || 0;
                 }
               } else {
-                // v5.0.12 FIX: Quét tuần tự theo vị trí cột để tránh lỗi đè cột YDS/TD/ATT trùng tên trên ESPN NFL Gamelog!
+                // v5.0.13 FIX: Quét tuần tự theo vị trí cột để tránh lỗi đè cột YDS/TD/ATT trùng tên trên ESPN NFL Gamelog!
                 existing.min = Math.max(existing.min, 1);
                 let sec = catName.includes('pass') ? 'pass'
                   : (catName.includes('rush') ? 'rush'
@@ -4087,7 +4087,7 @@
     const seasonShare = profile.logs.length ? Math.min(1.0, profile.logs.length / seasonGamesTotal) : 0;
     const qbSeasonShare = (effPos === 'QB') ? seasonShare : 0;
     const isVerifiedQb1 = (league === 'NFL' || league === 'NCAAF') && effPos === 'QB' && a.passYds >= 120 && (playedRatio >= 0.15 || qbSeasonShare >= 0.30);
-    // v5.0.12 LONG-TERM STAR RV RETENTION: Giữ trọng số trừ RV một phần cho ngôi sao nghỉ dài ngày nếu đã đá đầu mùa (tránh định giá ảo GSW/LV!)
+    // v5.0.13 LONG-TERM STAR RV RETENTION: Giữ trọng số trừ RV một phần cho ngôi sao nghỉ dài ngày nếu đã đá đầu mùa (tránh định giá ảo GSW/LV!)
     const isLongTermStarLag = (playedRatio <= 0.14 && !isVerifiedQb1 && profile.logs.length >= 2 && (
       (league === 'NBA' && (a.ppg >= 15.5 || (a.ppg + a.apg) >= 20.5)) ||
       ((league === 'NFL' || league === 'NCAAF') && (a.rushYds + a.recYds) >= 55)
@@ -4123,7 +4123,7 @@
       }
     } else if (league === 'NFL' || league === 'NCAAF') {
       if (isVerifiedQb1) {
-        // v5.0.12: Khấu trừ trực tiếp -4.5 đến -5.8 điểm cho mỗi QB1 vắng mặt (kể cả vừa nghỉ 2-3 tuần, PPG mùa vẫn chứa QB1!)
+        // v5.0.13: Khấu trừ trực tiếp -4.5 đến -5.8 điểm cho mỗi QB1 vắng mặt (kể cả vừa nghỉ 2-3 tuần, PPG mùa vẫn chứa QB1!)
         const qbWeight = Math.max(0.78, Math.max(playedRatio, qbSeasonShare));
         const qbBase = Math.min(5.8, Math.max(4.5, 4.5 + Math.max(0, (a.passYds - 185) / 80)));
         offLoss = qbBase * qbWeight;
@@ -4317,7 +4317,7 @@
           (lg === 'NFL' || lg === 'NCAAF') ? fetchFootballKickoffWeatherV502(gameObj, sbVenueMeta) : Promise.resolve(null)
         ]);
 
-        // v5.0.12 ROSTER FIREWALL + DEDUPE BY ATHLETE_ID: Lọc sạch cầu thủ sai đội & khử trùng tên OUT (VD: Jimmy Butler + Jimmy Butler III) để chống trừ đúp RV!
+        // v5.0.13 ROSTER FIREWALL + DEDUPE BY ATHLETE_ID: Lọc sạch cầu thủ sai đội & khử trùng tên OUT (VD: Jimmy Butler + Jimmy Butler III) để chống trừ đúp RV!
         const filterAndDedupeInjV5011 = (list, rosterMap) => {
           const hasRoster = !!(rosterMap && Object.keys(rosterMap).length >= 8);
           const seenKeys = new Set();
@@ -4383,7 +4383,7 @@
           ...awayOutProfiles.filter(x => x.isQb1Out).map(x => `${x.name} (${gameObj.awayAbbr})`),
           ...homeOutProfiles.filter(x => x.isQb1Out).map(x => `${x.name} (${gameObj.homeAbbr})`)
         ];
-        // v5.0.12 PATCH 1 & 2: Theo dõi toàn bộ QB1/RB/WR/TE chủ lực đang OUT (kể cả IR dài hạn như Malik Willis, Lamar Jackson)
+        // v5.0.13 PATCH 1 & 2: Theo dõi toàn bộ QB1/RB/WR/TE chủ lực đang OUT (kể cả IR dài hạn như Malik Willis, Lamar Jackson)
         const extractTeamOutMapsV504 = (outsRaw, outProfs, rosterMap) => {
           const qbs = [];
           const byPos = { RB: [], WR: [], TE: [] };
@@ -4416,7 +4416,7 @@
           [gameObj.homeAbbr]: homeOutMapV504.byPos
         };
 
-        // v5.0.12 QB HABIT ENGINE (FIXED): Quét toàn bộ QB khỏe mạnh (bỏ cắt slice(0,3)), đối chiếu trực tiếp teamSched.last5List + ngày đá gần nhất + ưu tiên QB đang có kèo Passing trên vé!
+        // v5.0.13 QB HABIT ENGINE (FIXED): Quét toàn bộ QB khỏe mạnh (bỏ cắt slice(0,3)), đối chiếu trực tiếp teamSched.last5List + ngày đá gần nhất + ưu tiên QB đang có kèo Passing trên vé!
         const detectActiveQbHabitV509 = async (rosterMap, outsRaw, teamSched) => {
           if (!isFootballLgV503 || !rosterMap) return null;
           const outSet = new Set((outsRaw || []).map(o => norm(o.name)));
@@ -4516,7 +4516,7 @@
           [gameObj.homeAbbr]: homeQbHabitV509
         };
 
-        // v5.0.12 UPGRADE 4 (ENHANCED): RB COMMITTEE DETECTOR — Quét toàn bộ RB khỏe mạnh (tối đa 6) & chỉ tính trên 5 trận gần nhất của đội!
+        // v5.0.13 UPGRADE 4 (ENHANCED): RB COMMITTEE DETECTOR — Quét toàn bộ RB khỏe mạnh (tối đa 6) & chỉ tính trên 5 trận gần nhất của đội!
         const detectRbCommitteeV506 = async (rosterMap, outsRaw, teamSched) => {
           if (!isFootballLgV503 || !rosterMap) return null;
           const outSet = new Set((outsRaw || []).map(o => norm(o.name)));
@@ -4661,7 +4661,7 @@
       if (['AST', 'PA', 'RA', 'PRA', 'DD'].includes(m) && outProf.apg >= 6.5) return true;
       return false;
     }
-    // v5.0.12: Ở NHL chỉ kích hoạt On/Off khi vắng đầu tàu ghi điểm thực thụ (tránh việc 1 hậu vệ xoay tua nghỉ làm xóa sổ L5 cả dàn tiền đạo!)
+    // v5.0.13: Ở NHL chỉ kích hoạt On/Off khi vắng đầu tàu ghi điểm thực thụ (tránh việc 1 hậu vệ xoay tua nghỉ làm xóa sổ L5 cả dàn tiền đạo!)
     if (league === 'NHL' && ['SOG', 'PTS', 'AST', 'ANYTIME_GOAL'].includes(m)) {
       return (outProf.pos !== 'D' && outProf.ppg >= 0.85) || outProf.ppg >= 1.0;
     }
@@ -4711,7 +4711,7 @@
     const l10Logs = basePool.slice(0, 10);
 
     const testMetricBestLine = (mCode) => {
-      // v5.0.12 FIX 6B: Dùng ĐÚNG 1 nguồn số liệu thực tế (cleanMetricVals + roleScriptProj) cho cùng chỉ số — cấm trộn giá trị 0 làm tụt 45% dự phóng!
+      // v5.0.13 FIX 6B: Dùng ĐÚNG 1 nguồn số liệu thực tế (cleanMetricVals + roleScriptProj) cho cùng chỉ số — cấm trộn giá trị 0 làm tụt 45% dự phóng!
       const useCleanDirect = (mCode === curMetric && Array.isArray(cleanMetricVals) && cleanMetricVals.length >= 3);
       let l10Vals = useCleanDirect
         ? cleanMetricVals.slice(0, 10)
@@ -4738,11 +4738,13 @@
         : Math.round(((0.60 * med10) + (0.40 * mean10)) * 10) / 10;
 
       const isLowCountStatV5012 = (anchor <= 12.0);
+      const isFootballYardsV5013 = (league === 'NFL' || league === 'NCAAF') && ['PASS_YDS', 'RUSH_YDS', 'REC_YDS', 'RUSH_REC_YDS'].includes(mCode);
+      const stepV5013 = isFootballYardsV5013 ? 5.0 : 1.0;
       const maxCushCapV5012 = isLowCountStatV5012 ? 29.0 : 26.0;
       const passesUpgradeHitRateV5012 = (hS, h10) => {
         const r10 = h10 / l10Vals.length;
         const rS = hS / sVals.length;
-        // v5.0.12: Khi đủ mẫu L10 (>= 6 trận), BẮT BUỘC đạt >= 65% L10 — không cho L5 kéo qua kèo L10 yếu (VD: 4/9 L10)!
+        // v5.0.13: Khi đủ mẫu L10 (>= 6 trận), BẮT BUỘC đạt >= 65% L10 — không cho L5 kéo qua kèo L10 yếu (VD: 4/9 L10)!
         if (l10Vals.length >= 6) return r10 >= 0.65;
         return r10 >= 0.65 || rS >= 0.75;
       };
@@ -4752,11 +4754,15 @@
         if (['PRA', 'PA', 'PR'].includes(mCode) && anchor < 11.5) return null;
         if (mCode === 'RA' && anchor < 7.5) return null;
 
-        // v5.0.12 SWEET-SPOT LOCK (18–26%, nới 29% riêng cho chỉ số nhỏ <= 12 như Tackles/Reb/Ast để tránh vùng chết bước nhảy .5!)
+        // v5.0.13 SWEET-SPOT LOCK (18–26%, nới 29% cho chỉ số <= 12; làm tròn bước 5 yards chuẩn sàn NFL như 44.5 / 49.5 / 174.5 / 194.5!)
         const minMultV5012 = isLowCountStatV5012 ? 0.71 : 0.74;
-        const maxHalf = Math.floor(anchor * 0.825 - 0.5) + 0.5;
-        const minHalf = Math.max(1.5, Math.ceil(anchor * minMultV5012 - 0.5) + 0.5);
-        for (let line = maxHalf; line >= minHalf; line -= 1.0) {
+        const maxHalf = isFootballYardsV5013
+          ? (Math.floor((anchor * 0.825 + 0.5) / 5.0) * 5.0 - 0.5)
+          : (Math.floor(anchor * 0.825 - 0.5) + 0.5);
+        const minHalf = isFootballYardsV5013
+          ? Math.max(9.5, Math.ceil((anchor * minMultV5012 + 0.5) / 5.0) * 5.0 - 0.5)
+          : Math.max(1.5, Math.ceil(anchor * minMultV5012 - 0.5) + 0.5);
+        for (let line = maxHalf; line >= minHalf; line -= stepV5013) {
           if (mCode === curMetric && curLine !== null && line >= curLine) continue;
           const cush = ((anchor - line) / anchor) * 100;
           if (cush < 18.0 || cush > maxCushCapV5012) continue;
@@ -4775,11 +4781,15 @@
           }
         }
       } else {
-        // v5.0.12 UNDER UPGRADE GUARD: Chặn kéo mốc Under lệch quá +28% so với line gốc (chống gợi ý ảo kiểu Burrow U377.5 / Olave U102.5!)
+        // v5.0.13 UNDER UPGRADE GUARD: Chặn kéo mốc Under lệch quá +28% so với line gốc & làm tròn bước 5 yards chuẩn sàn NFL!
         const divFloorV5012 = isLowCountStatV5012 ? 0.71 : 0.74;
-        const minHalf = Math.ceil((anchor / 0.82) - 0.5) + 0.5;
-        const maxHalf = Math.floor((anchor / divFloorV5012) - 0.5) + 0.5;
-        for (let line = minHalf; line <= maxHalf; line += 1.0) {
+        const minHalf = isFootballYardsV5013
+          ? (Math.ceil(((anchor / 0.82) + 0.5) / 5.0) * 5.0 - 0.5)
+          : (Math.ceil((anchor / 0.82) - 0.5) + 0.5);
+        const maxHalf = isFootballYardsV5013
+          ? (Math.floor(((anchor / divFloorV5012) + 0.5) / 5.0) * 5.0 - 0.5)
+          : (Math.floor((anchor / divFloorV5012) - 0.5) + 0.5);
+        for (let line = minHalf; line <= maxHalf; line += stepV5013) {
           if (mCode === curMetric && curLine !== null && line <= curLine) continue;
           if (mCode === curMetric && curLine !== null && curLine > 3.5 && line > (curLine * 1.28)) continue;
           const cush = line > 0 ? (((line - anchor) / line) * 100) : 0;
@@ -4825,7 +4835,7 @@
         const prettyStat = V37_PRETTY_STAT[c.metric] || c.metric;
         return {
           rawLine: `${playerName} Over ${c.line} ${prettyStat}`,
-          buttonLabel: `⚡ Đổi nhanh v5.0.12: ${playerName} Over ${c.line} ${c.metric} (Role L10 ${c.h10}/${c.n10} · Đệm +${c.cush}%)`,
+          buttonLabel: `⚡ Đổi nhanh v5.0.13: ${playerName} Over ${c.line} ${c.metric} (Role L10 ${c.h10}/${c.n10} · Đệm +${c.cush}%)`,
           detailText: `Over ${c.line} ${prettyStat} (Nền Role ${c.med}, ăn ${c.h10}/${c.n10} L10, đệm +${c.cush}%)`
         };
       }
@@ -4855,12 +4865,12 @@
 
     return {
       rawLine,
-      buttonLabel: `⚡ Đổi nhanh v5.0.12: ${playerName} ${dirWord} ${chosen.line} ${chosen.metric} (Nền Role ${chosen.med} · ${chosen.h10}/${chosen.n10} L10 · Đệm +${chosen.cush}%)`,
+      buttonLabel: `⚡ Đổi nhanh v5.0.13: ${playerName} ${dirWord} ${chosen.line} ${chosen.metric} (Nền Role ${chosen.med} · ${chosen.h10}/${chosen.n10} L10 · Đệm +${chosen.cush}%)`,
       detailText: `${dirWord} ${chosen.line} ${chosen.metric} (Nền Role ${chosen.med}, ${chosen.h10}/${chosen.n10} L10, đệm +${chosen.cush}%)${altExtra}`
     };
   }
 
-  // v5.0.12 HELPER: Nhận diện thời tiết mưa bão / gió lớn thực sự (tránh lỗi giật 24->25 mph ở trận gió nhẹ 12 mph bị khóa nhầm bão!)
+  // v5.0.13 HELPER: Nhận diện thời tiết mưa bão / gió lớn thực sự (tránh lỗi giật 24->25 mph ở trận gió nhẹ 12 mph bị khóa nhầm bão!)
   function isSevereFootballWeatherV504(wx) {
     if (!wx || wx.isIndoor) return false;
     return wx.impactTier === 'SEVERE_IMPACT'
@@ -4868,7 +4878,7 @@
       || ((wx.precipProb || 0) >= 80 && (wx.precipIn3h || 0) >= 0.20 && (wx.gustMph || 0) >= 28);
   }
 
-  // v5.0.12 HELPER: Trả về điểm chấp thực tế của đội (Âm = cửa trên vd -9.5; Dương = cửa dưới vd +6.5)
+  // v5.0.13 HELPER: Trả về điểm chấp thực tế của đội (Âm = cửa trên vd -9.5; Dương = cửa dưới vd +6.5)
   function getTeamSpreadV506(gameObj, p37, teamAbbr) {
     if (!gameObj || !teamAbbr) return 0;
     if (gameObj.spreadAbs > 0 && gameObj.favAbbr) {
@@ -4880,7 +4890,7 @@
     return 0;
   }
 
-  // v5.0.12 UPGRADE 1: Gộp WR3–5 / TE phụ (không phải Fav Target) lên thẳng QB Alt Passing Yards ở sân Dome/Khô!
+  // v5.0.13 UPGRADE 1: Gộp WR3–5 / TE phụ (không phải Fav Target) lên thẳng QB Alt Passing Yards ở sân Dome/Khô!
   function buildQbAggregatorUpgradeV506(gameObj, p37, teamAbbr, playerName, posLabel) {
     if (!gameObj || !p37 || !teamAbbr) return null;
     if (gameObj.league !== 'NFL' && gameObj.league !== 'NCAAF') return null;
@@ -4894,7 +4904,7 @@
     const rawLine = `${qbH.name} Over ${altLine} Passing Yards`;
     return {
       rawLine,
-      buttonLabel: `⚡ Gộp lên QB v5.0.12: ${qbH.name} Over ${altLine} Pass Yds (Thay vì đoán ${posLabel || 'WR/TE'} phụ · TB ${qbH.avgPassYds} yds · Đệm +${cush}%)`,
+      buttonLabel: `⚡ Gộp lên QB v5.0.13: ${qbH.name} Over ${altLine} Pass Yds (Thay vì đoán ${posLabel || 'WR/TE'} phụ · TB ${qbH.avgPassYds} yds · Đệm +${cush}%)`,
       detailText: `${qbH.name} Over ${altLine} Passing Yards (Gộp target lên QB thay vì ${playerName}, TB ${qbH.avgPassYds} yds, đệm +${cush}%)`
     };
   }
@@ -4909,7 +4919,7 @@
     return sorted.reduce((a, b) => a + b, 0) / sorted.length;
   }
 
-  // ====== v5.0.12 ROLE + COACH + GAME SCRIPT PROJECTION ENGINE (KHỬ NHIỄU OUTLIER & ĐỒNG BỘ 100% ĐỆM!) ======
+  // ====== v5.0.13 ROLE + COACH + GAME SCRIPT PROJECTION ENGINE (KHỬ NHIỄU OUTLIER & ĐỒNG BỘ 100% ĐỆM!) ======
   function computeRoleScriptProjectionV40({ extracted, seasonLogs, evalSample, evalL10, avgMinRecent, isNbaStarter, hasNhlPPRole, gameObj, p37, primaryStar, onOffBranch, metric, dir }) {
     const lg = extracted.league;
     const minFloor = (dir === 'OVER') ? (lg === 'NBA' ? 18 : (lg === 'NHL' ? 11 : 0)) : 0;
@@ -5005,7 +5015,7 @@
         }
       } else if (['RUSH_ATT', 'RUSH_YDS'].includes(metric)) {
         const posWxUp = String(extracted.pos || '').toUpperCase();
-        // v5.0.12: CẤM nhân hệ số tăng mưa gió rushMult lên vị trí QB (tránh thổi phồng QB Rush Attempts như ca Deshaun Watson!)
+        // v5.0.13: CẤM nhân hệ số tăng mưa gió rushMult lên vị trí QB (tránh thổi phồng QB Rush Attempts như ca Deshaun Watson!)
         weatherMult = (posWxUp === 'QB') ? 1.0 : (p37.weather.rushMult || 1.0);
       }
     }
@@ -5151,7 +5161,7 @@
         if (myModelMargin >= 0.55) {
           const mBonus = Math.min(0.9, Math.round(myModelMargin * 0.7 * 10) / 10);
           edgeScore += mBonus;
-          factors.push(`Hiệu suất Bàn thắng v5.0.12 ủng hộ +${myModelMargin.toFixed(2)} bàn (+${mBonus.toFixed(1)})`);
+          factors.push(`Hiệu suất Bàn thắng v5.0.13 ủng hộ +${myModelMargin.toFixed(2)} bàn (+${mBonus.toFixed(1)})`);
         } else if (myModelMargin <= -0.45) {
           const mPen = Math.max(-0.9, Math.round(myModelMargin * 0.7 * 10) / 10);
           edgeScore += mPen;
@@ -5160,10 +5170,10 @@
       } else if (['NBA', 'NFL', 'NCAAF'].includes(gameObj.league)) {
         if (myModelMargin >= 4.5) {
           edgeScore += 0.6;
-          factors.push(`Mô hình Điểm số v5.0.12 dẫn +${myModelMargin.toFixed(1)}đ (+0.6)`);
+          factors.push(`Mô hình Điểm số v5.0.13 dẫn +${myModelMargin.toFixed(1)}đ (+0.6)`);
         } else if (myModelMargin <= -3.5) {
           edgeScore -= 0.7;
-          factors.push(`Mô hình Điểm số v5.0.12 kém ${myModelMargin.toFixed(1)}đ (-0.7)`);
+          factors.push(`Mô hình Điểm số v5.0.13 kém ${myModelMargin.toFixed(1)}đ (-0.7)`);
         }
       }
     }
@@ -5197,7 +5207,7 @@
     const dateBadge = gameObj.isNextDay && gameObj.gameDate ? ` · Ngày ${gameObj.gameDate}` : '';
     const r1 = `🏟️ [${gameObj.league}${dateBadge}] ${awayRankTag}${gameObj.awayAbbr} (${gameObj.awayRec || '—'}${gameObj.awaySplit ? ' · Khách ' + gameObj.awaySplit : ''}) @ ${homeRankTag}${gameObj.homeAbbr} (${gameObj.homeRec || '—'}${gameObj.homeSplit ? ' · Nhà ' + gameObj.homeSplit : ''}) · ${gameObj.timeStr}`;
 
-    const rModel = `🎯 Mô hình v5.0.12 (Zero-Bias): ${p37.predScoreStr} (Nền ${p37.baseAway.toFixed(0)}-${p37.baseHome.toFixed(0)} · Trừ RV: ${gameObj.awayAbbr} -${p37.awayOffLoss.toFixed(1)}C/-${p37.awayDefLoss.toFixed(1)}T, ${gameObj.homeAbbr} -${p37.homeOffLoss.toFixed(1)}C/-${p37.homeDefLoss.toFixed(1)}T) · Model Spread: ${gameObj.homeAbbr} ${fmtEdge(p37.modelSpreadHome)} · Model Total: ${p37.modelTotal} · Blowout: ${p37.blowoutLevel}`;
+    const rModel = `🎯 Mô hình v5.0.13 (Zero-Bias): ${p37.predScoreStr} (Nền ${p37.baseAway.toFixed(0)}-${p37.baseHome.toFixed(0)} · Trừ RV: ${gameObj.awayAbbr} -${p37.awayOffLoss.toFixed(1)}C/-${p37.awayDefLoss.toFixed(1)}T, ${gameObj.homeAbbr} -${p37.homeOffLoss.toFixed(1)}C/-${p37.homeDefLoss.toFixed(1)}T) · Model Spread: ${gameObj.homeAbbr} ${fmtEdge(p37.modelSpreadHome)} · Model Total: ${p37.modelTotal} · Blowout: ${p37.blowoutLevel}`;
 
     const mlPair = (gameObj.awayML !== null || gameObj.homeML !== null)
       ? ` · ML: ${gameObj.awayAbbr} ${gameObj.awayML !== null ? (gameObj.awayML > 0 ? '+' + gameObj.awayML : gameObj.awayML) : '—'} / ${gameObj.homeAbbr} ${gameObj.homeML !== null ? (gameObj.homeML > 0 ? '+' + gameObj.homeML : gameObj.homeML) : '—'}`
@@ -5242,14 +5252,14 @@
       const aH = p37.teamQbHabitMap[gameObj.awayAbbr];
       const hH = p37.teamQbHabitMap[gameObj.homeAbbr];
       if (aH || hH) {
-        rows.push(`🏈 Thói quen QB (v5.0.12): ${gameObj.awayAbbr}: ${aH ? aH.summary : '—'} | ${gameObj.homeAbbr}: ${hH ? hH.summary : '—'}`);
+        rows.push(`🏈 Thói quen QB (v5.0.13): ${gameObj.awayAbbr}: ${aH ? aH.summary : '—'} | ${gameObj.homeAbbr}: ${hH ? hH.summary : '—'}`);
       }
     }
     if ((gameObj.league === 'NFL' || gameObj.league === 'NCAAF') && p37.teamRbCommitteeMap) {
       const aR = p37.teamRbCommitteeMap[gameObj.awayAbbr];
       const hR = p37.teamRbCommitteeMap[gameObj.homeAbbr];
       if ((aR && aR.isCommittee) || (hR && hR.isCommittee)) {
-        rows.push(`🏃 Chia tải Backfield (v5.0.12): ${gameObj.awayAbbr}: ${aR ? aR.summary : '—'} | ${gameObj.homeAbbr}: ${hR ? hR.summary : '—'}`);
+        rows.push(`🏃 Chia tải Backfield (v5.0.13): ${gameObj.awayAbbr}: ${aR ? aR.summary : '—'} | ${gameObj.homeAbbr}: ${hR ? hR.summary : '—'}`);
       }
     }
     if (gameObj.league !== 'NCAAF') {
@@ -5258,7 +5268,7 @@
 
     if (edgeInfo && focusTeamAbbr) {
       const factorText = edgeInfo.factors.length ? edgeInfo.factors.join(' · ') : 'Cân bằng hai đầu';
-      rows.push(`🧭 Điểm Homework v5.0.12 (${focusTeamAbbr}): ${fmtEdge(edgeInfo.edgeScore)} [${factorText}]`);
+      rows.push(`🧭 Điểm Homework v5.0.13 (${focusTeamAbbr}): ${fmtEdge(edgeInfo.edgeScore)} [${factorText}]`);
     }
 
     const wxCompact = (p37.weather && p37.weather.compactTag) ? ` · Sân: ${p37.weather.compactTag}` : '';
@@ -5368,13 +5378,13 @@
         const diff = l.totalDir === 'OVER' ? (myP - l.lineVal) : (l.lineVal - myP);
         l.blindProj = `Dự phóng ${l.teamAbbr}: ${myP.toFixed(1)} ${unit} · Đệm ${diff >= 0 ? '+' : ''}${diff.toFixed(1)} ${unit} vs ${l.totalDir} ${l.lineVal}`;
       } else if (l.dir === 'TEAM') {
-        l.blindProj = l.predScore !== 'Đợi lịch trận' ? `Đối chiếu tỉ số v5.0.12 (${l.predScore})` : 'Đối chiếu chênh lệch thực lực';
+        l.blindProj = l.predScore !== 'Đợi lịch trận' ? `Đối chiếu tỉ số v5.0.13 (${l.predScore})` : 'Đối chiếu chênh lệch thực lực';
       } else {
         l.blindProj = 'Kiểm tra thị phần Red-zone / Khối lượng thực tế';
       }
 
       const defaultUpgradeHint = (l.status === 'yellow' && l.v37Upgrade)
-        ? `Đề xuất chỉnh v5.0.12: Đổi sang ${l.v37Upgrade.detailText}`
+        ? `Đề xuất chỉnh v5.0.13: Đổi sang ${l.v37Upgrade.detailText}`
         : '';
       l.aiAction = normalizeActionByLight(l.status, defaultUpgradeHint, l.reasons);
     });
@@ -5431,18 +5441,18 @@
     const b1 = document.getElementById('copyTableBtn');
     const b2 = document.getElementById('copyDockBtn');
     const badge = document.getElementById('aiTableStatusBadge');
-    // v5.0.12: TUYỆT ĐỐI KHÔNG BAO GIỜ KHÓA NÚT COPY! Người dùng có thể bấm Copy 1 chạm ngay lập tức kể cả khi AI đang chạy ngầm.
+    // v5.0.13: TUYỆT ĐỐI KHÔNG BAO GIỜ KHÓA NÚT COPY! Người dùng có thể bấm Copy 1 chạm ngay lập tức kể cả khi AI đang chạy ngầm.
     if (b1) {
       b1.classList.remove('locked');
       b1.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI đang chạy ${secElapsed}s)`
-        : '📋 COPY NGUYÊN BẢNG KẾT QUẢ v5.0.12 GỬI GEMINI';
+        : '📋 COPY NGUYÊN BẢNG KẾT QUẢ v5.0.13 GỬI GEMINI';
     }
     if (b2) {
       b2.classList.remove('locked');
       b2.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI ${secElapsed}s)`
-        : '📋 COPY BẢNG TỔNG HỢP v5.0.12 GỬI GEMINI';
+        : '📋 COPY BẢNG TỔNG HỢP v5.0.13 GỬI GEMINI';
     }
     if (badge) {
       if (isAiRunning) {
@@ -5475,7 +5485,7 @@
       if (myToken !== activeScanToken) return;
 
       const parsed = parseRawSlipToItems(raw);
-      // v5.0.12: Gom danh sách QB đang có chân Passing trên vé để khóa chuẩn QB xuất phát (tránh nhận nhầm QB dự bị)
+      // v5.0.13: Gom danh sách QB đang có chân Passing trên vé để khóa chuẩn QB xuất phát (tránh nhận nhầm QB dự bị)
       activeSlipQbNames = new Set();
       parsed.forEach(it => {
         if (['PASS_YDS', 'PASS_TD', 'PASS_ATT', 'PASS_COMP'].includes(it.metric)) {
@@ -5504,7 +5514,7 @@
         renderLegs();
         await triggerDeepAiAudit(false);
       } else {
-        aiStatusMeta = { state: 'warn', label: '⚡ Đã chốt bằng Engine v5.0.12 Script+Role+Coach (RV + On/Off + Totals + NHL Points)' };
+        aiStatusMeta = { state: 'warn', label: '⚡ Đã chốt bằng Engine v5.0.13 Script+Role+Coach (RV + On/Off + Totals + NHL Points)' };
         renderLegs();
         setCopyButtonsLockState(false);
       }
@@ -5552,7 +5562,7 @@
     return rawSt;
   }
 
-  // v5.0.12 CLEANUP: Ẩn các dòng kết luận xanh cũ ("✅ ĐẠT CHUẨN ... GIỮ KÈO!") nếu chân đã bị cổng lọc hạ xuống 🟡 hoặc 🔴
+  // v5.0.13 CLEANUP: Ẩn các dòng kết luận xanh cũ ("✅ ĐẠT CHUẨN ... GIỮ KÈO!") nếu chân đã bị cổng lọc hạ xuống 🟡 hoặc 🔴
   function pruneStaleGreenReasonsV5011(reasons, status) {
     if (!Array.isArray(reasons) || status === 'green') return reasons || [];
     return reasons.filter(r => !/^✅\s*(?:ĐẠT CHUẨN|KÈO CHẤP|KÈO ĐỘI|ĐẠT SÀN)/i.test(String(r || '').trim()));
@@ -5566,7 +5576,7 @@
     leg.onOffBranch = '';
     leg.v37Upgrade = null;
 
-    // 1. Hard Sport Rules v5.0.12 (Script + Role + Coach First — KHÔNG cắt Đỏ tự động chỉ vì giá dương!)
+    // 1. Hard Sport Rules v5.0.13 (Script + Role + Coach First — KHÔNG cắt Đỏ tự động chỉ vì giá dương!)
     if (leg.metric === 'SOG' && leg.dir === 'OVER' && leg.lineVal !== null && leg.lineVal > 1.6) {
       score = 'red';
       leg.hardRedLock = true;
@@ -5908,19 +5918,19 @@
         : p37.modelTotal;
       const edgeU = leg.totalDir === 'OVER' ? (targetProj - leg.lineVal) : (leg.lineVal - targetProj);
 
-      leg.statSummary = `📊 [Model v5.0.12 Zero-Bias] Dự phóng ${leg.dir === 'TEAM_TOTAL' ? leg.teamAbbr : 'Tổng trận'}: ${targetProj.toFixed(1)} ${unitLbl} (Tỉ số: ${p37.predScoreStr}) · Chênh lệch vs ${leg.totalDir} ${leg.lineVal}: ${edgeU >= 0 ? '+' : ''}${edgeU.toFixed(1)} ${unitLbl}${gameObj.totalNum ? ` · Market O/U gốc: ${gameObj.totalNum}` : ''}`;
+      leg.statSummary = `📊 [Model v5.0.13 Zero-Bias] Dự phóng ${leg.dir === 'TEAM_TOTAL' ? leg.teamAbbr : 'Tổng trận'}: ${targetProj.toFixed(1)} ${unitLbl} (Tỉ số: ${p37.predScoreStr}) · Chênh lệch vs ${leg.totalDir} ${leg.lineVal}: ${edgeU >= 0 ? '+' : ''}${edgeU.toFixed(1)} ${unitLbl}${gameObj.totalNum ? ` · Market O/U gốc: ${gameObj.totalNum}` : ''}`;
 
-      // v5.0.12 PURE ZERO-BIAS CUSHION: Bỏ hoàn toàn nhánh isMarketCushionSafe — mọi đệm Total tính 100% từ Model Total độc lập!
+      // v5.0.13 PURE ZERO-BIAS CUSHION: Bỏ hoàn toàn nhánh isMarketCushionSafe — mọi đệm Total tính 100% từ Model Total độc lập!
       const greenReq = gameObj.league === 'NHL'
         ? (leg.dir === 'TEAM_TOTAL' ? 0.55 : 0.65)
         : (gameObj.league === 'NBA' ? (leg.dir === 'TEAM_TOTAL' ? 3.5 : 5.0) : (isGoals ? 0.55 : (leg.dir === 'TEAM_TOTAL' ? 3.5 : 5.0)));
       const redFloor = isGoals ? -0.75 : -5.0;
-      const maxMktOffset = isGoals ? 1.5 : 6.5; // v5.0.12 NO-FLOOR TOTAL CAP: Khóa chặt trần Alt Total tối đa ±6.5đ (±1.5 bàn) so với kèo gốc — chống floor line giá -400/-600!
+      const maxMktOffset = isGoals ? 1.5 : 6.5; // v5.0.13 NO-FLOOR TOTAL CAP: Khóa chặt trần Alt Total tối đa ±6.5đ (±1.5 bàn) so với kèo gốc — chống floor line giá -400/-600!
       const mktCush = (leg.dir === 'GAME_TOTAL' && gameObj.totalNum && gameObj.totalNum > 0)
         ? (leg.totalDir === 'OVER' ? (gameObj.totalNum - leg.lineVal) : (leg.lineVal - gameObj.totalNum))
         : null;
 
-      // v5.0.12 POST-FIREWALL MODEL_VS_TICKET_CONFLICT: Không thay đổi Model Total, chỉ khóa Đỏ nếu vé đang bẻ ngược hướng Model để đu Sharp/Market!
+      // v5.0.13 POST-FIREWALL MODEL_VS_TICKET_CONFLICT: Không thay đổi Model Total, chỉ khóa Đỏ nếu vé đang bẻ ngược hướng Model để đu Sharp/Market!
       const conflictThreshV507 = isGoals ? 0.60 : (gameObj.league === 'NBA' ? 4.5 : 3.0);
       const modelVsMktDeltaV507 = (leg.dir === 'GAME_TOTAL' && gameObj.totalNum && gameObj.totalNum > 0)
         ? Math.round((p37.modelTotal - gameObj.totalNum) * 10) / 10
@@ -5950,7 +5960,7 @@
           if (!forceDir && useDir === 'UNDER' && safeLine <= leg.lineVal) safeLine = Math.ceil(leg.lineVal + 3.5) + 0.5;
         }
 
-        // v5.0.12 NO-FLOOR TOTAL CAP: Tuyệt đối không gợi ý mốc lệch quá ±6.5đ (±1.5 bàn) so với kèo gốc nhà cái; nếu bị trần chặn mà đệm không đủ -> trả null để BỎ kèo!
+        // v5.0.13 NO-FLOOR TOTAL CAP: Tuyệt đối không gợi ý mốc lệch quá ±6.5đ (±1.5 bàn) so với kèo gốc nhà cái; nếu bị trần chặn mà đệm không đủ -> trả null để BỎ kèo!
         let cappedByMarket = false;
         if (leg.dir === 'GAME_TOTAL' && gameObj.totalNum && gameObj.totalNum > 0) {
           if (useDir === 'UNDER') {
@@ -5978,12 +5988,12 @@
         const flipPrefix = forceDir ? 'Quay về thuận Model' : 'Đổi nhanh';
         return {
           rawLine: altRaw,
-          buttonLabel: `⚡ ${flipPrefix} v5.0.12: ${dirWord} ${safeLine} Alt Total ${unitEn} (Dự phóng ${targetProj.toFixed(1)} · Đệm ${newEdge >= 0 ? '+' : ''}${newEdge.toFixed(1)} ${unitLbl}${capTag})`,
+          buttonLabel: `⚡ ${flipPrefix} v5.0.13: ${dirWord} ${safeLine} Alt Total ${unitEn} (Dự phóng ${targetProj.toFixed(1)} · Đệm ${newEdge >= 0 ? '+' : ''}${newEdge.toFixed(1)} ${unitLbl}${capTag})`,
           detailText: `${altRaw} (Dự phóng ${targetProj.toFixed(1)} ${unitLbl}, đệm ${newEdge >= 0 ? '+' : ''}${newEdge.toFixed(1)} ${unitLbl}${capTag})`
         };
       };
 
-      // v5.0.12 PATCH 5A: Cấm mua Alt Under phế sâu (< -250 hoặc đệm > +7.5đ không vắng QB1) trong sân mái vòm kín (Dome)!
+      // v5.0.13 PATCH 5A: Cấm mua Alt Under phế sâu (< -250 hoặc đệm > +7.5đ không vắng QB1) trong sân mái vòm kín (Dome)!
       const isDomeAltUnderTrapV504 = !!(
         leg.dir === 'GAME_TOTAL' &&
         leg.totalDir === 'UNDER' &&
@@ -6000,39 +6010,39 @@
         const flipUpg = buildAltTotalUpgrade(modelSideVi);
         if (flipUpg) {
           leg.v37Upgrade = flipUpg;
-          reasons.push(`💡 GỢI Ý THUẬN MODEL v5.0.12: Bỏ Total hoặc đổi sang ${flipUpg.detailText}`);
+          reasons.push(`💡 GỢI Ý THUẬN MODEL v5.0.13: Bỏ Total hoặc đổi sang ${flipUpg.detailText}`);
         }
-        reasons.push(`🚨 V5.0.12 MODEL_VS_TICKET_CONFLICT (NO PLAY): Model độc lập dự phóng ${targetProj.toFixed(1)} ${unitLbl} (${modelVsMktDeltaV507 >= 0 ? '+' : ''}${modelVsMktDeltaV507.toFixed(1)} ${unitLbl} vs Market ${gameObj.totalNum}, nghiêng mạnh ${modelSideVi}) nhưng vé lại bẻ sang ${leg.totalDir} ${leg.lineVal}! Cấm đi ngược bài làm để đu Sharp/Market — Bỏ kèo Total hoặc đánh thuận Model!`);
+        reasons.push(`🚨 V5.0.13 MODEL_VS_TICKET_CONFLICT (NO PLAY): Model độc lập dự phóng ${targetProj.toFixed(1)} ${unitLbl} (${modelVsMktDeltaV507 >= 0 ? '+' : ''}${modelVsMktDeltaV507.toFixed(1)} ${unitLbl} vs Market ${gameObj.totalNum}, nghiêng mạnh ${modelSideVi}) nhưng vé lại bẻ sang ${leg.totalDir} ${leg.lineVal}! Cấm đi ngược bài làm để đu Sharp/Market — Bỏ kèo Total hoặc đánh thuận Model!`);
       } else if (isDomeAltUnderTrapV504) {
         score = 'red';
         leg.hardRedLock = true;
-        reasons.push(`🚨 V5.0.12 DOME_ALT_UNDER_BAN: Sân mái vòm kín (${p37.weather.stadium}) dễ nổ điểm đột biến ngay hiệp 1 — CẤM mua Alt Under phế sâu (${leg.odds !== null ? leg.odds : '+' + mktCush.toFixed(1) + 'đ'}) tỉ lệ lời/rủi ro quá xấu!`);
+        reasons.push(`🚨 V5.0.13 DOME_ALT_UNDER_BAN: Sân mái vòm kín (${p37.weather.stadium}) dễ nổ điểm đột biến ngay hiệp 1 — CẤM mua Alt Under phế sâu (${leg.odds !== null ? leg.odds : '+' + mktCush.toFixed(1) + 'đ'}) tỉ lệ lời/rủi ro quá xấu!`);
       } else if (edgeU < redFloor) {
         score = 'red';
-        reasons.push(`🔴 NGƯỢC DỰ PHÓNG TỔNG ${unitLbl.toUpperCase()} v5.0.12: Mô hình độc lập đã trừ RV dự phóng ${targetProj.toFixed(1)} ${unitLbl} (${p37.predScoreStr}), bị âm đệm (${edgeU.toFixed(1)} ${unitLbl}) so với ${leg.totalDir} ${leg.lineVal} — Cắt bỏ!`);
+        reasons.push(`🔴 NGƯỢC DỰ PHÓNG TỔNG ${unitLbl.toUpperCase()} v5.0.13: Mô hình độc lập đã trừ RV dự phóng ${targetProj.toFixed(1)} ${unitLbl} (${p37.predScoreStr}), bị âm đệm (${edgeU.toFixed(1)} ${unitLbl}) so với ${leg.totalDir} ${leg.lineVal} — Cắt bỏ!`);
       } else if (gameObj.league === 'NHL' && leg.dir === 'GAME_TOTAL' && leg.totalDir === 'UNDER' && leg.lineVal <= 5.5 && Math.abs(p37.modelSpreadHome) <= 1.2 && edgeU < 1.1) {
         score = 'yellow';
         leg.v37Upgrade = buildAltTotalUpgrade();
-        if (leg.v37Upgrade) reasons.push(`💡 GỢI Ý CHỈNH v5.0.12: Đổi sang ${leg.v37Upgrade.detailText}`);
+        if (leg.v37Upgrade) reasons.push(`💡 GỢI Ý CHỈNH v5.0.13: Đổi sang ${leg.v37Upgrade.detailText}`);
         reasons.push(`⚠️ RỦI RO EMPTY-NET & OVERTIME NHL: Trận giằng co sát nút (${p37.predScoreStr}) rất dễ nổ thêm 1–2 bàn lưới trống cuối hiệp 3 hoặc bàn thắng vàng OT — nên nâng đệm lên Under 6.5!`);
       } else if (leg.odds !== null && leg.odds <= -265) {
         score = 'red';
         leg.hardRedLock = true;
-        reasons.push(`🚨 V5.0.12 FLOOR_LINE_JUICE_BAN (Odds ${leg.odds} <= -265): Kèo Total bị ép giá rác — CẮT BỎ hoàn toàn, không mua sâu bóp payout!`);
+        reasons.push(`🚨 V5.0.13 FLOOR_LINE_JUICE_BAN (Odds ${leg.odds} <= -265): Kèo Total bị ép giá rác — CẮT BỎ hoàn toàn, không mua sâu bóp payout!`);
       } else if (leg.dir === 'GAME_TOTAL' && (mktCush !== null && mktCush > maxMktOffset + 0.6)) {
         score = 'yellow';
         leg.yellowCapLock = true;
-        reasons.push(`⚠️ V5.0.12 FLOOR_TOTAL_OFFSET: Kèo đang mua quá sâu (lệch +${mktCush.toFixed(1)} ${unitLbl} > trần ±${maxMktOffset} ${unitLbl}) — kéo gọn về trong trần ±${maxMktOffset} ${unitLbl} hoặc bỏ kèo Total!`);
+        reasons.push(`⚠️ V5.0.13 FLOOR_TOTAL_OFFSET: Kèo đang mua quá sâu (lệch +${mktCush.toFixed(1)} ${unitLbl} > trần ±${maxMktOffset} ${unitLbl}) — kéo gọn về trong trần ±${maxMktOffset} ${unitLbl} hoặc bỏ kèo Total!`);
       } else if (edgeU >= greenReq && !isWholeNumberPushRisk) {
         score = 'green';
-        reasons.push(`✅ ĐẠT CHUẨN MASTER HOMEWORK TỔNG ${unitLbl.toUpperCase()} v5.0.12: Mô hình dự phóng ${targetProj.toFixed(1)} ${unitLbl} (${p37.predScoreStr}), tạo lớp đệm an toàn +${edgeU.toFixed(1)} ${unitLbl} so với ${leg.totalDir} ${leg.lineVal}!`);
+        reasons.push(`✅ ĐẠT CHUẨN MASTER HOMEWORK TỔNG ${unitLbl.toUpperCase()} v5.0.13: Mô hình dự phóng ${targetProj.toFixed(1)} ${unitLbl} (${p37.predScoreStr}), tạo lớp đệm an toàn +${edgeU.toFixed(1)} ${unitLbl} so với ${leg.totalDir} ${leg.lineVal}!`);
       } else {
         score = 'yellow';
         leg.v37Upgrade = buildAltTotalUpgrade();
         if (leg.v37Upgrade) {
-          reasons.push(`💡 GỢI Ý CHỈNH v5.0.12: Đổi sang ${leg.v37Upgrade.detailText}`);
+          reasons.push(`💡 GỢI Ý CHỈNH v5.0.13: Đổi sang ${leg.v37Upgrade.detailText}`);
         } else if (!isWholeNumberPushRisk) {
-          reasons.push(`🚫 V5.0.12 NO_FLOOR_SKIP: Không có mốc Alt Total nào đạt đủ đệm trong trần ±${maxMktOffset} ${unitLbl} — BỎ kèo Total này thay vì mua sâu vào vùng giá rác -400/-600!`);
+          reasons.push(`🚫 V5.0.13 NO_FLOOR_SKIP: Không có mốc Alt Total nào đạt đủ đệm trong trần ±${maxMktOffset} ${unitLbl} — BỎ kèo Total này thay vì mua sâu vào vùng giá rác -400/-600!`);
         }
         if (isWholeNumberPushRisk) {
           reasons.push(`🟡 MỐC NGUYÊN (${leg.lineVal}) DỄ HÒA TIỀN / HỤT HỆ SỐ PARLAY: Nên chuyển sang mốc .5 có đệm${leg.v37Upgrade ? ` (${leg.v37Upgrade.rawLine})` : ''}!`);
@@ -6089,9 +6099,9 @@
           reasons.push(`🟡 Chưa đối chiếu được Hồ sơ trận đấu ngày đang chọn cho kèo ${spStr} — Đổi đúng ngày thi đấu để kiểm tra kịch bản!`);
         } else if (edgeInfo && edgeInfo.edgeScore <= -2.0) {
           if (score === 'green') score = 'yellow';
-          reasons.push(`⚠️ CẢNH BÁO NGƯỢC HOMEWORK v5.0.12 DÙ CÓ SPREAD (${spStr} · Edge ${fmtEdge(edgeInfo.edgeScore)}): ${teamAbbr} chịu bất lợi lớn về thể lực/sân bãi/RV nhân sự — coi chừng thua xuyên mốc đệm!`);
+          reasons.push(`⚠️ CẢNH BÁO NGƯỢC HOMEWORK v5.0.13 DÙ CÓ SPREAD (${spStr} · Edge ${fmtEdge(edgeInfo.edgeScore)}): ${teamAbbr} chịu bất lợi lớn về thể lực/sân bãi/RV nhân sự — coi chừng thua xuyên mốc đệm!`);
         } else if (resolvedLeague === 'NHL' && sp === 1.5) {
-          reasons.push(`✅ ĐẠT CHUẨN HOMEWORK v5.0.12 + PUCK LINE +1.5 (Edge ${fmtEdge(edgeInfo.edgeScore)}): Có đệm thua tối đa 1 bàn & kịch bản ủng hộ.`);
+          reasons.push(`✅ ĐẠT CHUẨN HOMEWORK v5.0.13 + PUCK LINE +1.5 (Edge ${fmtEdge(edgeInfo.edgeScore)}): Có đệm thua tối đa 1 bàn & kịch bản ủng hộ.`);
         } else if (['C1', 'LALIGA', 'EPL', 'SOCCER'].includes(resolvedLeague)) {
           if (sp <= -1.5 && edgeInfo && edgeInfo.edgeScore >= 1.2) {
             reasons.push(`✅ KÈO CHẤP BÓNG ĐÁ HỢP KỊCH BẢN (${spStr} · Edge ${fmtEdge(edgeInfo.edgeScore)}).`);
@@ -6112,67 +6122,130 @@
           reasons.push(`⚠️ CHẤP SÂU DỄ DÍNH GARBAGE TIME (${spStr} · Edge ${fmtEdge(edgeInfo.edgeScore)}): Nên hạ xuống Alt Spread (-4.5 đến -6.5) để tránh rút trụ cột cuối trận.`);
         } else {
           const cushNote = (extraPts !== null && extraPts >= 2.0) ? ` · Đệm +${extraPts.toFixed(1)}đ so với gốc ${gameObj.spreadDetails}` : '';
-          reasons.push(`✅ ĐẠT CHUẨN HOMEWORK v5.0.12 + ALT SPREAD (${spStr}${cushNote} · Edge ${fmtEdge(edgeInfo.edgeScore)}).`);
+          reasons.push(`✅ ĐẠT CHUẨN HOMEWORK v5.0.13 + ALT SPREAD (${spStr}${cushNote} · Edge ${fmtEdge(edgeInfo.edgeScore)}).`);
         }
-        // v5.0.12: Khóa Đỏ kèo Spread bị ép giá rác <= -265 & khóa trần 🟡 khi đội NFL công yếu (< 20 PPG) chấp cửa trên!
+        // v5.0.13: Khóa Đỏ kèo Spread bị ép giá rác <= -265, cảnh báo Alt Spread mua quá sâu (>= +5.5đ) khi chưa dán odds & khóa trần 🟡 khi đội NFL công yếu chấp cửa trên!
         if (leg.odds !== null && leg.odds <= -265) {
           score = 'red';
           leg.hardRedLock = true;
-          reasons.unshift(`🚨 V5.0.12 FLOOR_LINE_JUICE_BAN (Odds ${leg.odds} <= -265): Alt Spread bị ép quá sâu — CẮT BỎ, không gánh giá rác!`);
-        } else if (resolvedLeague === 'NFL' && sp < 0 && gameObj && score === 'green') {
-          const nflStandPpg = hubDB.espnStandings?.NFL?.data?.[teamAbbr]?.ppg;
-          const teamPpgV5012 = (nflStandPpg !== null && nflStandPpg !== undefined)
-            ? nflStandPpg
-            : (gameObj.homeAbbr === teamAbbr ? gameObj.homeMetrics?.scoring : gameObj.awayMetrics?.scoring);
-          const modelMarginV5012 = (edgeInfo && edgeInfo.myModelMargin !== null && edgeInfo.myModelMargin !== undefined)
-            ? edgeInfo.myModelMargin
-            : null;
-          if (teamPpgV5012 && teamPpgV5012 < 20.0) {
-            if (modelMarginV5012 !== null && modelMarginV5012 >= 7.0) {
-              reasons.push(`ℹ️ Lưu ý công ${teamAbbr} (${teamPpgV5012.toFixed(1)} PPG < 20.0) nhưng cách biệt mô hình áp đảo (+${modelMarginV5012.toFixed(1)}đ ≥ 7.0) — miễn khóa vàng, giữ 🟢.`);
-            } else {
-              score = 'yellow';
-              leg.yellowCapLock = true;
-              reasons.unshift(`⚠️ V5.0.12 WEAK_OFFENSE_NFL_FAV_CAP: Hàng công ${teamAbbr} yếu (TB ${teamPpgV5012.toFixed(1)} PPG < 20.0${modelMarginV5012 !== null ? ` · Model Margin +${modelMarginV5012.toFixed(1)}đ < 7.0` : ''}) chấp cửa trên (${spStr}) rất dễ gãy vì turnover/không kết liễu được trận — khóa trần tối đa 🟡!`);
+          reasons.unshift(`🚨 V5.0.13 FLOOR_LINE_JUICE_BAN (Odds ${leg.odds} <= -265): Alt Spread bị ép quá sâu — CẮT BỎ, không gánh giá rác!`);
+        } else {
+          if (leg.odds === null && extraPts !== null && extraPts >= 5.5 && ['NBA', 'NFL', 'NCAAF'].includes(resolvedLeague) && gameObj && score === 'green') {
+            score = 'yellow';
+            leg.yellowCapLock = true;
+            const safeSpV5013 = (gameObj.favAbbr === teamAbbr)
+              ? -Math.max(1.5, Math.floor(gameObj.spreadAbs - 4.5) + 0.5)
+              : (Math.floor(gameObj.spreadAbs + 4.0) + 0.5);
+            const safeSpStr = safeSpV5013 > 0 ? `+${safeSpV5013}` : `${safeSpV5013}`;
+            const teamFullSp = gameObj.homeAbbr === teamAbbr ? gameObj.homeName : gameObj.awayName;
+            const altSpRaw = `${teamFullSp} ${safeSpStr} Alternate Spread`;
+            leg.v37Upgrade = {
+              rawLine: altSpRaw,
+              buttonLabel: `⚡ Kéo gọn v5.0.13: ${altSpRaw} (Đệm ~4.0đ chống giá rác ≤ -265)`,
+              detailText: `${altSpRaw} (Kéo gọn về đệm ~4.0đ so với gốc ${gameObj.spreadDetails} để tránh giá rác -300/-400)`
+            };
+            reasons.unshift(`💡 GỢI Ý CHỈNH v5.0.13: Đổi sang ${leg.v37Upgrade.detailText}`);
+            reasons.unshift(`⚠️ V5.0.13 DEEP_ALT_SPREAD_JUICE_RISK: Mua sâu +${extraPts.toFixed(1)}đ so với gốc (${gameObj.spreadDetails}) khi chưa dán odds — trên sàn gần như chắc chắn bị ép giá rác (≤ -265)! Kéo gọn về vùng đệm +3.5 đến +4.5đ hoặc dán kèm odds để kiểm định!`);
+          }
+          if (resolvedLeague === 'NFL' && sp < 0 && gameObj && score === 'green') {
+            const nflStandPpg = hubDB.espnStandings?.NFL?.data?.[teamAbbr]?.ppg;
+            const teamPpgV5012 = (nflStandPpg !== null && nflStandPpg !== undefined)
+              ? nflStandPpg
+              : (gameObj.homeAbbr === teamAbbr ? gameObj.homeMetrics?.scoring : gameObj.awayMetrics?.scoring);
+            const modelMarginV5012 = (edgeInfo && edgeInfo.myModelMargin !== null && edgeInfo.myModelMargin !== undefined)
+              ? edgeInfo.myModelMargin
+              : null;
+            if (teamPpgV5012 && teamPpgV5012 < 20.0) {
+              if (modelMarginV5012 !== null && modelMarginV5012 >= 7.0) {
+                reasons.push(`ℹ️ Lưu ý công ${teamAbbr} (${teamPpgV5012.toFixed(1)} PPG < 20.0) nhưng cách biệt mô hình áp đảo (+${modelMarginV5012.toFixed(1)}đ ≥ 7.0) — miễn khóa vàng, giữ 🟢.`);
+              } else {
+                score = 'yellow';
+                leg.yellowCapLock = true;
+                reasons.unshift(`⚠️ V5.0.13 WEAK_OFFENSE_NFL_FAV_CAP: Hàng công ${teamAbbr} yếu (TB ${teamPpgV5012.toFixed(1)} PPG < 20.0${modelMarginV5012 !== null ? ` · Model Margin +${modelMarginV5012.toFixed(1)}đ < 7.0` : ''}) chấp cửa trên (${spStr}) rất dễ gãy vì turnover/không kết liễu được trận — khóa trần tối đa 🟡!`);
+              }
             }
           }
         }
       } else {
         const effectiveML = leg.odds !== null ? leg.odds : (edgeInfo ? edgeInfo.marketML : null);
-        const heavySpreadNoOdds = (effectiveML === null && gameObj && gameObj.favAbbr === teamAbbr && gameObj.spreadAbs >= 9.5);
+        // v5.0.13: Hạ ngưỡng chặn cửa trên chấp sâu không-odds từ 9.5 -> 7.5 (bắt sạch ca OKC -8.5 không dán odds!) & đồng bộ trần giá rác ML <= -265!
+        const heavySpreadNoOdds = (effectiveML === null && gameObj && gameObj.favAbbr === teamAbbr && gameObj.spreadAbs >= 7.5);
+        const buildHeavyFavAltSpreadV5013 = () => {
+          if (!gameObj || !['NBA', 'NFL', 'NCAAF'].includes(resolvedLeague) || !gameObj.spreadAbs || gameObj.spreadAbs < 4.5) return null;
+          const teamFullMl = gameObj.homeAbbr === teamAbbr ? gameObj.homeName : gameObj.awayName;
+          const altNum = -Math.max(2.5, Math.floor(gameObj.spreadAbs - 4.5) + 0.5);
+          const altRaw = `${teamFullMl} ${altNum} Alternate Spread`;
+          return {
+            rawLine: altRaw,
+            buttonLabel: `⚡ Đổi nhanh v5.0.13: ${altRaw} (Thay ML giá rác, giữ đệm ~4.0đ)`,
+            detailText: `${altRaw} (Đổi từ ML giá nặng sang Alt Spread có đệm ~4.0đ so với gốc ${gameObj.spreadDetails})`
+          };
+        };
 
         if (!gameObj || !edgeInfo) {
           if (score === 'green') score = 'yellow';
           reasons.push(`🟡 Chưa nạp được Hồ sơ đối đầu cho "${leg.subject}" ở ngày đang chọn — Chọn đúng ngày thi đấu để thẩm định Moneyline!`);
-        } else if ((effectiveML !== null && effectiveML <= -280) || heavySpreadNoOdds) {
-          if (score === 'green') score = 'yellow';
-          const priceLabel = effectiveML !== null ? `${effectiveML}` : `Chấp sâu ${gameObj.spreadDetails}`;
-          reasons.push(`🟡 ĐÚNG ĐỘI CỬA TRÊN (Edge ${fmtEdge(edgeInfo.edgeScore)}) NHƯNG ML JUICE QUÁ NẶNG (${priceLabel}): Đổi sang Alt Spread (-4.5 đến -6.5) tối ưu hơn hẳn!`);
+        } else if (effectiveML !== null && effectiveML <= -265) {
+          score = 'red';
+          leg.hardRedLock = true;
+          const altUpg = buildHeavyFavAltSpreadV5013();
+          if (altUpg) {
+            leg.v37Upgrade = altUpg;
+            reasons.push(`💡 GỢI Ý CHỈNH v5.0.13: Đổi sang ${altUpg.detailText}`);
+          }
+          reasons.unshift(`🚨 V5.0.13 FLOOR_LINE_JUICE_BAN (ML ${effectiveML} <= -265): Moneyline bị ép giá rác — KHÓA ĐỎ CẮT BỎ${altUpg ? ', chuyển sang Alt Spread!' : '!'}`);
+        } else if (heavySpreadNoOdds) {
+          score = 'yellow';
+          leg.yellowCapLock = true;
+          const altUpg = buildHeavyFavAltSpreadV5013();
+          if (altUpg) {
+            leg.v37Upgrade = altUpg;
+            reasons.push(`💡 GỢI Ý CHỈNH v5.0.13: Đổi sang ${altUpg.detailText}`);
+          }
+          reasons.unshift(`⚠️ V5.0.13 HEAVY_FAV_ML_NO_ODDS (Chấp sâu ${gameObj.spreadDetails} ≥ 7.5đ · Edge ${fmtEdge(edgeInfo.edgeScore)}): Cửa trên chấp sâu gần như chắc chắn ML nằm vùng giá rác (≤ -265) — khóa trần 🟡, đổi sang Alt Spread hoặc dán kèm odds để kiểm định!`);
         } else if (edgeInfo.edgeScore <= -1.2 || (effectiveML !== null && effectiveML >= 185 && edgeInfo.edgeScore < 1.0)) {
           score = 'red';
-          reasons.push(`🔴 MONEYLINE NGƯỢC KỊCH BẢN HOMEWORK v5.0.12 (Edge ${fmtEdge(edgeInfo.edgeScore)}): Đội chọn thua thiệt rõ rệt về thể lực/sân bãi/RV nhân sự — Cắt bỏ!`);
+          reasons.push(`🔴 MONEYLINE NGƯỢC KỊCH BẢN HOMEWORK v5.0.13 (Edge ${fmtEdge(edgeInfo.edgeScore)}): Đội chọn thua thiệt rõ rệt về thể lực/sân bãi/RV nhân sự — Cắt bỏ!`);
         } else if (edgeInfo.edgeScore >= 1.1) {
-          const nhlRestedClearModel = (resolvedLeague === 'NHL' && !edgeInfo.myB2B && edgeInfo.myModelMargin !== null && edgeInfo.myModelMargin >= 0.45 && edgeInfo.myGoalie && edgeInfo.myGoalie.goalie);
-          const nhlGoalieReady = resolvedLeague !== 'NHL'
-            || (edgeInfo.myGoalie && edgeInfo.myGoalie.status === 'Confirmed')
-            || nhlRestedClearModel
-            || edgeInfo.edgeScore >= 2.0;
-          if (nhlGoalieReady) {
-            const mlStr = effectiveML !== null ? ` · Giá ${effectiveML > 0 ? '+' + effectiveML : effectiveML}` : '';
-            reasons.push(`✅ ĐẠT CHUẨN MASTER HOMEWORK v5.0.12 MONEYLINE (Edge ${fmtEdge(edgeInfo.edgeScore)}${mlStr}): Hội tụ lợi thế kịch bản + mô hình bàn thắng & không bị ép juice — GIỮ NGUYÊN ML!`);
-          } else {
-            if (score === 'green') score = 'yellow';
-            const teamFull = gameObj.homeAbbr === teamAbbr ? gameObj.homeName : gameObj.awayName;
-            if (resolvedLeague === 'NHL' && (effectiveML === null || effectiveML >= -195)) {
-              const plRaw = `${teamFull} +1.5 Puck Line`;
+          const mlAgainstModelV5013 = (edgeInfo.myModelMargin !== null && edgeInfo.myModelMargin !== undefined && edgeInfo.myModelMargin <= 0);
+          if (mlAgainstModelV5013) {
+            score = 'yellow';
+            leg.yellowCapLock = true;
+            const teamFullMl = gameObj.homeAbbr === teamAbbr ? gameObj.homeName : gameObj.awayName;
+            if (['NBA', 'NFL', 'NCAAF'].includes(resolvedLeague)) {
+              const safePlus = resolvedLeague === 'NBA' ? '+5.5' : '+3.5';
+              const altRaw = `${teamFullMl} ${safePlus} Alternate Spread`;
               leg.v37Upgrade = {
-                rawLine: plRaw,
-                buttonLabel: `⚡ Đổi nhanh v5.0.12: ${plRaw} (Bọc đệm thua 1 bàn / OT cho đội B2B chưa chốt Goalie)`,
-                detailText: `${plRaw} (Bọc đệm +1.5 bàn khi ${teamAbbr} đánh B2B chưa khóa Confirmed thủ môn)`
+                rawLine: altRaw,
+                buttonLabel: `⚡ Đổi nhanh v5.0.13: ${altRaw} (Bọc điểm thay vì ML ngược tỉ số Model)`,
+                detailText: `${altRaw} (Lợi thế kịch bản Edge ${fmtEdge(edgeInfo.edgeScore)} nhưng Model chấm ${teamAbbr} kém ${Math.abs(edgeInfo.myModelMargin).toFixed(1)}đ — bọc Alt Spread an toàn hơn ML!)`
               };
-              reasons.push(`💡 GỢI Ý CHỈNH v5.0.12: Đổi sang ${leg.v37Upgrade.detailText}`);
+              reasons.push(`💡 GỢI Ý CHỈNH v5.0.13: Đổi sang ${leg.v37Upgrade.detailText}`);
             }
-            reasons.push(`🟡 ĐẠT KỊCH BẢN ML (Edge ${fmtEdge(edgeInfo.edgeScore)}) NHƯNG ${teamAbbr} ĐÁNH B2B CHƯA CHỐT THỦ MÔN: Sẽ tự lên 🟢 ngay khi thủ môn Confirmed, hoặc bọc +1.5 Puck Line!`);
+            reasons.unshift(`⚠️ V5.0.13 MODEL_MARGIN_ML_CAP: Dù Edge kịch bản ${fmtEdge(edgeInfo.edgeScore)} ủng hộ, mô hình tỉ số độc lập vẫn dự phóng ${teamAbbr} thua đối thủ (${edgeInfo.myModelMargin.toFixed(1)}${resolvedLeague === 'NHL' ? ' bàn' : 'đ'}) — CẤM cấp 🟢 Moneyline ngược tỉ số Model, đổi sang Alt Spread hoặc bỏ qua!`);
+          } else {
+            const nhlRestedClearModel = (resolvedLeague === 'NHL' && !edgeInfo.myB2B && edgeInfo.myModelMargin !== null && edgeInfo.myModelMargin >= 0.45 && edgeInfo.myGoalie && edgeInfo.myGoalie.goalie);
+            const nhlGoalieReady = resolvedLeague !== 'NHL'
+              || (edgeInfo.myGoalie && edgeInfo.myGoalie.status === 'Confirmed')
+              || nhlRestedClearModel
+              || edgeInfo.edgeScore >= 2.0;
+            if (nhlGoalieReady) {
+              const mlStr = effectiveML !== null ? ` · Giá ${effectiveML > 0 ? '+' + effectiveML : effectiveML}` : '';
+              reasons.push(`✅ ĐẠT CHUẨN MASTER HOMEWORK v5.0.13 MONEYLINE (Edge ${fmtEdge(edgeInfo.edgeScore)}${mlStr}): Hội tụ lợi thế kịch bản + mô hình bàn thắng & không bị ép juice — GIỮ NGUYÊN ML!`);
+            } else {
+              if (score === 'green') score = 'yellow';
+              const teamFull = gameObj.homeAbbr === teamAbbr ? gameObj.homeName : gameObj.awayName;
+              if (resolvedLeague === 'NHL' && (effectiveML === null || effectiveML >= -195)) {
+                const plRaw = `${teamFull} +1.5 Puck Line`;
+                leg.v37Upgrade = {
+                  rawLine: plRaw,
+                  buttonLabel: `⚡ Đổi nhanh v5.0.13: ${plRaw} (Bọc đệm thua 1 bàn / OT cho đội B2B chưa chốt Goalie)`,
+                  detailText: `${plRaw} (Bọc đệm +1.5 bàn khi ${teamAbbr} đánh B2B chưa khóa Confirmed thủ môn)`
+                };
+                reasons.push(`💡 GỢI Ý CHỈNH v5.0.13: Đổi sang ${leg.v37Upgrade.detailText}`);
+              }
+              reasons.push(`🟡 ĐẠT KỊCH BẢN ML (Edge ${fmtEdge(edgeInfo.edgeScore)}) NHƯNG ${teamAbbr} ĐÁNH B2B CHƯA CHỐT THỦ MÔN: Sẽ tự lên 🟢 ngay khi thủ môn Confirmed, hoặc bọc +1.5 Puck Line!`);
+            }
           }
         } else {
           if (score === 'green') score = 'yellow';
@@ -6189,7 +6262,7 @@
       return;
     }
 
-    // 4. SINGLE-PLAYER PROP CORE v5.0.12: SCRIPT + ROLE + COACH LÀM GỐC (ĐỆM 20–25% THEO ROLE+SCRIPT, KHÔNG CẮT OAN VÌ L5!)
+    // 4. SINGLE-PLAYER PROP CORE v5.0.13: SCRIPT + ROLE + COACH LÀM GỐC (ĐỆM 20–25% THEO ROLE+SCRIPT, KHÔNG CẮT OAN VÌ L5!)
     const bundle = await getMultiSourcePlayer(leg.subject, leg.sportHint, false);
     const extracted = extractSeriesFromMulti(bundle, leg.metric, leg.sportHint);
 
@@ -6310,9 +6383,9 @@
         if (['PTS', 'AST', 'ANYTIME_GOAL'].includes(leg.metric) && leg.dir === 'OVER' && gameObj && p37) {
           nhlTeamProjGoals = gameObj.homeAbbr === extracted.teamAbbr ? p37.adjHome : p37.adjAway;
           if (nhlTeamProjGoals < 2.25) {
-            reasons.push(`⚠️ Kịch bản bàn thắng đội thấp [Model v5.0.12]: ${extracted.teamAbbr} dự phóng ~${nhlTeamProjGoals.toFixed(1)} bàn — khó nổ điểm hơn trận cởi mở.`);
+            reasons.push(`⚠️ Kịch bản bàn thắng đội thấp [Model v5.0.13]: ${extracted.teamAbbr} dự phóng ~${nhlTeamProjGoals.toFixed(1)} bàn — khó nổ điểm hơn trận cởi mở.`);
           } else if (nhlTeamProjGoals >= 3.05) {
-            reasons.push(`🔥 Kịch bản hàng công thuận lợi [Model v5.0.12]: ${extracted.teamAbbr} dự phóng ~${nhlTeamProjGoals.toFixed(1)} bàn — ủng hộ trực tiếp cửa ${leg.metric}!`);
+            reasons.push(`🔥 Kịch bản hàng công thuận lợi [Model v5.0.13]: ${extracted.teamAbbr} dự phóng ~${nhlTeamProjGoals.toFixed(1)} bàn — ủng hộ trực tiếp cửa ${leg.metric}!`);
           }
         }
       }
@@ -6365,7 +6438,7 @@
         leg.onOffBranch = 'BRANCH_3_LATE_SCRATCH_GUARD';
       }
 
-      // ====== BƯỚC C: CHẤM ĐÈN THEO SCRIPT + ROLE + COACH PROJECTION (v5.0.12 CORE!) ======
+      // ====== BƯỚC C: CHẤM ĐÈN THEO SCRIPT + ROLE + COACH PROJECTION (v5.0.13 CORE!) ======
       if (evalSample.length >= 3 && leg.lineVal !== null) {
         const avgMin = (leg.onOffBranch === 'BRANCH_2_EMPIRICAL_WOY' && woyLogs.length)
           ? (woyLogs.slice(0, evalSample.length).reduce((a, b) => a + b.min, 0) / evalSample.length)
@@ -6395,7 +6468,7 @@
         });
         const rsProj = rsInfo.roleScriptProj;
 
-        // v5.0.12 KHÓA NHẤT QUÁN TUYỆT ĐỐI: Số Dự phóng hiển thị bao nhiêu thì % Đệm tính trực tiếp từ đúng con số đó so với mốc Line!
+        // v5.0.13 KHÓA NHẤT QUÁN TUYỆT ĐỐI: Số Dự phóng hiển thị bao nhiêu thì % Đệm tính trực tiếp từ đúng con số đó so với mốc Line!
         const finalProj = (rsProj !== null && !Number.isNaN(rsProj)) ? rsProj : medianS;
         const effectiveCushionPct = leg.dir === 'UNDER'
           ? (leg.lineVal > 0 ? ((leg.lineVal - finalProj) / leg.lineVal) * 100 : -50)
@@ -6472,7 +6545,7 @@
           ) {
             if (score !== 'red') {
               leg.safeRoleGreen = !injHit;
-              reasons.push(`✅ ĐẠT CHUẨN SCRIPT + ROLE NHL v5.0.12: Chủ lực tuyến trên/PP1 · Đối chiếu ${hitsS}/${evalSample.length} mẫu (${hits10}/${evalL10.length} L10)${nhlTeamProjGoals ? ` · Kịch bản đội ~${nhlTeamProjGoals.toFixed(1)} bàn` : ''}.`);
+              reasons.push(`✅ ĐẠT CHUẨN SCRIPT + ROLE NHL v5.0.13: Chủ lực tuyến trên/PP1 · Đối chiếu ${hitsS}/${evalSample.length} mẫu (${hits10}/${evalL10.length} L10)${nhlTeamProjGoals ? ` · Kịch bản đội ~${nhlTeamProjGoals.toFixed(1)} bàn` : ''}.`);
             }
           } else {
             if (score !== 'red') score = 'yellow';
@@ -6487,7 +6560,7 @@
             reasons.push(`🟡 KÈO GHI BÀN/TD PHƯƠNG SAI CAO (${hitsS}/${evalSample.length} mẫu · ${hits10}/${evalL10.length} L10): Nên đổi sang Alt Yards / Receptions / SOG có đệm 20–25%.`);
           }
         } else {
-          // === LÕI CHÍNH v5.0.12 (STRICT AND GATE): ĐỆM >= 20% VÀ L5 >= 3/5 VÀ L10 >= 65% (chỉ fallback Mùa khi L10 < 8 trận) + CHECK TRUNG VỊ MỐC NHỎ ===
+          // === LÕI CHÍNH v5.0.13 (STRICT AND GATE): ĐỆM >= 20% VÀ L5 >= 3/5 VÀ L10 >= 65% (chỉ fallback Mùa khi L10 < 8 trận) + CHECK TRUNG VỊ MỐC NHỎ ===
           const seasonPoolVals = rsInfo.poolVals || evalL10;
           const seasonHits = seasonPoolVals.filter(v => leg.dir === 'UNDER' ? v < leg.lineVal : v > leg.lineVal).length;
           const seasonHitRate = seasonPoolVals.length ? (seasonHits / seasonPoolVals.length) : hitRate10;
@@ -6500,17 +6573,17 @@
 
           if (isCushionSafe && (roleStatus === 'STRONG' || isBenchOrOffSkillUnder) && strictHitRatePassV5012 && medianPassesLowLineV5012) {
             if (score !== 'red') leg.safeRoleGreen = !injHit;
-            reasons.push(`✅ ĐẠT CHUẨN AND-GATE v5.0.12: Kỳ vọng ~${finalProj} vs mốc ${leg.lineVal} (Đệm +${Math.round(effectiveCushionPct)}% ≥ 20% · L5 ${hitsS}/${evalSample.length} · L10 ${hits10}/${evalL10.length}) — GIỮ KÈO!`);
+            reasons.push(`✅ ĐẠT CHUẨN AND-GATE v5.0.13: Kỳ vọng ~${finalProj} vs mốc ${leg.lineVal} (Đệm +${Math.round(effectiveCushionPct)}% ≥ 20% · L5 ${hitsS}/${evalSample.length} · L10 ${hits10}/${evalL10.length}) — GIỮ KÈO!`);
           } else if (isCushionSafe && !medianPassesLowLineV5012) {
             if (score !== 'red') score = 'yellow';
             leg.safeRoleGreen = false;
             leg.yellowCapLock = true;
-            reasons.push(`⚠️ V5.0.12 LOW_LINE_MEDIAN_TRAP: Trung vị L5 chỉ là ${medianS} không vượt nổi mốc ${leg.lineVal} (bẫy trung bình ảo do 1–2 trận nổ lẻ như 3PM/REC) — khóa trần 🟡!`);
+            reasons.push(`⚠️ V5.0.13 LOW_LINE_MEDIAN_TRAP: Trung vị L5 chỉ là ${medianS} không vượt nổi mốc ${leg.lineVal} (bẫy trung bình ảo do 1–2 trận nổ lẻ như 3PM/REC) — khóa trần 🟡!`);
           } else if (isCushionSafe && (roleStatus === 'STRONG' || isBenchOrOffSkillUnder) && !strictHitRatePassV5012) {
             if (score !== 'red') score = 'yellow';
             leg.safeRoleGreen = false;
             leg.yellowCapLock = true;
-            reasons.push(`⚠️ V5.0.12 STRICT_AND_GATE: Đệm toán học +${Math.round(effectiveCushionPct)}% nhưng thực tế chỉ ăn L5 ${hitsS}/${evalSample.length} (${hits10}/${evalL10.length} L10 — yêu cầu L5 ≥ 3/5 VÀ ${evalL10.length >= 8 ? 'L10 ≥ 65%' : 'L10/Mùa ≥ 65%'}) — khóa trần 🟡!`);
+            reasons.push(`⚠️ V5.0.13 STRICT_AND_GATE: Đệm toán học +${Math.round(effectiveCushionPct)}% nhưng thực tế chỉ ăn L5 ${hitsS}/${evalSample.length} (${hits10}/${evalL10.length} L10 — yêu cầu L5 ≥ 3/5 VÀ ${evalL10.length >= 8 ? 'L10 ≥ 65%' : 'L10/Mùa ≥ 65%'}) — khóa trần 🟡!`);
           } else if (isCushionSafe && roleStatus === 'WARN') {
             if (score !== 'red') score = 'yellow';
             reasons.push(`🟡 ĐÃ CÓ ĐỆM (+${Math.round(effectiveCushionPct)}%) NHƯNG LƯU Ý ROLE XOAY TUA: Kiểm tra chắc suất phút thi đấu của HLV trước giờ bóng lăn.`);
@@ -6527,7 +6600,7 @@
           }
         }
 
-        // 2. v5.0.12 XÓA ĐẶC QUYỀN MIỄN PHẠT BLOWOUT & FOUL TROUBLE (Yêu cầu đệm >= 25% sau khi đã trừ 14% phút Q4 mới được giữ 🟢!)
+        // 2. v5.0.13 XÓA ĐẶC QUYỀN MIỄN PHẠT BLOWOUT & FOUL TROUBLE (Yêu cầu đệm >= 25% sau khi đã trừ 14% phút Q4 mới được giữ 🟢!)
         if (isBlowoutHigh && score !== 'red') {
           if (effectiveCushionPct >= 25.0) {
             reasons.push(`ℹ️ Kịch bản cách biệt lớn (${extracted.league === 'NBA' ? (gameObj.spreadDetails || 'Chấp sâu') : 'Chấp sâu'}): Đã trừ 14% phút Q4 nhưng đệm thực vẫn đạt +${Math.round(effectiveCushionPct)}% (≥ 25%).`);
@@ -6535,7 +6608,7 @@
             score = 'yellow';
             leg.safeRoleGreen = false;
             leg.yellowCapLock = true;
-            reasons.unshift(`⚠️ V5.0.12 BLOWOUT_Q4_CAP: Trận cách biệt sâu (${gameObj.spreadDetails || 'Blowout'}) dễ rút trụ cột Q4 — đệm sau khi trừ 14% phút chỉ +${Math.round(effectiveCushionPct)}% (< 25%), khóa trần 🟡!`);
+            reasons.unshift(`⚠️ V5.0.13 BLOWOUT_Q4_CAP: Trận cách biệt sâu (${gameObj.spreadDetails || 'Blowout'}) dễ rút trụ cột Q4 — đệm sau khi trừ 14% phút chỉ +${Math.round(effectiveCushionPct)}% (< 25%), khóa trần 🟡!`);
           }
         }
 
@@ -6549,12 +6622,23 @@
               score = 'yellow';
               leg.safeRoleGreen = false;
               leg.yellowCapLock = true;
-              reasons.unshift(`⚠️ V5.0.12 FOUL_TROUBLE_CAP: Dễ dính lỗi cá nhân (${avgPf.toFixed(1)} PF/trận) mà đệm chỉ +${Math.round(effectiveCushionPct)}% (< 25%) — khóa trần 🟡!`);
+              reasons.unshift(`⚠️ V5.0.13 FOUL_TROUBLE_CAP: Dễ dính lỗi cá nhân (${avgPf.toFixed(1)} PF/trận) mà đệm chỉ +${Math.round(effectiveCushionPct)}% (< 25%) — khóa trần 🟡!`);
             }
           }
         }
 
-        // 3. THÔNG BÁO ON/OFF THỰC TẾ + v5.0.12 DEPLETED_TEAM_UNDER_CAP (Chặn bẫy Draymond Green Under PTS khi đội vắng >= 2 tay ghi điểm >= 13 PPG!)
+        // v5.0.13 NHL_SOG_L5_VOLUME_DROP: Chặn kèo Over 1.5 SOG đang tụt nhịp bắn 5 trận gần nhất (TB L5 < 1.8 SOG, VD: Svechnikov [2,1,1,2,2] = 1.6)!
+        if (extracted.league === 'NHL' && leg.metric === 'SOG' && leg.dir === 'OVER' && score !== 'red' && rawL5.length >= 4) {
+          const l5AvgSogV5013 = rawL5.reduce((a, b) => a + b, 0) / rawL5.length;
+          if (l5AvgSogV5013 < 1.8) {
+            score = 'yellow';
+            leg.safeRoleGreen = false;
+            leg.yellowCapLock = true;
+            reasons.unshift(`⚠️ V5.0.13 NHL_SOG_L5_VOLUME_DROP: Nhịp sút 5 trận gần nhất tụt thấp (TB L5 chỉ ${l5AvgSogV5013.toFixed(1)} SOG < 1.8 · L5 [${rawL5.join(', ')}]) — khóa trần tối đa 🟡, không cấp 🟢 dù nền mùa cũ cao!`);
+          }
+        }
+
+        // 3. THÔNG BÁO ON/OFF THỰC TẾ + v5.0.13 DEPLETED_TEAM_UNDER_CAP (Chặn bẫy Draymond Green Under PTS khi đội vắng >= 2 tay ghi điểm >= 13 PPG!)
         if (extracted.league === 'NBA' && leg.dir === 'UNDER' && ['PTS', 'PRA', 'PA', 'PR', '3PM'].includes(leg.metric)) {
           const allScorersOutV5011 = teamOutProfs.filter(op => norm(op.name) !== normOfficial && (op.ppg || 0) >= 13.0);
           if (allScorersOutV5011.length >= 2 && (avgMin === null || avgMin >= 20.0) && score !== 'red') {
@@ -6562,7 +6646,7 @@
             leg.safeRoleGreen = false;
             leg.yellowCapLock = true;
             leg.onOffTag = `ĐỘI THIẾU ${allScorersOutV5011.length} TAY GHI ĐIỂM`;
-            reasons.unshift(`⚠️ V5.0.12 DEPLETED_TEAM_UNDER_CAP: ${extracted.teamAbbr} đang vắng ${allScorersOutV5011.length} tay ghi điểm ≥13 PPG (${allScorersOutV5011.map(x => x.name).join(', ')}) — cầu thủ đánh ≥20p dễ được thả ném/tăng điểm bất ngờ, CẤM chấm 🟢 Under!`);
+            reasons.unshift(`⚠️ V5.0.13 DEPLETED_TEAM_UNDER_CAP: ${extracted.teamAbbr} đang vắng ${allScorersOutV5011.length} tay ghi điểm ≥13 PPG (${allScorersOutV5011.map(x => x.name).join(', ')}) — cầu thủ đánh ≥20p dễ được thả ném/tăng điểm bất ngờ, CẤM chấm 🟢 Under!`);
           }
         }
         if (leg.onOffBranch === 'BRANCH_2_EMPIRICAL_WOY') {
@@ -6581,13 +6665,13 @@
           }
         }
 
-        // === v5.0.12 HARD VALIDATION GATES (PATCH 1 -> PATCH 12) ===
+        // === v5.0.13 HARD VALIDATION GATES (PATCH 1 -> PATCH 12) ===
         const isFootballPropV504 = (extracted.league === 'NFL' || extracted.league === 'NCAAF');
         const posUpperV504 = String(extracted.pos || seasonProf?.pos || '').toUpperCase();
         const teamSpreadV506 = isFootballPropV504 ? getTeamSpreadV506(gameObj, p37, extracted.teamAbbr) : 0;
         let preferQbAggregatorV506 = false;
 
-        // PATCH 3 + v5.0.12 UPGRADE 2: WEATHER FAVORITE vs UNDERDOG SPLIT + MIỄN KHÓA ĐỎ CHO TE/RB BÓNG NGẮN KHI GIÓ DUY TRÌ < 18 MPH!
+        // PATCH 3 + v5.0.13 UPGRADE 2: WEATHER FAVORITE vs UNDERDOG SPLIT + MIỄN KHÓA ĐỎ CHO TE/RB BÓNG NGẮN KHI GIÓ DUY TRÌ < 18 MPH!
         if (isFootballPropV504 && p37 && isSevereFootballWeatherV504(p37.weather)) {
           const isShortRouteTargetV5010 = ['TE', 'RB'].includes(posUpperV504) && ['REC_YDS', 'REC'].includes(leg.metric);
           const isGaleWindV5010 = ((p37.weather.windMph || 0) >= 18 || (p37.weather.gustMph || 0) >= 32);
@@ -6597,29 +6681,29 @@
                 if (isShortRouteTargetV5010 && !isGaleWindV5010) {
                   if (score === 'green') score = 'yellow';
                   leg.safeRoleGreen = false;
-                  reasons.unshift(`⚠️ V5.0.12 SHORT_ROUTE_RAIN_CAP: ${posUpperV504} bắt bóng ngắn–trung lộ (${extracted.teamAbbr} ${fmtEdge(teamSpreadV506)}) dưới mưa lớn nhưng gió duy trì chỉ ${p37.weather.windMph} mph (<18 mph) — KHÔNG khóa Đỏ cứng như WR biên sâu, khóa trần tối đa 🟡!`);
+                  reasons.unshift(`⚠️ V5.0.13 SHORT_ROUTE_RAIN_CAP: ${posUpperV504} bắt bóng ngắn–trung lộ (${extracted.teamAbbr} ${fmtEdge(teamSpreadV506)}) dưới mưa lớn nhưng gió duy trì chỉ ${p37.weather.windMph} mph (<18 mph) — KHÔNG khóa Đỏ cứng như WR biên sâu, khóa trần tối đa 🟡!`);
                 } else {
                   score = 'red';
                   leg.hardRedLock = true;
                   leg.roleProtectedFromRed = false;
                   leg.safeRoleGreen = false;
-                  reasons.unshift(`🚨 V5.0.12 SEVERE_WEATHER_FAV_LOCK: Đội cửa trên/cân (${extracted.teamAbbr} ${fmtEdge(teamSpreadV506)}) dưới mưa gió nặng (${p37.weather.windMph} mph, giật ${p37.weather.gustMph || p37.weather.windMph} mph · mưa ${p37.weather.precipProb ?? 0}%) tại ${p37.weather.stadium} sẽ đóng hòm chạy đốt giờ — CẤM đánh Over Passing/WR Receiving!`);
+                  reasons.unshift(`🚨 V5.0.13 SEVERE_WEATHER_FAV_LOCK: Đội cửa trên/cân (${extracted.teamAbbr} ${fmtEdge(teamSpreadV506)}) dưới mưa gió nặng (${p37.weather.windMph} mph, giật ${p37.weather.gustMph || p37.weather.windMph} mph · mưa ${p37.weather.precipProb ?? 0}%) tại ${p37.weather.stadium} sẽ đóng hòm chạy đốt giờ — CẤM đánh Over Passing/WR Receiving!`);
                 }
               } else {
                 if (score === 'green') score = 'yellow';
                 leg.safeRoleGreen = false;
-                reasons.unshift(`⚠️ V5.0.12 SEVERE_WEATHER_DOG_CAP: Đội cửa dưới (${extracted.teamAbbr} +${teamSpreadV506.toFixed(1)}) vẫn buộc ném rượt đuổi dưới mưa tại ${p37.weather.stadium} — không khóa Đỏ cứng nhưng khóa trần tối đa 🟡!`);
+                reasons.unshift(`⚠️ V5.0.13 SEVERE_WEATHER_DOG_CAP: Đội cửa dưới (${extracted.teamAbbr} +${teamSpreadV506.toFixed(1)}) vẫn buộc ném rượt đuổi dưới mưa tại ${p37.weather.stadium} — không khóa Đỏ cứng nhưng khóa trần tối đa 🟡!`);
               }
             } else if (leg.metric === 'RUSH_REC_YDS') {
               if (score === 'green') score = 'yellow';
               leg.safeRoleGreen = false;
-              reasons.unshift(`⚠️ V5.0.12 SEVERE_WEATHER_CAP: Mưa gió nặng tại ${p37.weather.stadium} làm sụt mạnh phần Receiving trong Combo Rush+Rec — khóa trần tối đa 🟡, không cấp 🟢!`);
+              reasons.unshift(`⚠️ V5.0.13 SEVERE_WEATHER_CAP: Mưa gió nặng tại ${p37.weather.stadium} làm sụt mạnh phần Receiving trong Combo Rush+Rec — khóa trần tối đa 🟡, không cấp 🟢!`);
             }
           } else if (leg.dir === 'UNDER' && teamSpreadV506 >= 6.5 && ['PASS_ATT', 'PASS_YDS', 'REC', 'REC_YDS'].includes(leg.metric)) {
             if (effectiveCushionPct < 25.0) {
               if (score === 'green') score = 'yellow';
               leg.safeRoleGreen = false;
-              reasons.unshift(`⚠️ V5.0.12 WEATHER_DOG_TRAILING_RISK: ${extracted.teamAbbr} cửa dưới sâu (+${teamSpreadV506.toFixed(1)}) dù trời mưa vẫn dễ bị ép ném 35–40 lần để gỡ điểm — không khóa 🟢 Under nếu đệm < 25%!`);
+              reasons.unshift(`⚠️ V5.0.13 WEATHER_DOG_TRAILING_RISK: ${extracted.teamAbbr} cửa dưới sâu (+${teamSpreadV506.toFixed(1)}) dù trời mưa vẫn dễ bị ép ném 35–40 lần để gỡ điểm — không khóa 🟢 Under nếu đệm < 25%!`);
             }
           }
         }
@@ -6633,18 +6717,18 @@
             leg.roleProtectedFromRed = false;
             leg.safeRoleGreen = false;
             leg.onOffTag = `QB-SWITCH BAN (${teamQbOutsV504[0]} OUT)`;
-            reasons.unshift(`🚨 V5.0.12 QB_SWITCH_BAN: ${extracted.teamAbbr} vắng QB1 (${teamQbOutsV504.join(', ')}) — QB dự bị/tân binh xả checkdown cho RB cực mạnh, mẫu L5 cũ vô hiệu! CẤM đánh RB Receiving Under!`);
+            reasons.unshift(`🚨 V5.0.13 QB_SWITCH_BAN: ${extracted.teamAbbr} vắng QB1 (${teamQbOutsV504.join(', ')}) — QB dự bị/tân binh xả checkdown cho RB cực mạnh, mẫu L5 cũ vô hiệu! CẤM đánh RB Receiving Under!`);
           } else if (leg.metric === 'REC_YDS' && leg.lineVal <= 14.5) {
             if (score === 'green') score = 'yellow';
             leg.safeRoleGreen = false;
             leg.roleProtectedFromRed = false;
-            reasons.unshift(`⚠️ V5.0.12 MICRO_UNDER_TRAP: Mốc Rec Yds Under ${leg.lineVal} (<= 14.5) quá mỏng — dễ gãy ngay Q1 chỉ sau 1-2 pha checkdown, khóa trần tối đa 🟡!`);
+            reasons.unshift(`⚠️ V5.0.13 MICRO_UNDER_TRAP: Mốc Rec Yds Under ${leg.lineVal} (<= 14.5) quá mỏng — dễ gãy ngay Q1 chỉ sau 1-2 pha checkdown, khóa trần tối đa 🟡!`);
           }
         } else if (isFootballPropV504 && leg.dir === 'UNDER' && leg.metric === 'REC_YDS' && leg.lineVal <= 14.5 && score === 'green') {
           score = 'yellow';
           leg.safeRoleGreen = false;
           leg.roleProtectedFromRed = false;
-          reasons.unshift(`⚠️ V5.0.12 MICRO_UNDER_TRAP: Mốc Rec Yds Under ${leg.lineVal} (<= 14.5) dễ chết sau 1 pha bắt bóng — khóa trần tối đa 🟡!`);
+          reasons.unshift(`⚠️ V5.0.13 MICRO_UNDER_TRAP: Mốc Rec Yds Under ${leg.lineVal} (<= 14.5) dễ chết sau 1 pha bắt bóng — khóa trần tối đa 🟡!`);
         }
 
         // PATCH 2A: ROLE PROMOTION BAN (RB1 đồng đội OUT -> Cấm dùng mẫu dự bị L5 để đánh Under RB2 đôn lên!)
@@ -6657,15 +6741,15 @@
             leg.roleProtectedFromRed = false;
             leg.safeRoleGreen = false;
             leg.onOffTag = `ROLE PROMOTION BAN (${teamSamePosOutsV504[0]} OUT)`;
-            reasons.unshift(`🚨 V5.0.12 ROLE_PROMOTION_BAN: RB đồng đội (${teamSamePosOutsV504.join(', ')}) đang OUT — ${extracted.name} được đôn khối lượng carry/snap, CẤM dùng mẫu dự bị L5 để đánh Under!`);
+            reasons.unshift(`🚨 V5.0.13 ROLE_PROMOTION_BAN: RB đồng đội (${teamSamePosOutsV504.join(', ')}) đang OUT — ${extracted.name} được đôn khối lượng carry/snap, CẤM dùng mẫu dự bị L5 để đánh Under!`);
           } else if (['WR', 'TE'].includes(posUpperV504) && ['REC_YDS', 'REC'].includes(leg.metric)) {
             if (score === 'green') score = 'yellow';
             leg.safeRoleGreen = false;
-            reasons.unshift(`⚠️ V5.0.12 USAGE_SPIKE_RISK: Đồng đội cùng vị trí (${teamSamePosOutsV504.join(', ')}) đang OUT — dễ tăng target bất ngờ cho ${extracted.name}, cẩn trọng kèo Under!`);
+            reasons.unshift(`⚠️ V5.0.13 USAGE_SPIKE_RISK: Đồng đội cùng vị trí (${teamSamePosOutsV504.join(', ')}) đang OUT — dễ tăng target bất ngờ cho ${extracted.name}, cẩn trọng kèo Under!`);
           }
         }
 
-        // PATCH 2B + v5.0.12 UPGRADE 1: DEPTH WR / TE COMPRESSION -> GỢI Ý GỘP LÊN QB ALT PASSING YARDS
+        // PATCH 2B + v5.0.13 UPGRADE 1: DEPTH WR / TE COMPRESSION -> GỢI Ý GỘP LÊN QB ALT PASSING YARDS
         if (isFootballPropV504 && leg.dir === 'OVER' && score !== 'red') {
           if ((posUpperV504 === 'WR' || posUpperV504 === 'TE') && ['REC', 'REC_YDS'].includes(leg.metric) && teamSamePosOutsV504.length === 0) {
             const tgtM = String(leg.usageTelemetry || '').match(/TB\s+([\d.]+)\s+targets\s*->\s*([\d.]+)\s+rec/i);
@@ -6673,12 +6757,12 @@
               if (score === 'green') score = 'yellow';
               leg.safeRoleGreen = false;
               preferQbAggregatorV506 = true;
-              reasons.unshift(`⚠️ V5.0.12 DEPTH_WR_COMPRESSION: ${extracted.name} chỉ có TB ${tgtM[1]} targets (${tgtM[2]} rec) khi dàn WR chính ${extracted.teamAbbr} đầy đủ — dễ bị nén target, nên gộp lên QB Alt Passing Yards!`);
+              reasons.unshift(`⚠️ V5.0.13 DEPTH_WR_COMPRESSION: ${extracted.name} chỉ có TB ${tgtM[1]} targets (${tgtM[2]} rec) khi dàn WR chính ${extracted.teamAbbr} đầy đủ — dễ bị nén target, nên gộp lên QB Alt Passing Yards!`);
             } else if (posUpperV504 === 'TE' && tgtM && parseFloat(tgtM[1]) < 5.5 && effectiveCushionPct < 30.0) {
               if (score === 'green') score = 'yellow';
               leg.safeRoleGreen = false;
               preferQbAggregatorV506 = true;
-              reasons.unshift(`⚠️ V5.0.12 SECONDARY_TE_RISK: TE ${extracted.name} chỉ TB ${tgtM[1]} targets — dễ bị bỏ qua nếu QB ném dọc ra biên cho WR, cân nhắc gộp lên QB Alt Passing Yards!`);
+              reasons.unshift(`⚠️ V5.0.13 SECONDARY_TE_RISK: TE ${extracted.name} chỉ TB ${tgtM[1]} targets — dễ bị bỏ qua nếu QB ném dọc ra biên cho WR, cân nhắc gộp lên QB Alt Passing Yards!`);
             }
           }
           if (posUpperV504 === 'RB' && ['RUSH_YDS', 'RUSH_ATT'].includes(leg.metric)) {
@@ -6686,7 +6770,7 @@
             if (carM && parseFloat(carM[1]) < 7.5) {
               if (score === 'green') score = 'yellow';
               leg.safeRoleGreen = false;
-              reasons.unshift(`⚠️ V5.0.12 LOW_CARRY_RB2: ${extracted.name} chỉ TB ${carM[1]} carries/trận — kiểm tra kỹ xem RB1 đã trở lại chiếm khối lượng chạy hay chưa!`);
+              reasons.unshift(`⚠️ V5.0.13 LOW_CARRY_RB2: ${extracted.name} chỉ TB ${carM[1]} carries/trận — kiểm tra kỹ xem RB1 đã trở lại chiếm khối lượng chạy hay chưa!`);
             }
           }
         }
@@ -6702,13 +6786,13 @@
             leg.safeRoleGreen = false;
             leg.roleProtectedFromRed = false;
             leg.onOffTag = 'MẪU DỰ BỊ (<3 TRẬN ĐÁ CHÍNH)';
-            reasons.unshift(`⚠️ V5.0.12 THIN_STARTER_SAMPLE: Dưới 3 trận QB đá chính thực thụ (${avgAttTelemetry !== null ? 'TB ' + avgAttTelemetry + ' lần ném' : 'dính trận vào sân dự bị'}) — Vô hiệu hóa đệm L5 ảo, CẤM tự chấm 🟢!`);
+            reasons.unshift(`⚠️ V5.0.13 THIN_STARTER_SAMPLE: Dưới 3 trận QB đá chính thực thụ (${avgAttTelemetry !== null ? 'TB ' + avgAttTelemetry + ' lần ném' : 'dính trận vào sân dự bị'}) — Vô hiệu hóa đệm L5 ảo, CẤM tự chấm 🟢!`);
           }
         }
 
         let skipOverSqueezeV508 = false;
 
-        // PATCH 5B + v5.0.12 UPGRADE 5: TACKLE CEILING & PASS-FUNNEL GATE (Miễn phạt cho MLB đội cửa dưới >= +3.5 có đệm >= 24% & mốc <= 8.5!)
+        // PATCH 5B + v5.0.13 UPGRADE 5: TACKLE CEILING & PASS-FUNNEL GATE (Miễn phạt cho MLB đội cửa dưới >= +3.5 có đệm >= 24% & mốc <= 8.5!)
         if (isFootballPropV504 && leg.metric === 'TACKLES' && leg.dir === 'OVER') {
           if (leg.lineVal >= 7.5) {
             const isUnderdogEliteMlbV5010 = (teamSpreadV506 >= 3.5 && effectiveCushionPct >= 24.0 && leg.lineVal <= 8.5);
@@ -6716,33 +6800,33 @@
             if (!isUnderdogEliteMlbV5010 && (wideSpreadV504 || effectiveCushionPct < 20.0)) {
               if (score === 'green') score = 'yellow';
               leg.safeRoleGreen = false;
-              reasons.unshift(`⚠️ V5.0.12 TACKLE_CEILING: Mốc Over ${leg.lineVal} Tackles + Assists quá sát trần & dễ gãy khi đối thủ đổi bài ném dài — chỉ giữ mốc 6.5 (đệm 18–25%) hoặc đổi sang MLB đội cửa dưới!`);
+              reasons.unshift(`⚠️ V5.0.13 TACKLE_CEILING: Mốc Over ${leg.lineVal} Tackles + Assists quá sát trần & dễ gãy khi đối thủ đổi bài ném dài — chỉ giữ mốc 6.5 (đệm 18–25%) hoặc đổi sang MLB đội cửa dưới!`);
             }
           }
           if (teamSpreadV506 <= -5.5 && (leg.lineVal >= 6.5 || effectiveCushionPct < 25.0)) {
             if (score === 'green') score = 'yellow';
             leg.safeRoleGreen = false;
             skipOverSqueezeV508 = true;
-            reasons.unshift(`🚫 V5.0.12 TACKLE_PASS_FUNNEL (BỎ CHỌN LB KHÁC): ${extracted.teamAbbr} chấp sâu (${fmtEdge(teamSpreadV506)}) — đối thủ dễ bỏ chạy ném 35–42 lần vào Secondary. CẤM ép xuống floor line 4.5/5.5 (-450) — đổi sang LB đội cửa dưới!`);
+            reasons.unshift(`🚫 V5.0.13 TACKLE_PASS_FUNNEL (BỎ CHỌN LB KHÁC): ${extracted.teamAbbr} chấp sâu (${fmtEdge(teamSpreadV506)}) — đối thủ dễ bỏ chạy ném 35–42 lần vào Secondary. CẤM ép xuống floor line 4.5/5.5 (-450) — đổi sang LB đội cửa dưới!`);
           } else if (teamSpreadV506 >= 3.5 && score === 'green') {
-            reasons.push(`✅ V5.0.12 TACKLE_SCRIPT_TAILWIND: LB đội cửa dưới (${extracted.teamAbbr} +${teamSpreadV506.toFixed(1)}) đối mặt kịch bản đối thủ chạy đốt giờ → sàn Tackle cực chắc!`);
+            reasons.push(`✅ V5.0.13 TACKLE_SCRIPT_TAILWIND: LB đội cửa dưới (${extracted.teamAbbr} +${teamSpreadV506.toFixed(1)}) đối mặt kịch bản đối thủ chạy đốt giờ → sàn Tackle cực chắc!`);
           }
         }
 
-        // v5.0.12 UPGRADE 3: PASS ATTEMPTS SCRIPT GATE (Chỉ 🟢 cho QB cửa dưới >= +3.5 hoặc Dome nhịp cao; QB cửa trên dễ ăn big-play tụt dưới 25 att!)
+        // v5.0.13 UPGRADE 3: PASS ATTEMPTS SCRIPT GATE (Chỉ 🟢 cho QB cửa dưới >= +3.5 hoặc Dome nhịp cao; QB cửa trên dễ ăn big-play tụt dưới 25 att!)
         if (isFootballPropV504 && leg.metric === 'PASS_ATT' && leg.dir === 'OVER') {
           const isHighPaceDomeV506 = !!(p37 && p37.weather && p37.weather.isIndoor && (p37.modelTotal >= 47.0 || (gameObj && (gameObj.totalNum || 0) >= 47.0)));
           if (teamSpreadV506 <= -3.5) {
             if (score === 'green') score = 'yellow';
             leg.safeRoleGreen = false;
             preferQbAggregatorV506 = true;
-            reasons.unshift(`⚠️ V5.0.12 PASS_ATT_FAV_TRAP: ${extracted.teamAbbr} là cửa trên (${fmtEdge(teamSpreadV506)}) — dễ dẫn sớm bằng big-play/chạy bóng làm số lần ném tụt dưới 25 att dù Passing Yards vẫn nổ! Đổi sang QB Alt Passing Yards an toàn hơn.`);
+            reasons.unshift(`⚠️ V5.0.13 PASS_ATT_FAV_TRAP: ${extracted.teamAbbr} là cửa trên (${fmtEdge(teamSpreadV506)}) — dễ dẫn sớm bằng big-play/chạy bóng làm số lần ném tụt dưới 25 att dù Passing Yards vẫn nổ! Đổi sang QB Alt Passing Yards an toàn hơn.`);
           } else if (teamSpreadV506 >= 3.5 || isHighPaceDomeV506) {
-            reasons.push(`✅ V5.0.12 PASS_ATT_SCRIPT_OK: Kịch bản ${teamSpreadV506 >= 3.5 ? `cửa dưới (+${teamSpreadV506.toFixed(1)})` : 'sân Dome nhịp cao'} ủng hộ khối lượng ném 34+ lần!`);
+            reasons.push(`✅ V5.0.13 PASS_ATT_SCRIPT_OK: Kịch bản ${teamSpreadV506 >= 3.5 ? `cửa dưới (+${teamSpreadV506.toFixed(1)})` : 'sân Dome nhịp cao'} ủng hộ khối lượng ném 34+ lần!`);
           }
         }
 
-        // v5.0.12 UPGRADE 4: RB COMMITTEE GATE (Khóa trong vùng đệm ngọt <= 25%; nếu Backfield chia tải 50/50 mà chưa đủ 25% -> BỎ chọn RB Bellcow khác, không ép xuống floor line!)
+        // v5.0.13 UPGRADE 4: RB COMMITTEE GATE (Khóa trong vùng đệm ngọt <= 25%; nếu Backfield chia tải 50/50 mà chưa đủ 25% -> BỎ chọn RB Bellcow khác, không ép xuống floor line!)
         const myRbCommV506 = (isFootballPropV504 && p37 && p37.teamRbCommitteeMap && p37.teamRbCommitteeMap[extracted.teamAbbr]) || null;
         if (myRbCommV506 && myRbCommV506.isCommittee && posUpperV504 === 'RB' && leg.dir === 'OVER' && ['RUSH_YDS', 'RUSH_ATT', 'RUSH_REC_YDS'].includes(leg.metric)) {
           const isWetMuddyFieldV506 = !!(p37 && p37.weather && !p37.weather.isIndoor && ((p37.weather.precipProb || 0) >= 50 || (p37.weather.precipIn3h || 0) >= 0.05));
@@ -6750,16 +6834,16 @@
             if (score === 'green') score = 'yellow';
             leg.safeRoleGreen = false;
             skipOverSqueezeV508 = true;
-            reasons.unshift(`🚫 V5.0.12 RB_COMMITTEE_ATT_TRAP: Backfield ${extracted.teamAbbr} đang ${myRbCommV506.summary} — CẤM đánh Over Rush Attempts ở đội chia tải 50/50, bỏ chọn RB Bellcow khác!`);
+            reasons.unshift(`🚫 V5.0.13 RB_COMMITTEE_ATT_TRAP: Backfield ${extracted.teamAbbr} đang ${myRbCommV506.summary} — CẤM đánh Over Rush Attempts ở đội chia tải 50/50, bỏ chọn RB Bellcow khác!`);
           } else if (effectiveCushionPct < 24.0 || isWetMuddyFieldV506) {
             if (score === 'green') score = 'yellow';
             leg.safeRoleGreen = false;
             if (effectiveCushionPct >= 18.0 || isWetMuddyFieldV506) skipOverSqueezeV508 = true;
-            reasons.unshift(`🚫 V5.0.12 RB_COMMITTEE_CAP: Backfield ${extracted.teamAbbr} đang ${myRbCommV506.summary}${isWetMuddyFieldV506 ? ' trên sân mưa trơn (Power Back dễ ăn thêm carry)' : ''} — ưu tiên BỎ chọn RB Bellcow khác thay vì ép xuống floor line > 25%!`);
+            reasons.unshift(`🚫 V5.0.13 RB_COMMITTEE_CAP: Backfield ${extracted.teamAbbr} đang ${myRbCommV506.summary}${isWetMuddyFieldV506 ? ' trên sân mưa trơn (Power Back dễ ăn thêm carry)' : ''} — ưu tiên BỎ chọn RB Bellcow khác thay vì ép xuống floor line > 25%!`);
           }
         }
 
-        // v5.0.12 PATCH 7: QB HABIT GATE (Giữ ngưỡng tối đa 25% để không ép floor line; nếu chưa đạt -> BỎ chọn RB khác có Pocket QB!)
+        // v5.0.13 PATCH 7: QB HABIT GATE (Giữ ngưỡng tối đa 25% để không ép floor line; nếu chưa đạt -> BỎ chọn RB khác có Pocket QB!)
         const myQbHabitV505 = (isFootballPropV504 && p37 && p37.teamQbHabitMap && p37.teamQbHabitMap[extracted.teamAbbr]) || null;
         if (myQbHabitV505 && leg.dir === 'OVER') {
           if (posUpperV504 === 'RB' && myQbHabitV505.isRusher && ['RUSH_YDS', 'RUSH_ATT', 'RUSH_REC_YDS', 'REC', 'REC_YDS', 'ANYTIME_TD'].includes(leg.metric)) {
@@ -6767,7 +6851,7 @@
               if (score === 'green') score = 'yellow';
               leg.safeRoleGreen = false;
               if (effectiveCushionPct >= 18.0) skipOverSqueezeV508 = true;
-              reasons.unshift(`🚫 V5.0.12 QB_RUSH_HABIT: QB ${myQbHabitV505.name} hay tự chạy (TB ${myQbHabitV505.avgRushAtt} car / ${myQbHabitV505.avgRushYds} rush yds) — dễ ăn bớt carry/TD của RB, nên BỎ chọn RB khác thay vì ép xuống floor line > 25%!`);
+              reasons.unshift(`🚫 V5.0.13 QB_RUSH_HABIT: QB ${myQbHabitV505.name} hay tự chạy (TB ${myQbHabitV505.avgRushAtt} car / ${myQbHabitV505.avgRushYds} rush yds) — dễ ăn bớt carry/TD của RB, nên BỎ chọn RB khác thay vì ép xuống floor line > 25%!`);
             } else {
               reasons.push(`ℹ️ Lưu ý QB Habit: ${myQbHabitV505.name} tự chạy ${myQbHabitV505.avgRushYds} yds/trận nhưng kèo đã có đệm đủ (+${Math.round(effectiveCushionPct)}%).`);
             }
@@ -6775,17 +6859,17 @@
           if (['WR', 'TE'].includes(posUpperV504) && myQbHabitV505.isLowPassVol && ['REC', 'REC_YDS'].includes(leg.metric) && (leg.metric === 'REC' ? leg.lineVal >= 2.5 : effectiveCushionPct < 24.0)) {
             if (score === 'green') score = 'yellow';
             leg.safeRoleGreen = false;
-            reasons.unshift(`⚠️ V5.0.12 LOW_PASS_VOL_QB: QB ${myQbHabitV505.name} chỉ ném TB ${myQbHabitV505.avgPassAtt} lần/trận — dễ nén số target của ${extracted.name}, khóa trần tối đa 🟡!`);
+            reasons.unshift(`⚠️ V5.0.13 LOW_PASS_VOL_QB: QB ${myQbHabitV505.name} chỉ ném TB ${myQbHabitV505.avgPassAtt} lần/trận — dễ nén số target của ${extracted.name}, khóa trần tối đa 🟡!`);
           }
         }
 
-        // v5.0.12 PATCH 3B: QB RUSH ATTEMPTS CAP, SACKS BINARY VARIANCE CAP & SMALL SAMPLE (<5 TRẬN) CAP
+        // v5.0.13 PATCH 3B: QB RUSH ATTEMPTS CAP, SACKS BINARY VARIANCE CAP & SMALL SAMPLE (<5 TRẬN) CAP
         if (isFootballPropV504 && posUpperV504 === 'QB' && leg.metric === 'RUSH_ATT' && leg.dir === 'OVER' && score !== 'red') {
           score = 'yellow';
           leg.safeRoleGreen = false;
           leg.yellowCapLock = true;
           skipOverSqueezeV508 = true;
-          reasons.unshift(`⚠️ V5.0.12 QB_RUSH_ATT_CAP: Kèo QB Over Rush Attempts phụ thuộc hoàn toàn vào bài gọi HLV (sack KHÔNG tính rush att & dễ bị Checkdown thay thế) — khóa trần tối đa 🟡, không tự cấp 🟢!`);
+          reasons.unshift(`⚠️ V5.0.13 QB_RUSH_ATT_CAP: Kèo QB Over Rush Attempts phụ thuộc hoàn toàn vào bài gọi HLV (sack KHÔNG tính rush att & dễ bị Checkdown thay thế) — khóa trần tối đa 🟡, không tự cấp 🟢!`);
         }
         if (isFootballPropV504 && leg.metric === 'SACKS' && leg.dir === 'OVER' && score !== 'red') {
           if (evalL10.length < 7 || hitRate10 < 0.70) {
@@ -6793,7 +6877,7 @@
             leg.safeRoleGreen = false;
             leg.yellowCapLock = true;
             skipOverSqueezeV508 = true;
-            reasons.unshift(`⚠️ V5.0.12 SACKS_VARIANCE_CAP: Kèo Over Sacks mang tính nhị phân/phương sai cực cao (dễ 0 sack nếu QB xả bóng nhanh) — chỉ giữ 🟢 khi L10 ≥ 70% (${hits10}/${evalL10.length}), khóa trần tối đa 🟡!`);
+            reasons.unshift(`⚠️ V5.0.13 SACKS_VARIANCE_CAP: Kèo Over Sacks mang tính nhị phân/phương sai cực cao (dễ 0 sack nếu QB xả bóng nhanh) — chỉ giữ 🟢 khi L10 ≥ 70% (${hits10}/${evalL10.length}), khóa trần tối đa 🟡!`);
           }
         }
         if (leg.dir === 'OVER' && score !== 'red' && seasonLogs.length > 0) {
@@ -6804,18 +6888,18 @@
             score = 'yellow';
             leg.safeRoleGreen = false;
             leg.yellowCapLock = true;
-            reasons.unshift(`⚠️ V5.0.12 SMALL_SAMPLE_CAP: Mẫu dữ liệu mùa này ở vai trò hiện tại mới có ${validRoleGamesV5011} trận (< 5 trận) — chưa đủ tin cậy để cấp 🟢!`);
+            reasons.unshift(`⚠️ V5.0.13 SMALL_SAMPLE_CAP: Mẫu dữ liệu mùa này ở vai trò hiện tại mới có ${validRoleGamesV5011} trận (< 5 trận) — chưa đủ tin cậy để cấp 🟢!`);
           }
         }
 
-        // v5.0.12 PATCH 4: HARD-RED FLOOR_LINE_JUICE_BAN (Khóa Đỏ cứng từ -265 trở xuống, diệt triệt để -300/-350/-450!)
+        // v5.0.13 PATCH 4: HARD-RED FLOOR_LINE_JUICE_BAN (Khóa Đỏ cứng từ -265 trở xuống, diệt triệt để -300/-350/-450!)
         if (leg.odds !== null && leg.odds <= -265) {
           score = 'red';
           leg.hardRedLock = true;
           leg.roleProtectedFromRed = false;
           leg.safeRoleGreen = false;
           skipOverSqueezeV508 = true;
-          reasons.unshift(`🚨 V5.0.12 FLOOR_LINE_JUICE_BAN (Odds ${leg.odds} <= -265): Chân Prop bị ép giá rác — KHÓA ĐỎ CẮT BỎ hoàn toàn! Tuyệt đối KHÔNG tự đẩy mốc lên cao làm phá đệm 20–25%!`);
+          reasons.unshift(`🚨 V5.0.13 FLOOR_LINE_JUICE_BAN (Odds ${leg.odds} <= -265): Chân Prop bị ép giá rác — KHÓA ĐỎ CẮT BỎ hoàn toàn! Tuyệt đối KHÔNG tự đẩy mốc lên cao làm phá đệm 20–25%!`);
         }
 
         if (hasBlowoutBenchUnderTrap && score !== 'red') {
@@ -6829,14 +6913,14 @@
           : `L5: [${rawL5.join(', ')}]`;
         const dispCush = Math.round(effectiveCushionPct);
         const dispProj = finalProj;
-        leg.statSummary = `📊 [Role+Script v5.0.12${leg.onOffTag ? ' · ' + leg.onOffTag : ''}] Kỳ vọng: ~${dispProj} · Đệm: ${dispCush >= 0 ? '+' : ''}${dispCush}% · Đối chiếu ${sampleLabel} (TV L5: ${medianS} · ${hitsS}/${evalSample.length} mẫu, ${hits10}/${evalL10.length} L10)${rsInfo.projMin ? ` · Dự phóng ~${rsInfo.projMin}p` : ''}`;
+        leg.statSummary = `📊 [Role+Script v5.0.13${leg.onOffTag ? ' · ' + leg.onOffTag : ''}] Kỳ vọng: ~${dispProj} · Đệm: ${dispCush >= 0 ? '+' : ''}${dispCush}% · Đối chiếu ${sampleLabel} (TV L5: ${medianS} · ${hitsS}/${evalSample.length} mẫu, ${hits10}/${evalL10.length} L10)${rsInfo.projMin ? ` · Dự phóng ~${rsInfo.projMin}p` : ''}`;
 
-        // v5.0.12 UPGRADE 1: Ưu tiên đề xuất gộp thẳng sang QB Alt Passing Yards nếu là WR/TE phụ bị nén target hoặc QB Pass Attempts cửa trên!
+        // v5.0.13 UPGRADE 1: Ưu tiên đề xuất gộp thẳng sang QB Alt Passing Yards nếu là WR/TE phụ bị nén target hoặc QB Pass Attempts cửa trên!
         if (preferQbAggregatorV506 && score === 'yellow' && !injHit && !leg.hardRedLock) {
           const qbAgg = buildQbAggregatorUpgradeV506(gameObj, p37, extracted.teamAbbr, extracted.name, posUpperV504);
           if (qbAgg) {
             leg.v37Upgrade = qbAgg;
-            reasons.unshift(`💡 GỢI Ý GỘP QB v5.0.12: Chuyển sang ${qbAgg.detailText}`);
+            reasons.unshift(`💡 GỢI Ý GỘP QB v5.0.13: Chuyển sang ${qbAgg.detailText}`);
           }
         }
 
@@ -6847,9 +6931,9 @@
           );
           if (upg) {
             leg.v37Upgrade = upg;
-            reasons.unshift(`💡 GỢI Ý CHỈNH v5.0.12 (18–25%): Đổi sang ${upg.detailText}`);
+            reasons.unshift(`💡 GỢI Ý CHỈNH v5.0.13 (18–25%): Đổi sang ${upg.detailText}`);
           } else if (score === 'yellow' && effectiveCushionPct < 18.0 && !injHit) {
-            reasons.unshift(`🚫 V5.0.12 NO_FLOOR_SKIP: Không tìm thấy mốc đạt chuẩn 65% L10 trong vùng đệm ngọt 18–25% — CẤM ép xuống floor line (-400/-600), hãy BỎ chân này chọn kèo khác!`);
+            reasons.unshift(`🚫 V5.0.13 NO_FLOOR_SKIP: Không tìm thấy mốc đạt chuẩn 65% L10 trong vùng đệm ngọt 18–25% — CẤM ép xuống floor line (-400/-600), hãy BỎ chân này chọn kèo khác!`);
           }
         }
       } else {
@@ -6975,7 +7059,7 @@
         }
       });
 
-      // v5.0.12 PATCH 5C + PATCH 8: Chống ghép 2+ LB Tackles cùng đội VÀ chống ghép 2+ RB chạy bóng cùng đội (tránh chia carry 50/50 kiểu Allen + Hall!)
+      // v5.0.13 PATCH 5C + PATCH 8: Chống ghép 2+ LB Tackles cùng đội VÀ chống ghép 2+ RB chạy bóng cùng đội (tránh chia carry 50/50 kiểu Allen + Hall!)
       if (isFootball) {
         const tacklesByTeam = {};
         gLegs.filter(l => l.metric === 'TACKLES' && l.dir === 'OVER' && l.teamAbbr).forEach(tl => {
@@ -6987,7 +7071,7 @@
             arr.forEach(tl => {
               tl.safeRoleGreen = false;
               if (tl.status === 'green') tl.status = 'yellow';
-              tl.reasons.unshift(`⚠️ V5.0.12 TRÙNG LB CÙNG ĐỘI (${tAbbr}): Đang ghép ${arr.length} cầu thủ Tackle cùng đội — dễ ăn mất chỉ số của nhau, chỉ giữ 1 LB chủ lực nhất!`);
+              tl.reasons.unshift(`⚠️ V5.0.13 TRÙNG LB CÙNG ĐỘI (${tAbbr}): Đang ghép ${arr.length} cầu thủ Tackle cùng đội — dễ ăn mất chỉ số của nhau, chỉ giữ 1 LB chủ lực nhất!`);
             });
           }
         });
@@ -7004,7 +7088,7 @@
             arr.forEach(rl => {
               rl.safeRoleGreen = false;
               if (rl.status === 'green') rl.status = 'yellow';
-              rl.reasons.unshift(`⚠️ V5.0.12 TRÙNG 2 RB CÙNG ĐỘI (${tAbbr}): Đang ghép ${arr.length} RB chạy bóng cùng 1 backfield — gặp kịch bản chia carry 50/50 rất dễ 1 người ăn 1 người gãy, chỉ chọn 1 RB chủ lực nhất!`);
+              rl.reasons.unshift(`⚠️ V5.0.13 TRÙNG 2 RB CÙNG ĐỘI (${tAbbr}): Đang ghép ${arr.length} RB chạy bóng cùng 1 backfield — gặp kịch bản chia carry 50/50 rất dễ 1 người ăn 1 người gãy, chỉ chọn 1 RB chủ lực nhất!`);
             });
           }
         });
@@ -7242,19 +7326,19 @@
             '- GIAI ĐOẠN 2 (`results` — thẩm định từng Leg đối chiếu trực tiếp vào `gamesHomework` vừa lập):',
             '  1. Gắn nhãn `scriptFit`: "KHỚP HOMEWORK" | "CẨN TRỌNG BIẾN SỐ / GIỜ RÁC" | "NGƯỢC SCRIPT / GÃY ROLE".',
             '  2. Chốt số dự phóng `aiProjNum` (kiểu SỐ thực cho prop/total; null cho kèo chấp/ML) và `projNote` ngắn gọn nhất quán với `aiProjNum`.',
-            '  3. LUẬT CỨNG v5.0.12 (VI PHẠM LÀ TỰ ĐỘNG HẠ ĐỎ 🔴 / KHÓA TRẦN 🟡):',
-            '     * STRICT AND-GATE & HARD-RED JUICE ≤ -265 (v5.0.12): Chỉ chấm "green" khi đạt ĐỒNG THỜI đệm ≥ 20% VÀ L5 ≥ 3/5 VÀ L10 ≥ 65% (khi đủ ≥ 8 trận L10; với kèo 3PM/REC/RUSH_ATT mốc ≤ 3.5 bắt buộc trung vị L5 vượt mốc). KHÓA ĐỎ ("red") mọi chân odds ≤ -265; TUYỆT ĐỐI CẤM đẩy mốc lên cao làm phá đệm để né giá rác, CẤM gợi ý nâng mốc Under lệch quá +28% so với line gốc, và CẤM ép xuống floor lines sâu — không đẹp thì BỎ chọn kèo khác!',
-            '     * NO BLOWOUT/PF IMMUNITY + QB RUSH ATT + SACKS + DEPLETED UNDER CAP (v5.0.12): (a) Trận NBA chấp sâu ≥ 11.5 hoặc cầu thủ dính ≥ 3.3 PF/trận: khóa trần tối đa "yellow" trừ khi đệm sau trừ 14% phút Q4 vẫn ≥ 25%. (b) Kèo QB Over Rush Attempts, Over Sacks (khi L10 < 70%) hoặc cầu thủ mẫu < 5 trận ở vai trò hiện tại: khóa trần tối đa "yellow". (c) Đội NBA vắng ≥ 2 tay ghi điểm ≥ 13 PPG: khóa trần tối đa "yellow" cho Under PTS của cầu thủ đánh ≥ 20p. (d) Đội NFL hàng công yếu < 20 PPG chấp cửa trên khi Model Margin < 7.0đ: khóa trần tối đa "yellow".',
+            '  3. LUẬT CỨNG v5.0.13 (VI PHẠM LÀ TỰ ĐỘNG HẠ ĐỎ 🔴 / KHÓA TRẦN 🟡):',
+            '     * STRICT AND-GATE & HARD-RED JUICE ≤ -265 (v5.0.13): Chỉ chấm "green" khi đạt ĐỒNG THỜI đệm ≥ 20% VÀ L5 ≥ 3/5 VÀ L10 ≥ 65% (khi đủ ≥ 8 trận L10; với kèo 3PM/REC/RUSH_ATT mốc ≤ 3.5 bắt buộc trung vị L5 vượt mốc; với NHL Over 1.5 SOG bắt buộc TB L5 ≥ 1.8 SOG). KHÓA ĐỎ ("red") mọi chân odds ≤ -265 (gồm cả Moneyline ≤ -265); TUYỆT ĐỐI CẤM đẩy mốc lên cao làm phá đệm để né giá rác, CẤM gợi ý nâng mốc Under lệch quá +28% so với line gốc, và mọi gợi ý chỉnh Yards NFL phải tròn bước 5 yards chuẩn sàn (44.5, 49.5, 174.5, 194.5)!',
+            '     * ML MODEL MARGIN + NO BLOWOUT/PF IMMUNITY + CAPS (v5.0.13): (a) Moneyline BẮT BUỘC có Model Margin > 0 (dự phóng thắng) mới được chấm "green"; nếu Model dự phóng thua hoặc cửa trên chấp ≥ 7.5đ chưa dán odds -> khóa trần "yellow" và khuyên đổi sang Alt Spread (tránh mua sâu ≥ +5.5đ khi chưa có odds). (b) Trận NBA chấp sâu ≥ 11.5 hoặc cầu thủ dính ≥ 3.3 PF/trận: khóa trần tối đa "yellow" trừ khi đệm sau trừ 14% phút Q4 vẫn ≥ 25%. (c) Kèo QB Over Rush Attempts, Over Sacks (khi L10 < 70%) hoặc cầu thủ mẫu < 5 trận ở vai trò hiện tại: khóa trần tối đa "yellow". (d) Đội NBA vắng ≥ 2 tay ghi điểm ≥ 13 PPG: khóa trần "yellow" cho Under PTS đánh ≥ 20p. (e) Đội NFL công < 20 PPG chấp cửa trên khi Model Margin < 7.0đ: khóa trần "yellow".',
             '     * QB HABIT, FAV TARGET & QB AGGREGATOR RULE: (a) Nếu QB xuất phát hay tự chạy (>=5 carries / >=28 rush yds/trận), trừ kỳ vọng rush/TD của RB; nếu RB chưa đạt đệm 24–25% -> khuyên BỎ chọn RB khác thay vì ép xuống floor line. (b) Nếu cầu thủ đánh Over Receptions/Yards KHÔNG nằm trong Top 2 Fav Targets ruột của QB (TE/WR3-5 khi QB ưu tiên WR biên hoặc dàn WR chính đầy đủ), đặt `nonFavTargetTrap`: true (khóa trần "yellow", hoặc "red" nếu là WR4-5) và gợi ý trong `aiAction` gộp thẳng lên `QB Over Alt Passing Yards` (đệm 18–25%) nếu sân Dome/Khô! (c) Cấm chấm "green" cùng lúc cho 2 RB chạy bóng cùng 1 đội.',
             '     * WEATHER FAVORITE vs UNDERDOG SPLIT: Dưới mưa gió nặng (SEVERE_IMPACT / mưa >=70% + gió giật >=25 mph): KHÓA ĐỎ ("red") Over Passing/Pass Attempts/WR Rec cho đội CỬA TRÊN (<= -3.5, dẫn điểm là đóng hòm chạy bóng); còn với đội CỬA DƯỚI sâu (>= +6.5) phải ném đuổi điểm 35–40 lần, chỉ khóa trần "yellow" cho Over WR1/QB và KHÔNG tự chấm "green" mù quáng cho Under Pass/WR1 nếu đệm < 25%.',
             '     * PASS ATTEMPTS SCRIPT RULE: Chỉ chấm "green" cho QB Over Pass Attempts khi thuộc đội cửa dưới (>= +3.5) hoặc trận Dome nhịp cao hai chiều; với QB cửa trên (<= -3.5) luôn khóa trần "yellow" và khuyên đổi sang QB Alt Passing Yards.',
             '     * RB COMMITTEE & POWER-BACK RULE: Đối chiếu `verifiedRbBackfields`. Nếu backfield chia tải (RB2 >= 6.5 car hoặc >= 32% share, đặc biệt trên sân mưa bùn), khóa trần "yellow" và khuyên BỎ chọn RB Bellcow khác nếu đệm < 24%.',
             '     * LB PASS-FUNNEL & DOME CAP: LB của đội cửa trên chấp sâu (<= -5.5) dễ bị hút cạn Tackle vì đối thủ bỏ chạy ném 40 lần vào Secondary -> khuyên BỎ chọn LB đội cửa dưới (CẤM ép hạ xuống floor line 4.5/5.5 giá -450). CẤM Alt Under giá xấu hơn -250 trong sân Dome.',
-            '     * MODEL-VS-TICKET CONFLICT & ZERO-BIAS TOTAL (v5.0.12): Toàn bộ đệm Total tính 100% từ Model Total độc lập (đã trừ -8.0đ nếu mưa bão SEVERE_IMPACT và -3.5đ nếu MODERATE_IMPACT), KHÔNG dùng đệm theo kèo gốc nhà cái để cấp "green". Nếu Model Total cao hơn Market O/U >= +3.0đ (nghiêng OVER) mà vé đánh UNDER — hoặc thấp hơn <= -3.0đ mà vé đánh OVER — BẮT BUỘC giữ "red" (NO PLAY, cấm đánh ngược Model để đu Sharp)!',
+            '     * MODEL-VS-TICKET CONFLICT & ZERO-BIAS TOTAL (v5.0.13): Toàn bộ đệm Total tính 100% từ Model Total độc lập (đã trừ -8.0đ nếu mưa bão SEVERE_IMPACT và -3.5đ nếu MODERATE_IMPACT), KHÔNG dùng đệm theo kèo gốc nhà cái để cấp "green". Nếu Model Total cao hơn Market O/U >= +3.0đ (nghiêng OVER) mà vé đánh UNDER — hoặc thấp hơn <= -3.0đ mà vé đánh OVER — BẮT BUỘC giữ "red" (NO PLAY, cấm đánh ngược Model để đu Sharp)!',
             '     * QB-SWITCH & ON/OFF RULE: QB1 OUT/IR -> CẤM ĐỎ ("red", `qbSwitchTrap`: true) mọi RB Receiving Under. RB1 OUT -> CẤM ĐỎ mọi Under của RB2 đôn lên. Trụ cột vừa bình phục -> hạ RB2/WR4-5 (`roleCompressed`: true).',
             '     * LEG ID LOCK: Mỗi phần tử trong `results` BẮT BUỘC trả đúng `legId` và `bet` gốc từ đầu vào `legs`, TUYỆT ĐỐI không bỏ sót hoặc ghép lệch hàng!',
             '  4. Chốt `aiLight` ("green"|"yellow"|"red") & `aiAction`:',
-            '     * "green" ("🟢 GIỮ KÈO — ..."): Khớp Script + đúng Role HLV + đúng QB Habit/Fav Target + đủ đệm ngọt 18–25% (không dính floor line odds rác) và KHÔNG vi phạm bất kỳ Luật cứng v5.0.12 nào.',
+            '     * "green" ("🟢 GIỮ KÈO — ..."): Khớp Script + đúng Role HLV + đúng QB Habit/Fav Target + đủ đệm ngọt 18–25% (không dính floor line odds rác) và KHÔNG vi phạm bất kỳ Luật cứng v5.0.13 nào.',
             '     * "yellow" ("🟡 CHỈNH LINE / ĐỔI CỬA — ..."): Đúng Role nhưng đệm mỏng (<18%), dính `nonFavTargetTrap`, rủi ro Garbage Time Q4 hoặc GTD -> chỉ rõ mốc cần đổi trong vùng đệm ngọt 18–25% (`verifiedAltSuggestion`); nếu vượt 25% mới sống thì ghi rõ BỎ CHỌN KÈO KHÁC; với NFL/NCAAF Total tuyệt đối CẤM gợi ý mua Alt Total lệch quá ±6.5 điểm so với kèo gốc.',
             '     * "red" ("🔴 CẮT BỎ — ..."): Cầu thủ OUT/Inactive (`liveScratchFound`: true), dính `qbSwitchTrap`/`roleCompressed`, xung đột/ngược hẳn Game Script, đánh ngược Role, hoặc `hardRedLock`=true.',
             'Trả về đúng JSON theo cấu trúc: {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "..."}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "liveScratchFound": false, "qbSwitchTrap": false, "roleCompressed": false, "nonFavTargetTrap": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "..."}]}'
@@ -7317,7 +7401,7 @@
           if (gh && gh.gameKey) hwByGameKey[gh.gameKey] = gh;
         });
 
-        // v5.0.12 PATCH 6A: Anti-Row-Shift Merge — khớp tuyệt đối theo legId / bet / tên cầu thủ, CẤM ghi đè lệch hàng!
+        // v5.0.13 PATCH 6A: Anti-Row-Shift Merge — khớp tuyệt đối theo legId / bet / tên cầu thủ, CẤM ghi đè lệch hàng!
         const usedLegIdsV504 = new Set();
         const tokensMatchV504 = (aStr, bStr) => {
           const aNorm = norm(aStr), bNorm = norm(bStr);
@@ -7370,7 +7454,7 @@
           if (r.predRole) leg.predRole = sanitizeIndependentText(r.predRole);
           if (r.predMinutes) leg.predMinutes = sanitizeIndependentText(r.predMinutes);
 
-          // v5.0.12 ĐỒNG BỘ 100% SỐ DỰ PHÓNG & % ĐỆM TỪ AI: Không bao giờ cho phép vênh giữa số dự phóng và % đệm!
+          // v5.0.13 ĐỒNG BỘ 100% SỐ DỰ PHÓNG & % ĐỆM TỪ AI: Không bao giờ cho phép vênh giữa số dự phóng và % đệm!
           const parsedProj = (r.aiProjNum !== null && r.aiProjNum !== undefined && !Number.isNaN(Number(r.aiProjNum)))
             ? Math.round(Number(r.aiProjNum) * 10) / 10
             : null;
@@ -7393,16 +7477,16 @@
             candidateLight = 'red';
             leg.hardRedLock = true;
             if (r.qbSwitchTrap === true && !leg.reasons.some(x => x.includes('QB_SWITCH_BAN'))) {
-              leg.reasons.unshift('🚨 V5.0.12 AI QB_SWITCH_BAN: AI xác nhận đổi sang QB dự bị/tân binh xả checkdown — CẤM đánh RB Receiving Under!');
+              leg.reasons.unshift('🚨 V5.0.13 AI QB_SWITCH_BAN: AI xác nhận đổi sang QB dự bị/tân binh xả checkdown — CẤM đánh RB Receiving Under!');
             }
             if (r.roleCompressed === true && !leg.reasons.some(x => x.includes('ON_OFF_COMPRESSION'))) {
-              leg.reasons.unshift('🚨 V5.0.12 AI ROLE_COMPRESSION: Trụ cột chính đã trở lại khỏe mạnh, nén mạnh khối lượng bóng/snap!');
+              leg.reasons.unshift('🚨 V5.0.13 AI ROLE_COMPRESSION: Trụ cột chính đã trở lại khỏe mạnh, nén mạnh khối lượng bóng/snap!');
             }
           } else if (r.nonFavTargetTrap === true) {
             if (candidateLight === 'green') candidateLight = 'yellow';
             leg.safeRoleGreen = false;
             if (!leg.reasons.some(x => x.includes('NON_FAV_TARGET'))) {
-              leg.reasons.unshift('⚠️ V5.0.12 QB_HABIT NON_FAV_TARGET: Không thuộc Top 2 mục tiêu ruột (Fav Targets) của QB trong matchup này — khóa trần tối đa 🟡!');
+              leg.reasons.unshift('⚠️ V5.0.13 QB_HABIT NON_FAV_TARGET: Không thuộc Top 2 mục tiêu ruột (Fav Targets) của QB trong matchup này — khóa trần tối đa 🟡!');
             }
             const gParentV506 = findGameByKey(leg.gameKey);
             if (gParentV506 && gParentV506._v37Proj && leg.dir === 'OVER' && ['REC', 'REC_YDS'].includes(leg.metric)) {
@@ -7410,7 +7494,7 @@
               if (qbAggAi) {
                 leg.v37Upgrade = qbAggAi;
                 if (!leg.reasons.some(x => x.includes('GỢI Ý GỘP QB'))) {
-                  leg.reasons.unshift(`💡 GỢI Ý GỘP QB v5.0.12: Chuyển sang ${qbAggAi.detailText}`);
+                  leg.reasons.unshift(`💡 GỢI Ý GỘP QB v5.0.13: Chuyển sang ${qbAggAi.detailText}`);
                 }
               }
             }
@@ -7419,7 +7503,7 @@
             candidateLight = 'yellow';
           }
 
-          // v5.0.12: AI không được phép tự nâng đèn lên 🟢 nếu chân đã dính cổng khóa trần 🟡 (AND-Gate, Blowout, Foul Trouble, QB Rush Att, Small Sample, Depleted Under, Weak NFL Fav)
+          // v5.0.13: AI không được phép tự nâng đèn lên 🟢 nếu chân đã dính cổng khóa trần 🟡 (AND-Gate, Blowout, Foul Trouble, QB Rush Att, Small Sample, Depleted Under, Weak NFL Fav)
           if (leg.yellowCapLock && candidateLight === 'green') {
             candidateLight = 'yellow';
           }
@@ -7427,7 +7511,7 @@
           const finalLight = candidateLight;
           const overriddenDown = (finalLight === 'red' && r.aiLight !== 'red') || (finalLight === 'yellow' && r.aiLight === 'green');
           const fallbackHint = (finalLight === 'yellow' && leg.v37Upgrade)
-            ? `Đề xuất chỉnh v5.0.12: Đổi sang ${leg.v37Upgrade.detailText}`
+            ? `Đề xuất chỉnh v5.0.13: Đổi sang ${leg.v37Upgrade.detailText}`
             : (overriddenDown ? '' : (r.aiAction || leg.aiAction));
           leg.status = finalLight;
           leg.reasons = pruneStaleGreenReasonsV5011(leg.reasons, finalLight);
@@ -7663,9 +7747,9 @@
     );
 
     const fmtRaw = (l) => {
-      const hwTag = l.hwExportSummary ? ` | [HOMEWORK v5.0.12: ${l.hwExportSummary}]` : '';
+      const hwTag = l.hwExportSummary ? ` | [HOMEWORK v5.0.13: ${l.hwExportSummary}]` : '';
       const useTag = l.usageTelemetry ? ` | [USAGE: ${l.usageTelemetry}]` : '';
-      const upgTag = l.v37Upgrade ? ` | [GỢI Ý v5.0.12: ${l.v37Upgrade.detailText}]` : '';
+      const upgTag = l.v37Upgrade ? ` | [GỢI Ý v5.0.13: ${l.v37Upgrade.detailText}]` : '';
       const allReasons = (l.reasons && l.reasons.length) ? ` | ${l.reasons.join(' | ')}` : '';
       return `- ${l.raw}${hwTag}${useTag}${upgTag}${l.statSummary ? ' | ' + l.statSummary : ''}${allReasons}${l.note ? ' | Ghi chú: ' + l.note : ''}`;
     };
@@ -7694,7 +7778,7 @@
       : '';
 
     return [
-      `BẢNG TỔNG HỢP MASTER HOMEWORK & KIỂM ĐỊNH KÈO v5.0.12 (Ngày ${dateTxt} · Live Sync ${hubDB.syncedAtStr || 'Mới nhất'}):`,
+      `BẢNG TỔNG HỢP MASTER HOMEWORK & KIỂM ĐỊNH KÈO v5.0.13 (Ngày ${dateTxt} · Live Sync ${hubDB.syncedAtStr || 'Mới nhất'}):`,
       hw ? `\n[GHI CHÚ RIÊNG]: ${hw}` : '',
       slipAiOverview ? `\n[TỔNG KẾT MASTER HOMEWORK TOÀN VÉ]: ${slipAiOverview}` : '',
       hwGamesBlock,
@@ -7707,7 +7791,7 @@
       `\n🟡 CẦN CHỈNH ĐỆM / TỐI ƯU KỊCH BẢN (${yellows.length} chân):`,
       yellows.length ? yellows.map(fmtRaw).join('\n') : '- (Không có)',
       ...redSection,
-      `\nYÊU CẦU CHO GEMINI: Kiểm tra chéo (Double-Check) theo đúng nguyên tắc Master Homework v5.0.12 (Game Script + Role + Coach Read làm gốc; L5/L10 chỉ đối chiếu để chỉnh vùng đệm 20–25%, không loại oan chân đã hạ đệm an toàn hoặc chân đúng Script/Role). Giữ chân 🟢 đạt chuẩn, chỉ rõ cách chỉnh chân 🟡, bỏ hẳn chân 🔴 gãy Role/Script/Chấn thương và xuất kèm hộp copy Gambly định dạng .5 chuẩn.`
+      `\nYÊU CẦU CHO GEMINI: Kiểm tra chéo (Double-Check) theo đúng nguyên tắc Master Homework v5.0.13 (Game Script + Role + Coach Read làm gốc; L5/L10 chỉ đối chiếu để chỉnh vùng đệm 20–25%, không loại oan chân đã hạ đệm an toàn hoặc chân đúng Script/Role). Giữ chân 🟢 đạt chuẩn, chỉ rõ cách chỉnh chân 🟡, bỏ hẳn chân 🔴 gãy Role/Script/Chấn thương và xuất kèm hộp copy Gambly định dạng .5 chuẩn.`
     ].filter(Boolean).join('\n');
   }
 
@@ -7716,8 +7800,8 @@
       if (!currentLegs.length) { showToast('Chưa có chân kèo nào để copy!'); return; }
       const out = buildGeminiExportText(false);
       const msg = aiInFlight
-        ? '⚡ Đã copy ngay bảng Toán học v5.0.12!'
-        : '📋 Đã copy Bảng Tổng Hợp v5.0.12 gửi Gemini!';
+        ? '⚡ Đã copy ngay bảng Toán học v5.0.13!'
+        : '📋 Đã copy Bảng Tổng Hợp v5.0.13 gửi Gemini!';
       if (forceOpenModal) {
         openCopyModal(out, msg);
         return;
@@ -7744,7 +7828,7 @@
     }
   }
 
-  // v5.0.12: Gambly Short-Code Formatter (chống rớt chân khi dán 15-20 leg, vẫn giữ chuẩn mốc .5 & Exact-Lines Header!)
+  // v5.0.13: Gambly Short-Code Formatter (chống rớt chân khi dán 15-20 leg, vẫn giữ chuẩn mốc .5 & Exact-Lines Header!)
   function toGamblyShortCode(leg) {
     if (!leg) return '';
     const g = findGameByKey(leg.gameKey);
@@ -7950,7 +8034,7 @@
       }
     };
 
-    // v5.0.12: Gọi navigator.clipboard.writeText ĐẦU TIÊN trước mọi thay đổi DOM (giữ nguyên User Gesture iOS)
+    // v5.0.13: Gọi navigator.clipboard.writeText ĐẦU TIÊN trước mọi thay đổi DOM (giữ nguyên User Gesture iOS)
     // Kèm bộ canh 900ms chống lỗi Safari PWA treo Promise vĩnh viễn!
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       let settled = false;
