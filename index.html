@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#060911" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v6.1 — Master Homework, Role Pivot & Anti-Trap Gates</title>
+  <title>Check Kèo v6.2 — Master Homework, Live Injury Override & Anti-Trap Gates</title>
   <style>
     :root {
       --bg: #060911;
@@ -1286,6 +1286,75 @@
     .script-fit-warn { background: rgba(245, 158, 11, 0.16); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.42); }
     .script-fit-bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.42); }
 
+
+    /* ====== v6.2 MANUAL INJURY OVERRIDE BAR ====== */
+    .override-bar {
+      margin-top: 10px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.11), rgba(15, 23, 42, 0.88));
+      border: 1px solid rgba(245, 158, 11, 0.36);
+    }
+    .override-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fde047;
+    }
+    .override-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #cbd5e1;
+    }
+    .override-badge.active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde047;
+    }
+    .override-input {
+      width: 100%;
+      background: rgba(6, 9, 17, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+    .override-input:focus {
+      outline: none;
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+    }
+    .override-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .override-mini-btns {
+      display: flex;
+      gap: 5px;
+    }
+    .override-mini-btns button {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
     @media (max-width: 440px) {
       .vet-grid { grid-template-columns: 1fr; }
       .header { padding: 12px 13px; }
@@ -1297,8 +1366,8 @@
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Master Homework <span class="ver-badge">v6.1</span></h1>
-      <p>Role & Workload Pivot (NFL/NBA/NHL) · H2H Funnel · 5v5 TOI · Compact Export</p>
+      <h1>🚦 Master Homework <span class="ver-badge">v6.2</span></h1>
+      <p>Live Injury Override (3-Tier RV) · Role & Workload Pivot · H2H Funnel · Compact Export</p>
     </div>
     <button class="btn-gear" onclick="toggleHwBox()" title="Cài đặt AI & Ghi chú">⚙️ / 📝</button>
   </div>
@@ -1392,6 +1461,27 @@
       <button class="btn-ghost" onclick="addBlankLeg()">➕ Tự thêm 1 chân</button>
     </div>
 
+    <div class="override-bar" id="ckOverrideBox">
+      <div class="override-top">
+        <span>⚡ Ghi đè chấn thương sát giờ (Ưu tiên cao hơn API)</span>
+        <span class="override-badge" id="ckOverrideStatus">3-Tier RV · Chưa ghi đè</span>
+      </div>
+      <input
+        type="text"
+        id="manualInjuryOverride"
+        class="override-input"
+        placeholder="VD: OUT: James Harden | Q: Isaiah Stewart | IN: Tyrese Haliburton, Giannis Antetokounmpo, Ja Morant"
+        oninput="onManualOverrideInputV62()"
+      />
+      <div class="override-foot">
+        <span>Cú pháp: <code>OUT: ... | Q: ... | IN: ...</code> (Probable/Available tự = 0% trừ RV)</span>
+        <div class="override-mini-btns">
+          <button type="button" class="btn-ghost" onclick="clearManualOverrideV62()">✕ Xóa</button>
+          <button type="button" class="btn-sync" style="flex:0 0 auto;" onclick="applyManualOverrideAndRescanV62()">⚡ Áp dụng</button>
+        </div>
+      </div>
+    </div>
+
     <div class="scan-actions">
       <button class="btn-scan" id="scanBtn" onclick="scanAndAuditSlip()">🔍 PHÂN TÍCH MASTER HOMEWORK & DỰ ĐOÁN ĐỘC LẬP</button>
     </div>
@@ -1421,14 +1511,14 @@
   <div class="master-table-box" id="masterTableBox">
     <div class="master-table-head">
       <div>
-        <h2>📊 BẢNG THẨM ĐỊNH MASTER HOMEWORK v6.1</h2>
+        <h2>📊 BẢNG THẨM ĐỊNH MASTER HOMEWORK v6.2</h2>
         <p id="masterTableMeta">Bước 1: Quét 7 cổng & Lọc Roster · Bước 2: AI Google Search dựng 13 BOX Trận → Chấm từng Leg</p>
         <div id="aiTableStatusBadge" class="ai-done-badge ok">✅ Sẵn sàng</div>
       </div>
       <button class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)" title="Chấm lại riêng phần AI sau khi sửa tay">🧠 Chấm lại AI</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px;">
-      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v6.1 GỬI GEMINI</button>
+      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v6.2 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 11px;font-size:12.5px;border-radius:10px;" title="Mở hộp Copy / Share iOS dự phòng" onclick="copyForGemini(true)">📤</button>
     </div>
     <div class="table-scroll">
@@ -1453,7 +1543,7 @@
   <div class="action-dock" id="actionDock" style="display:none;">
     <div class="dock-heading">⚡ Xuất bảng kiểm định & Copy nhanh sang Gambly</div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v6.1 GỬI GEMINI</button>
+      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v6.2 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 12px;font-size:13px;border-radius:12px;" title="Mở hộp Copy / Share iOS" onclick="copyForGemini(true)">📤</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
@@ -1496,6 +1586,7 @@
     nflDay2Games: [],
     b2bTeams: {},
     injuries: {},
+    origInjuries: {},
     nbaStarters: {},
     nhlGoalies: {},
     nhlPP1: {},
@@ -1659,6 +1750,11 @@
       if (savedSearch !== null && document.getElementById('liveSearchToggle')) document.getElementById('liveSearchToggle').checked = (savedSearch === '1');
       const savedAutoPaste = localStorage.getItem('mh_auto_paste_scan');
       if (savedAutoPaste !== null) document.getElementById('autoScanPasteToggle').checked = (savedAutoPaste === '1');
+      const savedOvDate = localStorage.getItem('mh_manual_override_date_v62');
+      const savedOvVal = localStorage.getItem('mh_manual_override_v62');
+      if (savedOvDate === todayCst && savedOvVal && document.getElementById('manualInjuryOverride')) {
+        document.getElementById('manualInjuryOverride').value = savedOvVal;
+      }
     } catch (e) {}
     refreshAiChip();
 
@@ -1718,11 +1814,307 @@
     else el.classList.remove('on');
   }
 
+  // ====== v6.2 3-TIER INJURY CLASSIFIER + MANUAL OVERRIDE ENGINE (CHỐNG TRỄ API & BẪY DAY-TO-DAY) ======
+  function getManualOverrideRawV62() {
+    const el = document.getElementById('manualInjuryOverride');
+    return el ? String(el.value || '').trim() : '';
+  }
+
+  function getManualOverrideSigV62() {
+    return norm(getManualOverrideRawV62());
+  }
+
+  function classifyInjuryTierV62(rawStatus = '', rawComment = '', isListedStarter = false) {
+    const st = String(rawStatus || '').toLowerCase().trim();
+    const cmt = String(rawComment || '').toLowerCase().trim();
+    const text = `${st} ${cmt}`;
+
+    const explicitRuledOut = /\b(ruled\s+out|will\s+not\s+play|won't\s+play|out\s+indefinitely|out\s+for\s+season|remains\s+out|placed\s+on\s+ir|inactive|suspended|g\s*league|two-way)\b/i.test(text);
+    const explicitProbableOrIn = /\b(probable|available|active|cleared|expected\s+to\s+play|will\s+play|upgraded\s+to\s+available|upgraded\s+to\s+probable|removed\s+from\s+injury|off\s+injury\s+report|healthy|full\s+go)\b/i.test(text);
+    const explicitQ = /\b(questionable|gtd|game-time|day-to-day|dtd|uncertain|downgraded\s+to\s+questionable)\b/i.test(text);
+
+    if (explicitProbableOrIn && !explicitRuledOut) return 'IN';
+    if (explicitQ && !explicitRuledOut) return 'Q';
+    if (/\b(out|doubtful|ir|ltir|injured\s+reserve|pup|suspended|inactive)\b/i.test(st)) {
+      if (isListedStarter && !explicitRuledOut) return 'Q';
+      return 'OUT';
+    }
+    if (explicitRuledOut) return 'OUT';
+    if (explicitQ) return 'Q';
+    return 'IN';
+  }
+
+  function parseManualInjuryOverrideV62(rawText = '') {
+    const map = new Map();
+    const list = [];
+    if (!rawText || !rawText.trim()) return { map, list };
+
+    const segments = String(rawText).split(/[|\n;]+/);
+    for (const seg of segments) {
+      const m = seg.match(/^\s*(OUT|DOUBTFUL|Q|GTD|QUESTIONABLE|IN|PROBABLE|AVAILABLE|ACTIVE)\s*:\s*(.+)$/i);
+      if (!m) continue;
+      const tag = m[1].toUpperCase();
+      const tier = (tag === 'OUT' || tag === 'DOUBTFUL')
+        ? 'OUT'
+        : ((tag === 'IN' || tag === 'PROBABLE' || tag === 'AVAILABLE' || tag === 'ACTIVE') ? 'IN' : 'Q');
+
+      const names = m[2].split(',').map(s => s.trim()).filter(Boolean);
+      for (const displayName of names) {
+        const nFull = norm(displayName);
+        if (!nFull) continue;
+        const nBase = stripSuffixTokens(nFull).join(' ');
+        const rec = { displayName, tier, nFull, nBase };
+        list.push(rec);
+        map.set(nFull, rec);
+        if (nBase) map.set(nBase, rec);
+        if (typeof V37_NICKNAME_ALIASES !== 'undefined' && V37_NICKNAME_ALIASES[nBase]) {
+          map.set(V37_NICKNAME_ALIASES[nBase], rec);
+        }
+      }
+    }
+    return { map, list };
+  }
+
+  function lookupManualOverrideV62(name, manualMap) {
+    if (!name || !manualMap || manualMap.size === 0) return null;
+    const nFull = norm(name);
+    if (manualMap.has(nFull)) return manualMap.get(nFull);
+    const nBase = stripSuffixTokens(nFull).join(' ');
+    if (nBase && manualMap.has(nBase)) return manualMap.get(nBase);
+    if (typeof V37_NICKNAME_ALIASES !== 'undefined' && V37_NICKNAME_ALIASES[nBase] && manualMap.has(V37_NICKNAME_ALIASES[nBase])) {
+      return manualMap.get(V37_NICKNAME_ALIASES[nBase]);
+    }
+    return null;
+  }
+
+  function cloneHomeworkObjV62(hw) {
+    const src = hw || {};
+    return {
+      ...src,
+      awayOut: Array.isArray(src.awayOut) ? src.awayOut.map(x => ({ ...x })) : [],
+      awayQ: Array.isArray(src.awayQ) ? src.awayQ.map(x => ({ ...x })) : [],
+      homeOut: Array.isArray(src.homeOut) ? src.homeOut.map(x => ({ ...x })) : [],
+      homeQ: Array.isArray(src.homeQ) ? src.homeQ.map(x => ({ ...x })) : []
+    };
+  }
+
+  function updateOverrideStatusBadgeV62(countManual = 0) {
+    const badge = document.getElementById('ckOverrideStatus');
+    if (!badge) return;
+    const tsPart = hubDB.syncedAtStr ? `Sync ${hubDB.syncedAtStr}` : '3-Tier RV';
+    if (countManual > 0) {
+      badge.className = 'override-badge active';
+      badge.textContent = `⚡ ${countManual} ghi đè bật · ${tsPart}`;
+    } else {
+      badge.className = 'override-badge';
+      badge.textContent = `${tsPart} · 0 ghi đè tay`;
+    }
+  }
+
+  function applyInjuryNormalizationAndOverridesV62() {
+    const rawOv = getManualOverrideRawV62();
+    const { map: manualMap, list: manualList } = parseManualInjuryOverrideV62(rawOv);
+
+    const freshInjuries = {};
+    const origInjMap = hubDB.origInjuries || {};
+    Object.entries(origInjMap).forEach(([k, v]) => {
+      if (!v) return;
+      const isStarter = !!(hubDB.nbaStarters && (hubDB.nbaStarters[k] || hubDB.nbaStarters[norm(v.name)]));
+      const tier = classifyInjuryTierV62(v.status, v.comment, isStarter);
+      if (tier === 'IN') return;
+      freshInjuries[k] = {
+        ...v,
+        status: tier === 'Q' ? 'Questionable (GTD)' : (v.status || 'OUT'),
+        _tier: tier
+      };
+    });
+
+    const inferTeamForManualPlayer = (rec) => {
+      const origHit = origInjMap[rec.nFull] || origInjMap[rec.nBase];
+      if (origHit && origHit.team) return { team: origHit.team, league: origHit.league || '' };
+      const stHit = hubDB.nbaStarters && (hubDB.nbaStarters[rec.nFull] || hubDB.nbaStarters[rec.nBase]);
+      if (stHit && stHit.team) return { team: stHit.team, league: 'NBA' };
+      const allGames = [...(hubDB.games || []), ...(hubDB.nextDayGames || []), ...(hubDB.nflDay2Games || [])];
+      for (const g of allGames) {
+        const p37 = g._v37Proj;
+        if (!p37 || !p37.teamRosters) continue;
+        if (resolveRosterPlayerV37(rec.displayName, p37.teamRosters[g.awayAbbr])) return { team: g.awayAbbr, league: g.league };
+        if (resolveRosterPlayerV37(rec.displayName, p37.teamRosters[g.homeAbbr])) return { team: g.homeAbbr, league: g.league };
+      }
+      return { team: '', league: '' };
+    };
+
+    for (const rec of manualList) {
+      if (rec.tier === 'IN') {
+        delete freshInjuries[rec.nFull];
+        if (rec.nBase) delete freshInjuries[rec.nBase];
+        Object.keys(freshInjuries).forEach(ek => {
+          if (stripSuffixTokens(ek).join(' ') === rec.nBase) delete freshInjuries[ek];
+        });
+      } else {
+        const inferred = inferTeamForManualPlayer(rec);
+        const injObj = {
+          name: rec.displayName,
+          team: inferred.team,
+          league: inferred.league,
+          status: rec.tier === 'OUT' ? 'OUT (Manual Override)' : 'Questionable (Manual Override)',
+          comment: 'Ghi đè sát giờ bởi người dùng (ưu tiên cao hơn API)',
+          sources: ['Manual Override'],
+          _tier: rec.tier,
+          _manual: true
+        };
+        freshInjuries[rec.nFull] = injObj;
+        if (rec.nBase) freshInjuries[rec.nBase] = injObj;
+      }
+    }
+    hubDB.injuries = freshInjuries;
+
+    const allGames = [...(hubDB.games || []), ...(hubDB.nextDayGames || []), ...(hubDB.nflDay2Games || [])];
+    const ovSig = getManualOverrideSigV62();
+
+    for (const g of allGames) {
+      if (!g._origHomework) g._origHomework = cloneHomeworkObjV62(g.homework);
+      const hw = cloneHomeworkObjV62(g._origHomework);
+
+      const rebuildSide = (rawOut, rawQ, teamAbbr) => {
+        const outMap = new Map();
+        const qMap = new Map();
+        const putPlayer = (item, defaultTier) => {
+          if (!item || !item.name) return;
+          const nBase = stripSuffixTokens(norm(item.name)).join(' ') || norm(item.name);
+          const ov = lookupManualOverrideV62(item.name, manualMap);
+          let tier = defaultTier;
+          if (ov) {
+            tier = ov.tier;
+          } else {
+            const isSt = !!(hubDB.nbaStarters && (hubDB.nbaStarters[norm(item.name)] || hubDB.nbaStarters[nBase]));
+            const injRec = origInjMap[norm(item.name)] || origInjMap[nBase];
+            tier = classifyInjuryTierV62(item.status || (injRec && injRec.status) || (defaultTier === 'OUT' ? 'Out' : 'Questionable'), item.comment || (injRec && injRec.comment) || '', isSt);
+          }
+          if (tier === 'IN') {
+            outMap.delete(nBase);
+            qMap.delete(nBase);
+          } else if (tier === 'OUT') {
+            qMap.delete(nBase);
+            outMap.set(nBase, { ...item, status: ov ? 'OUT (Manual)' : (item.status || 'Out'), _manual: !!ov });
+          } else {
+            outMap.delete(nBase);
+            qMap.set(nBase, { ...item, status: ov ? 'Questionable (Manual)' : 'Questionable (GTD)', _manual: !!ov });
+          }
+        };
+
+        (rawOut || []).forEach(p => putPlayer(p, 'OUT'));
+        (rawQ || []).forEach(p => putPlayer(p, 'Q'));
+
+        for (const rec of manualList) {
+          if (rec.tier === 'IN') {
+            outMap.delete(rec.nBase);
+            qMap.delete(rec.nBase);
+            continue;
+          }
+          const inf = inferTeamForManualPlayer(rec);
+          if (inf.team && canonTeamAbbr(g.league, inf.team) === canonTeamAbbr(g.league, teamAbbr) && (!inf.league || inf.league === g.league)) {
+            const entry = { name: rec.displayName, team: teamAbbr, status: rec.tier === 'OUT' ? 'OUT (Manual)' : 'Questionable (Manual)', _manual: true };
+            if (rec.tier === 'OUT') { qMap.delete(rec.nBase); outMap.set(rec.nBase, entry); }
+            else { outMap.delete(rec.nBase); qMap.set(rec.nBase, entry); }
+          }
+        }
+        return { out: [...outMap.values()], q: [...qMap.values()] };
+      };
+
+      const awayRes = rebuildSide(hw.awayOut, hw.awayQ, g.awayAbbr);
+      const homeRes = rebuildSide(hw.homeOut, hw.homeQ, g.homeAbbr);
+      hw.awayOut = awayRes.out;
+      hw.awayQ = awayRes.q;
+      hw.homeOut = homeRes.out;
+      hw.homeQ = homeRes.q;
+      g.homework = hw;
+
+      if (g._v37OverrideSig !== ovSig) {
+        g._v37Proj = null;
+        g._v37Ts = 0;
+      }
+    }
+
+    updateOverrideStatusBadgeV62(manualList.length);
+    return { manualMap, manualList };
+  }
+
+  function injectManualOverridesByRosterV62(hw, awayRoster, homeRoster, awayAbbr, homeAbbr) {
+    const rawOv = getManualOverrideRawV62();
+    const { list: manualList } = parseManualInjuryOverrideV62(rawOv);
+    if (!manualList.length) return;
+
+    const applyToSide = (sideOut, sideQ, rosterMap, teamAbbr) => {
+      let outArr = [...(sideOut || [])];
+      let qArr = [...(sideQ || [])];
+      for (const rec of manualList) {
+        const hit = rosterMap ? resolveRosterPlayerV37(rec.displayName, rosterMap) : null;
+        if (!hit) continue;
+        const matchKey = stripSuffixTokens(norm(hit.name)).join(' ');
+        const stripFn = (p) => {
+          const pk = stripSuffixTokens(norm(p.name)).join(' ');
+          return pk !== matchKey && pk !== rec.nBase;
+        };
+        outArr = outArr.filter(stripFn);
+        qArr = qArr.filter(stripFn);
+        if (rec.tier === 'OUT') {
+          outArr.push({ name: hit.name, athleteId: hit.athleteId, pos: hit.pos, team: teamAbbr, status: 'OUT (Manual)', _manual: true });
+        } else if (rec.tier === 'Q') {
+          qArr.push({ name: hit.name, athleteId: hit.athleteId, pos: hit.pos, team: teamAbbr, status: 'Questionable (Manual)', _manual: true });
+        }
+      }
+      return { out: outArr, q: qArr };
+    };
+
+    const aRes = applyToSide(hw.awayOut, hw.awayQ, awayRoster, awayAbbr);
+    const hRes = applyToSide(hw.homeOut, hw.homeQ, homeRoster, homeAbbr);
+    hw.awayOut = aRes.out;
+    hw.awayQ = aRes.q;
+    hw.homeOut = hRes.out;
+    hw.homeQ = hRes.q;
+  }
+
+  function onManualOverrideInputV62() {
+    const val = getManualOverrideRawV62();
+    try {
+      const d = (document.getElementById('slateDate') && document.getElementById('slateDate').value) || getCstDateStr();
+      localStorage.setItem('mh_manual_override_v62', val);
+      localStorage.setItem('mh_manual_override_date_v62', d);
+    } catch (e) {}
+    applyInjuryNormalizationAndOverridesV62();
+    renderSlateDrawer();
+  }
+
+  function clearManualOverrideV62() {
+    const el = document.getElementById('manualInjuryOverride');
+    if (el) el.value = '';
+    onManualOverrideInputV62();
+    showToast('🧹 Đã xóa ghi đè tay — quay về API + lọc 3-Tier!');
+  }
+
+  async function applyManualOverrideAndRescanV62() {
+    onManualOverrideInputV62();
+    const slipEl = document.getElementById('slipInput');
+    if (slipEl && slipEl.value.trim().length >= 5) {
+      showToast('⚡ Đang quét lại toàn bộ vé với danh sách ghi đè mới...');
+      await scanAndAuditSlip();
+    } else {
+      showToast('✅ Đã áp dụng ghi đè chấn thương vào lịch thi đấu!');
+    }
+  }
+
   async function fetchJson(url, timeoutMs = 9500) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
-      const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+      const sep = url.includes('?') ? '&' : '?';
+      const bustUrl = `${url}${sep}_cb=${Date.now()}`;
+      const res = await fetch(bustUrl, {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', Pragma: 'no-cache' },
+        signal: ctrl.signal
+      });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return await res.json();
     } finally {
@@ -1750,8 +2142,8 @@
       try {
         const [todayRes, nextRes, day2Res] = await Promise.allSettled([
           fetchJson(`/api/slate?date=${encodeURIComponent(dateVal)}${freshParam}`, 11500),
-          fetchJson(`/api/slate?date=${encodeURIComponent(nextDateVal)}`, 11500),
-          fetchJson(`/api/slate?date=${encodeURIComponent(day2DateVal)}`, 11500)
+          fetchJson(`/api/slate?date=${encodeURIComponent(nextDateVal)}${freshParam}`, 11500),
+          fetchJson(`/api/slate?date=${encodeURIComponent(day2DateVal)}${freshParam}`, 11500)
         ]);
 
         if (todayRes.status === 'fulfilled' && todayRes.value && todayRes.value.ok) {
@@ -1791,6 +2183,16 @@
             hubDB.nflDay2Games = [];
           }
 
+          // v6.2: Lưu ảnh chụp gốc từ API và chạy ngay bộ lọc 3-Tier (Probable=0% RV) + Ghi đè tay!
+          hubDB.origInjuries = {};
+          Object.entries(hubDB.injuries || {}).forEach(([k, v]) => {
+            hubDB.origInjuries[k] = v ? { ...v } : v;
+          });
+          [...hubDB.games, ...hubDB.nextDayGames, ...hubDB.nflDay2Games].forEach(g => {
+            g._origHomework = cloneHomeworkObjV62(g.homework);
+          });
+          applyInjuryNormalizationAndOverridesV62();
+
           const st = data.sourcesStatus || {};
           Object.keys(st).forEach(k => setChip(k, !!st[k]));
           refreshAiChip();
@@ -1798,10 +2200,10 @@
           const nflT2Badge = hubDB.nflDay2Games.length ? ` · +${hubDB.nflDay2Games.length} NFL T+2` : '';
 
           dot.className = 'dot ok';
-          txt.textContent = `LIVE ${activeCount}/7 CỔNG v6 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai${nflT2Badge}) · ${Object.keys(hubDB.injuries).length} ca chấn thương`;
+          txt.textContent = `LIVE ${activeCount}/7 CỔNG v6.2 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai${nflT2Badge}) · ${Object.keys(hubDB.injuries).length} ca OUT/Q`;
           warmActiveLeaguesStandingsV37([...hubDB.games, ...hubDB.nextDayGames, ...hubDB.nflDay2Games]);
           renderSlateDrawer();
-          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng (v5.0.13 Script+Role+Coach)!');
+          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + lọc 3-Tier RV (v6.2)!');
           return true;
         }
       } catch (e) {
@@ -3626,7 +4028,9 @@
     const ctrl = new AbortController();
     const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, timeoutMs);
     try {
-      const res = await fetch(url, { mode: 'cors', cache: 'no-store', signal: ctrl.signal });
+      const isOpenMeteo = url.includes('open-meteo.com');
+      const finalUrl = isOpenMeteo ? url : `${url}${url.includes('?') ? '&' : '?'}_cb=${Date.now()}`;
+      const res = await fetch(finalUrl, { mode: 'cors', cache: 'no-store', signal: ctrl.signal });
       if (!res.ok) return null;
       return await res.json();
     } catch (e) {
@@ -4523,7 +4927,8 @@
 
   async function ensureGameV37Ready(gameObj) {
     if (!gameObj) return null;
-    if (gameObj._v37Proj && (Date.now() - (gameObj._v37Ts || 0)) < PLAYER_CACHE_MAX_AGE_MS && gameObj._v37SlipSig === activeSlipQbSig) {
+    const curOvSigV62 = getManualOverrideSigV62();
+    if (gameObj._v37Proj && (Date.now() - (gameObj._v37Ts || 0)) < PLAYER_CACHE_MAX_AGE_MS && gameObj._v37SlipSig === activeSlipQbSig && gameObj._v37OverrideSig === curOvSigV62) {
       return gameObj._v37Proj;
     }
     if (gameObj._v37Promise) return gameObj._v37Promise;
@@ -4575,6 +4980,8 @@
           }
           return out;
         };
+        // v6.2: Tiêm trực tiếp Manual Override (OUT/Q/IN) theo ESPN Roster để bắt cả cầu thủ mới dính Q/OUT phút chót như Harden!
+        injectManualOverridesByRosterV62(hw, awayCtx.roster, homeCtx.roster, gameObj.awayAbbr, gameObj.homeAbbr);
         hw.awayOut = filterAndDedupeInjV5011(hw.awayOut, awayCtx.roster, gameObj.awayAbbr);
         hw.awayQ = filterAndDedupeInjV5011(hw.awayQ, awayCtx.roster, gameObj.awayAbbr);
         hw.homeOut = filterAndDedupeInjV5011(hw.homeOut, homeCtx.roster, gameObj.homeAbbr);
@@ -4589,7 +4996,8 @@
               return (pb === 'QB' ? 1 : 0) - (pa === 'QB' ? 1 : 0);
             });
           }
-          return arr.slice(0, isFootballLgV503 ? 10 : 6);
+          // v6.2: Nới trần lên 12 ca OUT để không bỏ sót nhóm xoay tua (như MEM mất 5+ người)!
+          return arr.slice(0, 12);
         };
         const awayOutsRaw = prioritizeOutsV503(hw.awayOut, awayCtx.roster);
         const homeOutsRaw = prioritizeOutsV503(hw.homeOut, homeCtx.roster);
@@ -4887,6 +5295,7 @@
         gameObj._v37Proj = proj;
         gameObj._v37Ts = Date.now();
         gameObj._v37SlipSig = activeSlipQbSig;
+        gameObj._v37OverrideSig = curOvSigV62;
         return proj;
       } finally {
         gameObj._v37Promise = null;
@@ -5722,13 +6131,13 @@
       b1.classList.remove('locked');
       b1.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI đang chạy ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v6 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v6.2 GỬI GEMINI';
     }
     if (b2) {
       b2.classList.remove('locked');
       b2.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v6 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v6.2 GỬI GEMINI';
     }
     if (badge) {
       if (isAiRunning) {
@@ -5759,6 +6168,7 @@
     try {
       await ensureFreshLiveSyncBeforeScan();
       if (myToken !== activeScanToken) return;
+      applyInjuryNormalizationAndOverridesV62();
 
       const parsed = parseRawSlipToItems(raw);
       // v5.0.13: Gom danh sách QB đang có chân Passing trên vé để khóa chuẩn QB xuất phát (tránh nhận nhầm QB dự bị)
@@ -5853,14 +6263,13 @@
 
   function resolveEffectiveInjuryStatusV38(injHit, isListedStarter = false) {
     if (!injHit) return '';
-    const rawSt = String(injHit.status || '').trim();
-    const cmt = String(injHit.comment || '');
-    const explicitQuestionable = /\b(listed as questionable|is questionable|questionable for|game-time decision|day-to-day|probable for|expected to play)\b/i.test(cmt);
-    const explicitRuledOut = /\b(ruled out|will not play|won't play|out indefinitely|out for season|remains out|placed on ir)\b/i.test(cmt);
-    if (/\b(out|doubtful)\b/i.test(rawSt) && (explicitQuestionable || isListedStarter) && !explicitRuledOut) {
-      return 'Questionable (GTD)';
+    if (injHit._manual && injHit._tier) {
+      return injHit._tier === 'OUT' ? 'OUT (Manual Override)' : (injHit._tier === 'Q' ? 'Questionable (Manual Override)' : 'Active');
     }
-    return rawSt;
+    const tier = classifyInjuryTierV62(injHit.status, injHit.comment, isListedStarter);
+    if (tier === 'IN') return 'Active';
+    if (tier === 'Q') return 'Questionable (GTD)';
+    return String(injHit.status || 'OUT').trim();
   }
 
   // v5.0.13 CLEANUP: Ẩn các dòng kết luận xanh cũ ("✅ ĐẠT CHUẨN ... GIỮ KÈO!") nếu chân đã bị cổng lọc hạ xuống 🟡 hoặc 🔴
@@ -5883,7 +6292,7 @@
       if (!gObj || gObj.league !== 'NBA') return [];
       const seen = new Set();
       const hits = [];
-      const hwGtd = gObj.hw || {};
+      const hwGtd = gObj.homework || gObj.hw || {};
       const checkList = []
         .concat(Array.isArray(hwGtd.awayQ) ? hwGtd.awayQ : [])
         .concat(Array.isArray(hwGtd.homeQ) ? hwGtd.homeQ : [])
@@ -8114,7 +8523,7 @@
             'Bạn là Hệ Thống Kiểm Định Master Homework 13 BOX Độc Lập (NBA, NFL, NHL, NCAAF, Bóng đá C1/EPL/LaLiga).',
             'QUY TRÌNH BẮT BUỘC 2 GIAI ĐOẠN (ĐỌC TRẬN 13 BOX TRƯỚC → KIỂM ĐỊNH LEG SAU):',
             '- GIAI ĐOẠN 1 (`gamesHomework` — xuất ra TRƯỚC): Với MỖI trận trong `games` (và trận của cầu thủ `UNMAPPED` nếu có), kết hợp `liveGoogleSearchIntel` + dữ liệu 7 cổng để lập đủ 4 cụm của 13 BOX (TUYỆT ĐỐI không neo kèo chấp nhà cái, cấm dùng "theo chuyên gia", "consensus"):',
-            '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương/Inactives sát giờ, lịch B2B, thủ môn/QB xuất phát, và BẮT BUỘC dùng đúng thông số `verifiedStadiumWeather` (từ Open-Meteo + Cờ Mái Vòm) cho NFL/NCAAF — TUYỆT ĐỐI CẤM bịa mưa gió cho Sân Mái Vòm Kín và CẤM thổi phồng mưa nhẹ / gió < 15 mph thành bão lớn đè bẹp đường ném!',
+            '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương/Inactives sát giờ (ƯU TIÊN TUYỆT ĐỐI `manualInjuryOverrides` nếu người dùng có nhập — ghi đè mọi tin API/Search cũ; ghi đủ toàn bộ ca OUT và tách rõ ca Q/GTD không trừ RV), lịch B2B, thủ môn/QB xuất phát, và BẮT BUỘC dùng đúng thông số `verifiedStadiumWeather` (từ Open-Meteo + Cờ Mái Vòm) cho NFL/NCAAF — TUYỆT ĐỐI CẤM bịa mưa gió cho Sân Mái Vòm Kín và CẤM thổi phồng mưa nhẹ / gió < 15 mph thành bão lớn đè bẹp đường ném!',
             '  * `boxSchemeMatchup` (BOX 5-8): PHỄU PHÒNG NGỰ THEO VỊ TRÍ (Matchup Funnel) & H2H thực sự — chỉ rõ hàng thủ đối thủ đang nhả sản lượng cho vị trí nào và khóa chặt vị trí nào (VD NFL: mở WR biên nhưng khóa TE như LV khóa Fannin thả Jeudy; NHL: PK khóa trung lộ như NSH khóa Pinto/Greig; NBA: Drop/Switch, Paint/3PT góc).',
             '  * `boxCoachAndRotation` (BOX 9-11): Bám sát `activeRoleLineups` thật hôm nay (TUYỆT ĐỐI CẤM tự phong L1/Starter trái với `activeRoleLineups` hoặc khi TOI 5v5 tụt thấp!). Phân tích ý đồ HLV, phân bổ workload mới khi có người OUT/đổi Role (NBA: ai nhận thêm phút/FGA/usage; NFL: RB bellcow vs chia tải + QB Habit & Top 2 Fav Targets; NHL: ai đá L1/L2/PP1 thật).',
             '  * `boxGameScript` (BOX 12-13): Kịch bản 4 hiệp & rủi ro rút trụ cột / dự bị xả bóng Garbage Time Q4; chốt `predScore` thống nhất 100%.',
@@ -8143,6 +8552,7 @@
 
           const payloadObj = {
             slateDate: slateDateVal,
+            manualInjuryOverrides: getManualOverrideRawV62() || 'Không có ghi đè tay',
             liveGoogleSearchIntel: recon.intelText || 'Dùng dữ liệu thực tế từ 7 cổng bên dưới.',
             games: gamesArr,
             legs: compactLegs
@@ -8637,8 +9047,10 @@
         } else {
           const hwObj = g.homework || {};
           const outs = [
-            (hwObj.awayOut && hwObj.awayOut.length) ? `${g.awayAbbr} OUT: ${hwObj.awayOut.slice(0, 4).map(x => x.name).join(', ')}` : '',
-            (hwObj.homeOut && hwObj.homeOut.length) ? `${g.homeAbbr} OUT: ${hwObj.homeOut.slice(0, 4).map(x => x.name).join(', ')}` : ''
+            (hwObj.awayOut && hwObj.awayOut.length) ? `${g.awayAbbr} OUT (${hwObj.awayOut.length}): ${hwObj.awayOut.map(x => x.name).join(', ')}` : '',
+            (hwObj.homeOut && hwObj.homeOut.length) ? `${g.homeAbbr} OUT (${hwObj.homeOut.length}): ${hwObj.homeOut.map(x => x.name).join(', ')}` : '',
+            (hwObj.awayQ && hwObj.awayQ.length) ? `${g.awayAbbr} Q: ${hwObj.awayQ.map(x => x.name).join(', ')}` : '',
+            (hwObj.homeQ && hwObj.homeQ.length) ? `${g.homeAbbr} Q: ${hwObj.homeQ.map(x => x.name).join(', ')}` : ''
           ].filter(Boolean).join(' | ');
           gameLines.push(`${headerLine}${outs ? `\n  - Nhân sự: ${outs}` : ''}`);
         }
@@ -8722,8 +9134,10 @@
       ? `\n🔴 Đã cắt (${reds.length}): ${reds.map(r => r.raw).join(' ; ')}`
       : '';
 
+    const manualOvExport = getManualOverrideRawV62();
     return [
-      `CHECK KÈO v6 (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
+      `CHECK KÈO v6.2 (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
+      manualOvExport ? `⚡ Ghi đè chấn thương sát giờ: ${manualOvExport}` : '',
       hw ? `📝 Ghi chú: ${hw}` : '',
       slipAiOverview ? `🧠 Tổng kết: ${clipClean(slipAiOverview, 240)}` : '',
       gameLines.length ? `\n📘 TRẬN ĐẤU & 13 BOX (${currentSearchMeta.usedSearch ? 'Search Live' : '7 Cổng'}):\n${gameLines.join('\n')}` : '',
@@ -8732,7 +9146,7 @@
       ...mdRows,
       urgentNews.length ? `\n📰 TIN NÓNG 24H:\n${urgentNews.join('\n')}` : '',
       redCompactNote,
-      `\n👉 Double-Check Lưỡng Viện v6: bám Role/Workload thật + Funnel + H2H; giữ 🟢, chỉnh/pivot 🟡, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
+      `\n👉 Double-Check Lưỡng Viện v6.2: bám Role/Workload thật + Funnel + H2H; giữ 🟢, chỉnh/pivot 🟡, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
     ].filter(Boolean).join('\n');
   }
 
