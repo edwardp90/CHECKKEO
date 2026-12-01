@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#060911" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v6 — Master Homework & Role Pivot</title>
+  <title>Check Kèo v6.1 — Master Homework, Role Pivot & Anti-Trap Gates</title>
   <style>
     :root {
       --bg: #060911;
@@ -1297,7 +1297,7 @@
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Master Homework <span class="ver-badge">v6</span></h1>
+      <h1>🚦 Master Homework <span class="ver-badge">v6.1</span></h1>
       <p>Role & Workload Pivot (NFL/NBA/NHL) · H2H Funnel · 5v5 TOI · Compact Export</p>
     </div>
     <button class="btn-gear" onclick="toggleHwBox()" title="Cài đặt AI & Ghi chú">⚙️ / 📝</button>
@@ -1421,14 +1421,14 @@
   <div class="master-table-box" id="masterTableBox">
     <div class="master-table-head">
       <div>
-        <h2>📊 BẢNG THẨM ĐỊNH MASTER HOMEWORK v6</h2>
+        <h2>📊 BẢNG THẨM ĐỊNH MASTER HOMEWORK v6.1</h2>
         <p id="masterTableMeta">Bước 1: Quét 7 cổng & Lọc Roster · Bước 2: AI Google Search dựng 13 BOX Trận → Chấm từng Leg</p>
         <div id="aiTableStatusBadge" class="ai-done-badge ok">✅ Sẵn sàng</div>
       </div>
       <button class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)" title="Chấm lại riêng phần AI sau khi sửa tay">🧠 Chấm lại AI</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px;">
-      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v6 GỬI GEMINI</button>
+      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v6.1 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 11px;font-size:12.5px;border-radius:10px;" title="Mở hộp Copy / Share iOS dự phòng" onclick="copyForGemini(true)">📤</button>
     </div>
     <div class="table-scroll">
@@ -1453,7 +1453,7 @@
   <div class="action-dock" id="actionDock" style="display:none;">
     <div class="dock-heading">⚡ Xuất bảng kiểm định & Copy nhanh sang Gambly</div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v6 GỬI GEMINI</button>
+      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v6.1 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 12px;font-size:13px;border-radius:12px;" title="Mở hộp Copy / Share iOS" onclick="copyForGemini(true)">📤</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
@@ -5072,15 +5072,37 @@
         }
         return null;
       };
-      const nhlCands = [testNhlAlt('SOG', 1.5), testNhlAlt('PTS', 0.5)].filter(Boolean)
-        .sort((a, b) => (b.h10 / b.n10) - (a.h10 / a.n10) || (b.hS / b.nS) - (a.hS / a.nS));
+      // v6.1: Hỗ trợ cả Over 2.5 SOG (3+ cho tay sút volume cao TB >= 3.0 để tránh nhồi chân rác) lẫn Over 1.5 SOG
+      const testNhlHighVol3 = () => {
+        if (curMetric === 'SOG' && curLine >= 2.4 && curLine <= 2.6) return null;
+        const sVals = sampleLogs.map(g => metricFromSeasonLogV37(g, 'SOG')).filter(v => v !== null && !Number.isNaN(v));
+        const l10Vals = l10Logs.map(g => metricFromSeasonLogV37(g, 'SOG')).filter(v => v !== null && !Number.isNaN(v));
+        if (sVals.length < 3 || l10Vals.length < 4) return null;
+        const avgS = sVals.reduce((a, b) => a + b, 0) / sVals.length;
+        const avg10 = l10Vals.reduce((a, b) => a + b, 0) / l10Vals.length;
+        const sorted10 = [...l10Vals].sort((a, b) => a - b);
+        const med10 = sorted10[Math.floor(sorted10.length / 2)];
+        const anchor3 = Math.round(((0.55 * avgS) + (0.45 * avg10)) * 10) / 10;
+        const hS = sVals.filter(v => v > 2.5).length;
+        const h10 = l10Vals.filter(v => v > 2.5).length;
+        const cush = anchor3 > 0 ? Math.round(((anchor3 - 2.5) / anchor3) * 100) : -50;
+        if (avgS >= 3.0 && med10 >= 3 && cush >= 16 && (h10 / l10Vals.length) >= 0.65 && (hS / sVals.length) >= 0.60) {
+          return { metric: 'SOG', line: 2.5, med: anchor3, cush, hS, nS: sVals.length, h10, n10: l10Vals.length };
+        }
+        return null;
+      };
+      const nhlCands = (curMetric === 'SOG' && curLine <= 1.6)
+        ? [testNhlHighVol3()].filter(Boolean)
+        : [testNhlHighVol3(), testNhlAlt('SOG', 1.5)].filter(Boolean)
+            .sort((a, b) => (b.h10 / b.n10) - (a.h10 / a.n10) || (b.hS / b.nS) - (a.hS / a.nS));
       if (nhlCands.length) {
         const c = nhlCands[0];
         const prettyStat = V37_PRETTY_STAT[c.metric] || c.metric;
+        const tag = c.line >= 2.5 ? 'Nâng 3+ SOG tay bắn khủng' : 'Đổi về 2+ SOG an toàn';
         return {
           rawLine: `${playerName} Over ${c.line} ${prettyStat}`,
-          buttonLabel: `⚡ Đổi nhanh v5.0.13: ${playerName} Over ${c.line} ${c.metric} (Role L10 ${c.h10}/${c.n10} · Đệm +${c.cush}%)`,
-          detailText: `Over ${c.line} ${prettyStat} (Nền Role ${c.med}, ăn ${c.h10}/${c.n10} L10, đệm +${c.cush}%)`
+          buttonLabel: `⚡ ${tag} v6.1: ${playerName} Over ${c.line} ${c.metric} (L5 ${c.hS}/${c.nS} · L10 ${c.h10}/${c.n10} · Đệm +${c.cush}%)`,
+          detailText: `Over ${c.line} ${prettyStat} (Nền ${c.med} SOG, ăn ${c.h10}/${c.n10} L10, đệm +${c.cush}%)`
         };
       }
     }
@@ -5244,7 +5266,18 @@
 
     let usageMult = 1.0;
     if (primaryStar && onOffBranch === 'BRANCH_3_LATE_SCRATCH_GUARD') {
-      usageMult = (dir === 'OVER' || isNbaStarter === true) ? 1.06 : 1.02;
+      const l5LogsV61 = (seasonLogs || []).slice(0, 5);
+      const l5FgaV61 = l5LogsV61.length ? (l5LogsV61.reduce((s, g) => s + (g.fga || 0), 0) / l5LogsV61.length) : 0;
+      const l5AstV61 = l5LogsV61.length ? (l5LogsV61.reduce((s, g) => s + (g.ast || 0), 0) / l5LogsV61.length) : 0;
+      const isLowUsageNbaV61 = (lg === 'NBA') && (
+        (l5FgaV61 > 0 && l5FgaV61 < 8.5) ||
+        (['AST', 'PA'].includes(metric) && l5AstV61 < 4.0)
+      );
+      if (isLowUsageNbaV61 && dir === 'OVER') {
+        usageMult = 1.0; // v6.1: Cấm bơm On/Off cho cầu thủ low-usage (tránh bẫy Daniss Jenkins)
+      } else {
+        usageMult = (dir === 'OVER' || isNbaStarter === true) ? 1.06 : 1.02;
+      }
     }
 
     let weatherMult = 1.0;
@@ -5843,12 +5876,48 @@
     leg.onOffTag = '';
     leg.onOffBranch = '';
     leg.v37Upgrade = null;
+    leg.pendingLineupLock = false;
+
+    // v6.1 HELPER: Dò trụ cột NBA đang ở trạng thái GTD/Questionable để khóa Pending Lineup
+    const findNbaGtdStarsV61 = (gObj) => {
+      if (!gObj || gObj.league !== 'NBA') return [];
+      const seen = new Set();
+      const hits = [];
+      const hwGtd = gObj.hw || {};
+      const checkList = []
+        .concat(Array.isArray(hwGtd.awayQ) ? hwGtd.awayQ : [])
+        .concat(Array.isArray(hwGtd.homeQ) ? hwGtd.homeQ : [])
+        .concat(Array.isArray(gObj.awayQ) ? gObj.awayQ : [])
+        .concat(Array.isArray(gObj.homeQ) ? gObj.homeQ : []);
+      checkList.forEach(p => {
+        if (!p || !p.name) return;
+        const nk = norm(p.name);
+        if (seen.has(nk)) return;
+        seen.add(nk);
+        hits.push(p.name);
+      });
+      Object.values(hubDB.injuries || {}).forEach(inj => {
+        if (!inj || !inj.name || !inj.team) return;
+        const tAb = canonTeamAbbr('NBA', inj.team);
+        if (tAb !== gObj.awayAbbr && tAb !== gObj.homeAbbr) return;
+        if (!/\b(questionable|gtd|game-time|day-to-day)\b/i.test(String(inj.status || ''))) return;
+        const nk = norm(inj.name);
+        if (seen.has(nk)) return;
+        const prof = hubDB.rosters?.[tAb]?.[nk] || null;
+        const isHighImpact = ((inj.ppg || 0) >= 16) || ((prof?.ppg || 0) >= 16) || /star|all-star|starter|leading|mvp|center|point guard/i.test(String(inj.comment || ''));
+        if (isHighImpact || checkList.length === 0) {
+          seen.add(nk);
+          hits.push(inj.name);
+        }
+      });
+      return hits;
+    };
 
     // 1. Hard Sport Rules v5.0.13 (Script + Role + Coach First — KHÔNG cắt Đỏ tự động chỉ vì giá dương!)
-    if (leg.metric === 'SOG' && leg.dir === 'OVER' && leg.lineVal !== null && leg.lineVal > 1.6) {
+    if (leg.metric === 'SOG' && leg.dir === 'OVER' && leg.lineVal !== null && leg.lineVal > 2.6) {
       score = 'red';
       leg.hardRedLock = true;
-      reasons.push(`🔴 VƯỢT TRẦN KHỐI LƯỢNG SÚT NHL: Đang chọn Over ${leg.lineVal} SOG — Luật chuẩn giữ ở mốc Over 1.5 SOG (2+ SOG) để bảo toàn đệm!`);
+      reasons.push(`🔴 VƯỢT TRẦN KHỐI LƯỢNG SÚT NHL: Đang chọn Over ${leg.lineVal} SOG (4+ SOG) — Quá cao, chỉ đánh Over 1.5 SOG (2+) hoặc Over 2.5 SOG (3+) cho tay bắn volume cao!`);
     }
     if ((leg.dir === 'OVER' || leg.dir === 'UNDER') && !leg.isMultiPlayer && leg.odds !== null && leg.odds >= 100) {
       if (leg.odds >= 185) {
@@ -6269,6 +6338,16 @@
         )
       );
 
+      // v6.1 HARD BAN: Cấm tuyệt đối kèo NHL Game Total / Team Total (luật cứng NHL chỉ đánh 2+ SOG)
+      if (gameObj && gameObj.league === 'NHL') {
+        score = 'red';
+        leg.hardRedLock = true;
+        reasons.unshift(`🚨 V6.1 NHL_TOTAL_BAN: Luật cứng khóa ĐỎ toàn bộ kèo NHL Total (${leg.totalDir} ${leg.lineVal}) — NHL chỉ đánh volume 2+ / 3+ SOG!`);
+        leg.status = score;
+        leg.reasons = reasons;
+        return;
+      }
+
       if (isModelVsTicketConflictV507) {
         score = 'red';
         leg.hardRedLock = true;
@@ -6318,6 +6397,17 @@
           reasons.push(`🟡 MỐC NGUYÊN (${leg.lineVal}) DỄ HÒA TIỀN / HỤT HỆ SỐ PARLAY: Nên chuyển sang mốc .5 có đệm${leg.v37Upgrade ? ` (${leg.v37Upgrade.rawLine})` : ''}!`);
         } else {
           reasons.push(`🟡 ĐỆM TỔNG ${unitLbl.toUpperCase()} CÒN MỎNG (${edgeU >= 0 ? '+' : ''}${edgeU.toFixed(1)} ${unitLbl} < +${greenReq} ${unitLbl}): Sát vùng dự phóng (${targetProj.toFixed(1)} ${unitLbl}) — chỉ chỉnh trong trần ±${maxMktOffset} ${unitLbl} hoặc bỏ qua!`);
+        }
+      }
+
+      // v6.1 NBA LATE SCRATCH LOCK: Khóa xuất Gambly kèo NBA Total khi còn trụ cột GTD/Questionable
+      if (gameObj && gameObj.league === 'NBA' && score !== 'red') {
+        const gtdStarsV61 = findNbaGtdStarsV61(gameObj);
+        if (gtdStarsV61.length > 0) {
+          score = 'yellow';
+          leg.yellowCapLock = true;
+          leg.pendingLineupLock = true;
+          reasons.unshift(`⏳ V6.1 PENDING_LINEUP (LATE SCRATCH): Trận có cầu thủ GTD/Questionable (${gtdStarsV61.slice(0, 3).join(', ')}) — giữ 🟡, KHÓA xuất Gambly cho tới 30p trước tip-off!`);
         }
       }
 
@@ -6377,6 +6467,10 @@
           score = modelCoverMargin <= (resolvedLeague === 'NHL' ? -0.8 : -3.0) ? 'red' : 'yellow';
           leg.yellowCapLock = true;
           reasons.push(`${score === 'red' ? '🔴' : '🟡'} NGƯỢC TỈ SỐ MODEL ĐỘC LẬP (${spStr}): Mô hình chấm ${teamAbbr} chênh ${fmtEdge(edgeInfo.myModelMargin)} → phủ kèo ${spStr} vẫn âm (${fmtEdge(modelCoverMargin)}${resolvedLeague === 'NHL' ? ' bàn' : 'đ'}).`);
+        } else if (resolvedLeague === 'NHL' && sp <= -1.5) {
+          score = 'red';
+          leg.hardRedLock = true;
+          reasons.unshift(`🚨 V6.1 NHL_PUCK_LINE_NEG_BAN (${spStr}): Cấm đánh NHL Puck Line chấp sâu (${spStr}) vì phương sai ghi bàn thấp & dễ vỡ ngược — cắt bỏ!`);
         } else if (resolvedLeague === 'NHL' && sp === 1.5) {
           reasons.push(`✅ ĐẠT CHUẨN HOMEWORK v5.0.13 + PUCK LINE +1.5 (Edge ${fmtEdge(edgeInfo.edgeScore)}): Có đệm thua tối đa 1 bàn & kịch bản ủng hộ.`);
         } else if (['C1', 'LALIGA', 'EPL', 'SOCCER'].includes(resolvedLeague)) {
@@ -6527,6 +6621,17 @@
         } else {
           if (score === 'green') score = 'yellow';
           reasons.push(`🟡 MONEYLINE KÈO CÂN / LỢI THẾ MỎNG (Edge ${fmtEdge(edgeInfo.edgeScore)}): Hai đầu khá cân bằng — Nên mua Alt Spread bọc số khóa hoặc bỏ qua!`);
+        }
+      }
+
+      // v6.1 NBA LATE SCRATCH LOCK cho Spread & Moneyline
+      if (gameObj && resolvedLeague === 'NBA' && score !== 'red') {
+        const gtdTeamStarsV61 = findNbaGtdStarsV61(gameObj);
+        if (gtdTeamStarsV61.length > 0) {
+          score = 'yellow';
+          leg.yellowCapLock = true;
+          leg.pendingLineupLock = true;
+          reasons.unshift(`⏳ V6.1 PENDING_LINEUP (LATE SCRATCH): Trận có cầu thủ GTD/Questionable (${gtdTeamStarsV61.slice(0, 3).join(', ')}) — giữ 🟡, KHÓA xuất Gambly tới khi chốt Active 30p trước tip-off!`);
         }
       }
 
@@ -6955,14 +7060,79 @@
           }
         }
 
-        // v5.0.13 NHL_SOG_L5_VOLUME_DROP: Chặn kèo Over 1.5 SOG đang tụt nhịp bắn 5 trận gần nhất (TB L5 < 1.8 SOG, VD: Svechnikov [2,1,1,2,2] = 1.6)!
-        if (extracted.league === 'NHL' && leg.metric === 'SOG' && leg.dir === 'OVER' && score !== 'red' && rawL5.length >= 4) {
-          const l5AvgSogV5013 = rawL5.reduce((a, b) => a + b, 0) / rawL5.length;
-          if (l5AvgSogV5013 < 1.8) {
+        // v6.1 CHỐT CHẶN A/B/C: ROLE PLAYER LOW-USAGE · PURE STAT -> COMBO PRA · UNDERDOG BLOWOUT CAP
+        if (extracted.league === 'NBA' && leg.dir === 'OVER' && score !== 'red') {
+          const l5RoleV61 = seasonLogs.slice(0, 5);
+          const fgaL5V61 = l5RoleV61.length ? (l5RoleV61.reduce((s, g) => s + (g.fga || 0), 0) / l5RoleV61.length) : avgFgaRecent;
+          const astL5V61 = l5RoleV61.length ? (l5RoleV61.reduce((s, g) => s + (g.ast || 0), 0) / l5RoleV61.length) : 0;
+          const tpaL5V61 = l5RoleV61.length ? (l5RoleV61.reduce((s, g) => s + (g.tpa || 0), 0) / l5RoleV61.length) : 0;
+
+          if (['PTS', 'PRA', 'PA', 'PR'].includes(leg.metric) && fgaL5V61 > 0 && fgaL5V61 < 7.5 && leg.lineVal >= 9.5) {
             score = 'yellow';
             leg.safeRoleGreen = false;
             leg.yellowCapLock = true;
-            reasons.unshift(`⚠️ V5.0.13 NHL_SOG_L5_VOLUME_DROP: Nhịp sút 5 trận gần nhất tụt thấp (TB L5 chỉ ${l5AvgSogV5013.toFixed(1)} SOG < 1.8 · L5 [${rawL5.join(', ')}]) — khóa trần tối đa 🟡, không cấp 🟢 dù nền mùa cũ cao!`);
+            reasons.unshift(`⚠️ V6.1 LOW_USAGE_ROLE_CAP: Khối lượng dứt điểm thấp (TB L5 chỉ ${fgaL5V61.toFixed(1)} FGA < 7.5) — mẫu role player rất dễ mất bóng khi các trụ cột gom usage, khóa trần 🟡!`);
+          } else if (leg.metric === 'PRA' && leg.lineVal >= 19.5 && tpaL5V61 < 1.8 && fgaL5V61 < 10.5 && effectiveCushionPct < 26.0) {
+            score = 'yellow';
+            leg.safeRoleGreen = false;
+            leg.yellowCapLock = true;
+            reasons.unshift(`⚠️ V6.1 DEFENSIVE_WING_CEILING_CAP: Cầu thủ thiên thủ/ít ném 3 điểm (${tpaL5V61.toFixed(1)} 3PA · ${fgaL5V61.toFixed(1)} FGA) ở mốc cao ${leg.lineVal} PRA — hạ xuống REB/RA hoặc cắt khỏi xiên!`);
+          }
+
+          const isTightPureStatV61 = (
+            (leg.metric === 'PTS' && leg.lineVal >= 14.5 && fgaL5V61 < 15.5 && effectiveCushionPct < 24.0) ||
+            (leg.metric === 'AST' && leg.lineVal >= 4.5 && astL5V61 < (leg.lineVal + 1.8) && effectiveCushionPct < 25.0)
+          );
+          if (isTightPureStatV61) {
+            score = 'yellow';
+            leg.safeRoleGreen = false;
+            leg.yellowCapLock = true;
+            reasons.unshift(`⚠️ V6.1 PURE_STAT_TO_COMBO_GUARD: Cửa đơn ${leg.metric} (${leg.lineVal}) sát trần rất dễ gãy 1 chỉ số (đệm +${Math.round(effectiveCushionPct)}%) — ưu tiên chuyển sang Combo PRA/PA hoặc lùi đệm 20–25%!`);
+          }
+
+          const isNbaDogBlowoutV61 = !!(gameObj && p37 && (
+            (canonTeamAbbr('NBA', gameObj.awayAbbr) === extracted.teamAbbr && p37.modelSpreadHome <= -8.5) ||
+            (canonTeamAbbr('NBA', gameObj.homeAbbr) === extracted.teamAbbr && p37.modelSpreadHome >= 8.5)
+          ));
+          if (isNbaDogBlowoutV61 && ['PTS', 'PRA', 'PR', 'PA', 'AST'].includes(leg.metric) && effectiveCushionPct < 25.0) {
+            score = 'yellow';
+            leg.safeRoleGreen = false;
+            leg.yellowCapLock = true;
+            reasons.unshift(`⚠️ V6.1 UNDERDOG_BLOWOUT_CAP: ${extracted.teamAbbr} là cửa dưới sâu (dễ bị dẫn >20đ & rút trụ cột Q4) mà đệm mới +${Math.round(effectiveCushionPct)}% (< 25%) — khóa trần 🟡!`);
+          }
+        }
+
+        // v6.1 NHL SOG VOLUME TIERS: Hỗ trợ chuẩn cả Over 1.5 SOG (2+) và Over 2.5 SOG (3+ cho tay bắn khủng để đỡ nhồi chân rác!)
+        if (extracted.league === 'NHL' && leg.metric === 'SOG' && leg.dir === 'OVER' && score !== 'red' && rawL5.length >= 4) {
+          const l5AvgSogV61 = rawL5.reduce((a, b) => a + b, 0) / rawL5.length;
+          const isThreePlusSogV61 = (leg.lineVal !== null && leg.lineVal > 1.6 && leg.lineVal <= 2.6);
+          if (isThreePlusSogV61) {
+            if (l5AvgSogV61 < 3.0) {
+              score = 'yellow';
+              leg.safeRoleGreen = false;
+              leg.yellowCapLock = true;
+              reasons.unshift(`⚠️ V6.1 NHL_3PLUS_VOLUME_CAP: Mốc Over 2.5 SOG (3+) cần tay bắn khủng (TB L5 ≥ 3.0 SOG), hiện TB L5 chỉ ${l5AvgSogV61.toFixed(1)} SOG [${rawL5.join(', ')}] — hạ về Over 1.5 SOG hoặc chọn tay bắn volume cao hơn!`);
+            } else if (isBlowoutHigh) {
+              score = 'yellow';
+              leg.safeRoleGreen = false;
+              leg.yellowCapLock = true;
+              reasons.unshift(`⚠️ V6.1 NHL_3PLUS_BLOWOUT_CAP: Trận có nguy cơ cách biệt sâu (dễ giảm nhịp bắn P3) — thận trọng với mốc Over 2.5 SOG!`);
+            } else if (score === 'green') {
+              reasons.push(`🔥 V6.1 ELITE 3+ SOG SHOOTER: TB L5 ${l5AvgSogV61.toFixed(1)} SOG [${rawL5.join(', ')}] — Đủ chuẩn nâng mốc Over 2.5 SOG (3+) để tối ưu hệ số, khỏi thêm chân phụ!`);
+            }
+          } else {
+            if (l5AvgSogV61 < 1.8) {
+              score = 'yellow';
+              leg.safeRoleGreen = false;
+              leg.yellowCapLock = true;
+              reasons.unshift(`⚠️ V5.0.13 NHL_SOG_L5_VOLUME_DROP: Nhịp sút 5 trận gần nhất tụt thấp (TB L5 chỉ ${l5AvgSogV61.toFixed(1)} SOG < 1.8 · L5 [${rawL5.join(', ')}]) — khóa trần tối đa 🟡, không cấp 🟢 dù nền mùa cũ cao!`);
+            } else if (l5AvgSogV61 >= 3.2 && !isBlowoutHigh) {
+              const hits25L5 = rawL5.filter(v => v > 2.5).length;
+              const hits25L10 = rawL10.filter(v => v > 2.5).length;
+              if (hits25L5 >= 4 && rawL10.length >= 6 && (hits25L10 / rawL10.length) >= 0.70) {
+                reasons.push(`🚀 GỢI Ý NÂNG 3+ SOG (v6.1): ${extracted.name} bắn cực dày (TB L5 ${l5AvgSogV61.toFixed(1)} SOG · ăn 3+ tới ${hits25L5}/${rawL5.length} L5, ${hits25L10}/${rawL10.length} L10) — có thể nâng lên Over 2.5 SOG để tăng payout thay vì ghép thêm chân rác!`);
+              }
+            }
           }
         }
 
@@ -6988,8 +7158,19 @@
             leg.onOffTag = `LƯU Ý DỒN BÓNG (${primaryStar.name} OUT)`;
             reasons.unshift(`⚠️ LƯU Ý UNDER KHI SIÊU SAO NGHỈ: ${primaryStar.name} OUT — kiểm tra xem HLV có tăng phút/bóng cho ${extracted.name} không.`);
           } else if (leg.dir === 'OVER') {
-            leg.onOffTag = `TAILWIND (${primaryStar.name} OUT)`;
-            reasons.unshift(`🚀 TAILWIND COACH & USAGE: ${primaryStar.name} OUT giúp mở rộng số phút & khối lượng bóng tự nhiên cho ${extracted.name}!`);
+            const l5ChkV61 = seasonLogs.slice(0, 5);
+            const fgaChkV61 = l5ChkV61.length ? (l5ChkV61.reduce((s, g) => s + (g.fga || 0), 0) / l5ChkV61.length) : avgFgaRecent;
+            const astChkV61 = l5ChkV61.length ? (l5ChkV61.reduce((s, g) => s + (g.ast || 0), 0) / l5ChkV61.length) : 0;
+            if (extracted.league === 'NBA' && ((fgaChkV61 > 0 && fgaChkV61 < 8.5) || (['AST', 'PA'].includes(leg.metric) && astChkV61 < 4.0))) {
+              if (score !== 'red') score = 'yellow';
+              leg.safeRoleGreen = false;
+              leg.yellowCapLock = true;
+              leg.onOffTag = `LOW-USAGE ON/OFF CAP (${primaryStar.name} OUT)`;
+              reasons.unshift(`⚠️ V6.1 LOW_USAGE_ONOFF_TRAP: ${primaryStar.name} OUT nhưng ${extracted.name} có nền usage thấp (${fgaChkV61.toFixed(1)} FGA · ${astChkV61.toFixed(1)} AST L5) — bóng dễ chia cho cánh/dự bị khác, CẤM bơm 🟢 cửa ${leg.metric}!`);
+            } else {
+              leg.onOffTag = `TAILWIND (${primaryStar.name} OUT)`;
+              reasons.unshift(`🚀 TAILWIND COACH & USAGE: ${primaryStar.name} OUT giúp mở rộng số phút & khối lượng bóng tự nhiên cho ${extracted.name}!`);
+            }
           }
         }
 
@@ -7340,14 +7521,15 @@
           }
         }
 
-        // v5.0.13 PATCH 4: HARD-RED FLOOR_LINE_JUICE_BAN (Khóa Đỏ cứng từ -265 trở xuống, diệt triệt để -300/-350/-450!)
+        // v5.0.13 PATCH 4: HARD-RED FLOOR_LINE_JUICE_BAN (Khóa Đỏ cứng từ -265 trở xuống; riêng NHL Over 1.5 SOG cho phép thử nâng lên Over 2.5 SOG nếu là tay bắn khủng!)
+        const allowNhlBumpFromJuiceV61 = (extracted.league === 'NHL' && leg.metric === 'SOG' && leg.dir === 'OVER' && leg.lineVal !== null && leg.lineVal <= 1.6);
         if (leg.odds !== null && leg.odds <= -265) {
           score = 'red';
           leg.hardRedLock = true;
           leg.roleProtectedFromRed = false;
           leg.safeRoleGreen = false;
-          skipOverSqueezeV508 = true;
-          reasons.unshift(`🚨 V5.0.13 FLOOR_LINE_JUICE_BAN (Odds ${leg.odds} <= -265): Chân Prop bị ép giá rác — KHÓA ĐỎ CẮT BỎ hoàn toàn! Tuyệt đối KHÔNG tự đẩy mốc lên cao làm phá đệm 20–25%!`);
+          if (!allowNhlBumpFromJuiceV61) skipOverSqueezeV508 = true;
+          reasons.unshift(`🚨 V5.0.13 FLOOR_LINE_JUICE_BAN (Odds ${leg.odds} <= -265): Chân Prop bị ép giá rác — KHÓA ĐỎ CẮT BỎ${allowNhlBumpFromJuiceV61 ? ' (nếu là tay bắn khủng TB ≥ 3.0 SOG có thể nâng lên Over 2.5 SOG!)' : ' hoàn toàn! Tuyệt đối KHÔNG tự đẩy mốc lên cao làm phá đệm 20–25%!'}`);
         }
 
         if (hasBlowoutBenchUnderTrap && score !== 'red') {
@@ -7428,7 +7610,7 @@
           }
         }
 
-        if (!leg.v37Upgrade && !skipOverSqueezeV508 && (seasonLogs.length >= 3 || evalL10.length >= 3) && (score === 'yellow' || (score === 'red' && !injHit && !leg.hardRedLock) || (extracted.league === 'NHL' && score !== 'green' && !injHit))) {
+        if (!leg.v37Upgrade && !skipOverSqueezeV508 && (seasonLogs.length >= 3 || evalL10.length >= 3) && (score === 'yellow' || (score === 'red' && !injHit && !leg.hardRedLock) || (extracted.league === 'NHL' && score !== 'green' && !injHit) || (extracted.league === 'NHL' && leg.metric === 'SOG' && leg.dir === 'OVER' && leg.lineVal <= 1.6 && !injHit))) {
           const upg = computeVerifiedUpgradeV37(
             extracted.name, extracted.league, seasonLogs, activeSampleLogsForUpgrade,
             leg.metric, leg.dir, leg.lineVal, finalProj, evalL10
@@ -7459,7 +7641,7 @@
     // Xóa các nhãn tương quan cũ trước khi quét lại để không bao giờ bị nhân đôi khi bấm nút đổi nhanh
     legs.forEach(l => {
       if (Array.isArray(l.reasons)) {
-        l.reasons = l.reasons.filter(r => !/^(?:⚠️ TRÙNG CẦU THỦ|⚠️ V5\.0\.\d+ TRÙNG (?:LB|2 RB)|🚨 XUNG ĐỘT|🔗 TƯƠNG QUAN)/.test(r));
+        l.reasons = l.reasons.filter(r => !/^(?:⚠️ TRÙNG CẦU THỦ|⚠️ V5\.0\.\d+ TRÙNG (?:LB|2 RB)|🚨 XUNG ĐỘT|🔗 TƯƠNG QUAN|🚫 V6\.1|⚠️ V6\.1 (?:NBA_SGP_OVERLOAD|TÁCH VÉ NHL)|ℹ️ Lưu ý ghép NHL|🚨 V6\.1 (?:XUNG ĐỘT|NGƯỢC SCRIPT))/.test(r));
       }
     });
 
@@ -7596,8 +7778,65 @@
             });
           }
         });
+
+        // v6.1 PATCH 5: NFL SGP CHỐNG XUNG ĐỘT KỊCH BẢN (Offense vs Under WR / QB INT / LB Tackles cùng đội)
+        const teamsInGameV61 = new Set(gLegs.map(l => l.teamAbbr).filter(Boolean));
+        teamsInGameV61.forEach(tAbbr => {
+          const teamPassOvers = gLegs.filter(l => l.teamAbbr === tAbbr && l.dir === 'OVER' && ['PASS_YDS', 'PASS_TD', 'REC_YDS', 'REC', 'RUSH_REC_YDS'].includes(l.metric));
+          const teamAllOffOvers = gLegs.filter(l => l.teamAbbr === tAbbr && l.dir === 'OVER' && ['PASS_YDS', 'PASS_TD', 'REC_YDS', 'REC', 'RUSH_YDS', 'RUSH_REC_YDS', 'RUSH_ATT'].includes(l.metric));
+          const teamRecUnders = gLegs.filter(l => l.teamAbbr === tAbbr && l.dir === 'UNDER' && ['REC_YDS', 'REC'].includes(l.metric));
+          const teamQbIntOvers = gLegs.filter(l => l.teamAbbr === tAbbr && l.dir === 'OVER' && (l.metric === 'INT' || /\binterception/i.test(l.raw)));
+          const teamLbTacklesOvers = gLegs.filter(l => l.teamAbbr === tAbbr && l.dir === 'OVER' && l.metric === 'TACKLES');
+
+          if (teamPassOvers.length >= 1 && teamRecUnders.length >= 1) {
+            teamRecUnders.forEach(uLeg => {
+              uLeg.status = 'red';
+              uLeg.hardRedLock = true;
+              uLeg.safeRoleGreen = false;
+              uLeg.reasons.unshift(`🚨 V6.1 XUNG ĐỘT SCRIPT NFL SGP (${tAbbr}): Đã đánh Over bài ném/bắt bóng cùng đội nhưng lại kẹp Under WR/TE (${uLeg.subject}) — hai kịch bản tự đá nhau!`);
+            });
+          }
+          if (teamPassOvers.length >= 2 && teamQbIntOvers.length >= 1) {
+            teamQbIntOvers.forEach(iLeg => {
+              iLeg.status = 'red';
+              iLeg.hardRedLock = true;
+              iLeg.safeRoleGreen = false;
+              iLeg.reasons.unshift(`🚨 V6.1 XUNG ĐỘT SCRIPT NFL SGP (${tAbbr}): Đánh ≥2 chân Over nhận bóng cùng đội nhưng lại bắt QB dính INT — cắt bỏ chân ngược kịch bản!`);
+            });
+          }
+          if (teamAllOffOvers.length >= 2 && teamLbTacklesOvers.length >= 1) {
+            teamLbTacklesOvers.forEach(tLeg => {
+              tLeg.status = 'red';
+              tLeg.hardRedLock = true;
+              tLeg.safeRoleGreen = false;
+              tLeg.reasons.unshift(`🚨 V6.1 NGƯỢC SCRIPT OFFENSE vs TACKLES (${tAbbr}): Đã đánh ≥2 chân Over hàng công ${tAbbr} kiểm soát bóng mà lại bắt LB cùng đội Over Tackles — chuyển sang LB đội đối thủ!`);
+            });
+          }
+        });
+      }
+
+      // v6.1: KHÔNG khóa trần số lượng chân SOG/trận — chấm độc lập từng cầu thủ theo đúng Role L1/L2/PP1, 5v5 TOI & volume 2+ / 3+ SOG!
+
+      // v6.1 PATCH 3B: NBA SGP TRẦN TỐI ĐA 3 CHÂN OVER/TRẬN (vá lỗi nhồi 5-6 chân WAS@CHA & LAL@HOU)
+      if (isNba && overProps.length > 3) {
+        const sortedNbaOversV61 = [...overProps].sort((a, b) => (b.mathCushionPct || 0) - (a.mathCushionPct || 0));
+        sortedNbaOversV61.slice(3).forEach(extraLeg => {
+          extraLeg.safeRoleGreen = false;
+          extraLeg.yellowCapLock = true;
+          if (extraLeg.status === 'green') extraLeg.status = 'yellow';
+          extraLeg.reasons.unshift(`⚠️ V6.1 NBA_SGP_OVERLOAD (${overProps.length} chân Over/trận): Ghép >3 chân tấn công cùng trận dễ đụng trần usage của mắt xích phụ — chỉ giữ tối đa 3 trục chính!`);
+        });
       }
     });
+
+    // v6.1 Gợi ý nhẹ khi ghép NHL chung NBA/NFL (không khóa trần số chân SOG, chỉ nhắc chọn đúng tay bắn chất lượng)
+    const hasNhlOnSlipV61 = legs.some(l => (l.gameKey || '').startsWith('NHL:') || l.sportHint === 'NHL');
+    const hasNbaOrNflOnSlipV61 = legs.some(l => /^(NBA|NFL|NCAAF):/.test(l.gameKey || '') || ['NBA', 'NFL', 'NCAAF'].includes(l.sportHint));
+    if (hasNhlOnSlipV61 && hasNbaOrNflOnSlipV61) {
+      legs.filter(l => (l.gameKey || '').startsWith('NHL:') || l.sportHint === 'NHL').forEach(nl => {
+        nl.reasons.push(`ℹ️ Lưu ý ghép NHL chung NBA/NFL: Ưu tiên tay sút Top-6/PP1 volume dày (2+ hoặc nâng 3+ SOG) thay vì nhồi chân phụ để tránh kéo gãy vé.`);
+      });
+    }
 
     legs.forEach(l => {
       if (l.status !== 'green' && Array.isArray(l.reasons)) {
@@ -7898,7 +8137,7 @@
             '     * "green" ("🟢 GIỮ KÈO — ..."): Khớp Script + đúng Role HLV + đúng QB Habit/Fav Target + đủ đệm ngọt 18–25% (không dính floor line odds rác) và KHÔNG vi phạm bất kỳ Luật cứng v5.0.13 nào.',
             '     * "yellow" ("🟡 CHỈNH LINE / ĐỔI CỬA — ..."): Đúng Role nhưng đệm mỏng (<18%), dính `nonFavTargetTrap`, rủi ro Garbage Time Q4 hoặc GTD -> chỉ rõ mốc cần đổi trong vùng đệm ngọt 18–25% (`verifiedAltSuggestion`); nếu vượt 25% mới sống thì ghi rõ BỎ CHỌN KÈO KHÁC; với NFL/NCAAF Total tuyệt đối CẤM gợi ý mua Alt Total lệch quá ±6.5 điểm so với kèo gốc.',
             '     * "red" ("🔴 CẮT BỎ — ..."): Cầu thủ OUT/Inactive (`liveScratchFound`: true), dính `qbSwitchTrap`/`roleCompressed`, xung đột/ngược hẳn Game Script, đánh ngược Role, hoặc `hardRedLock`=true.',
-            '  5. ĐỀ XUẤT ĐỔI NGƯỜI THEO ROLE & WORKLOAD (`pivotBet`, `pivotReason`): Với MỖI chân bị chấm "yellow" hoặc "red" (do tụt Role/Bench/Line 3, mất workload, H2H lạnh, hoặc không đúng Matchup Funnel ở NFL/NBA/NHL), nếu trong cùng trận có 1 cầu thủ khỏe mạnh khác hưởng lợi trực tiếp về Role/Workload/Funnel (VD: NBA đồng đội Starter/6th Man nhận thêm phút & FGA khi trụ cột OUT; NFL WR/TE/RB đúng phễu thủ đối phương; NHL tiền đạo L1/PP1 hoặc hậu vệ PP1 không bị khắc hệ — RIÊNG NHL SOG BẮT BUỘC giữ cứng mốc Over 1.5 Shots on Goal, CẤM đề xuất Over 2.5 / Over 3.5 / 3+ SOG; CẤM gợi ý trùng cầu thủ đang có sẵn ở chân khác trên vé và CẤM gợi ý hậu vệ NHL không đá PP1!), hãy điền `pivotBet` theo chuẩn .5 Gambly (VD: "Jerry Jeudy Over 44.5 Receiving Yards", "Mavrik Bourque Over 1.5 Shots on Goal", "Kenrich Williams Over 12.5 Points + Rebounds + Assists") và `pivotReason` cực gọn (<= 15 từ). Nếu chân là "green" hoặc không cần đổi người thì để `pivotBet`: "".',
+            '  5. ĐỀ XUẤT ĐỔI NGƯỜI THEO ROLE & WORKLOAD (`pivotBet`, `pivotReason`): Với MỖI chân bị chấm "yellow" hoặc "red" (do tụt Role/Bench/Line 3, mất workload, H2H lạnh, hoặc không đúng Matchup Funnel ở NFL/NBA/NHL), nếu trong cùng trận có 1 cầu thủ khỏe mạnh khác hưởng lợi trực tiếp về Role/Workload/Funnel (VD: NBA đồng đội Starter/6th Man nhận thêm phút & FGA khi trụ cột OUT; NFL WR/TE/RB đúng phễu thủ đối phương; NHL tiền đạo L1/PP1 hoặc hậu vệ PP1 không bị khắc hệ — RIÊNG NHL SOG cho phép dùng Over 1.5 Shots on Goal (2+) HOẶC nâng lên Over 2.5 Shots on Goal (3+) cho tay bắn khủng TB ≥ 3.0 SOG/trận (không phải trận dễ blowout) để đỡ phải thêm chân rác — chỉ CẤM Over 3.5+ / 4+ SOG; CẤM gợi ý trùng cầu thủ đang có sẵn ở chân khác trên vé và CẤM gợi ý hậu vệ NHL không đá PP1!), hãy điền `pivotBet` theo chuẩn .5 Gambly (VD: "Jerry Jeudy Over 44.5 Receiving Yards", "Mavrik Bourque Over 1.5 Shots on Goal", "Kenrich Williams Over 12.5 Points + Rebounds + Assists") và `pivotReason` cực gọn (<= 15 từ). Nếu chân là "green" hoặc không cần đổi người thì để `pivotBet`: "".',
             'Trả về đúng JSON theo cấu trúc: {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "...", "rolePivots": ["..."]}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "liveScratchFound": false, "qbSwitchTrap": false, "roleCompressed": false, "nonFavTargetTrap": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "...", "pivotBet": "", "pivotReason": ""}]}'
           ].join('\n');
 
@@ -7946,8 +8185,9 @@
           let s = sanitizeIndependentText(txt || '').replace(/^[-•*\s]+/, '').trim();
           if (!s) return '';
           if (isNhlGame || /\b(shots\s*on\s*goal|sog)\b/i.test(s)) {
-            s = s.replace(/\bOver\s+[2-9](?:\.\d+)?\s+(Shots\s*on\s*Goal|SOG)\b/ig, 'Over 1.5 Shots on Goal');
-            s = s.replace(/\b[2-9]\+\s+(Shots\s*on\s*Goal|SOG)\b/ig, 'Over 1.5 Shots on Goal');
+            // v6.1: Cho phép Over 1.5 (2+) & Over 2.5 (3+) SOG; chỉ chặn trần từ Over 3.5+ / 4+ SOG trở lên!
+            s = s.replace(/\bOver\s+[3-9](?:\.\d+)?\s+(Shots\s*on\s*Goal|SOG)\b/ig, 'Over 2.5 Shots on Goal');
+            s = s.replace(/\b[4-9]\+\s+(Shots\s*on\s*Goal|SOG)\b/ig, 'Over 2.5 Shots on Goal');
           }
           return s;
         };
@@ -8261,7 +8501,7 @@
           <div style="color:#7dd3fc;"><strong>📐 Tự dự phóng:</strong> ${escapeHtml(leg.blindProj || '—')}</div>
           ${leg.onOffTag ? `<div><span class="onoff-badge ${leg.onOffTag.includes('CHẶN BẪY') ? 'guard-red' : ''}">🔬 ${escapeHtml(leg.onOffTag)}</span></div>` : ''}
           ${leg.aiAction ? `<div style="margin-top:4px;color:#fde047;"><strong>🛠️ Kết luận:</strong> ${escapeHtml(leg.aiAction)}</div>` : ''}
-          ${((leg.status === 'yellow' || leg.status === 'red') && leg.v37Upgrade) ? `<button type="button" class="btn-v37-fix" onclick="applyV37Upgrade('${leg.id}')">${escapeHtml(leg.v37Upgrade.buttonLabel)}</button>` : ''}
+          ${((leg.status === 'yellow' || leg.status === 'red' || (leg.metric === 'SOG' && leg.v37Upgrade && /Over 2\.5/i.test(leg.v37Upgrade.rawLine || ''))) && leg.v37Upgrade) ? `<button type="button" class="btn-v37-fix" onclick="applyV37Upgrade('${leg.id}')">${escapeHtml(leg.v37Upgrade.buttonLabel)}</button>` : ''}
           ${((leg.status === 'yellow' || leg.status === 'red') && leg.aiPivot) ? `<button type="button" class="btn-v6-pivot" onclick="applyAiPivotUpgrade('${leg.id}')">${escapeHtml(leg.aiPivot.buttonLabel)}</button>` : ''}
         </div>
 
@@ -8515,8 +8755,12 @@
 
   function copyForGambly(forceOpenModal = false) {
     try {
-      const greens = currentLegs.filter(l => l.status === 'green');
-      if (!greens.length) { showToast('Chưa có chân 🟢 nào!'); return; }
+      const heldPending = currentLegs.filter(l => l.pendingLineupLock);
+      const greens = currentLegs.filter(l => l.status === 'green' && !l.pendingLineupLock && !l.hardRedLock);
+      if (!greens.length) {
+        showToast(heldPending.length ? `⏳ Đang khóa ${heldPending.length} chân chờ chốt Lineup 30p trước tip-off!` : 'Chưa có chân 🟢 nào!');
+        return;
+      }
       const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${greens.map(l => '- ' + toExactHalfPoint(l.raw)).join('\n')}`;
       const msg = `⚡ Đã copy ${greens.length} chân 🟢 (Full .5) sang hộp Gambly!`;
       if (forceOpenModal) {
@@ -8594,8 +8838,12 @@
 
   function copyForGamblyShort(forceOpenModal = false) {
     try {
-      const greens = currentLegs.filter(l => l.status === 'green');
-      if (!greens.length) { showToast('Chưa có chân 🟢 nào!'); return; }
+      const heldPending = currentLegs.filter(l => l.pendingLineupLock);
+      const greens = currentLegs.filter(l => l.status === 'green' && !l.pendingLineupLock && !l.hardRedLock);
+      if (!greens.length) {
+        showToast(heldPending.length ? `⏳ Đang khóa ${heldPending.length} chân chờ chốt Lineup 30p trước tip-off!` : 'Chưa có chân 🟢 nào!');
+        return;
+      }
       const shortLines = greens.map(l => '- ' + toGamblyShortCode(l));
       const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${shortLines.join('\n')}`;
       const msg = `🚀 Đã copy ${greens.length} chân 🟢 dạng Gambly Short-Code (chống rớt chân)!`;
