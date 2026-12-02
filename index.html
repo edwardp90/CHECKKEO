@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#060911" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v7.2 — Role-First 2-Lane · Mainline 10% · Decimal Odds & Anti-Hallucination</title>
+  <title>Check Kèo v7.3 — Strict OCR Parser · Anti-Phantom Match · Role-First 2-Lane</title>
   <style>
     :root {
       --bg: #060911;
@@ -1419,8 +1419,8 @@
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Master Homework <span class="ver-badge">v7.2</span></h1>
-      <p>Role-First 2-Lane · Mainline 10% Toggle · Auto Decimal→American Odds · Unmapped Lock</p>
+      <h1>🚦 Master Homework <span class="ver-badge">v7.3</span></h1>
+      <p>Strict OCR Parser & 2-Line Merge · Anti-Phantom Match · Role-First 2-Lane · Mainline 10%</p>
     </div>
     <button class="btn-gear" onclick="toggleHwBox()" title="Cài đặt AI & Ghi chú">⚙️ / 📝</button>
   </div>
@@ -1537,7 +1537,7 @@
 
     <div class="mode-bar-v71" id="ckModeToggleBar">
       <div class="mode-bar-top">
-        <span>🎛️ Chế độ Đệm Dự Phóng (Role-First v7.2)</span>
+        <span>🎛️ Chế độ Đệm Dự Phóng (Role-First v7.3)</span>
         <span class="override-badge active" id="ckModeStatusBadge">🎯 Mainline 10% (SGP+ Odd Đẹp)</span>
       </div>
       <div class="mode-seg-group">
@@ -1578,14 +1578,14 @@
   <div class="master-table-box" id="masterTableBox">
     <div class="master-table-head">
       <div>
-        <h2>📊 BẢNG THẨM ĐỊNH ROLE-FIRST MASTER HOMEWORK v7.2</h2>
+        <h2>📊 BẢNG THẨM ĐỊNH ROLE-FIRST MASTER HOMEWORK v7.3</h2>
         <p id="masterTableMeta">Bước 1: Quét 7 cổng & Lọc Roster · Bước 2: AI Google Search dựng 13 BOX Trận → Chấm từng Leg</p>
         <div id="aiTableStatusBadge" class="ai-done-badge ok">✅ Sẵn sàng</div>
       </div>
       <button class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)" title="Chấm lại riêng phần AI sau khi sửa tay">🧠 Chấm lại AI</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px;">
-      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v7.2 GỬI GEMINI</button>
+      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v7.3 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 11px;font-size:12.5px;border-radius:10px;" title="Mở hộp Copy / Share iOS dự phòng" onclick="copyForGemini(true)">📤</button>
     </div>
     <div class="table-scroll">
@@ -1610,7 +1610,7 @@
   <div class="action-dock" id="actionDock" style="display:none;">
     <div class="dock-heading">⚡ Xuất bảng kiểm định & Copy nhanh sang Gambly</div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v7.2 GỬI GEMINI</button>
+      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v7.3 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 12px;font-size:13px;border-radius:12px;" title="Mở hộp Copy / Share iOS" onclick="copyForGemini(true)">📤</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
@@ -2390,10 +2390,10 @@
           const nflT2Badge = hubDB.nflDay2Games.length ? ` · +${hubDB.nflDay2Games.length} NFL T+2` : '';
 
           dot.className = 'dot ok';
-          txt.textContent = `LIVE ${activeCount}/7 CỔNG v7.2 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai${nflT2Badge}) · ${Object.keys(hubDB.injuries).length} ca OUT/Q`;
+          txt.textContent = `LIVE ${activeCount}/7 CỔNG v7.3 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai${nflT2Badge}) · ${Object.keys(hubDB.injuries).length} ca OUT/Q`;
           warmActiveLeaguesStandingsV37([...hubDB.games, ...hubDB.nextDayGames, ...hubDB.nflDay2Games]);
           renderSlateDrawer();
-          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Role-First (v7.2)!');
+          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Role-First (v7.3)!');
           return true;
         }
       } catch (e) {
@@ -2901,7 +2901,10 @@
             else if (delta >= 52) v = 0;
             else v = Math.round(255 - ((delta - 16) / 36) * 235);
           } else {
-            v = Math.round((rawLum - 55) * (255 / 155));
+            // v7.3: Giữ rõ dòng phụ màu xám (4+ ASSISTS, BOTH TEAMS TO SCORE...) thay vì tẩy trắng
+            if (rawLum >= 232) v = 255;
+            else if (rawLum <= 75) v = 0;
+            else v = Math.round(Math.pow((rawLum - 75) / 157, 1.35) * 255);
           }
           if (v < 0) v = 0;
           if (v > 255) v = 255;
@@ -3036,6 +3039,8 @@
   }
 
   function cleanOcrTextBlock(rawOcr) {
+    const keepPrefixRe = /^(st|la|ny|nj|tb|sj|kc|sf|gb|ne|no|fc|cf|ac|as|sc|rb|dc|cd|sd|ud|fk|sk|if|ik|bk|al|el|de|le|da|di|du|van|von)$/i;
+    const stopWordAfterNameRe = /^(jr\.?|sr\.?|ii|iii|iv|v|over|under|moneyline|money|spread|puck|points|pts|rebounds|rebs?|assists|asts?|threes|3pm|sog|sot|shots|goals|yards|yds|total|alt|alternate|team|to|win|yes|no|double|anytime|first|1st|score)$/i;
     return String(rawOcr || '')
       .split(/\r?\n/)
       .map(ln => {
@@ -3046,9 +3051,19 @@
           .replace(/\bOve\s+r\b/ig, 'Over')
           .replace(/\bUnde\s+r\b/ig, 'Under')
           .replace(/^[^A-Za-z0-9+-]+/, '')
-          .replace(/^(?:[a-z]{1,2}|[0O©@])\s+(?=[A-Z][a-z]{2,})/, '')
           .replace(/\s+/g, ' ')
           .trim();
+
+        // v7.3: Cắt tiền tố 1-2 ký tự rác từ icon áo trước ngưỡng stat ("af 4+ ASSISTS", "RA 4+ ASSISTS")
+        s = s.replace(/^[A-Za-z0-9]{1,2}\s+(?=\d+\+\s*[A-Za-z]|(?:over|under)\s+\d+(?:\.\d+)?)/i, '');
+
+        // v7.3: Cắt tiền tố rác 1-2 ký tự trước tên cầu thủ ("Ty De'Andre Hunter +540"), vẫn giữ nguyên "Ty Jerome", "PJ Washington Jr.", "St Louis City"
+        s = s.replace(/^(?:[a-z]{1,2}|[0O©@])\s+(?=[A-Z][a-z]{2,})/, '');
+        const icon3Word = s.match(/^([A-Za-z]{1,2})\s+([A-Z][A-Za-z'.\-]{2,})\s+([A-Z][A-Za-z'.\-]{2,})(?=\s|$)/);
+        if (icon3Word && !keepPrefixRe.test(icon3Word[1]) && !stopWordAfterNameRe.test(icon3Word[3])) {
+          s = s.slice(icon3Word[1].length).trim();
+        }
+
         s = s.replace(/([A-Za-z0-9)])\s+([1-9]\d{2})$/, '$1 -$2');
         s = s.replace(/([A-Za-z0-9)])\s+([1-9]\d{2})\s+(MONEYLINE|MONEY\s*LINE|SPREAD|PUCK\s*LINE)$/i, '$1 -$2 $3');
         return s;
@@ -3404,21 +3419,39 @@
   function parseRawSlipToItems(rawText) {
     const rawLines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const preFiltered = [];
+    const headerSummaryChunks = [];
 
-    const ignoreRe = /^(wager|total\s*wager|to\s*pay|to\s*win|est\.?\s*payout|payout|stake|risk|cashed\s*out|cash\s*out|reuse|open|settled|lost|won|final|finished|live|must\s*be\s*21|gambling\s*problem|gambler|exact\s*lines\s*only|my\s*bets|bet\s*slip|betslip|selections|home|rewards|all\s*sports|place\s*bet|share\s*bet|hide\s*picks|show\s*picks|remove\s*all|clear\s*all|profit\s*boost|odds\s*boost|no\s*sweat|bonus\s*bet|\$\d+\.\d{2}$|\+\d+%\s*(?:profit|parlay)?\s*boost|\d+\s*(?:leg|pick)s?\s*(?:parlay|sgp|same\s*game)|same\s*game\s*parlay|sgp\+?$|nba\s*•|nhl\s*•|nfl\s*•|4th\s*-|q1\s+q2|p1\s+p2|includes\s*overtime|to\s*the\s*team\s*winning|placed:|bet\s*id:|total\s*odds|\[slip|slip\s*\d+|---|\*\*)/i;
+    const ignoreRe = /^(wager|total\s*wager|total\s*charged|total\s*payout|total\s*stake|to\s*pay|to\s*win|to\s*return|est\.?\s*payout|potential\s*payout|payout|stake|risk|balance|round\s*robins?|straight\s*bets?|always\s*accept|enter\s*wager|cashed\s*out|cash\s*out|reuse|open|settled|lost|won|final|finished|live|must\s*be\s*21|gambling\s*problem|gambler|exact\s*lines\s*only|my\s*bets|bet\s*slip|betslip|selections|home|rewards|all\s*sports|place\s*bet|share\s*bet|hide\s*picks|show\s*picks|remove\s*all|clear\s*all|profit\s*boost|odds\s*boost|no\s*sweat|bonus\s*bet|bet\s*protect|inc\.?\s*\d+%|free\s*bet|\$\s*\d|\+\d+%\s*(?:profit|parlay)?\s*boost|\d+\s*(?:leg|pick)s?\s*(?:parlay|sgp|same\s*game)|same\s*game\s*parlay|sgp\+?$|nba\s*•|nhl\s*•|nfl\s*•|4th\s*-|q1\s+q2|p1\s+p2|includes\s*overtime|to\s*the\s*team\s*winning|placed:|bet\s*id:|total\s*odds|\[slip|slip\s*\d+|---|\*\*)/i;
+    const inlineMoneyOrUiRe = /(\$\s*\d+(?:\.\d{1,2})?|\btotal\s*(?:charged|payout|wager|stake|odds)\b|\bbet\s*protect\b|\binc\.?\s*\d+%\b|\d+%\s*(?:bet\s*protect|boost|fee|tax)|\bpotential\s*payout\b|\best\.?\s*payout\b|\bround\s*robins?\b|\bstraight\s*bets?\b|\balways\s*accept\s*odds\b|\bremove\s*all\s*selections\b|\bbalance\s*:)/i;
     const scoreRowRe = /^[A-Za-z\s.]+\s+\d{1,2}\s+\d{1,2}\s+\d{1,2}(\s+\d{1,2})?\s+\d{2,3}$/;
     const iosStatusBarRe = /^\d{1,2}:\d{2}(\s*(am|pm|5g|lte|wifi|\d+%))?$/i;
     const gameTimeLineRe = /^(mon|tue|wed|thu|fri|sat|sun|today|tomorrow|tonight)\b.*\d{1,2}:\d{2}/i;
     const matchupLineRe = /\s@\s|\svs\.?\s|\sat\s/i;
+    const commaMarketTokenRe = /\b(moneyline|money\s*line|spread|puck\s*line|over|under|points|pts|rebounds|rebs?|assists|asts?|threes|3pm|sog|sot|shots|goals|yards|yds|receptions|rec|touchdowns?|tds?|pra|both\s*teams\s*to\s*score|to\s*win\s*either\s*half|double\s*chance)\b|[+-]\d+\.5|\b\d+\+/ig;
+    const keepPrefixReV73 = /^(st|la|ny|nj|tb|sj|kc|sf|gb|ne|no|fc|cf|ac|as|sc|rb|dc|cd|sd|ud|fk|sk|if|ik|bk|al|el|de|le|da|di|du|van|von)$/i;
+    const stopWordAfterNameReV73 = /^(jr\.?|sr\.?|ii|iii|iv|v|over|under|moneyline|money|spread|puck|points|pts|rebounds|rebs?|assists|asts?|threes|3pm|sog|sot|shots|goals|yards|yds|total|alt|alternate|team|to|win|yes|no|double|anytime|first|1st|score)$/i;
 
-    for (const ln of rawLines) {
-      if (ignoreRe.test(ln) || scoreRowRe.test(ln) || iosStatusBarRe.test(ln) || gameTimeLineRe.test(ln)) continue;
+    for (let ln of rawLines) {
+      if (ignoreRe.test(ln) || inlineMoneyOrUiRe.test(ln) || scoreRowRe.test(ln) || iosStatusBarRe.test(ln) || gameTimeLineRe.test(ln)) continue;
       if (/^\d{1,2}:\d{2}\b.*\b(lte|5g|wifi)\b/i.test(ln)) continue;
       if (/\b(reuse|selections|seiecuons|snare|share\s*bet|live\s+pinned|pinned\s+cash\s*out|open\s+settled|settled\s+saved|home\s+rewards|live\s*now\s+all\s*sports|pts\s*pending|profit\s*boost|parlay\s*insurance|sgp\s*\d*\s*leg)\b/i.test(ln)) continue;
       if (/\b(mon|tue|wed|thu|fri|sat|sun)\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s+\d{1,2}\b/i.test(ln)) continue;
       if (/\b\d{1,2}:\d{2}\s*(am|pm|et|ct|cst|est|pt)\b/i.test(ln) && !/\b(over|under|spread|moneyline|puck\s*line)\b/i.test(ln)) continue;
-      const commaMarkets = (ln.match(/\b(moneyline|money\s*line|spread|puck\s*line|over|under|pts|reb|ast|sog)\b|[+-]\d+\.5/ig) || []).length;
-      if ((ln.includes(',') && commaMarkets >= 2) || /\.\.\.\s*\^?$|moneyl\.\.\./i.test(ln)) continue;
+
+      // v7.3: Bắt sạch dòng tiêu đề gộp nhiều chân bằng dấu phẩy (kể cả "4+ Assists", "Points"...) và lưu làm nguồn cứu stat nếu OCR bỏ sót dòng phụ xám
+      const commaMarkets = (ln.match(commaMarketTokenRe) || []).length;
+      if ((ln.includes(',') && commaMarkets >= 2) || /\.\.\.\s*\^?$|moneyl\.\.\./i.test(ln)) {
+        headerSummaryChunks.push(ln);
+        continue;
+      }
+
+      // v7.3: Dọn cả trường hợp người dùng dán thẳng chữ OCR chưa qua cleanOcrTextBlock ("Ty De'Andre Hunter +540", "af 4+ ASSISTS")
+      ln = ln.replace(/^[A-Za-z0-9]{1,2}\s+(?=\d+\+\s*[A-Za-z]|(?:over|under)\s+\d+(?:\.\d+)?)/i, '').trim();
+      const icon3m = ln.match(/^([A-Za-z]{1,2})\s+([A-Z][A-Za-z'.\-]{2,})\s+([A-Z][A-Za-z'.\-]{2,})(?=\s|$)/);
+      if (icon3m && !keepPrefixReV73.test(icon3m[1]) && !stopWordAfterNameReV73.test(icon3m[3])) {
+        ln = ln.slice(icon3m[1].length).trim();
+      }
+
       const isStandaloneValidOdds = parseStandaloneOddsTokenV72(ln) !== null;
       if (!/[A-Za-z]{3,}|\b(lsu|usc|byu|ucf|smu|tcu|uga|unc|ole)\b/i.test(ln) && !isStandaloneValidOdds && !/^\d+\+$/.test(ln)) continue;
       const prevKept = preFiltered.length ? preFiltered[preFiltered.length - 1] : '';
@@ -3426,6 +3459,25 @@
       if (matchupLineRe.test(ln) && !prevNeedsMatchupForTotal && !/\b(over|under|moneyline|money\s*line|spread|puck\s*line|total\s*goals|total\s*points|game\s*total|team\s*total|every\s*quarter|touchdown|score\s*first)\b/i.test(ln)) continue;
       if (ln.length <= 2 && !/^\d+\+$/.test(ln)) continue;
       preFiltered.push(ln);
+    }
+
+    // Trích bản đồ gợi ý stat từ dòng tiêu đề gộp (chỉ dùng để cứu các dòng "Tên + Odds" bị OCR làm mất dòng phụ màu xám)
+    const headerStatHints = {};
+    if (headerSummaryChunks.length) {
+      const stitched = headerSummaryChunks.join(' ').replace(/\s+/g, ' ');
+      stitched.split(',').forEach(seg => {
+        const m = seg.trim().match(/^([A-Za-z'.\-\s]{3,40}?)\s+((?:\d+\+|(?:over|under)\s+\d+(?:\.\d+)?)\s+[A-Za-z0-9+\-\s]{2,30})$/i);
+        if (m) {
+          const pTokens = stripSuffixTokens(norm(m[1]));
+          const statPart = m[2].trim();
+          if (pTokens.length) {
+            headerStatHints[pTokens.join(' ')] = statPart;
+            if (pTokens[pTokens.length - 1].length >= 4) {
+              headerStatHints[pTokens[pTokens.length - 1]] = statPart;
+            }
+          }
+        }
+      });
     }
 
     // Join OCR-wrapped dual-player lines ending/starting with "or" / "and"
@@ -3445,14 +3497,15 @@
 
     const merged = [];
     const pureThresholdRe = /^(over|under|o|u)\s*\d+(\.\d+)?$|^\d+\+$/i;
-    const pureMarketLineRe = /^(money\s*line|moneyline|alternate\s*spread|alt\s*spread|spread|puck\s*line|1st\s*quarter\s*winner|1st\s*half\s*winner|(?:alternate\s+|alt\s+)?total\s*goals|(?:alternate\s+|alt\s+)?total\s*points|game\s*total)$/i;
+    const pureMarketLineRe = /^(money\s*line|moneyline|alternate\s*spread|alt\s*spread|spread|puck\s*line|1st\s*quarter\s*winner|1st\s*half\s*winner|to\s*win\s*either\s*half|double\s*chance|(?:alternate\s+|alt\s+)?total\s*goals|(?:alternate\s+|alt\s+)?total\s*points|game\s*total)$/i;
     const pureOddsRe = /^\(?(?:[+-]\d{3,4}|[1-9]\d?\.\d{2})\)?$/;
     const fmtOddsTokenV72 = (tok) => {
       const us = parseStandaloneOddsTokenV72(tok);
       return us !== null ? formatAmericanOddsV72(us) : String(tok || '').replace(/[()]/g, '');
     };
-    const toRecordPropRe = /^(?:to\s+record\s+(?:a\s+)?|to\s+score\s+)?(\d+\+|over\s+\d+(?:\.\d+)?|under\s+\d+(?:\.\d+)?|double[\s-]*double)\b/i;
+    const toRecordPropRe = /^(?:[A-Za-z]{1,2}\s+)?(?:to\s+record\s+(?:a\s+)?|to\s+score\s+)?(\d+\+|over\s+\d+(?:\.\d+)?|under\s+\d+(?:\.\d+)?|double[\s-]*double)\b/i;
     const isNoveltySublineRe = /^(?:team\s+(?:to\s+score\s+)?in\s+every\s+quarter|both\s+teams\s+to\s+score|(?:to\s+)?score\s+the\s+(?:1st|first)\s+(?:touchdown|td)|(?:1st|first)\s+(?:touchdown|td)(?:\s+scorer)?|(?:either\s+to\s+|to\s+)?score\s+first|(?:1st|first)\s+goal(?:scorer)?|anytime\s+(?:touchdown|td|goal)(?:\s+scorer)?|will\s+there\s+be\s+overtime|1st\s+half\s+.*|1st\s+quarter\s+.*)$/i;
+    const cleanStatSublineV73 = (s) => String(s || '').replace(/^[A-Za-z0-9]{1,2}\s+(?=\d+\+|(?:over|under)\s+\d)/i, '').trim();
 
     for (let i = 0; i < cleaned.length; i++) {
       const cur = cleaned[i];
@@ -3507,20 +3560,44 @@
         continue;
       }
 
-      const looksLikePlayerNameOnly = /^[A-Za-z'.\-\s]{4,52}$/.test(cur) && !hasStatKeyword(cur) && cur.split(/\s+/).length <= 8 && !guessTeamInfo(cur).abbr;
-      if (looksLikePlayerNameOnly && nxt && (toRecordPropRe.test(nxt) || /\b(over|under|o|u)\s*\d+(\.\d+)?/i.test(nxt))) {
-        let combined = `${cur} ${nxt}`;
-        let step = 1;
-        if (!hasStatKeyword(combined) && nxt2 && isPureStatDescriptorLine(nxt2)) {
-          combined += ` ${extractStatTailFromSubline(nxt2)}`;
-          step = 2;
-        } else if (pureOddsRe.test(nxt2)) {
-          combined += ` (${fmtOddsTokenV72(nxt2)})`;
-          step = 2;
+      // v7.3: Gộp layout 2 dòng "Tên Cầu Thủ (+Odds)" ở trên + "4+ ASSISTS / Over X.5 Stat" ở dưới (hoặc cứu từ header nếu OCR rơi dòng xám)
+      const curOddsInfo = extractTrailingOddsV72(cur);
+      const curNameBody = curOddsInfo.body.trim();
+      const looksLikePlayerNameOrNameWithOdds =
+        /^[A-Za-z'.\-\s]{4,52}$/.test(curNameBody) &&
+        !hasStatKeyword(curNameBody) &&
+        !/\d/.test(curNameBody) &&
+        curNameBody.split(/\s+/).length <= 8 &&
+        !guessTeamInfo(curNameBody).abbr &&
+        !findGameForSubject(curNameBody).gameObj;
+
+      if (looksLikePlayerNameOrNameWithOdds) {
+        if (nxt && (toRecordPropRe.test(nxt) || /\b(over|under|o|u)\s*\d+(?:\.\d+)?/i.test(nxt))) {
+          const cleanNxtStat = cleanStatSublineV73(nxt);
+          let combined = `${curNameBody} ${cleanNxtStat}`;
+          let step = 1;
+          if (!hasStatKeyword(combined) && nxt2 && isPureStatDescriptorLine(nxt2)) {
+            combined += ` ${extractStatTailFromSubline(nxt2)}`;
+            step = 2;
+          } else if (curOddsInfo.odds === null && pureOddsRe.test(nxt2)) {
+            combined += ` (${fmtOddsTokenV72(nxt2)})`;
+            step = 2;
+          }
+          if (curOddsInfo.odds !== null) {
+            combined += ` (${formatAmericanOddsV72(curOddsInfo.odds)})`;
+          }
+          i += step;
+          merged.push(combined);
+          continue;
         }
-        i += step;
-        merged.push(combined);
-        continue;
+
+        // Nếu dòng phụ xám bị OCR bỏ sót nhưng tiêu đề vé có ghi stat của chính cầu thủ này -> tự ghép lại
+        const pToks = stripSuffixTokens(norm(curNameBody));
+        const rescuedStat = headerStatHints[pToks.join(' ')] || (pToks.length >= 2 ? headerStatHints[pToks[pToks.length - 1]] : '');
+        if (rescuedStat && curOddsInfo.odds !== null) {
+          merged.push(`${curNameBody} ${rescuedStat} (${formatAmericanOddsV72(curOddsInfo.odds)})`);
+          continue;
+        }
       }
 
       // 2-line Novelty / Dual First-TD / Score-First Prop ("Chase Brown or Ja'Marr Chase Yes +225" + "Score the 1st Touchdown")
@@ -3549,14 +3626,49 @@
         continue;
       }
 
+      // v7.3: Bỏ dòng stat mồ côi không có tên cầu thủ (vd "af 4+ ASSISTS", "RA 4+ ASSISTS" rơi lẻ)
+      const cleanedOrphan = cleanStatSublineV73(cur);
+      if (/^(?:\d+\+|(?:over|under)\s+\d+(?:\.\d+)?)\s+[A-Za-z]/i.test(cleanedOrphan)) {
+        continue;
+      }
+
       merged.push(cur);
     }
+
+    // v7.3 STRICT LEG VALIDATOR: Chặn triệt để lỗi "cứ có số là tính 1 kèo" hoặc ép rác thành "Kèo Đội"
+    const teamMarketWordRe = /\b(money\s*line|moneyline|ml|spread|puck\s*line|double\s*chance|to\s*win\s*either\s*half|win\s*either\s*half|both\s*teams\s*to\s*score|btts|draw\s*no\s*bet|1st\s*quarter|1st\s*half|winner)\b/i;
+    const validTeam2CodeRe = /^(kc|gb|sf|tb|ne|no|la|lv|ny|nj|sj)$/i;
+
+    const isValidParsedLegV73 = (it) => {
+      if (!it || !it.subject) return false;
+      if (inlineMoneyOrUiRe.test(it.raw) || inlineMoneyOrUiRe.test(it.subject)) return false;
+      const subjLetters = norm(it.subject).replace(/[^a-z]/g, '');
+
+      if (it.dir === 'OVER' || it.dir === 'UNDER' || it.dir === 'DD') {
+        if (subjLetters.length < 3) return false;
+        if (it.metric === 'TEAM' && it.lineVal === null) return false;
+        return true;
+      }
+      if (it.dir === 'GAME_TOTAL' || it.dir === 'TEAM_TOTAL') {
+        return it.lineVal !== null && subjLetters.length >= 2;
+      }
+      if (it.dir === 'NOVELTY') {
+        return subjLetters.length >= 3;
+      }
+      // Nhánh dir === 'TEAM': BẮT BUỘC phải là đội bóng thật HOẶC có từ khóa thị trường đội / số chấp Spread hợp lệ (cấm nhận 3 chữ số odds +500!)
+      const rawNoOdds = extractTrailingOddsV72(it.raw).body;
+      const hasRealSpreadNum = /(?:^|\s)[+-](?:\d{1,2}\.5|[1-9]\d?(?:\.0)?)(?=\s|$)/.test(rawNoOdds);
+      const hasMarketWord = teamMarketWordRe.test(rawNoOdds);
+      const isKnownTeam = !!(guessTeamInfo(it.subject).abbr || findGameForSubject(it.subject).gameObj);
+      if (subjLetters.length < 3 && !validTeam2CodeRe.test(subjLetters)) return false;
+      return isKnownTeam || hasMarketWord || hasRealSpreadNum;
+    };
 
     const seenLegKeys = new Set();
     return merged
       .map(analyzeSingleLegStructure)
       .filter(it => {
-        if (!it.subject || it.subject.length < 2) return false;
+        if (!isValidParsedLegV73(it)) return false;
         const dk = norm(it.raw);
         if (!dk || seenLegKeys.has(dk)) return false;
         seenLegKeys.add(dk);
@@ -3815,8 +3927,42 @@
     };
   }
 
+  // v7.3 ANTI-PHANTOM MATCH: Cấm backend khớp bừa chuỗi 1-2 chữ ("RA" -> "Franz Wagner", "af" -> "Daniel Gafford")
+  function isStrictPlayerNameMatchV73(queryName, returnedName) {
+    const qNorm = norm(queryName);
+    const rNorm = norm(returnedName);
+    if (!qNorm || !rNorm) return false;
+    const qLetters = qNorm.replace(/[^a-z]/g, '');
+    if (qLetters.length < 3) return false;
+    if (qNorm === rNorm) return true;
+
+    const qTokens = stripSuffixTokens(qNorm);
+    const rTokens = stripSuffixTokens(rNorm);
+    if (!qTokens.length || !rTokens.length) return false;
+
+    const qJoined = qTokens.join(' ');
+    const rJoined = rTokens.join(' ');
+    if (typeof V37_NICKNAME_ALIASES !== 'undefined') {
+      if (V37_NICKNAME_ALIASES[qJoined] === rJoined || V37_NICKNAME_ALIASES[rJoined] === qJoined) return true;
+    }
+
+    if (qTokens.length === 1) {
+      const qt = qTokens[0];
+      return rTokens.some(rt => rt === qt || (qt.length >= 4 && rt.startsWith(qt)));
+    }
+
+    const qLast = qTokens[qTokens.length - 1];
+    const qFirst = qTokens[0];
+    const lastMatch = rTokens.some(rt => rt === qLast || (qLast.length >= 4 && rt.startsWith(qLast)) || (rt.length >= 4 && qLast.startsWith(rt)));
+    if (!lastMatch) return false;
+    return rTokens.some(rt => rt === qFirst || rt.startsWith(qFirst[0]));
+  }
+
   // ====== MULTI-SOURCE PLAYER FETCH ======
   async function getMultiSourcePlayer(name, sportHint, isTeam = false) {
+    const nLetters = norm(name).replace(/[^a-z]/g, '');
+    if (!isTeam && nLetters.length < 3) return null;
+
     const k = `${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
     const cached = hubDB.playerCache[k];
     if (cached && (Date.now() - (cached._ts || 0)) <= PLAYER_CACHE_MAX_AGE_MS) return cached;
@@ -3824,6 +3970,10 @@
       try {
         const res = await fetchJson(`/api/player?name=${encodeURIComponent(name)}&sport=${encodeURIComponent(sportHint || '')}${isTeam ? '&team=1' : ''}&fresh=1`, 9000);
         if (res && res.ok) {
+          if (!isTeam) {
+            if (res.espnPlayer && !isStrictPlayerNameMatchV73(name, res.espnPlayer.name)) res.espnPlayer = null;
+            if (res.nhlPlayer && !isStrictPlayerNameMatchV73(name, res.nhlPlayer.name)) res.nhlPlayer = null;
+          }
           res._ts = Date.now();
           hubDB.playerCache[k] = res;
           return res;
@@ -6646,13 +6796,13 @@
       b1.classList.remove('locked');
       b1.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI đang chạy ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v7.2 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v7.3 GỬI GEMINI';
     }
     if (b2) {
       b2.classList.remove('locked');
       b2.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v7.2 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v7.3 GỬI GEMINI';
     }
     if (badge) {
       if (isAiRunning) {
@@ -9831,7 +9981,7 @@
     const manualOvExport = getScopedManualOverrideV63(currentLegs);
     const cProfExp = getCushionProfileV71();
     return [
-      `CHECK KÈO v7.2 (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · ${cProfExp.shortTag} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
+      `CHECK KÈO v7.3 (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · ${cProfExp.shortTag} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
       manualOvExport ? `⚡ Ghi đè chấn thương sát giờ: ${manualOvExport}` : '',
       hw ? `📝 Ghi chú: ${hw}` : '',
       slipAiOverview ? `🧠 Tổng kết: ${clipClean(slipAiOverview, 240)}` : '',
@@ -9841,7 +9991,7 @@
       ...mdRows,
       urgentNews.length ? `\n📰 TIN NÓNG 24H:\n${urgentNews.join('\n')}` : '',
       redCompactNote,
-      `\n👉 Double-Check Lưỡng Viện v7.2 (${cProfExp.label} · Role-First 2-Lane): bám Role/Workload thật + Funnel + H2H; ${cProfExp.mode === 'mainline' ? 'giữ thẳng 🟢 mốc Mainline khi đệm ≥ 10% (không hạ sâu mất odd), đổi ngang Combo cho 🟡' : 'giữ 🟢, chỉnh/pivot 🟡 về đệm 18–25%'}, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
+      `\n👉 Double-Check Lưỡng Viện v7.3 (${cProfExp.label} · Role-First 2-Lane): bám Role/Workload thật + Funnel + H2H; ${cProfExp.mode === 'mainline' ? 'giữ thẳng 🟢 mốc Mainline khi đệm ≥ 10% (không hạ sâu mất odd), đổi ngang Combo cho 🟡' : 'giữ 🟢, chỉnh/pivot 🟡 về đệm 18–25%'}, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
     ].filter(Boolean).join('\n');
   }
 
@@ -9850,8 +10000,8 @@
       if (!currentLegs.length) { showToast('Chưa có chân kèo nào để copy!'); return; }
       const out = buildGeminiExportText(false);
       const msg = aiInFlight
-        ? '⚡ Đã copy ngay bảng gọn v7.2!'
-        : '📋 Đã copy bảng gọn v7.2 gửi Gemini!';
+        ? '⚡ Đã copy ngay bảng gọn v7.3!'
+        : '📋 Đã copy bảng gọn v7.3 gửi Gemini!';
       if (forceOpenModal) {
         openCopyModal(out, msg);
         return;
