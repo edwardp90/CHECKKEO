@@ -1,15 +1,14 @@
-// Multi-Source Master Homework & Independent Veteran Analyst Backend v3.5 (Vercel Serverless Function)
-// Upgrades in v3.5 (includes all v3.1-v3.4 patches):
-// 1. Strict Team-Isolated Injury Parsing on CBS Sports (TableBaseWrapper + <table> boundary) & RotoWire (<ul> boundary)
-//    + Authoritative ESPN/RotoWire team lock so players from other teams NEVER leak into a matchup's injury list.
-// 2. High-Speed, High-Quota Gemini Model Priority: ranks gemini-2.5-flash (thinkingBudget: 0 -> ~3s) & gemini-2.0-flash
-//    & gemini-2.5-flash-lite ahead of slow/low-quota preview models, with 4-model 429/503 auto-rotation.
-// 3. Synchronized Verdict Action Formatter: guarantees 🟢 GIỮ KÈO / 🟡 HẠ ĐỆM / 🔴 CẮT BỎ prefixes always match light color.
+// Multi-Source Master Homework & Role-First Live Sync Backend v7.0 (Vercel Serverless Function)
+// Upgrades in v7.0:
+// 1. Real-Time Injury & Lineup Engine: adds RotoWire League-Wide Injury JSON (NBA/NHL/NFL) + ESPN Live Game Summary
+//    (summary?event=ID for official game-day injuries & confirmed starters) + fixes RotoWire NBA MAY NOT PLAY / is-pct-play-0 / "O" tag drops.
+// 2. Confirmed-Active Reconciliation: clears stale OUT/Q tags when a player is officially Confirmed Active/Starting today.
+// 3. Faster live cache TTL (35s standard / 5s fresh) & Role-First 2-Lane AI rules (anti Secondary-Guard AST trap).
 
 const CACHE = new Map();
-const SLATE_TTL_MS = 75 * 1000;
-const PLAYER_TTL_MS = 90 * 1000;
-const MIN_FRESH_MS = 20 * 1000;
+const SLATE_TTL_MS = 35 * 1000;
+const PLAYER_TTL_MS = 60 * 1000;
+const MIN_FRESH_MS = 5 * 1000;
 
 const BROWSER_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -224,11 +223,11 @@ async function safeFetch(url, opts = {}, timeoutMs = 6000) {
 
 function severityRank(status) {
   const s = String(status || '').toLowerCase().trim();
-  if (!s || /^(active|available|cleared|healthy|playing|normal|full)$/.test(s)) return 0;
-  if (/\b(out|ir|ltir|ofs|injured reserve|long-term injured reserve|pup|nfi|suspended|suspension|inactive|scratched|out-for-season)\b/.test(s)) return 4;
-  if (/\bdoubtful\b/.test(s)) return 3;
-  if (/\b(questionable|gtd|game-time|day-to-day|dtd|may not play|ques|unspecified)\b/.test(s)) return 2;
-  if (/\b(probable|prob)\b/.test(s)) return 1;
+  if (!s || /^(active|available|cleared|healthy|playing|normal|full|in)$/.test(s)) return 0;
+  if (/^(o|out|ofs|ir|ltir|inj|il)$/.test(s) || /\b(out|ir|ltir|ofs|injured reserve|long-term injured reserve|pup|nfi|suspended|suspension|inactive|scratched|out-for-season|ruled out|will not play|won't play|resting|load management|dnp|sidelined|did not travel|not with team)\b/.test(s)) return 4;
+  if (/^(d|doub)$/.test(s) || /\bdoubtful\b/.test(s)) return 3;
+  if (/^(q|ques|gtd|dtd)$/.test(s) || /\b(questionable|gtd|game-time|day-to-day|dtd|may not play|ques|unspecified)\b/.test(s)) return 2;
+  if (/^(p|prob)$/.test(s) || /\b(probable|prob)\b/.test(s)) return 1;
   return 0;
 }
 
@@ -368,7 +367,7 @@ async function fetchCbsInjuries(league) {
       const pos = tds[posIdx] && tds[posIdx].length <= 4 ? tds[posIdx] : '';
       const statusText = tds[tds.length - 1] || '';
       let st = 'Day-To-Day';
-      if (/\b(out for season|out indefinitely|out through|out until|out at least|out \d+|expected to be out|ruled out|will not play|won't play|placed on ir|injured reserve|ltir|ir|pup|nfi|suspended|suspension|inactive|scratched)\b|^out\b/i.test(statusText)) {
+      if (/\b(out for season|out indefinitely|out through|out until|out at least|out \d+|out tonight|out today|out mon|out tue|out wed|out thu|out fri|out sat|out sun|expected to be out|ruled out|will not play|won't play|will sit|sitting out|resting|load management|placed on ir|injured reserve|ltir|ir|pup|nfi|suspended|suspension|inactive|scratched|sidelined|not with team|did not travel|dnp)\b|^out\b|:\s*out\b/i.test(statusText)) {
         st = 'Out';
       } else if (/\bdoubtful\b/i.test(statusText)) {
         st = 'Doubtful';
@@ -390,57 +389,217 @@ async function fetchCbsInjuries(league) {
   return items;
 }
 
-// ====== 2. ROTOWIRE NBA LINEUPS (v3.5: Strict </ul> & 2-Team Card Boundary!) ======
+// ====== 2. ROTOWIRE NBA LINEUPS v7.0 (Bắt 100% MAY NOT PLAY, is-pct-play-0, tag O/D/Q/GTD & Confirmed từng đội!) ======
 async function fetchRotowireNbaLineups() {
   const html = await safeFetch('https://www.rotowire.com/basketball/nba-lineups.php', {}, 6500);
   const starters = {};
   const teamStarters = {};
+  const confirmedActive = {};
   const injuries = [];
 
   const blocks = html.split(/class="lineup\s+is-nba/i).slice(1);
   for (const rawBlk of blocks) {
-    // Cut off non-game lineup boxes / footer / modals trailing after the last game card
     const blk = rawBlk.split(/class="lineup\s+(?!is-nba)|<footer\b/i)[0] || '';
-    const isConfirmed = /Confirmed Lineup/i.test(blk);
     const teamAbbrs = [...blk.matchAll(/class="lineup__abbr"[^>]*>([A-Z]{2,4})</gi)].map(x => canonTeamAbbr('NBA', x[1]));
-    const listBlocks = blk.split(/class="lineup__list/i).slice(1, 3); // Strictly 2 teams (away & home) per game card!
+    const listBlocks = blk.split(/class="lineup__list/i).slice(1, 3);
 
     listBlocks.forEach((rawLb, idx) => {
       const team = teamAbbrs[idx] || '';
       if (!team) return;
-      const lb = rawLb.split(/<\/ul>/i)[0] || ''; // Strictly stop at closing </ul> of this team's lineup!
+      const lb = rawLb.split(/<\/ul>/i)[0] || '';
+      const isTeamConfirmed = /is-confirmed|Confirmed\s+Lineup/i.test(lb);
       if (!teamStarters[team]) teamStarters[team] = [];
-      const liRe = /<li[^>]*class="([^"]*lineup__player[^"]*)"[^>]*>([\s\S]*?)<\/li>/gi;
+
+      const liRe = /<li[^>]*class="([^"]*)"[^>]*>([\s\S]*?)<\/li>/gi;
       let count = 0;
+      let inMayNotPlay = false;
       let lm;
       while ((lm = liRe.exec(lb)) !== null) {
-        const cls = lm[1];
-        const inner = lm[2];
+        const cls = lm[1] || '';
+        const inner = lm[2] || '';
+        if (/lineup__title/i.test(cls)) {
+          if (/may\s*not\s*play|injur|out/i.test(stripTags(inner))) inMayNotPlay = true;
+          continue;
+        }
+        if (!/lineup__player/i.test(cls)) continue;
+
         const posMatch = inner.match(/lineup__pos[^>]*>([^<]+)</i);
         const injTagMatch = inner.match(/lineup__inj[^>]*>([^<]+)</i);
         const pName = extractAnchorPlayerName(inner);
         if (!pName) continue;
         const pos = posMatch ? stripTags(posMatch[1]) : '';
-        const injTag = injTagMatch ? stripTags(injTagMatch[1]) : '';
+        const injTag = injTagMatch ? stripTags(injTagMatch[1]).trim() : '';
 
-        if (count < 5 && !/may-not-play/i.test(cls) && !/out|ir|ofs/i.test(injTag)) {
-          const sObj = { name: pName, pos, team, confirmed: isConfirmed };
+        const isZeroPct = /is-pct-play-0\b/i.test(cls);
+        const isPct25 = /is-pct-play-25\b/i.test(cls);
+        const isPct50 = /is-pct-play-50\b/i.test(cls);
+        const isPct75 = /is-pct-play-75\b/i.test(cls);
+        const isOutTag = /^(o|out|ofs|ir|inj)$/i.test(injTag) || /out|ofs|ir/i.test(injTag);
+        const isDoubtTag = /^(d|doub)$/i.test(injTag) || /doub/i.test(injTag);
+        const isQTag = /^(q|ques|gtd|dtd)$/i.test(injTag) || /ques|gtd/i.test(injTag);
+
+        if (!inMayNotPlay && count < 5 && !isZeroPct && !isOutTag) {
+          const sObj = { name: pName, pos, team, confirmed: isTeamConfirmed };
           starters[norm(pName)] = sObj;
           teamStarters[team].push(sObj);
           count++;
+          if (isTeamConfirmed && !isQTag && !isDoubtTag && !isPct25 && !isPct50) {
+            confirmedActive[norm(pName)] = { name: pName, team, league: 'NBA', source: 'RotoWire Confirmed' };
+          }
         }
-        if (injTag) {
-          let st = injTag;
-          if (/^q|ques/i.test(injTag)) st = 'Questionable';
-          else if (/^d|doub/i.test(injTag)) st = 'Doubtful';
-          else if (/out|ofs|inj/i.test(injTag)) st = 'Out';
-          else if (/gtd/i.test(injTag)) st = 'GTD';
-          injuries.push({ name: pName, pos, team, league: 'NBA', status: st, comment: `RotoWire Lineup tag: ${injTag}`, source: 'RotoWire' });
+
+        if (isZeroPct || isOutTag) {
+          injuries.push({
+            name: pName, pos, team, league: 'NBA', status: 'Out',
+            comment: `RotoWire Lineup: ${injTag || 'OUT (0% play)'}`, source: 'RotoWire'
+          });
+        } else if (isDoubtTag || isPct25) {
+          injuries.push({
+            name: pName, pos, team, league: 'NBA', status: 'Doubtful',
+            comment: `RotoWire Lineup: ${injTag || 'Doubtful (25%)'}`, source: 'RotoWire'
+          });
+        } else if (isQTag || isPct50 || (inMayNotPlay && !isPct75)) {
+          injuries.push({
+            name: pName, pos, team, league: 'NBA', status: 'Questionable',
+            comment: `RotoWire Lineup: ${injTag || 'GTD (50%)'}`, source: 'RotoWire'
+          });
+        } else if (injTag && !/^(p|prob)$/i.test(injTag)) {
+          injuries.push({
+            name: pName, pos, team, league: 'NBA', status: injTag,
+            comment: `RotoWire Lineup tag: ${injTag}`, source: 'RotoWire'
+          });
         }
       }
     });
   }
-  return { starters, teamStarters, injuries };
+  return { starters, teamStarters, confirmedActive, injuries };
+}
+
+// ====== 2B. ROTOWIRE LEAGUE-WIDE INJURY REPORT JSON v7.0 (Bắt sạch toàn bộ ca OUT/GTD/IR của cả giải!) ======
+async function fetchRotowireInjuryReportJson(league) {
+  const lg = String(league || '').toUpperCase();
+  const sportPath = lg === 'NBA' ? 'basketball' : (lg === 'NHL' ? 'hockey' : (lg === 'NFL' ? 'football' : ''));
+  if (!sportPath) return [];
+  const raw = await safeFetch(
+    `https://www.rotowire.com/${sportPath}/tables/injury-report.php?team=ALL&pos=ALL`,
+    { forceJson: true, headers: { 'Referer': `https://www.rotowire.com/${sportPath}/injury-report.php` } },
+    5500
+  );
+  if (!Array.isArray(raw)) return [];
+  const items = [];
+  for (const row of raw) {
+    if (!row || typeof row !== 'object') continue;
+    const pName = stripTags(row.player || `${row.firstname || ''} ${row.lastname || ''}`).trim();
+    const rawTeam = String(row.team || '').toUpperCase().trim();
+    const pos = String(row.position || '').toUpperCase().trim();
+    const rawSt = stripTags(row.status || '').trim();
+    const injPart = stripTags(row.injury || '').trim();
+    const rDate = stripTags(row.rDate || '').trim();
+    if (!pName || !rawSt) continue;
+
+    let st = rawSt;
+    if (/^(o|out|ofs|ir|ltir|ir-nr|ir-lt)$/i.test(rawSt) || /out\s+for\s+season|out\s+indefinitely|ruled\s+out/i.test(rawSt)) st = 'Out';
+    else if (/^(d|doub)$/i.test(rawSt) || /doubtful/i.test(rawSt)) st = 'Doubtful';
+    else if (/^(q|gtd|dtd|ques)$/i.test(rawSt) || /game\s*time|questionable|day-to-day/i.test(rawSt)) st = 'Questionable';
+    else if (/^(p|prob)$/i.test(rawSt) || /probable/i.test(rawSt)) continue;
+
+    items.push({
+      name: pName,
+      pos,
+      team: canonTeamAbbr(lg, rawTeam),
+      league: lg,
+      status: st,
+      comment: [injPart, rawSt, rDate ? `Est: ${rDate}` : ''].filter(Boolean).join(' — '),
+      source: 'RotoWire'
+    });
+  }
+  return items;
+}
+
+// ====== 2C. ESPN LIVE GAME-DAY SUMMARY SCRAPER v7.0 (Kéo trực tiếp inactives & confirmed starters từng trận hôm nay!) ======
+async function fetchEspnGameDaySummaries(league, sport, eventIds = []) {
+  const lg = String(league || '').toUpperCase();
+  const ids = (eventIds || []).filter(Boolean).slice(0, 16);
+  if (!ids.length) return { injuries: [], starters: {}, teamStarters: {}, confirmedActive: {} };
+
+  const injuries = [];
+  const starters = {};
+  const teamStarters = {};
+  const confirmedActive = {};
+
+  const settled = await Promise.allSettled(
+    ids.map(eid =>
+      safeFetch(`https://site.api.espn.com/apis/site/v2/sports/${sport}/${league.toLowerCase()}/summary?event=${encodeURIComponent(eid)}`, { forceJson: true }, 4200)
+    )
+  );
+
+  for (const res of settled) {
+    if (res.status !== 'fulfilled' || !res.value) continue;
+    const sum = res.value;
+
+    // 1. Official Game-Day Injuries array inside event summary
+    (sum.injuries || []).forEach(teamGrp => {
+      const tmAbbr = canonTeamAbbr(lg, (teamGrp.team && teamGrp.team.abbreviation) || '');
+      (teamGrp.injuries || []).forEach(it => {
+        const ath = it.athlete || {};
+        const pName = ath.displayName || ath.fullName || '';
+        const pos = (ath.position && ath.position.abbreviation) || '';
+        const stRaw = String(it.status || '').trim();
+        const detail = (it.details && (it.details.detail || it.details.type)) || '';
+        const cmt = it.shortComment || it.longComment || detail || stRaw;
+        if (!pName || !stRaw) return;
+        if (/^(active|available|probable)$/i.test(stRaw)) return;
+        injuries.push({
+          name: pName,
+          pos,
+          team: tmAbbr,
+          league: lg,
+          status: stRaw,
+          comment: `ESPN Game-Day: ${cmt}`,
+          source: 'ESPN'
+        });
+      });
+    });
+
+    // 2. Confirmed Active Starters & Late DNP/Inactives from boxscore.players / rosters
+    const rosterBlocks = (sum.boxscore && Array.isArray(sum.boxscore.players)) ? sum.boxscore.players : [];
+    for (const blk of rosterBlocks) {
+      const tmAbbr = canonTeamAbbr(lg, (blk.team && blk.team.abbreviation) || '');
+      if (!tmAbbr) continue;
+      for (const statGrp of (blk.statistics || [])) {
+        for (const row of (statGrp.athletes || [])) {
+          const ath = row.athlete || {};
+          const pName = ath.displayName || ath.fullName || '';
+          if (!pName) continue;
+          const pos = (ath.position && ath.position.abbreviation) || '';
+          const dnpReason = String(row.reason || '').trim();
+          if (row.didNotPlay === true && dnpReason && !/coach/i.test(dnpReason)) {
+            injuries.push({
+              name: pName,
+              pos,
+              team: tmAbbr,
+              league: lg,
+              status: 'Out',
+              comment: `ESPN Game-Day DNP: ${dnpReason}`,
+              source: 'ESPN'
+            });
+          } else if (row.starter === true && row.didNotPlay !== true && lg === 'NBA') {
+            const sObj = { name: pName, pos, team: tmAbbr, confirmed: true };
+            starters[norm(pName)] = sObj;
+            if (!teamStarters[tmAbbr]) teamStarters[tmAbbr] = [];
+            if (!teamStarters[tmAbbr].some(x => norm(x.name) === norm(pName))) {
+              teamStarters[tmAbbr].push(sObj);
+            }
+            confirmedActive[norm(pName)] = { name: pName, team: tmAbbr, league: lg, source: 'ESPN Game-Day Confirmed' };
+          } else if (row.active === true && row.didNotPlay !== true) {
+            confirmedActive[norm(pName)] = { name: pName, team: tmAbbr, league: lg, source: 'ESPN Game-Day Active' };
+          }
+        }
+      }
+    }
+  }
+
+  return { injuries, starters, teamStarters, confirmedActive };
 }
 
 // ====== 3. ROTOWIRE NHL LINEUPS (v3.5: Strict </ul> & 2-Team Card Boundary!) ======
@@ -1036,7 +1195,7 @@ function synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies) {
 
 // ====== SLATE AGGREGATOR v3.0 ======
 async function buildUnifiedSlate(dateParam, forceFresh = false) {
-  const cacheKey = `slate_v6:${dateParam}`;
+  const cacheKey = `slate_v70:${dateParam}`;
   const hit = CACHE.get(cacheKey);
   const ttl = forceFresh ? MIN_FRESH_MS : SLATE_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -1111,7 +1270,10 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
     fetchCbsInjuries('NFL'),
     fetchRotowireNbaLineups(),
     fetchRotowireNhlLineups(),
-    fetchDailyFaceoffGoalies()
+    fetchDailyFaceoffGoalies(),
+    fetchRotowireInjuryReportJson('NBA'),
+    fetchRotowireInjuryReportJson('NHL'),
+    fetchRotowireInjuryReportJson('NFL')
   ]);
 
   for (let i = 0; i < nLeagues; i++) {
@@ -1210,6 +1372,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
         };
 
         games.push({
+          eventId: String(ev.id || ''),
           gameDate: todayIso,
           league: lg.label,
           awayAbbr, homeAbbr,
@@ -1265,6 +1428,8 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
   if (tasks[nLeagues].status === 'fulfilled') sourcesStatus.NHL_Official = true;
   if (tasks[nLeagues + 1].status === 'fulfilled' && tasks[nLeagues + 1].value && tasks[nLeagues + 1].value.ok) sourcesStatus.NBA_Official = true;
 
+  const confirmedActive = {};
+
   // Merge RotoWire Lineups BEFORE CBS Sports so authoritative lineup teams lock first!
   // Only bind today's starters/goalies when requesting today's CST slate (avoid leaking today's goalie into T+1/T+2!)
   if (tasks[nLeagues + 5].status === 'fulfilled') {
@@ -1272,6 +1437,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
     if (isTodaySlate) {
       nbaStarters = tasks[nLeagues + 5].value.starters || {};
       nbaTeamStarters = tasks[nLeagues + 5].value.teamStarters || {};
+      Object.assign(confirmedActive, tasks[nLeagues + 5].value.confirmedActive || {});
     }
     (tasks[nLeagues + 5].value.injuries || []).forEach(item => mergeInjury(injuries, teamInjuries, item.name, item));
   }
@@ -1286,17 +1452,61 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
     (tasks[nLeagues + 6].value.injuries || []).forEach(item => mergeInjury(injuries, teamInjuries, item.name, item));
   }
 
+  // Merge RotoWire League-Wide Injury Report JSON (NBA/NHL/NFL) — catches full team injury lists!
+  [nLeagues + 8, nLeagues + 9, nLeagues + 10].forEach(idx => {
+    if (tasks[idx] && tasks[idx].status === 'fulfilled' && Array.isArray(tasks[idx].value) && tasks[idx].value.length) {
+      sourcesStatus.RotoWire = true;
+      tasks[idx].value.forEach(item => mergeInjury(injuries, teamInjuries, item.name, item));
+    }
+  });
+
+  // v7.0: Fetch ESPN Live Game-Day Summaries for today's NBA & NHL games (catches late scratches & confirmed starters!)
+  if (isTodaySlate) {
+    const nbaEventIds = games.filter(g => g.league === 'NBA' && g.eventId).map(g => g.eventId);
+    const nhlEventIds = games.filter(g => g.league === 'NHL' && g.eventId).map(g => g.eventId);
+    const [nbaSumRes, nhlSumRes] = await Promise.allSettled([
+      fetchEspnGameDaySummaries('NBA', 'basketball', nbaEventIds),
+      fetchEspnGameDaySummaries('NHL', 'hockey', nhlEventIds)
+    ]);
+    [nbaSumRes, nhlSumRes].forEach(sr => {
+      if (sr.status !== 'fulfilled' || !sr.value) return;
+      (sr.value.injuries || []).forEach(item => mergeInjury(injuries, teamInjuries, item.name, item));
+      Object.assign(confirmedActive, sr.value.confirmedActive || {});
+      Object.entries(sr.value.starters || {}).forEach(([k, sObj]) => {
+        nbaStarters[k] = sObj;
+      });
+      Object.entries(sr.value.teamStarters || {}).forEach(([tm, arr]) => {
+        if (arr && arr.length >= 5) nbaTeamStarters[tm] = arr;
+      });
+    });
+  }
+
   [nLeagues + 2, nLeagues + 3, nLeagues + 4].forEach(idx => {
     if (tasks[idx].status === 'fulfilled' && tasks[idx].value.length) {
       sourcesStatus.CBS_Sports = true;
       tasks[idx].value.forEach(item => {
-        // Extra guard: if NBA player is a known RotoWire starter on team X, ignore conflicting CBS team Y
+        // Extra guard: if NBA player is a known RotoWire/ESPN starter on team X, ignore conflicting CBS team Y
         const stHit = nbaStarters[norm(item.name)];
         if (stHit && stHit.team && item.team && stHit.team !== item.team) {
           item.team = stHit.team;
         }
         mergeInjury(injuries, teamInjuries, item.name, item);
       });
+    }
+  });
+
+  // v7.0 CONFIRMED-ACTIVE RECONCILIATION: Xóa ngay nhãn OUT/Q cũ nếu cầu thủ đã chính thức Confirmed Active/Starting hôm nay!
+  Object.entries(confirmedActive).forEach(([kNorm, actObj]) => {
+    if (injuries[kNorm]) {
+      const tk = `${injuries[kNorm].league}:${injuries[kNorm].team}`;
+      if (teamInjuries[tk]) delete teamInjuries[tk][kNorm];
+      delete injuries[kNorm];
+    }
+    const baseK = stripSuffixTokens(kNorm).join(' ');
+    if (baseK && injuries[baseK]) {
+      const tk2 = `${injuries[baseK].league}:${injuries[baseK].team}`;
+      if (teamInjuries[tk2]) delete teamInjuries[tk2][baseK];
+      delete injuries[baseK];
     }
   });
 
@@ -1323,7 +1533,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
 
   const out = {
     ok: true,
-    version: 'v6',
+    version: 'v7.0',
     date: todayIso,
     serverTs: Date.now(),
     aiServerReady: !!process.env.GEMINI_API_KEY,
@@ -1344,7 +1554,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
 
 // ====== PLAYER MULTI-SOURCE LOOKUP ======
 async function lookupMultiSourcePlayer(name, sportHint, isTeam = false, forceFresh = false) {
-  const key = `player_v6:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
+  const key = `player_v70:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
   const hit = CACHE.get(key);
   const ttl = forceFresh ? MIN_FRESH_MS : PLAYER_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -1531,6 +1741,11 @@ async function runDeepAiHomework(payload) {
     '   - "green": "🟢 GIỮ KÈO — ..." (khớp kịch bản trận, đúng Role & đủ đệm an toàn).',
     '   - "yellow": "🟡 CHỈNH LINE / ĐỔI CỬA — ..." (đệm mỏng hoặc có biến số cần hạ Alt line / đổi Combo).',
     '   - "red": "🔴 CẮT BỎ — ..." (chấn thương OUT/IR, gãy Role, ngược Game Script hoặc hardRedLock=true).',
+    '3. LUẬT CỨNG ROLE-FIRST 2-LANE v7.0 BẮT BUỘC:',
+    '   - ROLE-FIRST (Rate × Role Volume): Ưu tiên dự phóng từ Role thực tế hôm nay (Starter mới lên / Line thật / Vacated Usage theo đúng vị trí) thay vì average quá khứ. CẤM bơm cửa AST đơn cho combo/scoring guard (AST/36 < 5.4) chỉ vì đồng đội chấn thương (tránh bẫy Ayo Dosunmu 0 AST)!',
+    '   - NHL: KHÓA ĐỎ ("red") mọi kèo chấp -1.5 và mọi cửa SOG của tiền đạo Line 3/Line 4 (hoặc TOI < 16.5p, kể cả PP1). Mọi Pivot NHL SOG mặc định chỉ dùng Over 1.5 Shots on Goal (KHÔNG đẩy Over 2.5 SOG).',
+    '   - GIÁ RÁC & ALT SPREAD: CẤM gợi ý đổi sang cửa có giá <= -265 (như ML -285/-375). Khi khuyên mua Alt Spread an toàn, số điểm BẮT BUỘC dịch tăng lên (-3.5 -> -1.5; +4.5 -> +6.5), cấm ngược chiều.',
+    '   - NBA: Loại cầu thủ < 24 phút khỏi xiên nhiều chân; chặn bám mù nền mùa khi L3 tụt >= 25–40%; tách riêng cửa Assists của Elite Playmaker (APG >= 8.0) khỏi Spread đội bóng.',
     'Trả về ĐÚNG JSON hợp lệ theo mẫu:',
     '{"slipOverview": "2 câu tổng kết độc lập về cấu trúc toàn vé", "gamesHomework": [{"gameKey": "LEAGUE:AWAY@HOME", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "..."}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": null, "projNote": "...", "blindProj": "...", "aiAction": "🟢 GIỮ KÈO — ... | 🟡 CHỈNH LINE / ĐỔI CỬA — ... | 🔴 CẮT BỎ — ..."}]}'
   ].join('\n');
@@ -1642,7 +1857,7 @@ module.exports = async (req, res) => {
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v6', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v7.0', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));
