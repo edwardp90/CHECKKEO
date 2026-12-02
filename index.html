@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#060911" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v7.1 — Role-First 2-Lane · Mainline 10% / Safe 20% · Live Sync</title>
+  <title>Check Kèo v7.2 — Role-First 2-Lane · Mainline 10% · Decimal Odds & Anti-Hallucination</title>
   <style>
     :root {
       --bg: #060911;
@@ -1419,8 +1419,8 @@
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Master Homework <span class="ver-badge">v7.1</span></h1>
-      <p>Role-First 2-Lane · Mainline 10% / Safe 20% Toggle · 3PA Volume & Pos-Matched Compression</p>
+      <h1>🚦 Master Homework <span class="ver-badge">v7.2</span></h1>
+      <p>Role-First 2-Lane · Mainline 10% Toggle · Auto Decimal→American Odds · Unmapped Lock</p>
     </div>
     <button class="btn-gear" onclick="toggleHwBox()" title="Cài đặt AI & Ghi chú">⚙️ / 📝</button>
   </div>
@@ -1537,7 +1537,7 @@
 
     <div class="mode-bar-v71" id="ckModeToggleBar">
       <div class="mode-bar-top">
-        <span>🎛️ Chế độ Đệm Dự Phóng (Role-First v7.1)</span>
+        <span>🎛️ Chế độ Đệm Dự Phóng (Role-First v7.2)</span>
         <span class="override-badge active" id="ckModeStatusBadge">🎯 Mainline 10% (SGP+ Odd Đẹp)</span>
       </div>
       <div class="mode-seg-group">
@@ -1578,14 +1578,14 @@
   <div class="master-table-box" id="masterTableBox">
     <div class="master-table-head">
       <div>
-        <h2>📊 BẢNG THẨM ĐỊNH ROLE-FIRST MASTER HOMEWORK v7.1</h2>
+        <h2>📊 BẢNG THẨM ĐỊNH ROLE-FIRST MASTER HOMEWORK v7.2</h2>
         <p id="masterTableMeta">Bước 1: Quét 7 cổng & Lọc Roster · Bước 2: AI Google Search dựng 13 BOX Trận → Chấm từng Leg</p>
         <div id="aiTableStatusBadge" class="ai-done-badge ok">✅ Sẵn sàng</div>
       </div>
       <button class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)" title="Chấm lại riêng phần AI sau khi sửa tay">🧠 Chấm lại AI</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px;">
-      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v7.1 GỬI GEMINI</button>
+      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v7.2 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 11px;font-size:12.5px;border-radius:10px;" title="Mở hộp Copy / Share iOS dự phòng" onclick="copyForGemini(true)">📤</button>
     </div>
     <div class="table-scroll">
@@ -1610,7 +1610,7 @@
   <div class="action-dock" id="actionDock" style="display:none;">
     <div class="dock-heading">⚡ Xuất bảng kiểm định & Copy nhanh sang Gambly</div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v7.1 GỬI GEMINI</button>
+      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v7.2 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 12px;font-size:13px;border-radius:12px;" title="Mở hộp Copy / Share iOS" onclick="copyForGemini(true)">📤</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
@@ -2390,10 +2390,10 @@
           const nflT2Badge = hubDB.nflDay2Games.length ? ` · +${hubDB.nflDay2Games.length} NFL T+2` : '';
 
           dot.className = 'dot ok';
-          txt.textContent = `LIVE ${activeCount}/7 CỔNG v7.1 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai${nflT2Badge}) · ${Object.keys(hubDB.injuries).length} ca OUT/Q`;
+          txt.textContent = `LIVE ${activeCount}/7 CỔNG v7.2 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai${nflT2Badge}) · ${Object.keys(hubDB.injuries).length} ca OUT/Q`;
           warmActiveLeaguesStandingsV37([...hubDB.games, ...hubDB.nextDayGames, ...hubDB.nflDay2Games]);
           renderSlateDrawer();
-          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Role-First (v7.1)!');
+          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Role-First (v7.2)!');
           return true;
         }
       } catch (e) {
@@ -2987,7 +2987,7 @@
         text: [
           'Extract ONLY the actual sports betting legs from these betslip screenshots. Output strictly ONE leg per line, plain text, no numbering, no bullets, no markdown.',
           'Format rules:',
-          '- Player prop: "Player Name Over/Under X.5 Stat Name (Odds)" or "Player Name X+ Stat Name (Odds)"',
+          '- Player prop: "Player Name Over/Under X.5 Stat Name (Odds)" or "Player Name X+ Stat Name (Odds)" (if screenshot shows Decimal odds like 3.62 or 1.91, convert to American odds like +262 or -110, or keep in parentheses)',
           '- Team spread: "Team Name +X.5 Alternate Spread (Odds)" or "Team Name -X.5 Spread (Odds)" (preserve Alternate vs standard Spread)',
           '- Team moneyline: "Team Name Moneyline (Odds)"',
           '- Game total: "Away Team vs Home Team Over/Under X.5 Total Points/Goals (Odds)" (preserve Alternate if shown)',
@@ -3346,11 +3346,66 @@
     return { subjects: parts.slice(0, 4), isMultiPlayer: true, multiMode };
   }
 
+  // v7.2: Chuyển đổi tự động Decimal Odds (3.62 -> +262, 1.91 -> -110) & tách sạch khỏi tên cầu thủ!
+  function decimalToAmericanOddsV72(decVal) {
+    const d = Number(decVal);
+    if (!Number.isFinite(d) || d <= 1.005 || d > 50.0) return null;
+    if (d >= 2.0) return Math.round((d - 1.0) * 100);
+    return -Math.round(100 / (d - 1.0));
+  }
+
+  function formatAmericanOddsV72(usVal) {
+    if (usVal === null || usVal === undefined || Number.isNaN(Number(usVal))) return '';
+    const n = Math.round(Number(usVal));
+    return n > 0 ? `+${n}` : `${n}`;
+  }
+
+  function parseStandaloneOddsTokenV72(rawToken) {
+    const s = String(rawToken || '').trim();
+    const am = s.match(/^\(?([+-]\d{3,4})\)?$/);
+    if (am) return parseInt(am[1], 10);
+    const dm = s.match(/^\(?([1-9]\d?\.\d{2})\)?$/);
+    if (dm) return decimalToAmericanOddsV72(parseFloat(dm[1]));
+    return null;
+  }
+
+  function extractTrailingOddsV72(rawLine) {
+    const clean = String(rawLine || '').trim();
+    // 1. Standard American odds: (-110), (+262), -110, +262
+    const amMatch = clean.match(/\(?([+-]\d{3,4})\)?(?!.*\d)/);
+    if (amMatch) {
+      const odds = parseInt(amMatch[1], 10);
+      const body = clean.replace(amMatch[0], '').replace(/\s+/g, ' ').trim();
+      return { odds, body, normalizedRaw: clean };
+    }
+    // 2. Decimal odds in parentheses: (3.62), (1.91), (4.08)
+    const decParen = clean.match(/\s*\(([1-9]\d?\.\d{2})\)\s*$/);
+    if (decParen) {
+      const us = decimalToAmericanOddsV72(parseFloat(decParen[1]));
+      if (us !== null) {
+        const body = clean.slice(0, decParen.index).trim();
+        return { odds: us, body, normalizedRaw: `${body} (${formatAmericanOddsV72(us)})` };
+      }
+    }
+    // 3. Bare decimal odds at end of line (strictly 2 decimal places like 3.62, 2.36 — never touches .5 lines!)
+    const decBare = clean.match(/(?:\s+|\s*@\s*)([1-9]\d?\.\d{2})\s*$/);
+    if (decBare) {
+      const before = clean.slice(0, decBare.index).trim();
+      if (before && !/(?:over|under|o|u)\s*$/i.test(before)) {
+        const us = decimalToAmericanOddsV72(parseFloat(decBare[1]));
+        if (us !== null) {
+          return { odds: us, body: before, normalizedRaw: `${before} (${formatAmericanOddsV72(us)})` };
+        }
+      }
+    }
+    return { odds: null, body: clean, normalizedRaw: clean };
+  }
+
   function parseRawSlipToItems(rawText) {
     const rawLines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const preFiltered = [];
 
-    const ignoreRe = /^(wager|total\s*wager|to\s*pay|to\s*win|est\.?\s*payout|payout|stake|risk|cashed\s*out|cash\s*out|reuse|open|settled|lost|won|final|finished|live|must\s*be\s*21|gambling\s*problem|gambler|exact\s*lines\s*only|my\s*bets|bet\s*slip|betslip|selections|home|rewards|all\s*sports|place\s*bet|share\s*bet|hide\s*picks|show\s*picks|remove\s*all|clear\s*all|profit\s*boost|odds\s*boost|no\s*sweat|bonus\s*bet|\$?\d+\.\d{2}$|\+\d+%\s*(?:profit|parlay)?\s*boost|\d+\s*(?:leg|pick)s?\s*(?:parlay|sgp|same\s*game)|same\s*game\s*parlay|sgp\+?$|nba\s*•|nhl\s*•|nfl\s*•|4th\s*-|q1\s+q2|p1\s+p2|includes\s*overtime|to\s*the\s*team\s*winning|placed:|bet\s*id:|total\s*odds|\[slip|slip\s*\d+|---|\*\*)/i;
+    const ignoreRe = /^(wager|total\s*wager|to\s*pay|to\s*win|est\.?\s*payout|payout|stake|risk|cashed\s*out|cash\s*out|reuse|open|settled|lost|won|final|finished|live|must\s*be\s*21|gambling\s*problem|gambler|exact\s*lines\s*only|my\s*bets|bet\s*slip|betslip|selections|home|rewards|all\s*sports|place\s*bet|share\s*bet|hide\s*picks|show\s*picks|remove\s*all|clear\s*all|profit\s*boost|odds\s*boost|no\s*sweat|bonus\s*bet|\$\d+\.\d{2}$|\+\d+%\s*(?:profit|parlay)?\s*boost|\d+\s*(?:leg|pick)s?\s*(?:parlay|sgp|same\s*game)|same\s*game\s*parlay|sgp\+?$|nba\s*•|nhl\s*•|nfl\s*•|4th\s*-|q1\s+q2|p1\s+p2|includes\s*overtime|to\s*the\s*team\s*winning|placed:|bet\s*id:|total\s*odds|\[slip|slip\s*\d+|---|\*\*)/i;
     const scoreRowRe = /^[A-Za-z\s.]+\s+\d{1,2}\s+\d{1,2}\s+\d{1,2}(\s+\d{1,2})?\s+\d{2,3}$/;
     const iosStatusBarRe = /^\d{1,2}:\d{2}(\s*(am|pm|5g|lte|wifi|\d+%))?$/i;
     const gameTimeLineRe = /^(mon|tue|wed|thu|fri|sat|sun|today|tomorrow|tonight)\b.*\d{1,2}:\d{2}/i;
@@ -3364,7 +3419,8 @@
       if (/\b\d{1,2}:\d{2}\s*(am|pm|et|ct|cst|est|pt)\b/i.test(ln) && !/\b(over|under|spread|moneyline|puck\s*line)\b/i.test(ln)) continue;
       const commaMarkets = (ln.match(/\b(moneyline|money\s*line|spread|puck\s*line|over|under|pts|reb|ast|sog)\b|[+-]\d+\.5/ig) || []).length;
       if ((ln.includes(',') && commaMarkets >= 2) || /\.\.\.\s*\^?$|moneyl\.\.\./i.test(ln)) continue;
-      if (!/[A-Za-z]{3,}|\b(lsu|usc|byu|ucf|smu|tcu|uga|unc|ole)\b/i.test(ln) && !/^\(?[+-]?\d{3,4}\)?$|^\d+\+$/.test(ln)) continue;
+      const isStandaloneValidOdds = parseStandaloneOddsTokenV72(ln) !== null;
+      if (!/[A-Za-z]{3,}|\b(lsu|usc|byu|ucf|smu|tcu|uga|unc|ole)\b/i.test(ln) && !isStandaloneValidOdds && !/^\d+\+$/.test(ln)) continue;
       const prevKept = preFiltered.length ? preFiltered[preFiltered.length - 1] : '';
       const prevNeedsMatchupForTotal = /^(?:(?:alt|alternate)\s+)?(?:over|under|o|u)\s*\d+(?:\.\d+)?(?:\s+(?:total\s*(?:goals|points)|game\s*total))?$/i.test(prevKept);
       if (matchupLineRe.test(ln) && !prevNeedsMatchupForTotal && !/\b(over|under|moneyline|money\s*line|spread|puck\s*line|total\s*goals|total\s*points|game\s*total|team\s*total|every\s*quarter|touchdown|score\s*first)\b/i.test(ln)) continue;
@@ -3390,7 +3446,11 @@
     const merged = [];
     const pureThresholdRe = /^(over|under|o|u)\s*\d+(\.\d+)?$|^\d+\+$/i;
     const pureMarketLineRe = /^(money\s*line|moneyline|alternate\s*spread|alt\s*spread|spread|puck\s*line|1st\s*quarter\s*winner|1st\s*half\s*winner|(?:alternate\s+|alt\s+)?total\s*goals|(?:alternate\s+|alt\s+)?total\s*points|game\s*total)$/i;
-    const pureOddsRe = /^\(?[+-]\d{3,4}\)?$/;
+    const pureOddsRe = /^\(?(?:[+-]\d{3,4}|[1-9]\d?\.\d{2})\)?$/;
+    const fmtOddsTokenV72 = (tok) => {
+      const us = parseStandaloneOddsTokenV72(tok);
+      return us !== null ? formatAmericanOddsV72(us) : String(tok || '').replace(/[()]/g, '');
+    };
     const toRecordPropRe = /^(?:to\s+record\s+(?:a\s+)?|to\s+score\s+)?(\d+\+|over\s+\d+(?:\.\d+)?|under\s+\d+(?:\.\d+)?|double[\s-]*double)\b/i;
     const isNoveltySublineRe = /^(?:team\s+(?:to\s+score\s+)?in\s+every\s+quarter|both\s+teams\s+to\s+score|(?:to\s+)?score\s+the\s+(?:1st|first)\s+(?:touchdown|td)|(?:1st|first)\s+(?:touchdown|td)(?:\s+scorer)?|(?:either\s+to\s+|to\s+)?score\s+first|(?:1st|first)\s+goal(?:scorer)?|anytime\s+(?:touchdown|td|goal)(?:\s+scorer)?|will\s+there\s+be\s+overtime|1st\s+half\s+.*|1st\s+quarter\s+.*)$/i;
 
@@ -3399,9 +3459,9 @@
       const nxt = cleaned[i + 1] || '';
       const nxt2 = cleaned[i + 2] || '';
 
-      if (pureOddsRe.test(cur)) {
-        const oddClean = cur.replace(/[()]/g, '');
-        if (merged.length && !/[+-]\d{3,4}/.test(merged[merged.length - 1])) {
+      if (pureOddsRe.test(cur) && parseStandaloneOddsTokenV72(cur) !== null) {
+        const oddClean = fmtOddsTokenV72(cur);
+        if (merged.length && !/[+-]\d{3,4}|\([1-9]\d?\.\d{2}\)/.test(merged[merged.length - 1])) {
           merged[merged.length - 1] += ` (${oddClean})`;
         }
         continue;
@@ -3414,7 +3474,7 @@
           combined = `${nxt} ${cur} ${extractStatTailFromSubline(nxt2)}`;
           step = 2;
         } else if (pureOddsRe.test(nxt2)) {
-          combined += ` (${nxt2.replace(/[()]/g, '')})`;
+          combined += ` (${fmtOddsTokenV72(nxt2)})`;
           step = 2;
         }
         i += step;
@@ -3425,7 +3485,7 @@
       if (nxt && pureMarketLineRe.test(nxt)) {
         let combined = `${cur} ${nxt}`;
         if (pureOddsRe.test(nxt2)) {
-          combined += ` (${nxt2.replace(/[()]/g, '')})`;
+          combined += ` (${fmtOddsTokenV72(nxt2)})`;
           i += 2;
         } else {
           i += 1;
@@ -3438,7 +3498,7 @@
         const statTail = extractStatTailFromSubline(nxt);
         let combined = `${cur} ${statTail}`;
         if (pureOddsRe.test(nxt2)) {
-          combined += ` (${nxt2.replace(/[()]/g, '')})`;
+          combined += ` (${fmtOddsTokenV72(nxt2)})`;
           i += 2;
         } else {
           i += 1;
@@ -3455,7 +3515,7 @@
           combined += ` ${extractStatTailFromSubline(nxt2)}`;
           step = 2;
         } else if (pureOddsRe.test(nxt2)) {
-          combined += ` (${nxt2.replace(/[()]/g, '')})`;
+          combined += ` (${fmtOddsTokenV72(nxt2)})`;
           step = 2;
         }
         i += step;
@@ -3467,7 +3527,7 @@
       if (nxt && isNoveltySublineRe.test(nxt) && !isNoveltySublineRe.test(cur)) {
         let combined = `${cur} — ${nxt}`;
         if (pureOddsRe.test(nxt2)) {
-          combined += ` (${nxt2.replace(/[()]/g, '')})`;
+          combined += ` (${fmtOddsTokenV72(nxt2)})`;
           i += 2;
         } else {
           i += 1;
@@ -3509,10 +3569,11 @@
   }
 
   function analyzeSingleLegStructure(text) {
-    const clean = text.replace(/^[•\-*\d.)\s]+/, '').trim();
-    const oddsMatch = clean.match(/\(?([+-]\d{3,4})\)?(?!.*\d)/);
-    const odds = oddsMatch ? parseInt(oddsMatch[1], 10) : null;
-    const body = oddsMatch ? clean.replace(oddsMatch[0], '').trim() : clean;
+    const cleanRaw = text.replace(/^[•\-*\d.)\s]+/, '').trim();
+    const oddsInfo = extractTrailingOddsV72(cleanRaw);
+    const odds = oddsInfo.odds;
+    const body = oddsInfo.body;
+    const clean = oddsInfo.normalizedRaw;
 
     let dir = 'TEAM', totalDir = '', lineVal = null, isMilestonePlus = false;
     const isFirstTd = /\b(?:score\s+the\s+)?(?:1st|first)\s+(?:touchdown|td)(?:\s+scorer)?\b/i.test(body);
@@ -3672,6 +3733,7 @@
       .replace(/(?:rushing|rush)\s*\+\s*(?:receiving|rec)\s*(?:yards|yds)|scrimmage\s*(?:yards|yds)|tackles\s*\+\s*assists/ig, '')
       .replace(/(?:points|pts)\s*\+\s*(?:rebounds|rebs?)\s*\+\s*(?:assists|asts?)|(?:points|pts)\s*\+\s*(?:rebounds|rebs?)|(?:points|pts)\s*\+\s*(?:assists|asts?)|(?:rebounds|rebs?)\s*\+\s*(?:assists|asts?)|\bpra\b|\bp\+r\b|\bp\+a\b|\br\+a\b/ig, '')
       .replace(/\b(anytime\s*touchdown\s*scorer|anytime\s*td\s*scorer|anytime\s*touchdown|anytime\s*td|anytime\s*goalscorer|anytime\s*goal|shots\s*on\s*target|sot|passing\s*touchdowns|passing\s*tds|pass\s*tds|touchdown\s*passes|td\s*passes|rushing\s*touchdowns|receiving\s*touchdowns|touchdowns|touchdown|three\s*pointers\s*made|three\s*pointers|3-pointers\s*made|3-pointers|made\s*threes|threes\s*made|threes|3-pt|3ptm|3pt|3pm|shots\s*on\s*goal|sog|double[\s-]*double|receiving\s*yards|receiving\s*yds|rec\s*yards|rec\s*yds|rushing\s*yards|rushing\s*yds|rush\s*yards|rush\s*yds|passing\s*yards|passing\s*yds|pass\s*yards|pass\s*yds|rushing\s*attempts|rush\s*attempts|passing\s*attempts|pass\s*attempts|pass\s*completions|completions|carries|receptions|total\s*tackles|combined\s*tackles|tackles|sacks|sack|yards|yds|points|pts|rebounds|rebs|reb|assists|asts|ast|o\/u|ou|money\s*line|moneyline|spread|puck\s*line|1st\s*quarter\s*winner|ml|yes|no)\b/ig, '')
+      .replace(/\([+-]?\d+(?:\.\d+)?\)/g, '')
       .replace(/[-–—+:]+$/g, '')
       .replace(/^[-–—+:]+/g, '')
       .replace(/\s+/g, ' ')
@@ -6584,13 +6646,13 @@
       b1.classList.remove('locked');
       b1.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI đang chạy ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v7.1 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v7.2 GỬI GEMINI';
     }
     if (b2) {
       b2.classList.remove('locked');
       b2.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v7.1 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v7.2 GỬI GEMINI';
     }
     if (badge) {
       if (isAiRunning) {
@@ -8631,12 +8693,18 @@
         }
       } else {
         if (score === 'green') score = 'yellow';
-        reasons.push(`🟡 Đã xác nhận hồ sơ ${leg.playersBrief[0]} nhưng chưa đủ game log chỉ số "${leg.metric}" — kiểm tra tay theo Script & Role.`);
+        leg.safeRoleGreen = false;
+        leg.yellowCapLock = true;
+        leg.isUnmappedNoData = true;
+        reasons.push(`⚠️ V7.2 UNMAPPED_NO_DATA_CAP: Đã nhận hồ sơ ${leg.playersBrief[0]} nhưng thiếu game log "${leg.metric}" — KHÓA TRẦN 🟡, cấm AI tự bịa dự phóng hoặc phong 🟢!`);
       }
     } else {
       leg.resolvedNames.push(subjNorm);
       if (score === 'green') score = 'yellow';
-      reasons.push(`🟡 Chưa đối chiếu đủ game log tự động cho "${leg.subject}" — kiểm tra tay theo Script & Role.`);
+      leg.safeRoleGreen = false;
+      leg.yellowCapLock = true;
+      leg.isUnmappedNoData = true;
+      reasons.push(`⚠️ V7.2 UNMAPPED_NO_DATA_CAP: Chưa đối chiếu được cầu thủ/lịch thi đấu thực tế cho "${leg.subject}" trên ESPN/NHL — KHÓA TRẦN 🟡, cấm AI tự đoán đội cũ hoặc tự phong 🟢!`);
     }
 
     leg.status = score;
@@ -9056,6 +9124,7 @@
 
       const stripMarketLeak = (txt) => String(txt || '')
         .replace(/\s*\(?[+-]\d{3,4}\)?/g, '')
+        .replace(/\s*\([1-9]\d?\.\d{2}\)/g, '')
         .replace(/Thị trường:\s*[^·)]+/gi, '')
         .replace(/so với gốc\s+[^)·|]+/gi, '')
         .replace(/Market\s+O\/U[^·|]+/gi, '')
@@ -9152,6 +9221,7 @@
             '     * V6.3 NHL_PUCK_LINE_NEG_BAN & JUICE_FLOOR: Khóa "red" 100% với MỌI kèo NHL chấp -1.5. TUYỆT ĐỐI KHÔNG khuyên đổi sang Moneyline hay +1.5 nếu giá sàn xấu hơn hoặc bằng -265 (vd: -285, -375).',
             '     * V6.3 ALT_SPREAD_DIRECTION: Khi khuyên mua Alt Spread lấy đệm an toàn, số điểm Spread BẮT BUỘC dịch tăng lên theo chiều có lợi (-3.5 -> -1.5; +4.5 -> +6.5). CẤM gợi ý ngược chiều (-3.5 -> -5.5).',
             `     * V7.1 CHẾ ĐỘ ĐỆM ĐANG CHẠY (${getCushionProfileV71().label}): ${getCushionProfileV71().mode === 'mainline' ? 'ĐÂY LÀ CHẾ ĐỘ MAINLINE 10% (SGP+ 6 CHÂN ODD ĐẸP): Nếu đệm Rate×Role đạt ≥ 10% (Làn 2 ≥ 8%; trận Blowout/PF ≥ 15%), HÃY GIỮ THẲNG 🟢 MỐC MAINLINE — TUYỆT ĐỐI KHÔNG khuyên hạ line sâu xuống -250/-500 làm mất odd! Nếu sát mốc 0–9%, ưu tiên đổi ngang Combo (P+R/P+A/R+A/PRA) cùng vùng giá Mainline.' : 'ĐÂY LÀ CHẾ ĐỘ AN TOÀN 20%: Yêu cầu đệm ≥ 20% (Làn 2 ≥ 18%, Blowout/PF ≥ 25%), ưu tiên vùng Alt 18–25%.'}`,
+            '     * V7.2 UNMAPPED_NO_GREEN_LOCK (CHỐNG AI BỊA ĐỘI CŨ): Với MỌI chân có `gameKey="UNMAPPED"` hoặc `statLog` rỗng (chưa có dữ liệu ESPN/NHL thực tế), TUYỆT ĐỐI CẤM tự bịa đội bóng/giải đại học cũ (như UCLA/RU) hay chế số dự phóng ảo, và TUYỆT ĐỐI CẤM chấm "green" — BẮT BUỘC giữ "yellow" và nhắc kiểm tra lại tên/lịch thi đấu!',
             '     * V7.1 POS-MATCHED RETURNING STAR & 3PA VOLUME FLOOR: (a) Trụ cột trở lại CHỈ nén chỉ số cùng vị trí/khu vực (PG trở lại như Ja Morant TUYỆT ĐỐI KHÔNG nén Rebounds của Center — CẤM đặt `roleCompressed: true` cho cửa REB của Center khi chỉ có PG trở lại!). (b) Với cửa NBA `Over 1.5 3PM`, BẮT BUỘC cầu thủ có TB ≥ 5.5 3PA/trận (≥ 7.2 3PA cho 2.5 3PM) mới được chấm "green" — dưới 5.5 3PA (như 4.0 3PA) luôn khóa trần "yellow" dù đồng đội OUT!',
             '     * V7.0 ROLE-FIRST 2-LANE (BỎ BẪY AVERAGE): Chấm theo `Rate × Phút Role thực tế hôm nay` thay vì average quá khứ. Ở LANE 2 (mới lên Starter như Sam Merrill thay Harden OUT), bỏ qua L5 dự bị cũ và đánh giá theo phút đá chính dự kiến. Tuyệt đối phân biệt Primary Creator (AST/36 ≥ 6.2) với Combo/Scoring Guard (AST/36 < 5.4): CẤM chấm "green" cửa AST đơn cho Scoring Guard chỉ vì đồng đội chấn thương (tránh bẫy Ayo Dosunmu 0 AST — đổi sang PTS/PRA hoặc Primary Creator thật)!',
             '     * V7.0 NBA_LOW_MIN_BAN & PLAYMAKER_DECOUPLE: Loại thẳng ("red") cầu thủ NBA có phút Role dự kiến dưới 21p và khóa trần ("yellow") dưới 24p khỏi xiên nhiều chân; ở Lane 1 cảnh báo nếu L3 tụt >= 25% (cắt "red" nếu tụt >= 40%) so với nền mùa. Nhóm Elite Playmaker (APG >= 8.0) đánh giá độc lập cửa Assists, KHÔNG tự loại chỉ vì đội thua Spread.',
@@ -9354,12 +9424,25 @@
             candidateLight = 'yellow';
           }
 
-          // v5.0.15: Cấm AI tự giáng chân UNMAPPED (chưa có game log, không dính scratch/hardRedLock) từ 🟡 xuống 🔴!
-          if (!leg.gameKey && !leg.statSummary && candidateLight === 'red' && !leg.hardRedLock && r.liveScratchFound !== true) {
-            candidateLight = 'yellow';
+          // v7.2 UNMAPPED_NO_DATA_CAP: Khóa cứng 🟡 cho MỌI chân UNMAPPED (chưa khớp gameKey & statSummary thật) — cấm AI tự phong 🟢 hoặc bịa đội cũ!
+          const isUnmappedLegV72 = !!(leg.isUnmappedNoData || (!leg.gameKey && !leg.statSummary));
+          if (isUnmappedLegV72) {
+            leg.yellowCapLock = true;
+            leg.safeRoleGreen = false;
+            if (candidateLight === 'green') {
+              candidateLight = 'yellow';
+            } else if (candidateLight === 'red' && !leg.hardRedLock && r.liveScratchFound !== true) {
+              candidateLight = 'yellow';
+            }
+            if (!leg.gameKey && /@\s*OPP\b|\b(UCLA|RU|RUTGERS|DUKE|UNC)\b/i.test(String(leg.matchupLabel || ''))) {
+              leg.matchupLabel = 'Chưa khớp lịch trận (UNMAPPED)';
+            }
+            if (!leg.statSummary) {
+              leg.blindProj = '⚠️ Thiếu log ESPN/NHL thực tế (UNMAPPED) — khóa trần 🟡, không dùng dự phóng ảo';
+            }
           }
 
-          // v5.0.15: AI không được phép tự nâng đèn lên 🟢 nếu chân đã dính cổng khóa trần 🟡 (AND-Gate, Blowout, Foul Trouble, QB Rush Att, Small Sample, Depleted Under, Weak NFL Fav, NHL L3/L4, NHL Goalie Duel)
+          // v5.0.15: AI không được phép tự nâng đèn lên 🟢 nếu chân đã dính cổng khóa trần 🟡 (AND-Gate, Blowout, Foul Trouble, QB Rush Att, Small Sample, Depleted Under, Weak NFL Fav, NHL L3/L4, NHL Goalie Duel, UNMAPPED)
           if (leg.yellowCapLock && candidateLight === 'green') {
             candidateLight = 'yellow';
           }
@@ -9588,7 +9671,7 @@
   }
 
   function toExactHalfPoint(rawLine) {
-    let s = rawLine.replace(/\([+-]\d{3,4}\)/g, '').replace(/\s+[+-]\d{3,4}$/, '').trim();
+    let s = rawLine.replace(/\([+-]\d{3,4}\)/g, '').replace(/\([1-9]\d?\.\d{2}\)/g, '').replace(/\s+[+-]\d{3,4}$/, '').trim();
     if (/anytime\s+(?:td|touchdown)/i.test(s)) {
       const pSubj = s.split(/—|:/)[0].replace(/anytime.*/i, '').trim();
       return `${pSubj} Anytime Touchdown Scorer`;
@@ -9748,7 +9831,7 @@
     const manualOvExport = getScopedManualOverrideV63(currentLegs);
     const cProfExp = getCushionProfileV71();
     return [
-      `CHECK KÈO v7.1 (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · ${cProfExp.shortTag} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
+      `CHECK KÈO v7.2 (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · ${cProfExp.shortTag} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
       manualOvExport ? `⚡ Ghi đè chấn thương sát giờ: ${manualOvExport}` : '',
       hw ? `📝 Ghi chú: ${hw}` : '',
       slipAiOverview ? `🧠 Tổng kết: ${clipClean(slipAiOverview, 240)}` : '',
@@ -9758,7 +9841,7 @@
       ...mdRows,
       urgentNews.length ? `\n📰 TIN NÓNG 24H:\n${urgentNews.join('\n')}` : '',
       redCompactNote,
-      `\n👉 Double-Check Lưỡng Viện v7.1 (${cProfExp.label} · Role-First 2-Lane): bám Role/Workload thật + Funnel + H2H; ${cProfExp.mode === 'mainline' ? 'giữ thẳng 🟢 mốc Mainline khi đệm ≥ 10% (không hạ sâu mất odd), đổi ngang Combo cho 🟡' : 'giữ 🟢, chỉnh/pivot 🟡 về đệm 18–25%'}, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
+      `\n👉 Double-Check Lưỡng Viện v7.2 (${cProfExp.label} · Role-First 2-Lane): bám Role/Workload thật + Funnel + H2H; ${cProfExp.mode === 'mainline' ? 'giữ thẳng 🟢 mốc Mainline khi đệm ≥ 10% (không hạ sâu mất odd), đổi ngang Combo cho 🟡' : 'giữ 🟢, chỉnh/pivot 🟡 về đệm 18–25%'}, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
     ].filter(Boolean).join('\n');
   }
 
@@ -9767,8 +9850,8 @@
       if (!currentLegs.length) { showToast('Chưa có chân kèo nào để copy!'); return; }
       const out = buildGeminiExportText(false);
       const msg = aiInFlight
-        ? '⚡ Đã copy ngay bảng gọn v7.1!'
-        : '📋 Đã copy bảng gọn v7.1 gửi Gemini!';
+        ? '⚡ Đã copy ngay bảng gọn v7.2!'
+        : '📋 Đã copy bảng gọn v7.2 gửi Gemini!';
       if (forceOpenModal) {
         openCopyModal(out, msg);
         return;
