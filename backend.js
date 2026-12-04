@@ -1,9 +1,8 @@
-// Multi-Source Master Homework & Role-First Live Sync Backend v7.0 (Vercel Serverless Function)
-// Upgrades in v7.0:
-// 1. Real-Time Injury & Lineup Engine: adds RotoWire League-Wide Injury JSON (NBA/NHL/NFL) + ESPN Live Game Summary
-//    (summary?event=ID for official game-day injuries & confirmed starters) + fixes RotoWire NBA MAY NOT PLAY / is-pct-play-0 / "O" tag drops.
-// 2. Confirmed-Active Reconciliation: clears stale OUT/Q tags when a player is officially Confirmed Active/Starting today.
-// 3. Faster live cache TTL (35s standard / 5s fresh) & Role-First 2-Lane AI rules (anti Secondary-Guard AST trap).
+// Multi-Source Master Homework & Role-First Live Sync Backend v7.4 (Vercel Serverless Function)
+// Upgrades in v7.4:
+// 1. Separated 3-Sport Positional Room Scanners (NBA / NFL / NHL) including full IR/OUT depth-chart wipeouts (TE 13-personnel vulture, OL crisis, DL run funnel, NBA Big/Guard wipeout, NHL D/F thin rooms).
+// 2. Score Margin Tracking in ESPN player game logs for Clean L5 Coach Habit (blowout filtering).
+// 3. Preserves all v7.0 Real-Time Injury & Lineup Sync, Confirmed-Active Reconciliation, and Role-First 2-Lane AI rules.
 
 const CACHE = new Map();
 const SLATE_TTL_MS = 35 * 1000;
@@ -185,6 +184,12 @@ function stripTags(html) {
     .replace(/&nbsp;/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function parseScoreMarginV74(scoreStr) {
+  if (!scoreStr) return 0;
+  const m = String(scoreStr).match(/(\d+)\s*[-–]\s*(\d+)/);
+  return m ? Math.abs(parseInt(m[1], 10) - parseInt(m[2], 10)) : 0;
 }
 
 function toEspnDate(yyyyMmDd, offsetDays = 0) {
@@ -974,8 +979,18 @@ async function fetchEspnPlayer(playerName, sportHint) {
             const meta = eventsMeta[evId] || {};
             const dt = meta.gameDate ? new Date(meta.gameDate).getTime() : 0;
             const oppAbbr = canonTeamAbbr(lgUpper, (meta.opponent && meta.opponent.abbreviation) || '');
+            const scoreStr = String(meta.score || '');
+            const resultStr = String(meta.gameResult || '');
             if (!byEventMap.has(evId)) {
-              byEventMap.set(evId, { evId, dt, opp: oppAbbr, statsMap: {} });
+              byEventMap.set(evId, {
+                evId,
+                dt,
+                opp: oppAbbr,
+                score: scoreStr,
+                result: resultStr,
+                margin: parseScoreMarginV74(scoreStr),
+                statsMap: {}
+              });
             }
             const statsMap = byEventMap.get(evId).statsMap;
             let curSection = isPassCat ? 'PASS' : (isRushCat ? 'RUSH' : (isRecCat ? 'REC' : (isDefCat ? 'DEF' : '')));
@@ -1128,6 +1143,119 @@ function posPriorityForInjury(lg, pos) {
   return 1;
 }
 
+// ====== v7.4 SEPARATED POSITIONAL ROOM ENGINES (NBA / NFL / NHL — INCLUDES IR/OUT) ======
+const SPORT_ROOM_ENGINES = {
+  NBA: {
+    roomMap: { C: 'BIG', PF: 'BIG', SF: 'WING', SG: 'WING', PG: 'GUARD', G: 'GUARD', F: 'WING' },
+    scan(outList, teamAbbr) {
+      const rooms = { BIG: [], WING: [], GUARD: [] };
+      (outList || []).forEach(p => {
+        const r = this.roomMap[String(p.pos || '').toUpperCase()] || 'WING';
+        rooms[r].push(p);
+      });
+      const alerts = [];
+      if (rooms.BIG.length >= 2) {
+        alerts.push({
+          team: teamAbbr, room: 'BIG', tag: 'NBA_BIG_WIPEOUT',
+          read: `${teamAbbr} rụng ${rooms.BIG.length} Big (${rooms.BIG.map(x => x.name).join(', ')}) -> Dễ bị ép double-team trung phong đối thủ (tăng kick-out AST & REB).`
+        });
+      }
+      if (rooms.GUARD.length >= 2) {
+        alerts.push({
+          team: teamAbbr, room: 'GUARD', tag: 'NBA_GUARD_THIN',
+          read: `${teamAbbr} rụng ${rooms.GUARD.length} Guard (${rooms.GUARD.map(x => x.name).join(', ')}) -> Hậu vệ cầm bóng chính gánh 36+ phút.`
+        });
+      }
+      if (rooms.WING.length >= 2) {
+        alerts.push({
+          team: teamAbbr, room: 'WING', tag: 'NBA_WING_THIN',
+          read: `${teamAbbr} rụng ${rooms.WING.length} Wing (${rooms.WING.map(x => x.name).join(', ')}) -> Dồn thêm FGA/3PA cho cánh còn lại.`
+        });
+      }
+      return { rooms, alerts };
+    }
+  },
+  NFL: {
+    roomMap: {
+      TE: 'TE', WR: 'WR', RB: 'RB', FB: 'RB',
+      OT: 'OL', OG: 'OL', C: 'OL', G: 'OL', T: 'OL', OL: 'OL',
+      DT: 'DL', DE: 'DL', NT: 'DL', EDGE: 'DL', DL: 'DL',
+      LB: 'LB', ILB: 'LB', OLB: 'LB', MLB: 'LB',
+      CB: 'DB', S: 'DB', FS: 'DB', SS: 'DB', DB: 'DB'
+    },
+    scan(outList, teamAbbr) {
+      const rooms = { TE: [], WR: [], RB: [], OL: [], DL: [], LB: [], DB: [] };
+      (outList || []).forEach(p => {
+        const r = this.roomMap[String(p.pos || '').toUpperCase()];
+        if (r) rooms[r].push(p);
+      });
+      const alerts = [];
+      if (rooms.TE.length >= 2) {
+        alerts.push({
+          team: teamAbbr, room: 'TE', tag: 'NFL_TE_WIPEOUT_VULTURE',
+          read: `${teamAbbr} mất ${rooms.TE.length} TE tính cả IR (${rooms.TE.map(x => x.name).join(', ')}) -> Soi ngay snap TE2/TE3 & bài 12/13 personnel (cảnh báo TD Vulture).`
+        });
+      }
+      if (rooms.OL.length >= 2) {
+        alerts.push({
+          team: teamAbbr, room: 'OL', tag: 'NFL_OL_CRISIS',
+          read: `${teamAbbr} mất ${rooms.OL.length} OL (${rooms.OL.map(x => x.name).join(', ')}) -> Ép TE lùi chip-block & chuyển bài xả bóng ngắn YAC.`
+        });
+      }
+      if (rooms.WR.length >= 2) {
+        alerts.push({
+          team: teamAbbr, room: 'WR', tag: 'NFL_WR_DEPLETED',
+          read: `${teamAbbr} mất ${rooms.WR.length} WR (${rooms.WR.map(x => x.name).join(', ')}) -> Tăng mạnh 12/13 personnel & khối lượng chạy bóng.`
+        });
+      }
+      if (rooms.DL.length >= 2) {
+        alerts.push({
+          team: teamAbbr, room: 'DL', tag: 'NFL_INTERIOR_RUN_FUNNEL',
+          read: `${teamAbbr} mất ${rooms.DL.length} DL (${rooms.DL.map(x => x.name).join(', ')}) -> Hở trục giữa, thuận lợi RB1 đối thủ Over Carries/Rush Yds.`
+        });
+      }
+      if (rooms.LB.length >= 2) {
+        alerts.push({
+          team: teamAbbr, room: 'LB', tag: 'NFL_MIDDLE_CHECKDOWN_FUNNEL',
+          read: `${teamAbbr} mất ${rooms.LB.length} LB (${rooms.LB.map(x => x.name).join(', ')}) -> Mở trung lộ cho TE và RB bắt checkdown phía đối thủ.`
+        });
+      }
+      return { rooms, alerts };
+    }
+  },
+  NHL: {
+    scan(outList, teamAbbr) {
+      const rooms = { F: [], D: [], G: [] };
+      (outList || []).forEach(p => {
+        const pos = String(p.pos || '').toUpperCase();
+        if (['C', 'LW', 'RW', 'F'].includes(pos)) rooms.F.push(p);
+        else if (pos === 'D') rooms.D.push(p);
+        else if (pos === 'G') rooms.G.push(p);
+      });
+      const alerts = [];
+      if (rooms.D.length >= 2) {
+        alerts.push({
+          team: teamAbbr, room: 'D', tag: 'NHL_DEFENSE_THIN_SOG',
+          read: `${teamAbbr} vắng ${rooms.D.length} Hậu vệ (${rooms.D.map(x => x.name).join(', ')}) -> Thoát vùng kém, tăng lượng SOG cho đối thủ.`
+        });
+      }
+      if (rooms.F.length >= 2) {
+        alerts.push({
+          team: teamAbbr, room: 'F', tag: 'NHL_TOP6_ELEVATION',
+          read: `${teamAbbr} vắng ${rooms.F.length} Tiền đạo (${rooms.F.map(x => x.name).join(', ')}) -> Kiểm tra cầu thủ đôn lên L1/L2 & PP1.`
+        });
+      }
+      if (rooms.G.length >= 1) {
+        alerts.push({
+          team: teamAbbr, room: 'G', tag: 'NHL_GOALIE_INJURY',
+          read: `${teamAbbr} vắng thủ môn (${rooms.G.map(x => x.name).join(', ')}) -> Xác nhận lại thủ môn bắt chính sát giờ.`
+        });
+      }
+      return { rooms, alerts };
+    }
+  }
+};
+
 function synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies) {
   const lg = g.league;
   const awayKey = `${lg}:${g.awayAbbr}`;
@@ -1185,17 +1313,23 @@ function synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies) {
     scriptParts.push(`Nhân sự OUT/IR: ${shiftNotes.join(' · ')}`);
   }
 
+  const roomEng = SPORT_ROOM_ENGINES[lg === 'NCAAF' ? 'NFL' : lg] || null;
+  const positionalRoomAlerts = roomEng
+    ? [...roomEng.scan(awayOut, g.awayAbbr).alerts, ...roomEng.scan(homeOut, g.homeAbbr).alerts]
+    : [];
+
   return {
     awayOut, awayQ, homeOut, homeQ,
     awayGoalie, homeGoalie,
     awayStarters, homeStarters,
+    positionalRoomAlerts,
     scriptRead: scriptParts.join(' · ') || 'Cân bằng thể lực & nhân sự — đối chiếu thêm đội hình xuất phát trước giờ bóng lăn.'
   };
 }
 
 // ====== SLATE AGGREGATOR v3.0 ======
 async function buildUnifiedSlate(dateParam, forceFresh = false) {
-  const cacheKey = `slate_v70:${dateParam}`;
+  const cacheKey = `slate_v74:${dateParam}`;
   const hit = CACHE.get(cacheKey);
   const ttl = forceFresh ? MIN_FRESH_MS : SLATE_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -1533,7 +1667,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
 
   const out = {
     ok: true,
-    version: 'v7.0',
+    version: 'v7.4',
     date: todayIso,
     serverTs: Date.now(),
     aiServerReady: !!process.env.GEMINI_API_KEY,
@@ -1554,7 +1688,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
 
 // ====== PLAYER MULTI-SOURCE LOOKUP ======
 async function lookupMultiSourcePlayer(name, sportHint, isTeam = false, forceFresh = false) {
-  const key = `player_v70:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
+  const key = `player_v74:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
   const hit = CACHE.get(key);
   const ttl = forceFresh ? MIN_FRESH_MS : PLAYER_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -1741,7 +1875,8 @@ async function runDeepAiHomework(payload) {
     '   - "green": "🟢 GIỮ KÈO — ..." (khớp kịch bản trận, đúng Role & đủ đệm an toàn).',
     '   - "yellow": "🟡 CHỈNH LINE / ĐỔI CỬA — ..." (đệm mỏng hoặc có biến số cần hạ Alt line / đổi Combo).',
     '   - "red": "🔴 CẮT BỎ — ..." (chấn thương OUT/IR, gãy Role, ngược Game Script hoặc hardRedLock=true).',
-    '3. LUẬT CỨNG ROLE-FIRST 2-LANE v7.0 BẮT BUỘC:',
+    '3. LUẬT CỨNG ROLE-FIRST 2-LANE + COACH HABIT v7.4 BẮT BUỘC:',
+    '   - PHÒNG VỊ TRÍ (IR/OUT) & ĐỐI THỦ TƯƠNG ĐỒNG: Đọc trực tiếp `positionalRoomAlerts`, `cleanL5CoachHabit` (đã loại blowout) và `comparableOpponents` (2–3 đối thủ cùng hồ sơ đã gặp) để dự đoán bài HLV (12/13 personnel TE vulture, OL chip-block, NBA double-team post, NHL tăng/giảm TOI line).',
     '   - ROLE-FIRST (Rate × Role Volume): Ưu tiên dự phóng từ Role thực tế hôm nay (Starter mới lên / Line thật / Vacated Usage theo đúng vị trí) thay vì average quá khứ. CẤM bơm cửa AST đơn cho combo/scoring guard (AST/36 < 5.4) chỉ vì đồng đội chấn thương (tránh bẫy Ayo Dosunmu 0 AST)!',
     '   - NHL: KHÓA ĐỎ ("red") mọi kèo chấp -1.5 và mọi cửa SOG của tiền đạo Line 3/Line 4 (hoặc TOI < 16.5p, kể cả PP1). Mọi Pivot NHL SOG mặc định chỉ dùng Over 1.5 Shots on Goal (KHÔNG đẩy Over 2.5 SOG).',
     '   - GIÁ RÁC & ALT SPREAD: CẤM gợi ý đổi sang cửa có giá <= -265 (như ML -285/-375). Khi khuyên mua Alt Spread an toàn, số điểm BẮT BUỘC dịch tăng lên (-3.5 -> -1.5; +4.5 -> +6.5), cấm ngược chiều.',
@@ -1857,7 +1992,7 @@ module.exports = async (req, res) => {
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v7.0', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v7.4', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));
