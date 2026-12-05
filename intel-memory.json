@@ -1,7 +1,7 @@
 {
   "version": "v8.1",
-  "updatedAtIso": "2026-12-05T18:13:47.567Z",
-  "updatedAtCst": "Dec 05, 12:13 PM CST",
+  "updatedAtIso": "2026-12-05T19:28:03.511Z",
+  "updatedAtCst": "Dec 05, 01:28 PM CST",
   "sourcesOk": [
     "ESPN_NFL",
     "RotoWire_NFL",
@@ -23,9 +23,9 @@
     "Bsky_insidenflnews.bsky.social",
     "Bsky_shamsbot.bsky.social",
     "Bsky_insidenbanews.bsky.social",
-    "Bsky_rotowirenba.bsky.social",
     "Bsky_lineslineslines.bsky.social",
     "Bsky_puckpedia.com",
+    "Bsky_rotowirenhl.bsky.social",
     "Bsky_nhlinjuryviz.bsky.social",
     "Bsky_dfotoronto.bsky.social",
     "PFR_NFL",
@@ -262,6 +262,158 @@
       "injuryOverride": "Q: Justin Herbert | OUT: Malik Washington",
       "priority": 2,
       "ts": 1796451693732
+    },
+    {
+      "id": "intel_nfl_ollj2i",
+      "sport": "NFL",
+      "title": "Browns TE Harold Fannin Jr. has cleared concussion protocol, has no injury status for Sunday’s game vs. the Bengals and is good to g…",
+      "summary": "Browns TE Harold Fannin Jr. has cleared concussion protocol, has no injury status for Sunday’s game vs. the Bengals and is good to go. Original post",
+      "source": "📱 Social · Schefter Mirror",
+      "url": "https://bsky.app/profile/adamscheftermirror.bsky.social/post/3n3wymg6fg62r",
+      "ts": 1796497389702,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 3,
+      "isSocial": true,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_13ubukd",
+      "sport": "NFL",
+      "title": "Sources: Chargers QB Justin Herbert ready for return, to start vs. Buccaneers",
+      "summary": "Chargers quarterback Justin Herbert will start Sunday's game against the Buccaneers, sources told ESPN and NFL Network.",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/nfl/story/_/id/50693557/sources-chargers-qb-herbert-return-buccaneers",
+      "ts": 1796496596000,
+      "buckets": [
+        "APPOINTED_ROLE",
+        "QB_HABIT"
+      ],
+      "tags": [
+        "APPOINTED_ROLE",
+        "QB_HABIT"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [
+        "Justin Herbert",
+        "Los Angeles Chargers"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_sqp5qt",
+      "sport": "NHL",
+      "title": "Pavel Dorofeyev: On injured reserve https://www.rotowire.com/hockey/player/pavel-dorofeyev-6034",
+      "summary": "",
+      "source": "📱 Social · RotoWire NHL",
+      "url": "https://bsky.app/profile/rotowirenhl.bsky.social/post/3n3wwm4m3qh2j",
+      "ts": 1796495232000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 3,
+      "isSocial": true,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_yll7zu",
+      "sport": "NFL",
+      "title": "Harold Fannin: Clears concussion protocol https://www.rotowire.com/football/player/harold-fannin-18472",
+      "summary": "",
+      "source": "📱 Social · RotoWire NFL",
+      "url": "https://bsky.app/profile/rotowirenfl.bsky.social/post/3n3ww5xthtx2z",
+      "ts": 1796494757000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 3,
+      "isSocial": true,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_t2ayyb",
+      "sport": "NFL",
+      "title": "Dolphins have signed kicker Daniel Carlson to their active roster off their practice squad. Original post",
+      "summary": "",
+      "source": "📱 Social · Schefter Mirror",
+      "url": "https://bsky.app/profile/adamscheftermirror.bsky.social/post/3n3ww3xl7r32r",
+      "ts": 1796494690106,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 3,
+      "isSocial": true,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1mozvne",
+      "sport": "NFL",
+      "title": "Chargers QB Justin Herbert, listed as questionable for Sunday due to his concussion, will start vs. the Buccaneers, per @rapsheet an…",
+      "summary": "Chargers QB Justin Herbert, listed as questionable for Sunday due to his concussion, will start vs. the Buccaneers, per @rapsheet and me. Original post",
+      "source": "📱 Social · Schefter Mirror",
+      "url": "https://bsky.app/profile/adamscheftermirror.bsky.social/post/3n3ww3wuht32i",
+      "ts": 1796494689298,
+      "buckets": [
+        "INJURY",
+        "APPOINTED_ROLE",
+        "QB_HABIT"
+      ],
+      "tags": [
+        "INJURY",
+        "APPOINTED_ROLE",
+        "QB_HABIT"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "isSocial": true,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1226jq7",
+      "sport": "NFL",
+      "title": "Schefter: Chargers QB Justin Herbert (concussion) will start Week 13.",
+      "summary": "",
+      "source": "📱 Social · Inside NFL Wire",
+      "url": "https://bsky.app/profile/insidenflnews.bsky.social/post/3n3wvuhyfas2a",
+      "ts": 1796494438904,
+      "buckets": [
+        "INJURY",
+        "APPOINTED_ROLE",
+        "QB_HABIT"
+      ],
+      "tags": [
+        "INJURY",
+        "APPOINTED_ROLE",
+        "QB_HABIT"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "isSocial": true,
+      "entities": [],
+      "pinned": false
     },
     {
       "id": "intel_nfl_ny07qd",
@@ -641,6 +793,25 @@
       "tags": [
         "APPOINTED_ROLE",
         "QB_HABIT"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_9jcbgp",
+      "sport": "NBA",
+      "title": "Blazers’ Damian Lillard already ruled out for NBA Cup clash with Grizzlies - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikwFBVV95cUxQdndEQzk5QzhnUjlGOGFiaXBhbDlaR0w3dkQ4bDRxSXFqekQtUGNlZy1fcGNNckhhaDhlX0Nzd0tIeFhwaW84MzNQVnlISjU4cXZrRXNBQm9MakpJN0hKNVdteGhXcXJwczF1Zmc4SlVxeDctQ1BsZV9HU3o4emUtQ2hpTklLdWJPMmpJRUxJMG5Ecmc?oc=5\" target=\"_blank\">Blazers’ Damian Lillard already ruled out for NBA Cup clash with Gri",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQdndEQzk5QzhnUjlGOGFiaXBhbDlaR0w3dkQ4bDRxSXFqekQtUGNlZy1fcGNNckhhaDhlX0Nzd0tIeFhwaW84MzNQVnlISjU4cXZrRXNBQm9MakpJN0hKNVdteGhXcXJwczF1Zmc4SlVxeDctQ1BsZV9HU3o4emUtQ2hpTklLdWJPMmpJRUxJMG5Ecmc?oc=5",
+      "ts": 1796440560000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
       ],
       "signalQuality": "REAL_SHIFT",
       "priority": 3,
@@ -1920,6 +2091,152 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_8ljgh2",
+      "sport": "NFL",
+      "title": "Source: Patriots to activate WR Romeo Doubs (scapula) from IR",
+      "summary": "The Patriots plan to activate wide receiver Romeo Doubs from injured reserve ahead of Sunday's showdown against the Bills, a source told ESPN's Jeremy Fowler.",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/nfl/story/_/id/50693720/patriots-activate-wr-romeo-doubs-scapula-source-says",
+      "ts": 1796498062000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "New England Patriots",
+        "Romeo Doubs"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_yh6hnx",
+      "sport": "NFL",
+      "title": "Bucs Unlikely To Move On From Baker Mayfield In Offseason",
+      "summary": "Days before the regular season kicked off in September, the Buccaneers and quarterback Baker Mayfield shook hands on a three-year, $165MM extension. The agreement came as a surprise after Mayfield seemingly shut down contract talks until 2027 when training camp began in late July. In hindsight, the Buccaneers may have been better off had ",
+      "source": "ProFootballRumors",
+      "url": "https://www.profootballrumors.com/2026/12/bucs-unlikely-to-move-on-from-baker-mayfield-in-offseason",
+      "ts": 1796496705000,
+      "buckets": [
+        "QB_HABIT"
+      ],
+      "tags": [
+        "QB_HABIT"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_ofz3w0",
+      "sport": "NHL",
+      "title": "Avalanche Recall Ilya Nabokov",
+      "summary": "The Colorado Avalanche have rewarded AHL starter Ilya Nabokov will the first call-up of his NHL career. He will back up Scott Wedgewood while Avalanche starter Mackenzie Blackwood continues to work his way back from a lower-body injury. Nabokov stopped 26 of the 27 shots he faced in the Colorado Eagles&#8217; 2-0 loss to the [&#8230;]",
+      "source": "ProHockeyRumors",
+      "url": "https://www.prohockeyrumors.com/2026/12/avalanche-recall-ilya-nabokov.html",
+      "ts": 1796495399000,
+      "buckets": [
+        "APPOINTED_ROLE"
+      ],
+      "tags": [
+        "APPOINTED_ROLE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_11vfzsw",
+      "sport": "NHL",
+      "title": "Pavel Dorofeyev: On injured reserve",
+      "summary": "Dorofeyev (lower body) was put on injured reserve Saturday, per Mollie Walker of the New York Post. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NHL",
+      "url": "https://www.rotowire.com//hockey/player/pavel-dorofeyev-6034",
+      "ts": 1796495220000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Pavel Dorofeyev"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_naccoj",
+      "sport": "NBA",
+      "title": "Norman Powell: Practicing but won't play Monday",
+      "summary": "Head coach Tiago Splitter said Saturday that Powell (hamstring) has resumed participating in portions of practice but will remain out for Monday's game against the Nets, K.C. Johnson of Chicago Sports Network reports. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NBA",
+      "url": "https://www.rotowire.com//basketball/player/norman-powell-3726",
+      "ts": 1796495160000,
+      "buckets": [
+        "INJURY",
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "INJURY",
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Norman Powell"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_9f454",
+      "sport": "NFL",
+      "title": "Harold Fannin clears concussion protocol, will play vs. Bengals",
+      "summary": "Browns quarterback Shedeur Sanders will have one of Cleveland's best weapons when the team faces Cincinnati on Sunday.",
+      "source": "ProFootballTalk",
+      "url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/harold-fannin-clears-concussion-protocol-will-play-vs-bengals",
+      "ts": 1796494962000,
+      "buckets": [
+        "INJURY",
+        "QB_HABIT"
+      ],
+      "tags": [
+        "INJURY",
+        "QB_HABIT"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1oftusf",
+      "sport": "NFL",
+      "title": "Harold Fannin: Clears concussion protocol",
+      "summary": "Fannin has cleared the league's concussion protocol and no longer has an injury designation for Sunday's game against the Bengals. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NFL",
+      "url": "https://www.rotowire.com//football/player/harold-fannin-18472",
+      "ts": 1796494740000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Harold Fannin"
+      ],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_1h7rvlu",
       "sport": "NBA",
       "title": "Scottie Barnes: Will play Monday",
@@ -1982,25 +2299,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_1pkwoj7",
-      "sport": "NFL",
-      "title": "Fantasy football rankings for Week 13: Quarterback",
-      "summary": "Fantasy football rankings from Matt Bowen, Mike Clay, Tristan H. Cockcroft, Daniel Dopp, Eric Karabell, Liz Loza, Eric Moody and Field Yates.",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/fantasy/football/story/_/page/FFWeeklyPlayerRank26-50647884/nfl-fantasy-football-rankings-2026-qb-quarterback",
-      "ts": 1796493759000,
-      "buckets": [
-        "QB_HABIT"
-      ],
-      "tags": [
-        "QB_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_11cez1l",
       "sport": "NBA",
       "title": "RJ Barrett: Progressing in recovery",
@@ -2021,88 +2319,6 @@
       "entities": [
         "RJ Barrett"
       ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1p8fkra",
-      "sport": "NFL",
-      "title": "Romeo Doubs: Set to return for Week 13",
-      "summary": "The Patriots are expected to activate Doubs (shoulder) from injured reserve Saturday, Tom Pelissero of Netflix reports. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NFL",
-      "url": "https://www.rotowire.com//football/player/romeo-doubs-16027",
-      "ts": 1796493420000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Romeo Doubs"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1h457ch",
-      "sport": "NFL",
-      "title": "Justin Herbert: Set to return Sunday",
-      "summary": "Herbert (concussion) is set to return for Sunday's game against the Buccaneers, Tom Pelissero of Netflix reports. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NFL",
-      "url": "https://www.rotowire.com//football/player/justin-herbert-14446",
-      "ts": 1796493120000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Justin Herbert"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_yj61gr",
-      "sport": "NFL",
-      "title": "Christian Watson: On track to play Sunday",
-      "summary": "Watson (concussion/rib) is expected to play against the Saints on Sunday, Tom Pelissero of Netflix reports. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NFL",
-      "url": "https://www.rotowire.com//football/player/christian-watson-15946",
-      "ts": 1796492940000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Christian Watson"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_nae5jj",
-      "sport": "NFL",
-      "title": "Patriots To Activate WR Romeo Doubs",
-      "summary": "Patriots wide receiver Romeo Doubs is set to return from a five-game absence in Week 13. The team plans to activate Doubs from IR, Jeremy Fowler of ESPN reports. Doubs, who hasn&#8217;t played since he went down with a shoulder injury in Week 6, is listed as questionable for Sunday. However, a source told Fowler [&#8230;]",
-      "source": "ProFootballRumors",
-      "url": "https://www.profootballrumors.com/2026/12/patriots-to-activate-wr-romeo-doubs",
-      "ts": 1796492661000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
       "pinned": false
     },
     {
@@ -2145,27 +2361,6 @@
       "entities": [
         "David Pastrnak"
       ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_14nzcbb",
-      "sport": "NFL",
-      "title": "Is Brock Purdy playing vs. Giants: 49ers QB doesn&#039;t travel with team due to personal reasons",
-      "summary": "Purdy&#039;s wife is expected to give birth soon, which is why he stayed behind",
-      "source": "CBS Sports NFL",
-      "url": "https://www.cbssports.com/nfl/news/is-brock-purdy-playing-vs-giants-49ers-qb-game-status-update/",
-      "ts": 1796492346000,
-      "buckets": [
-        "INJURY",
-        "QB_HABIT"
-      ],
-      "tags": [
-        "INJURY",
-        "QB_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
       "pinned": false
     },
     {
@@ -2311,26 +2506,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_18x54t7",
-      "sport": "NFL",
-      "title": "Each Bronco will wear a uniform patch with “JC” on it in memory of Jamar Cain, their defensive line coach who passed away Monday. Th…",
-      "summary": "Each Bronco will wear a uniform patch with “JC” on it in memory of Jamar Cain, their defensive line coach who passed away Monday. There also will be a moment of silence before Sunday’s game vs. the Dolphins. Repost of @Broncos: Original post",
-      "source": "📱 Social · Schefter Mirror",
-      "url": "https://bsky.app/profile/adamscheftermirror.bsky.social/post/3n3wpfejkrf2d",
-      "ts": 1796487489411,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "isSocial": true,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_1y2q1hx",
       "sport": "NBA",
       "title": "Blazers Notes: Lillard, Holiday, Henderson, Dundon, Arena Negotiations",
@@ -2430,67 +2605,6 @@
       "entities": [
         "Akira Schmid"
       ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1vfh1ak",
-      "sport": "NFL",
-      "title": "Deshaun Watson: Expected to miss 2027 season",
-      "summary": "Watson (knee) is expected to be sidelined for the entire 2027 season while recovering from multiple knee surgeries, Tom Pelissero of Netflix reports. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NFL",
-      "url": "https://www.rotowire.com//football/player/deshaun-watson-11712",
-      "ts": 1796483280000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Deshaun Watson"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1jqpl60",
-      "sport": "NFL",
-      "title": "The Jaguars have signed newly-acquired safety Jessie Bates to a three-year deal worth $66 million that includes $36.25 million guara…",
-      "summary": "The Jaguars have signed newly-acquired safety Jessie Bates to a three-year deal worth $66 million that includes $36.25 million guaranteed, per source. The contract was confirmed by Bates agent David Mulugheta of Athletes First. Original post",
-      "source": "📱 Social · Schefter Mirror",
-      "url": "https://bsky.app/profile/adamscheftermirror.bsky.social/post/3n3wkwcpjyl24",
-      "ts": 1796482689231,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "isSocial": true,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1hv2uy5",
-      "sport": "NFL",
-      "title": "The Jaguars have signed newly-acquired safety Jessie Bates to a 3 year deal worth $66 million that includes $36.25M guaranteed, per…",
-      "summary": "The Jaguars have signed newly-acquired safety Jessie Bates to a 3 year deal worth $66 million that includes $36.25M guaranteed, per source. The contract was confirmed by Bates agent David Mulugheta of Athletes First. Original post",
-      "source": "📱 Social · Schefter Mirror",
-      "url": "https://bsky.app/profile/adamscheftermirror.bsky.social/post/3n3wk3hrhgx2l",
-      "ts": 1796481788568,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "isSocial": true,
-      "entities": [],
       "pinned": false
     },
     {
@@ -3180,6 +3294,88 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_1xt507t",
+      "sport": "NBA",
+      "title": "And-Ones: Kerr, 2027 Draft, Rozier, Beaubois",
+      "summary": "Warriors head coach Steve Kerr has long been a proponent of shortening the 82-game regular season schedule. Besides the fact that it would reduce the wear and tear on players, Kerr views a shortened schedule as an opportunity to regain in-season practice time, according to Nick Friedell of The Athletic. &#8220;What’s really changed is, wi",
+      "source": "HoopsRumors",
+      "url": "https://www.hoopsrumors.com/2026/12/and-ones-kerr-2027-draft-rozier-beaubois.html",
+      "ts": 1796497746000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_bjmkcd",
+      "sport": "NHL",
+      "title": "Logan Thompson: Battling Flames on Saturday",
+      "summary": "Thompson will defend the road net in Saturday's clash against the Flames, per Sammi Silber of The District Standard. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NHL",
+      "url": "https://www.rotowire.com//hockey/player/logan-thompson-6355",
+      "ts": 1796495940000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Logan Thompson"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_49iw2l",
+      "sport": "NBA",
+      "title": "Karl-Anthony Towns: Practices Saturday",
+      "summary": "Towns (Achilles) participated in Saturday's practice, Jared Schwartz of the New York Post reports. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NBA",
+      "url": "https://www.rotowire.com//basketball/player/karl-anthony-towns-3741",
+      "ts": 1796495760000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Karl-Anthony Towns"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1r9eu30",
+      "sport": "NHL",
+      "title": "Juuse Saros: Dueling Blue Jackets",
+      "summary": "Saros will defend the home net in Saturday's clash against the Blue Jackets, per Brooks Bratten of the Predators' official site. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NHL",
+      "url": "https://www.rotowire.com//hockey/player/juuse-saros-4729",
+      "ts": 1796495700000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Juuse Saros"
+      ],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_gnz64",
       "sport": "NBA",
       "title": "Immanuel Quickley: Good to go for Monday",
@@ -3345,6 +3541,25 @@
       "entities": [
         "Anthony Stolarz"
       ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1dgk0tf",
+      "sport": "NHL",
+      "title": "Tampa Bay Lightning NHL Line Combinations - Daily Faceoff",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMifkFVX3lxTE1VUDZCMU1ROERzLWpLTENsNW55UElTXzBsZDBLQW1ubnQzWDY5bnJITDFsZ24zZ3Bsci1qYWgyeG5SMmtWc3BEUjR4MWhmRlBhZGhMMG95dVhjS2xVbFhTcmhqVzcyUU8zZE1vSE9ialJITndTRHNiMzEtUG1jZw?oc=5\" target=\"_blank\">Tampa Bay Lightning NHL Line Combinations</a> <font color=\"#6f6f6f\">Daily Faceoff</font>",
+      "source": "Daily Faceoff",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1VUDZCMU1ROERzLWpLTENsNW55UElTXzBsZDBLQW1ubnQzWDY5bnJITDFsZ24zZ3Bsci1qYWgyeG5SMmtWc3BEUjR4MWhmRlBhZGhMMG95dVhjS2xVbFhTcmhqVzcyUU8zZE1vSE9ialJITndTRHNiMzEtUG1jZw?oc=5",
+      "ts": 1796490720000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
       "pinned": false
     },
     {
@@ -4072,29 +4287,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nhl_lbz4fb",
-      "sport": "NHL",
-      "title": "Celebrini extends goal streak to five, as Sharks author 'big bounce-back game'",
-      "summary": "A night after a deflating 10-3 loss to the New York Rangers, Macklin Celebrini extended his goal streak to five, as the San Jose Sharks authored what Mason Marchment labeled \"a big bounce-back game,\" posting a 3-2 win over the New York Islanders Friday.",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/nhl/story/_/id/50690149/celebrini-extends-goal-streak-five-games-sharks-win",
-      "ts": 1796452054000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "San Jose Sharks",
-        "New York Islanders",
-        "Macklin Celebrini"
-      ],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_mp7uer",
       "sport": "NBA",
       "title": "Hawks end Sixers' perfect run in clutch games, advance to NBA Cup semifinals",
@@ -4164,56 +4356,6 @@
         "Philadelphia 76ers",
         "Portland Trail Blazers",
         "San Antonio Spurs"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1sk5myf",
-      "sport": "NHL",
-      "title": "Cutter Gauthier scores 25th goal of the season, helping the Ducks beat the Kraken 7-4",
-      "summary": "— Cutter Gauthier scored for the first time in December after his historic 20-goal November, helping the...",
-      "source": "ESPN News",
-      "url": "http://www.espn.com/nhl/recap?gameId=401892858",
-      "ts": 1796449953000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Anaheim Ducks",
-        "Seattle Kraken"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1upio1c",
-      "sport": "NHL",
-      "title": "Seattle Kraken vs. Anaheim Ducks: Game Highlights",
-      "summary": "",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/video/clip/_/id/50690061/game-highlights",
-      "ts": 1796449770000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Seattle Kraken",
-        "Troy Terry",
-        "Cutter Gauthier",
-        "Brandon Montour",
-        "Ryan Poehling",
-        "Stian Solberg",
-        "Matthew Wood",
-        "Drew Helleson"
       ],
       "pinned": false
     },
@@ -4288,56 +4430,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nhl_175oeh5",
-      "sport": "NHL",
-      "title": "Buffalo Sabres vs. Vancouver Canucks: Game Highlights",
-      "summary": "",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/video/clip/_/id/50689745/game-highlights",
-      "ts": 1796446728000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Vancouver Canucks",
-        "Liam Ohgren",
-        "Rasmus Dahlin",
-        "Zach Benson",
-        "Konsta Helenius",
-        "Buffalo Sabres",
-        "Marco Rossi",
-        "Jonathan Lekkerimaki"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_f1fwys",
-      "sport": "NHL",
-      "title": "Zach Benson has 2 goals and 2 assists in the Sabres' 6-4 victory over the Canucks",
-      "summary": "— Zach Benson had two goals and two assists in the Buffalo Sabres' 6-4 victory over the struggling Vancouver Canucks on Friday night.",
-      "source": "ESPN News",
-      "url": "http://www.espn.com/nhl/recap?gameId=401892857",
-      "ts": 1796446533000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Vancouver Canucks",
-        "Buffalo Sabres"
-      ],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_s3eyub",
       "sport": "NBA",
       "title": "Magic Notes: Wagner, Da Silva, Bane, Banchero, Penda, More",
@@ -4356,25 +4448,6 @@
       "entities": [
         "Magic Notes"
       ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1rqk599",
-      "sport": "NHL",
-      "title": "Toronto Maple Leafs NHL Line Combinations - Daily Faceoff",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMifkFVX3lxTFBsVVlqNVpLWG40Tl9Ma3RqWUFEZDN5ZkNJRVA3bEl2MTRsVHYtM2lVZ1hINEJZWmxkaFREUDZ0M0tCVXMyNjZpaExKNldkRmlQM1YwQURlVU1oVVVVNURsUDFOQTlhbk5aVmstVG9pYVd6cTVrRjhOQk9Md2Y0Zw?oc=5\" target=\"_blank\">Toronto Maple Leafs NHL Line Combinations</a> <font color=\"#6f6f6f\">Daily Faceoff</font>",
-      "source": "Daily Faceoff",
-      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBsVVlqNVpLWG40Tl9Ma3RqWUFEZDN5ZkNJRVA3bEl2MTRsVHYtM2lVZ1hINEJZWmxkaFREUDZ0M0tCVXMyNjZpaExKNldkRmlQM1YwQURlVU1oVVVVNURsUDFOQTlhbk5aVmstVG9pYVd6cTVrRjhOQk9Md2Y0Zw?oc=5",
-      "ts": 1796442720000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
       "pinned": false
     },
     {
@@ -4746,87 +4819,6 @@
         "Philadelphia 76ers",
         "Joel Embiid"
       ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1teopw9",
-      "sport": "NBA",
-      "title": "NBA unveils court design for 2026 Cup final, a tribute to Hinkle Fieldhouse",
-      "summary": "The 2026 NBA Cup final will be held at Butler University's Hinkle Fieldhouse, one of the country's oldest arenas.",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/nba/story/_/id/50678928/nba-cup-final-2026-court",
-      "ts": 1796403736000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Butler Bulldogs",
-        "Butler University"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_rbqnyj",
-      "sport": "NBA",
-      "title": "Hoops Rumors Front Office Subscriber Chat Transcript: 12/4/2026",
-      "summary": "Hoops Rumors’ Arthur Hill held a live chat today exclusively for Trade Rumors Front Office subscribers. Topics included the Cavaliers&#8217; diminishing title hopes, Kyshawn George&#8217;s next contract with the Wizards, Nikola Jokic&#8217;s future with the Nuggets, the Pelicans&#8217; abundance of wings after trading for Jalen Green and ",
-      "source": "HoopsRumors",
-      "url": "https://www.hoopsrumors.com/2026/12/hoops-rumors-front-office-subscriber-chat-12-4-2026.html",
-      "ts": 1796403635000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1vrm4bd",
-      "sport": "NBA",
-      "title": "Kings Notes: Christie, Monk, Sabonis, Brown, Ranadive, More",
-      "summary": "When the Kings fired Mike Brown and replaced him with Doug Christie in December 2024, Malik Monk and Domantas Sabonis were among the players who were in favor of the change, Anthony Slater of ESPN reports within a deep dive into the last few years in Sacramento. As Slater explains, Brown expressed some reservations during [&#8230;]",
-      "source": "HoopsRumors",
-      "url": "https://www.hoopsrumors.com/2026/12/kings-notes-christie-monk-sabonis-brown-ranadive-more.html",
-      "ts": 1796402720000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Kings Notes"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1dnahx7",
-      "sport": "NBA",
-      "title": "NBA quarter-mark grades for every West team: Spurs, Lakers cruising along; Thunder decimated by injuries",
-      "summary": "Meanwhile, the Grizzlies and Trail Blazers have been two of the league&#039;s biggest surprises",
-      "source": "CBS Sports NBA",
-      "url": "https://www.cbssports.com/nba/news/nba-quarter-mark-grades-western-conference/",
-      "ts": 1796402592000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
       "pinned": false
     }
   ]
