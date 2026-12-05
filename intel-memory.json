@@ -1,7 +1,7 @@
 {
   "version": "v8.1",
-  "updatedAtIso": "2026-12-05T09:43:02.725Z",
-  "updatedAtCst": "Dec 05, 03:43 AM CST",
+  "updatedAtIso": "2026-12-05T11:42:38.231Z",
+  "updatedAtCst": "Dec 05, 05:42 AM CST",
   "sourcesOk": [
     "ESPN_NFL",
     "RotoWire_NFL",
@@ -263,6 +263,47 @@
       "injuryOverride": "Q: Justin Herbert | OUT: Malik Washington",
       "priority": 2,
       "ts": 1796451693732
+    },
+    {
+      "id": "intel_nfl_da1yji",
+      "sport": "NFL",
+      "title": "Igbinosun has been one of NFL's best since giving up game-winner vs. Patriots",
+      "summary": "Buffalo's second-round pick has used a short memory to help him earn the starting nod and improve over the season.",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/nfl/story/_/id/50677208/bills-rookie-cb-davison-igbinosun-thriving",
+      "ts": 1796468402000,
+      "buckets": [
+        "APPOINTED_ROLE"
+      ],
+      "tags": [
+        "APPOINTED_ROLE"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [
+        "Buffalo Bills",
+        "Davison Igbinosun"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_m7kbdq",
+      "sport": "NHL",
+      "title": "Projected lineups, starting goalies for today - NHL.com",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMib0FVX3lxTFAzdmZQM1FrdWNzQjlQazcwYmg3WUhnVkdWbGo2eEplZ3lIMVJLUzllbG9VTDkzUi1oU0xCSjExa25rU3RaZFB4eDZMSEN2cTF0cDE0QVUtWGZrSlJHY0RjRUJBWlhoNVQtaDhJblBURQ?oc=5\" target=\"_blank\">Projected lineups, starting goalies for today</a> <font color=\"#6f6f6f\">NHL.com</font>",
+      "source": "NHL.com",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFAzdmZQM1FrdWNzQjlQazcwYmg3WUhnVkdWbGo2eEplZ3lIMVJLUzllbG9VTDkzUi1oU0xCSjExa25rU3RaZFB4eDZMSEN2cTF0cDE0QVUtWGZrSlJHY0RjRUJBWlhoNVQtaDhJblBURQ?oc=5",
+      "ts": 1796465172000,
+      "buckets": [
+        "APPOINTED_ROLE"
+      ],
+      "tags": [
+        "APPOINTED_ROLE"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [],
+      "pinned": false
     },
     {
       "id": "intel_nba_1mukulb",
@@ -1573,6 +1614,28 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_408h5t",
+      "sport": "NFL",
+      "title": "Bengals' Joe Burrow navigates ankle injury like wily vet",
+      "summary": "Joe Burrow has dealt with enough injuries in his career to know when something is worth worrying about.",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/nfl/story/_/id/50686588/bengals-joe-burrow-navigates-ankle",
+      "ts": 1796468410000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Cincinnati Bengals",
+        "Joe Burrow"
+      ],
+      "pinned": false
+    },
+    {
       "id": "intel_nfl_1huan64",
       "sport": "NFL",
       "title": "49ers could finish this season with the best red zone touchdown rate ever",
@@ -2303,25 +2366,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_cgnbrr",
-      "sport": "NFL",
-      "title": "Cowboys OLB Malachi Lawrence has full participation Friday",
-      "summary": "Cowboys outside linebacker Malachi Lawrence (ankle) took another step toward a return, with a full practice on Friday.",
-      "source": "ProFootballTalk",
-      "url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/cowboys-olb-malachi-lawrence-has-full-participation-friday",
-      "ts": 1796420211000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_1hayxei",
       "sport": "NHL",
       "title": "Ducks Activate Leo Carlsson Off Of IR",
@@ -2329,25 +2373,6 @@
       "source": "ProHockeyRumors",
       "url": "https://www.prohockeyrumors.com/2026/12/ducks-activate-leo-carlsson-off-of-ir.html",
       "ts": 1796420113000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1ukhgrx",
-      "sport": "NFL",
-      "title": "Josh Jacobs, Christian Watson, Matthew Golden among 10 questionable Packers",
-      "summary": "The Packers have 10 players listed as questionable for Sunday’s game against the Saints.",
-      "source": "ProFootballTalk",
-      "url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/josh-jacobs-christian-watson-matthew-golden-among-10-questionable-packers",
-      "ts": 1796419885000,
       "buckets": [
         "INJURY"
       ],
@@ -4808,28 +4833,6 @@
       "entities": [
         "New York Islanders",
         "San Jose Sharks"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_fvs3rw",
-      "sport": "NHL",
-      "title": "Maple Leafs visit the Hurricanes in Eastern Conference action",
-      "summary": "Toronto Maple Leafs (11-15-4, in the Atlantic Division) vs. Carolina Hurricanes (21-4-3, in the Metropolitan Division)",
-      "source": "ESPN News",
-      "url": "http://www.espn.com/nhl/preview?gameId=401892866",
-      "ts": 1796375503000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Carolina Hurricanes",
-        "Toronto Maple Leafs"
       ],
       "pinned": false
     },
