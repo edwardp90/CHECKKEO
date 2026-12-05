@@ -1,7 +1,7 @@
 {
   "version": "v8.1",
-  "updatedAtIso": "2026-12-05T08:10:02.638Z",
-  "updatedAtCst": "Dec 05, 02:10 AM CST",
+  "updatedAtIso": "2026-12-05T09:43:02.725Z",
+  "updatedAtCst": "Dec 05, 03:43 AM CST",
   "sourcesOk": [
     "ESPN_NFL",
     "RotoWire_NFL",
@@ -36,10 +36,10 @@
   ],
   "countsBySport": {
     "NBA": 75,
-    "NHL": 72,
+    "NHL": 75,
     "NFL": 75
   },
-  "count": 222,
+  "count": 225,
   "items": [
     {
       "id": "seed_w13_roush",
@@ -1128,6 +1128,27 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_138gzkt",
+      "sport": "NFL",
+      "title": "Saints QB Tyler Shough Ruled Out Week 13, Spencer Rattler To Start - NFLTradeRumors.co",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilwFBVV95cUxPMTBrZGxScmVBU3VaUUxsejhNTVRjVXV2eDNDRUxGdUdHbHprSU5uLWNDcVJjT1dKVl9YQ1NadHlqdkExajloaDFCbzIyWUlQZnp0RXdRTWMwNldBTl9rV2E4ZG9zMHNXQ2RRWXB6VEFQQ1FEZ2NpaGxVckljc0JlU2haYVc3NkQ1TFR0d2RTbDRhSk5jN1Yw?oc=5\" target=\"_blank\">Saints QB Tyler Shough Ruled Out Week 13, Spencer Rattler To St",
+      "source": "NFLTradeRumors.co",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPMTBrZGxScmVBU3VaUUxsejhNTVRjVXV2eDNDRUxGdUdHbHprSU5uLWNDcVJjT1dKVl9YQ1NadHlqdkExajloaDFCbzIyWUlQZnp0RXdRTWMwNldBTl9rV2E4ZG9zMHNXQ2RRWXB6VEFQQ1FEZ2NpaGxVckljc0JlU2haYVc3NkQ1TFR0d2RTbDRhSk5jN1Yw?oc=5",
+      "ts": 1796411081000,
+      "buckets": [
+        "INJURY",
+        "QB_HABIT"
+      ],
+      "tags": [
+        "INJURY",
+        "QB_HABIT"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nfl_16180ui",
       "sport": "NFL",
       "title": "Carson Beck officially ruled out; Kedon Slovis to make 1st NFL start - USA Today",
@@ -1552,6 +1573,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_1huan64",
+      "sport": "NFL",
+      "title": "49ers could finish this season with the best red zone touchdown rate ever",
+      "summary": "The 49ers have scored touchdowns on 81.8 percent of their red zone possessions, the highest rate on record.",
+      "source": "ProFootballTalk",
+      "url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/49ers-could-finish-this-season-with-the-best-red-zone-touchdown-rate-ever",
+      "ts": 1796462101000,
+      "buckets": [
+        "COACH_HABIT"
+      ],
+      "tags": [
+        "COACH_HABIT"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nhl_1qwase",
       "sport": "NHL",
       "title": "Joel Hofer: Shuts out Blackhawks https://www.rotowire.com/hockey/player/joel-hofer-5945",
@@ -1568,6 +1608,25 @@
       "signalQuality": "NEUTRAL",
       "priority": 2,
       "isSocial": true,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_ziu7ao",
+      "sport": "NHL",
+      "title": "NHL Morning Skate – Dec. 5, 2026 - NHL Media",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiUEFVX3lxTE1MdGU5aHE2NGdrRDJzcVozWnN0aXlZVjV3M21Ialk4WXhhQjIyd3gzTjUtQ0d3MWZGTVVjeHNxVUxUbk4temwyd0dvNGlUbWZi?oc=5\" target=\"_blank\">NHL Morning Skate – Dec. 5, 2026</a> <font color=\"#6f6f6f\">NHL Media</font>",
+      "source": "NHL Media",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1MdGU5aHE2NGdrRDJzcVozWnN0aXlZVjV3M21Ialk4WXhhQjIyd3gzTjUtQ0d3MWZGTVVjeHNxVUxUbk4temwyd0dvNGlUbWZi?oc=5",
+      "ts": 1796452271000,
+      "buckets": [
+        "APPOINTED_ROLE"
+      ],
+      "tags": [
+        "APPOINTED_ROLE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
       "entities": [],
       "pinned": false
     },
@@ -2320,25 +2379,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_yrbha4",
-      "sport": "NFL",
-      "title": "Abdul Carter, Malik Nabers listed as questionable after missing practice all week",
-      "summary": "Linebacker Abdul Carter and wide receiver Malik Nabers did not practice at all this week, but the Giants are leaving the door open for them to play against the 49ers on Sunday.",
-      "source": "ProFootballTalk",
-      "url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/abdul-carter-malik-nabers-listed-as-questionable-after-missing-practice-all-week",
-      "ts": 1796418578000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_4sryih",
       "sport": "NHL",
       "title": "Our guy Nick Alberga reports that Leafs prospect Ben Danford is set to return to the Marlies lineup tonight",
@@ -2355,25 +2395,6 @@
       "signalQuality": "NEUTRAL",
       "priority": 2,
       "isSocial": true,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_rve859",
-      "sport": "NFL",
-      "title": "Eagles WR DeVonta Smith is questionable",
-      "summary": "Eagles wide receiver DeVonta Smith is questionable to play in Sunday's game against the Cardinals.",
-      "source": "ProFootballTalk",
-      "url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/eagles-wr-devonta-smith-is-questionable",
-      "ts": 1796418246000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
       "entities": [],
       "pinned": false
     },
@@ -2651,6 +2672,72 @@
       "priority": 2,
       "isSocial": true,
       "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_345ln",
+      "sport": "NHL",
+      "title": "Edmonton visits Chicago after Podkolzin's 2-goal game",
+      "summary": "Edmonton Oilers (20-7-4, in the Pacific Division) vs. Chicago Blackhawks (12-16-2, in the Central Division)",
+      "source": "ESPN News",
+      "url": "http://www.espn.com/nhl/preview?gameId=401892874",
+      "ts": 1796461894000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Chicago Blackhawks",
+        "Edmonton Oilers"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_jww86a",
+      "sport": "NHL",
+      "title": "Vancouver hosts Dallas following Lekkerimaki's 2-goal game",
+      "summary": "Dallas Stars (17-9-2, in the Central Division) vs. Vancouver Canucks (6-23-2, in the Pacific Division)",
+      "source": "ESPN News",
+      "url": "http://www.espn.com/nhl/preview?gameId=401892870",
+      "ts": 1796461893000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Vancouver Canucks",
+        "Dallas Stars"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_zd9b3b",
+      "sport": "NHL",
+      "title": "Buffalo visits Seattle after Benson's 2-goal game",
+      "summary": "Buffalo Sabres (13-11-5, in the Atlantic Division) vs. Seattle Kraken (13-12-2, in the Pacific Division)",
+      "source": "ESPN News",
+      "url": "http://www.espn.com/nhl/preview?gameId=401892876",
+      "ts": 1796461892000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Seattle Kraken",
+        "Buffalo Sabres"
+      ],
       "pinned": false
     },
     {
@@ -3301,6 +3388,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nhl_1rqk599",
+      "sport": "NHL",
+      "title": "Toronto Maple Leafs NHL Line Combinations - Daily Faceoff",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMifkFVX3lxTFBsVVlqNVpLWG40Tl9Ma3RqWUFEZDN5ZkNJRVA3bEl2MTRsVHYtM2lVZ1hINEJZWmxkaFREUDZ0M0tCVXMyNjZpaExKNldkRmlQM1YwQURlVU1oVVVVNURsUDFOQTlhbk5aVmstVG9pYVd6cTVrRjhOQk9Md2Y0Zw?oc=5\" target=\"_blank\">Toronto Maple Leafs NHL Line Combinations</a> <font color=\"#6f6f6f\">Daily Faceoff</font>",
+      "source": "Daily Faceoff",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBsVVlqNVpLWG40Tl9Ma3RqWUFEZDN5ZkNJRVA3bEl2MTRsVHYtM2lVZ1hINEJZWmxkaFREUDZ0M0tCVXMyNjZpaExKNldkRmlQM1YwQURlVU1oVVVVNURsUDFOQTlhbk5aVmstVG9pYVd6cTVrRjhOQk9Md2Y0Zw?oc=5",
+      "ts": 1796442720000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_1vhrxuv",
       "sport": "NBA",
       "title": "Philadelphia 76ers vs. Atlanta Hawks: Game Highlights",
@@ -3905,6 +4011,48 @@
       "priority": 1,
       "entities": [
         "Owen Tippett News"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1vh4j3m",
+      "sport": "NHL",
+      "title": "Matvei Michkov News: Tallies on power play - RotoWire",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilAFBVV95cUxQRmVCYkV4d3FmdTJXZVhfYlJrbE5MVmhGZzF6enoycDRPb0lkTUN3cjBMYWFsbW1LQklNcG5kUkhtam1jTUdlWDAtSTNGR2U2SkZENVFhV0Jyd28xRkQzR1VKbFdhOEhVdFdMU1c1YTRONzVOM0ZDN2pQdVlXQUVMV281NE1tc3A4QkUzVlo1X210OURH?oc=5\" target=\"_blank\">Matvei Michkov News: Tallies on power play</a> <font color=\"#6f6f6f",
+      "source": "RotoWire",
+      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQRmVCYkV4d3FmdTJXZVhfYlJrbE5MVmhGZzF6enoycDRPb0lkTUN3cjBMYWFsbW1LQklNcG5kUkhtam1jTUdlWDAtSTNGR2U2SkZENVFhV0Jyd28xRkQzR1VKbFdhOEhVdFdMU1c1YTRONzVOM0ZDN2pQdVlXQUVMV281NE1tc3A4QkUzVlo1X210OURH?oc=5",
+      "ts": 1796411726000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Matvei Michkov News"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1d2u3om",
+      "sport": "NHL",
+      "title": "Mason Marchment News: Tallies on power play in loss - RotoWire",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMioAFBVV95cUxOUzY2bkxZUXUyTTVWc095UkdMTFhMMFJzQkhqdVhtZDNvRnhjSG80ZzZRdE5BUTE2Vk1VMTNJYkNpR2tTeVhTWU1TbDBkelM0ZGxGMm5OYlZQdExTZHRmNUVOT0ZkSm1KMGdYSlFTektqVWRNcEphV0d2THRoY2laREd6eXR5Q01RZmhyM0tseUlJOF82RDVsbFV5RlJKSWFJ?oc=5\" target=\"_blank\">Mason Marchment News: Tallies on power play in loss",
+      "source": "RotoWire",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOUzY2bkxZUXUyTTVWc095UkdMTFhMMFJzQkhqdVhtZDNvRnhjSG80ZzZRdE5BUTE2Vk1VMTNJYkNpR2tTeVhTWU1TbDBkelM0ZGxGMm5OYlZQdExTZHRmNUVOT0ZkSm1KMGdYSlFTektqVWRNcEphV0d2THRoY2laREd6eXR5Q01RZmhyM0tseUlJOF82RDVsbFV5RlJKSWFJ?oc=5",
+      "ts": 1796411275000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Mason Marchment News"
       ],
       "pinned": false
     },
@@ -4686,50 +4834,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nhl_40coxj",
-      "sport": "NHL",
-      "title": "Flyers head into matchup against the Wild on losing streak",
-      "summary": "Philadelphia Flyers (10-15-6, in the Metropolitan Division) vs. Minnesota Wild (20-5-6, in the Central Division)",
-      "source": "ESPN News",
-      "url": "http://www.espn.com/nhl/preview?gameId=401892868",
-      "ts": 1796375502000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Minnesota Wild",
-        "Philadelphia Flyers"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1qwagnw",
-      "sport": "NHL",
-      "title": "Devils bring 6-game win streak into matchup with the Penguins",
-      "summary": "New Jersey Devils (21-8, in the Metropolitan Division) vs. Pittsburgh Penguins (10-16-2, in the Metropolitan Division)",
-      "source": "ESPN News",
-      "url": "http://www.espn.com/nhl/preview?gameId=401892862",
-      "ts": 1796375501000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Pittsburgh Penguins",
-        "New Jersey Devils"
-      ],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_1rn022f",
       "sport": "NBA",
       "title": "Pistons and Celtics meet Saturday in NBA Cup group stage",
@@ -4749,44 +4853,6 @@
         "Detroit Pistons",
         "Boston Celtics"
       ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_v5chz0",
-      "sport": "NHL",
-      "title": "Beckman strikes on power play for first NHL goal - NHL.com",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikwFBVV95cUxNYXNwd2czTXlQUV9mZU1KRnBCREpSejhZSWVlMnpYZ0g2Yk9Sd2g3UnhlRlJMRHBCcml5Vk9sTDdoUjMzV1hRUmNGT0RVYUxMUW90RzBrT0pucVNrQTYyQ3dKdVVXSk44NDBCcS0tM1dxS2ZwNE5QbTIxdUZ1c2Y3NFlyYWQ3b0c3ZEJIUVRhM0xDX3c?oc=5\" target=\"_blank\">Beckman strikes on power play for first NHL goal</a> <font color=\"#6",
-      "source": "NHL.com",
-      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNYXNwd2czTXlQUV9mZU1KRnBCREpSejhZSWVlMnpYZ0g2Yk9Sd2g3UnhlRlJMRHBCcml5Vk9sTDdoUjMzV1hRUmNGT0RVYUxMUW90RzBrT0pucVNrQTYyQ3dKdVVXSk44NDBCcS0tM1dxS2ZwNE5QbTIxdUZ1c2Y3NFlyYWQ3b0c3ZEJIUVRhM0xDX3c?oc=5",
-      "ts": 1796351770000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_qipnbe",
-      "sport": "NHL",
-      "title": "Senators vs. Predators NHL picks: Goals may be tough to come by in rare Monday matinee from Music City",
-      "summary": "The Senators-Predators game Monday from Nashville has an unusual 1 p.m. ET puck drop",
-      "source": "CBS Sports NHL",
-      "url": "https://www.cbssports.com/betting/news/senators-vs-predators-nhl-picks-goals-may-be-tough-to-come-by-in-rare-monday-matinee-from-music-city/",
-      "ts": 1796046754000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
       "pinned": false
     }
   ]
