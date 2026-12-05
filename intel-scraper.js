@@ -1,0 +1,329 @@
+#!/usr/bin/env node
+// Check Kèo v7.6 — 24/7 Autonomous 5-Bucket Intel Scraper (Zero External Dependencies, Node 20+)
+// Runs via GitHub Actions every 30 min during active US sports hours (and every 2h overnight).
+// Scrapes ESPN News + RotoWire RSS + ProFootballTalk RSS + CBS Sports RSS + Targeted Coach/Role/QB Google News RSS,
+// classifies into 5 Homework Buckets (INJURY, COACH_QUOTE, COACH_HABIT, APPOINTED_ROLE, QB_HABIT),
+// optionally distills top items with GEMINI_API_KEY repo secret, and updates intel-memory.json only on changes.
+
+const fs = require('fs');
+const path = require('path');
+
+const OUT_FILE = path.join(process.cwd(), 'intel-memory.json');
+const MAX_ITEMS = 180;
+const RETENTION_DAYS = 7;
+
+const HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  'Accept': 'application/json, application/xml, text/xml, */*'
+};
+
+function norm(s) {
+  return String(s || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function stripTags(html) {
+  return String(html || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isFluffTitle(title) {
+  return /\b(prediction|predictions|best bet|best bets|parlay|parlays|picks against the spread|ats picks|odds|spread pick|moneyline pick|betting preview|how to watch|live stream|fantasy rankings|start 'em|sit 'em|waiver wire rankings|mock draft|power rankings|player props to bet|prop bets|dfs picks|draftkings lineup|fanduel lineup|promo code|bonus bet|watch live|tv channel|live updates|game thread)\b/i.test(String(title || ''));
+}
+
+function classifyBuckets(title, summary) {
+  const txt = `${title || ''} ${summary || ''}`;
+  const buckets = [];
+  if (/\b(ruled out|out for|will not play|won't play|did not travel|not traveling|inactive|placed on ir|injured reserve|ltir|scratched|downgraded|dnp|did not practice|concussion|doubtful|questionable|gtd|game-time|elevated|practice squad|activated|cleared to play|off injury report|upgraded|limited practice|full practice|surgery|week-to-week|day-to-day|hamstring|ankle|knee|shoulder|back injury|illness|personal reasons)\b/i.test(txt)) {
+    buckets.push('INJURY');
+  }
+  if (/\b(coach|hc |oc |dc |coordinator|praised|more touches|get him the ball|get the ball|step up|larger role|bigger role|opportunities|uptick|featured|confidence|dependable|scratching the surface|said |says |told reporters|expects |expecting|excited to see|press conference|presser|on why|spoke about|happy with where)\b/i.test(txt)) {
+    buckets.push('COACH_QUOTE');
+  }
+  if (/\b(12 personnel|13 personnel|21 personnel|play-action|play action|red zone|goal line|goal-line|short-yardage|short yardage|rotation|minutes limit|minute restriction|minutes cap|blowout|fourth quarter|q4|scheme|game plan|tendency|habit|run-heavy|pass-heavy|blitz|zone coverage|man coverage|committee|split carries|time share|workload management)\b/i.test(txt)) {
+    buckets.push('COACH_HABIT');
+  }
+  if (/\b(step up|increased volume|more volume|snap|snaps|snap share|starter|starting|will start|starting goalie|promoted|top-6|top six|line 1|first line|pp1|power play 1|bellcow|lead back|slot role|wr1|te1|rb1|depth chart|carries|target share|vacated|takes over|next man up|sixth man|6th man|first-team reps|1st-team reps|morning skate|line rush)\b/i.test(txt)) {
+    buckets.push('APPOINTED_ROLE');
+  }
+  if (/\b(check down|checkdown|scrambler|dual-threat|dual threat|pocket passer|favorite target|fav target|first-read|first read|qb |quarterback|backup qb|starting qb|under center|throws to|passing volume|air yards|deep ball|scramble|designed runs|rpo)\b/i.test(txt)) {
+    buckets.push('QB_HABIT');
+  }
+  if (/\b(wind|gusts|heavy rain|rainstorm|snow|blizzard|freezing|mph|weather|storm|wet field)\b/i.test(txt)) {
+    buckets.push('WEATHER');
+  }
+  if (!buckets.length) buckets.push('COACH_QUOTE');
+
+  let signalQuality = 'NEUTRAL';
+  const hasRealShift = /\b(ruled out|did not travel|placed on ir|dnp|inactive|elevated|snap|snaps|90%|80%|every-down|starting|will start|pp1|line 1|top-6|vacated|takes over|lead back|te1|wr1|rb1|more touches|get the ball|get him the ball)\b/i.test(txt);
+  const hasTrapWatch = /\b(blocking|effort|ownership|maturing|rebuild|next six weeks|pass protecting|pass protection|committee|split|practice habits)\b/i.test(txt) && !/\b(90%|every-down|bellcow|wr1|te1|rb1|pp1)\b/i.test(txt);
+  if (hasTrapWatch && buckets.includes('COACH_QUOTE')) signalQuality = 'TRAP_WATCH';
+  else if (hasRealShift) signalQuality = 'REAL_SHIFT';
+
+  let priority = 1;
+  if (buckets.includes('INJURY') || buckets.includes('APPOINTED_ROLE') || buckets.includes('QB_HABIT')) priority += 1;
+  if (buckets.includes('COACH_HABIT') || signalQuality === 'REAL_SHIFT' || /\b(ruled out|did not travel|inactive|dnp|will start|elevated)\b/i.test(txt)) priority += 1;
+  return { buckets, signalQuality, priority: Math.min(3, priority) };
+}
+
+function makeId(sport, title) {
+  const base = `${String(sport || 'ALL').toUpperCase()}:${norm(title).slice(0, 84)}`;
+  let hash = 2166136261;
+  for (let i = 0; i < base.length; i++) {
+    hash ^= base.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `intel_${String(sport || 'all').toLowerCase()}_${(hash >>> 0).toString(36)}`;
+}
+
+async function safeFetch(url, forceJson = false, timeoutMs = 8000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { headers: HEADERS, signal: ctrl.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return forceJson ? await res.json() : await res.text();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function parseRss(xml, defaultSource, sport, maxItems = 18) {
+  const out = [];
+  const re = /<item>([\s\S]*?)<\/item>/gi;
+  let m;
+  while ((m = re.exec(String(xml || ''))) !== null && out.length < maxItems) {
+    const blk = m[1];
+    const title = stripTags((blk.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i) || [])[1] || '');
+    const summary = stripTags((blk.match(/<description>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/description>/i) || [])[1] || '').slice(0, 340);
+    const url = stripTags((blk.match(/<link>([\s\S]*?)<\/link>/i) || [])[1] || '');
+    const pub = stripTags((blk.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1] || '');
+    const source = stripTags((blk.match(/<source[^>]*>([\s\S]*?)<\/source>/i) || [])[1] || defaultSource) || defaultSource;
+    if (!title || title.length < 10 || isFluffTitle(title)) continue;
+    const parsedTs = pub ? new Date(pub).getTime() : Date.now();
+    const ts = (!Number.isNaN(parsedTs) && parsedTs > 0) ? parsedTs : Date.now();
+    const entities = [];
+    const cp = title.match(/^([A-Z][a-zA-Z'.\-]+(?:\s+[A-Z][a-zA-Z'.\-]+){1,2})\s*:/);
+    if (cp && cp[1]) entities.push(cp[1].trim());
+    const cls = classifyBuckets(title, summary);
+    out.push({
+      id: makeId(sport, title),
+      sport,
+      title,
+      summary: summary && norm(summary) !== norm(title) ? summary : '',
+      source,
+      url,
+      ts,
+      buckets: cls.buckets,
+      tags: cls.buckets,
+      signalQuality: cls.signalQuality,
+      priority: cls.priority,
+      entities,
+      pinned: false
+    });
+  }
+  return out;
+}
+
+async function fetchEspnNews(sportPath, leaguePath, label) {
+  const data = await safeFetch(`https://site.api.espn.com/apis/site/v2/sports/${sportPath}/${leaguePath}/news?limit=24`, true);
+  const arts = (data && Array.isArray(data.articles)) ? data.articles : [];
+  const out = [];
+  for (const a of arts) {
+    const title = stripTags(a.headline || '');
+    const summary = stripTags(a.description || '').slice(0, 340);
+    if (!title || isFluffTitle(title)) continue;
+    const entities = [];
+    (a.categories || []).forEach(c => {
+      if (c && (c.type === 'athlete' || c.type === 'team') && c.description) entities.push(String(c.description).trim());
+    });
+    const ts = a.published ? (new Date(a.published).getTime() || Date.now()) : Date.now();
+    const cls = classifyBuckets(title, summary);
+    out.push({
+      id: makeId(label, title),
+      sport: label,
+      title,
+      summary: summary && norm(summary) !== norm(title) ? summary : '',
+      source: 'ESPN News',
+      url: (a.links && a.links.web && a.links.web.href) || '',
+      ts,
+      buckets: cls.buckets,
+      tags: cls.buckets,
+      signalQuality: cls.signalQuality,
+      priority: cls.priority,
+      entities: [...new Set(entities)].slice(0, 8),
+      pinned: false
+    });
+  }
+  return out;
+}
+
+async function fetchGoogleRss(q, label, sport, max = 12) {
+  const xml = await safeFetch(`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-US&gl=US&ceid=US:en`, false);
+  return parseRss(xml, label, sport, max);
+}
+
+async function maybeAiDistillNewItems(newItems) {
+  const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey || newItems.length < 3) return [];
+  const sys = [
+    'Distill the most actionable NFL/NBA/NHL sports betting homework items into 5 buckets: INJURY, COACH_QUOTE, COACH_HABIT, APPOINTED_ROLE, QB_HABIT.',
+    'Flag signalQuality as REAL_SHIFT (vacated volume/snap spike/confirmed injury) or TRAP_WATCH (empty blocking/effort/rebuild coachspeak).',
+    'Output strictly JSON: {"distilled":[{"sport":"NFL|NBA|NHL","buckets":["COACH_QUOTE"],"signalQuality":"REAL_SHIFT|TRAP_WATCH|NEUTRAL","title":"...","summary":"...","entities":["..."],"injuryOverride":"","priority":3}]}'
+  ].join('\n');
+
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: sys }] },
+        contents: [{ parts: [{ text: JSON.stringify({ items: newItems.slice(0, 25).map(x => ({ sport: x.sport, title: x.title, summary: x.summary })) }) }] }],
+        generationConfig: { temperature: 0.15, responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 } }
+      })
+    });
+    if (!res.ok) return [];
+    const j = await res.json();
+    const rawTxt = (((j.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('').trim();
+    const parsed = JSON.parse(rawTxt.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim());
+    return (Array.isArray(parsed.distilled) ? parsed.distilled : [])
+      .filter(x => x && x.title)
+      .slice(0, 8)
+      .map(x => {
+        const sp = String(x.sport || 'NFL').toUpperCase();
+        const bks = Array.isArray(x.buckets) && x.buckets.length ? x.buckets : ['COACH_QUOTE'];
+        return {
+          id: makeId(sp, 'ai_' + x.title),
+          sport: sp,
+          title: String(x.title).trim(),
+          summary: String(x.summary || '').trim(),
+          source: '🤖 24/7 AI 5-Hộc',
+          url: '',
+          ts: Date.now(),
+          buckets: bks,
+          tags: bks,
+          signalQuality: ['REAL_SHIFT', 'TRAP_WATCH', 'NEUTRAL'].includes(x.signalQuality) ? x.signalQuality : 'NEUTRAL',
+          injuryOverride: String(x.injuryOverride || '').trim(),
+          priority: 3,
+          entities: Array.isArray(x.entities) ? x.entities.slice(0, 8) : [],
+          pinned: true,
+          distilled: true
+        };
+      });
+  } catch (e) {
+    console.warn('Optional AI distill skipped:', e.message);
+    return [];
+  }
+}
+
+async function main() {
+  let existing = { version: 'v7.6', items: [] };
+  if (fs.existsSync(OUT_FILE)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(OUT_FILE, 'utf8'));
+      if (parsed && Array.isArray(parsed.items)) existing = parsed;
+    } catch (e) {}
+  }
+
+  const jobs = [
+    ['ESPN_NFL', () => fetchEspnNews('football', 'nfl', 'NFL')],
+    ['RotoWire_NFL', () => safeFetch('https://www.rotowire.com/rss/news.php?sport=NFL').then(x => parseRss(x, 'RotoWire NFL', 'NFL', 18))],
+    ['PFT_NFL', () => safeFetch('https://profootballtalk.nbcsports.com/feed/').then(x => parseRss(x, 'ProFootballTalk', 'NFL', 20))],
+    ['CBS_NFL', () => safeFetch('https://www.cbssports.com/rss/headlines/nfl/').then(x => parseRss(x, 'CBS Sports NFL', 'NFL', 14))],
+    ['CoachPresser_NFL', () => fetchGoogleRss('(NFL) AND ("head coach" OR "offensive coordinator" OR "more touches" OR "get him the ball" OR "step up" OR "larger role" OR "12 personnel" OR "13 personnel" OR "red zone") when:2d', 'Coach Presser NFL', 'NFL', 12)],
+    ['RoleAndQB_NFL', () => fetchGoogleRss('(NFL) AND ("ruled out" OR "did not travel" OR "elevated" OR "DNP" OR "starting QB" OR "checkdown" OR "snap share" OR "bellcow" OR "committee") when:2d', 'Beat Role/QB NFL', 'NFL', 12)],
+    ['ESPN_NBA', () => fetchEspnNews('basketball', 'nba', 'NBA')],
+    ['RotoWire_NBA', () => safeFetch('https://www.rotowire.com/rss/news.php?sport=NBA').then(x => parseRss(x, 'RotoWire NBA', 'NBA', 16))],
+    ['CBS_NBA', () => safeFetch('https://www.cbssports.com/rss/headlines/nba/').then(x => parseRss(x, 'CBS Sports NBA', 'NBA', 12))],
+    ['CoachRole_NBA', () => fetchGoogleRss('(NBA) AND (coach OR "starting lineup" OR "minutes restriction" OR "ruled out" OR "questionable" OR "larger role" OR "rotation") when:2d', 'Beat Role NBA', 'NBA', 12)],
+    ['ESPN_NHL', () => fetchEspnNews('hockey', 'nhl', 'NHL')],
+    ['RotoWire_NHL', () => safeFetch('https://www.rotowire.com/rss/news.php?sport=NHL').then(x => parseRss(x, 'RotoWire NHL', 'NHL', 16))],
+    ['CBS_NHL', () => safeFetch('https://www.cbssports.com/rss/headlines/nhl/').then(x => parseRss(x, 'CBS Sports NHL', 'NHL', 12))],
+    ['LineRush_NHL', () => fetchGoogleRss('(NHL) AND ("morning skate" OR "line rush" OR "PP1" OR "power play" OR "starting goalie" OR "scratched" OR "ruled out") when:2d', 'Morning Skate NHL', 'NHL', 12)]
+  ];
+
+  const settled = await Promise.allSettled(jobs.map(([, fn]) => fn()));
+  const sourcesOk = [];
+  const byId = new Map();
+  const byNormTitle = new Map();
+
+  for (const oldItem of existing.items) {
+    if (!oldItem || !oldItem.title) continue;
+    byId.set(oldItem.id, oldItem);
+    byNormTitle.set(norm(oldItem.title).slice(0, 72), oldItem);
+  }
+
+  const newlyDiscovered = [];
+  settled.forEach((res, idx) => {
+    if (res.status !== 'fulfilled' || !Array.isArray(res.value)) return;
+    if (res.value.length > 0) sourcesOk.push(jobs[idx][0]);
+    for (const item of res.value) {
+      const nt = norm(item.title).slice(0, 72);
+      if (!nt) continue;
+      if (!byId.has(item.id) && !byNormTitle.has(nt)) {
+        byId.set(item.id, item);
+        byNormTitle.set(nt, item);
+        newlyDiscovered.push(item);
+      }
+    }
+  });
+
+  // Optional: If GEMINI_API_KEY is configured in GitHub Secrets, auto-distill newly found items into pinned 5-bucket cards
+  if (newlyDiscovered.length >= 3) {
+    const distilled = await maybeAiDistillNewItems(newlyDiscovered);
+    for (const dItem of distilled) {
+      const nt = norm(dItem.title).slice(0, 72);
+      if (!byId.has(dItem.id) && !byNormTitle.has(nt)) {
+        byId.set(dItem.id, dItem);
+        byNormTitle.set(nt, dItem);
+        newlyDiscovered.push(dItem);
+      }
+    }
+  }
+
+  const cutoffMs = Date.now() - (RETENTION_DAYS * 24 * 3600 * 1000);
+  const mergedItems = [...byId.values()]
+    .filter(it => it.pinned || (it.ts || 0) >= cutoffMs)
+    .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.priority || 1) - (a.priority || 1) || (b.ts || 0) - (a.ts || 0))
+    .slice(0, MAX_ITEMS);
+
+  if (newlyDiscovered.length === 0 && fs.existsSync(OUT_FILE)) {
+    console.log(`No new intel items found (${mergedItems.length} in memory). Skipping file write.`);
+    return;
+  }
+
+  const updatedAtCst = new Date().toLocaleString('en-US', {
+    timeZone: 'America/Chicago', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit'
+  }) + ' CST';
+
+  const payload = {
+    version: 'v7.6',
+    updatedAtIso: new Date().toISOString(),
+    updatedAtCst,
+    sourcesOk,
+    count: mergedItems.length,
+    items: mergedItems
+  };
+
+  fs.writeFileSync(OUT_FILE, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+  console.log(`Updated intel-memory.json: +${newlyDiscovered.length} new items (total ${mergedItems.length}, sources: ${sourcesOk.join(', ')}).`);
+}
+
+main().catch(err => {
+  console.error('Intel scraper fatal error:', err);
+  process.exit(1);
+});

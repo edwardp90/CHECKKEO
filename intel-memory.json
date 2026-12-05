@@ -1,0 +1,265 @@
+{
+  "version": "v7.6",
+  "updatedAtIso": "2026-12-05T06:15:00.000Z",
+  "updatedAtCst": "Dec 05, 12:15 AM CST",
+  "sourcesOk": [
+    "Week13_Baseline_Seed"
+  ],
+  "count": 8,
+  "items": [
+    {
+      "id": "seed_w13_roush",
+      "sport": "NFL",
+      "pinned": true,
+      "source": "HC Ben Johnson / Week 13",
+      "title": "CHI TE Sam Roush inherits every-down TE1 role (90.7% snaps) after Colston Loveland injury & Cole Kmet IR",
+      "summary": "Ben Johnson runs 12/13 personnel with play-action TE leaks in the red zone and confirmed high confidence in Roush (68 snaps, 5-for-5 for 31 yds on Thanksgiving).",
+      "entities": [
+        "Sam Roush",
+        "Colston Loveland",
+        "Cole Kmet",
+        "CHI",
+        "Bears",
+        "JAX"
+      ],
+      "buckets": [
+        "INJURY",
+        "COACH_QUOTE",
+        "COACH_HABIT",
+        "APPOINTED_ROLE"
+      ],
+      "tags": [
+        "INJURY",
+        "COACH_QUOTE",
+        "COACH_HABIT",
+        "APPOINTED_ROLE"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "injuryOverride": "OUT: Colston Loveland",
+      "priority": 3,
+      "ts": 1796451700732
+    },
+    {
+      "id": "seed_w13_kraft",
+      "sport": "NFL",
+      "pinned": true,
+      "source": "OC Adam Stenavich / Week 13",
+      "title": "GB OC Adam Stenavich & Jordan Love target squeaky-wheel rebound for TE Tucker Kraft",
+      "summary": "Stenavich: \"We've just gotta make sure that we get the ball in his hands more.\" LaFleur schemes TE bootlegs/YAC & designed TE carries; Watson, Golden & Jonnu Smith Questionable.",
+      "entities": [
+        "Tucker Kraft",
+        "Jordan Love",
+        "Christian Watson",
+        "Matthew Golden",
+        "Jonnu Smith",
+        "GB",
+        "Packers",
+        "NO"
+      ],
+      "buckets": [
+        "COACH_QUOTE",
+        "COACH_HABIT",
+        "APPOINTED_ROLE",
+        "INJURY"
+      ],
+      "tags": [
+        "COACH_QUOTE",
+        "COACH_HABIT",
+        "APPOINTED_ROLE",
+        "INJURY"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "injuryOverride": "Q: Christian Watson, Matthew Golden, Jonnu Smith",
+      "priority": 3,
+      "ts": 1796451699732
+    },
+    {
+      "id": "seed_w13_raridon",
+      "sport": "NFL",
+      "pinned": true,
+      "source": "HC Mike Vrabel / Week 13",
+      "title": "NE QB Drake Maye OUT -> Tommy DeVito starts; Vrabel praises big TE Eli Raridon in 12 personnel",
+      "summary": "Backup QB Tommy DeVito leans on big TE seam targets (Raridon 3-for-69 last week). Romeo Doubs + 3 starting OL Questionable vs BUF.",
+      "entities": [
+        "Eli Raridon",
+        "Drake Maye",
+        "Tommy DeVito",
+        "Romeo Doubs",
+        "NE",
+        "Patriots",
+        "BUF"
+      ],
+      "buckets": [
+        "INJURY",
+        "COACH_QUOTE",
+        "QB_HABIT",
+        "APPOINTED_ROLE"
+      ],
+      "tags": [
+        "INJURY",
+        "COACH_QUOTE",
+        "QB_HABIT",
+        "APPOINTED_ROLE"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "injuryOverride": "OUT: Drake Maye | Q: Romeo Doubs",
+      "priority": 3,
+      "ts": 1796451698732
+    },
+    {
+      "id": "seed_w13_perine",
+      "sport": "NFL",
+      "pinned": true,
+      "source": "HC Zac Taylor / Week 13",
+      "title": "CIN HC Zac Taylor red-zone habit favors RB Samaje Perine (\"Mr. Dependable\") in short yardage",
+      "summary": "Zac Taylor pulls lighter Chase Brown near the goal line (Perine 3 TDs on 72 carries vs Brown 1 rush TD on 131 carries). Burrow Q/expected to play; Tee Higgins Full Fri.",
+      "entities": [
+        "Samaje Perine",
+        "Chase Brown",
+        "Joe Burrow",
+        "Tee Higgins",
+        "CIN",
+        "Bengals",
+        "CLE"
+      ],
+      "buckets": [
+        "COACH_QUOTE",
+        "COACH_HABIT",
+        "APPOINTED_ROLE",
+        "INJURY"
+      ],
+      "tags": [
+        "COACH_QUOTE",
+        "COACH_HABIT",
+        "APPOINTED_ROLE",
+        "INJURY"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "injuryOverride": "Q: Joe Burrow",
+      "priority": 3,
+      "ts": 1796451697732
+    },
+    {
+      "id": "seed_w13_purdy",
+      "sport": "NFL",
+      "pinned": true,
+      "source": "Late Fri Beat Report / Week 13",
+      "title": "SF QB Brock Purdy (personal) Questionable & DID NOT TRAVEL; WR Deebo Samuel OUT (Mac Jones standby)",
+      "summary": "Purdy stayed back for birth of second child; Deebo Samuel (shoulder) ruled OUT; Mike Evans (Achilles) Questionable vs NYG.",
+      "entities": [
+        "Brock Purdy",
+        "Mac Jones",
+        "Deebo Samuel",
+        "Mike Evans",
+        "SF",
+        "49ers",
+        "NYG"
+      ],
+      "buckets": [
+        "INJURY",
+        "QB_HABIT"
+      ],
+      "tags": [
+        "INJURY",
+        "QB_HABIT"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "injuryOverride": "OUT: Deebo Samuel | Q: Brock Purdy, Mike Evans",
+      "priority": 3,
+      "ts": 1796451696732
+    },
+    {
+      "id": "seed_w13_kupp_price",
+      "sport": "NFL",
+      "pinned": true,
+      "source": "Fri DNP Downgrade / Week 13 MNF",
+      "title": "SEA WR Cooper Kupp (hip) & RB Jadarian Price (knee) downgraded to DNP Fri; DAL TE Jake Ferguson DNP",
+      "summary": "Limited Thu -> DNP Fri downgrades ahead of MNF; Zach Charbonnet and Rashid Shaheed / Tory Horton in line for expanded volume.",
+      "entities": [
+        "Cooper Kupp",
+        "Jadarian Price",
+        "Zach Charbonnet",
+        "Jake Ferguson",
+        "SEA",
+        "DAL"
+      ],
+      "buckets": [
+        "INJURY",
+        "APPOINTED_ROLE"
+      ],
+      "tags": [
+        "INJURY",
+        "APPOINTED_ROLE"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "injuryOverride": "Q: Cooper Kupp, Jadarian Price, Jake Ferguson",
+      "priority": 3,
+      "ts": 1796451695732
+    },
+    {
+      "id": "seed_w13_jax_outs",
+      "sport": "NFL",
+      "pinned": false,
+      "source": "Fri Final Injury Report / Week 13",
+      "title": "JAX rules out RB1 Bhayshul Tuten, WR1 Parker Washington & TE1 Brenton Strange @ CHI (storm forecast)",
+      "summary": "Chris Rodriguez Jr. takes over lead/goal-line back (3 TDs last week) and Jakobi Meyers is clear WR1 in heavy rain/wind at Soldier Field.",
+      "entities": [
+        "Bhayshul Tuten",
+        "Parker Washington",
+        "Brenton Strange",
+        "Chris Rodriguez Jr.",
+        "Jakobi Meyers",
+        "JAX",
+        "CHI"
+      ],
+      "buckets": [
+        "INJURY",
+        "APPOINTED_ROLE",
+        "WEATHER"
+      ],
+      "tags": [
+        "INJURY",
+        "APPOINTED_ROLE",
+        "WEATHER"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "injuryOverride": "OUT: Bhayshul Tuten, Parker Washington, Brenton Strange",
+      "priority": 3,
+      "ts": 1796451694732
+    },
+    {
+      "id": "seed_w13_monty_qj_coleman",
+      "sport": "NFL",
+      "pinned": true,
+      "source": "Coachspeak Trap Audit / Week 13",
+      "title": "TRAP WATCH: David Montgomery (pass-pro praise, 50% split vs PIT #1 run D), Quentin Johnston (blocking praise, Herbert Q), Kevin Coleman Jr. (rebuild talk)",
+      "summary": "DeMeco Ryans praised Montgomery checkdowns/pass-pro with Woody Marks back; Harbaugh praised QJ effort/ownership (6 targets L3); Hafley cited rebuild reps for Coleman.",
+      "entities": [
+        "David Montgomery",
+        "Woody Marks",
+        "Quentin Johnston",
+        "Justin Herbert",
+        "Kevin Coleman Jr.",
+        "Malik Washington",
+        "HOU",
+        "PIT",
+        "LAC",
+        "TB",
+        "MIA",
+        "DEN"
+      ],
+      "buckets": [
+        "COACH_QUOTE",
+        "COACH_HABIT"
+      ],
+      "tags": [
+        "COACH_QUOTE",
+        "COACH_HABIT"
+      ],
+      "signalQuality": "TRAP_WATCH",
+      "injuryOverride": "Q: Justin Herbert | OUT: Malik Washington",
+      "priority": 2,
+      "ts": 1796451693732
+    }
+  ]
+}

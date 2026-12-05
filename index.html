@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo" />
   <meta name="theme-color" content="#060911" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v7.4 — 3-Sport Coach Habit · Comparable Matchup · IR Room Scanner</title>
+  <title>Check Kèo v7.6 — 5-Bucket Homework Memory · 24/7 Intel Radar · 3-Sport Coach Habit</title>
   <style>
     :root {
       --bg: #060911;
@@ -1413,14 +1413,205 @@
       .header { padding: 12px 13px; }
       .title-box h1 { font-size: 17px; }
     }
+
+    /* ====== v7.6 5-BUCKET LIVE INTEL RADAR & HOMEWORK MEMORY PANEL ====== */
+    .intel-panel {
+      display: none;
+      background: linear-gradient(180deg, rgba(16, 28, 48, 0.96), rgba(10, 15, 28, 0.96));
+      border: 1.5px solid rgba(20, 184, 166, 0.45);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      margin-bottom: 13px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+    }
+    .intel-panel.open { display: block; animation: fadeSlideIn 0.2s ease; }
+    .intel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .intel-head-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #5eead4;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .intel-bucket-stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .ibstat {
+      background: rgba(6, 9, 17, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .ibstat:hover, .ibstat.active {
+      border-color: rgba(20, 184, 166, 0.7);
+      background: rgba(20, 184, 166, 0.16);
+    }
+    .ibstat strong { display: block; font-size: 15px; color: #f8fafc; line-height: 1.1; }
+    .ibstat span { display: block; font-size: 9.8px; font-weight: 800; color: var(--muted); margin-top: 2px; }
+    .intel-toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .intel-toolbar button {
+      font-size: 11.3px;
+      padding: 6px 10px;
+      border-radius: 9px;
+    }
+    .intel-filter-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .intel-pill {
+      padding: 4px 8.5px;
+      font-size: 10.8px;
+      font-weight: 800;
+      border-radius: 999px;
+      background: rgba(8, 13, 24, 0.8);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .intel-pill.active {
+      background: rgba(20, 184, 166, 0.22);
+      color: #5eead4;
+      border-color: rgba(20, 184, 166, 0.6);
+    }
+    .intel-search-input {
+      width: 100%;
+      margin-bottom: 8px;
+      background: rgba(6, 9, 17, 0.88);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .intel-add-box {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 11px;
+      background: rgba(6, 9, 17, 0.86);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+    }
+    .intel-add-box.open { display: block; }
+    .intel-add-row {
+      display: grid;
+      grid-template-columns: 82px 135px 1fr;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    @media (max-width: 480px) {
+      .intel-add-row { grid-template-columns: 1fr 1fr; }
+      .intel-bucket-stats { grid-template-columns: repeat(3, 1fr); }
+    }
+    .intel-select, .intel-input {
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .intel-list {
+      max-height: 340px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .intel-card {
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: rgba(8, 13, 24, 0.86);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      font-size: 12px;
+    }
+    .intel-card.pinned {
+      border-color: rgba(245, 158, 11, 0.48);
+      border-left-color: var(--yellow);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.09), rgba(8, 13, 24, 0.92));
+    }
+    .intel-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .intel-badges { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+    .itag {
+      font-size: 9.8px;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      letter-spacing: 0.2px;
+    }
+    .itag-INJURY { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .itag-COACH_QUOTE { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.48); }
+    .itag-COACH_HABIT { background: rgba(245, 158, 11, 0.18); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.48); }
+    .itag-APPOINTED_ROLE { background: rgba(34, 197, 94, 0.16); color: #6ee7b7; border: 1px solid rgba(34, 197, 94, 0.45); }
+    .itag-QB_HABIT { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.48); }
+    .itag-WEATHER { background: rgba(14, 165, 233, 0.15); color: #bae6fd; border: 1px solid rgba(14, 165, 233, 0.4); }
+    .itag-SLATE { background: rgba(245, 158, 11, 0.22); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.55); }
+    .itag-REAL_SHIFT { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.55); }
+    .itag-TRAP_WATCH { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.55); }
+    .intel-card-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+    .intel-card-actions button {
+      padding: 3px 7px;
+      font-size: 10.3px;
+      border-radius: 7px;
+    }
+    .intel-leg-strip {
+      margin-top: 7px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.12), rgba(245, 158, 11, 0.08));
+      border: 1px solid rgba(20, 184, 166, 0.38);
+      border-left: 3px solid var(--yellow);
+      font-size: 11.7px;
+      color: #f1f5f9;
+    }
+    .intel-leg-strip-title {
+      font-size: 10.6px;
+      font-weight: 900;
+      color: #fde047;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      margin-bottom: 4px;
+    }
+
   </style>
 </head>
 <body>
 <div class="wrap">
   <div class="header">
     <div class="title-box">
-      <h1>🚦 Master Homework <span class="ver-badge">v7.4</span></h1>
-      <p>3-Sport Coach Habit (Clean L5) · Top 3 Comparable Matchups · IR Positional Room · Role-First</p>
+      <h1>🚦 Master Homework <span class="ver-badge">v7.6</span></h1>
+      <p>Bộ Nhớ 5 Hộc (Injury · Coach Quote · Coach Habit · Appointed Role · QB Habit) · Quét Ngầm 24/7 · Role-First</p>
     </div>
     <button class="btn-gear" onclick="toggleHwBox()" title="Cài đặt AI & Ghi chú">⚙️ / 📝</button>
   </div>
@@ -1443,15 +1634,88 @@
       <span class="src-chip on" id="chip_OpenMeteo">🌤️ Open-Meteo NFL/CFB</span>
       <span class="src-chip" id="chip_GoogleNews_24h">Beat Fact 24h (No Bias)</span>
       <span class="src-chip" id="chip_AI_Engine">🔑 AI Key: Chưa gắn</span>
+      <span class="src-chip" id="chip_Intel_Radar" onclick="toggleIntelRadarPanel()" style="cursor:pointer;" title="Mở Bộ Nhớ 5 Hộc Homework">🧠 Bộ Nhớ 5 Hộc: 0</span>
     </div>
     <div class="live-controls">
       <input type="date" id="slateDate" onchange="onUserDateChange()" />
       <button class="btn-ghost" style="flex:1;font-size:12px;" onclick="toggleSlateDrawer()">📋 Xem Lịch & Chấn Thương Live</button>
+      <button class="btn-sync" style="flex:1;font-size:12px;" onclick="toggleIntelRadarPanel()">🧠 Bộ Nhớ 5 Hộc (<span id="intelMemCount">0</span>)</button>
       <button class="btn-ghost" style="padding:7px 10px;font-size:12px;" title="Làm mới tức thì" onclick="syncMultiSource({ fresh: true, manual: true })">↻</button>
     </div>
     <div class="drawer" id="slateDrawer">
       <div id="slateContent">Đang tự động tải lịch thi đấu...</div>
     </div>
+  </div>
+
+  <div class="intel-panel" id="intelRadarPanel">
+    <div class="intel-head">
+      <div class="intel-head-title">🧠 BỘ NHỚ 5 HỘC MASTER HOMEWORK · RADAR 24/7</div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span id="intelSyncMeta" style="font-size:11px;color:var(--muted);">Đang chờ đồng bộ</span>
+        <button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="toggleIntelRadarPanel()">✕ Đóng</button>
+      </div>
+    </div>
+
+    <div class="intel-bucket-stats" id="intelBucketStats">
+      <div class="ibstat" data-bk="INJURY" onclick="setIntelFilterV76('bucket','INJURY')"><strong id="bCnt_INJURY">0</strong><span>🏥 Injury</span></div>
+      <div class="ibstat" data-bk="COACH_QUOTE" onclick="setIntelFilterV76('bucket','COACH_QUOTE')"><strong id="bCnt_COACH_QUOTE">0</strong><span>🎙️ Coach Quote</span></div>
+      <div class="ibstat" data-bk="COACH_HABIT" onclick="setIntelFilterV76('bucket','COACH_HABIT')"><strong id="bCnt_COACH_HABIT">0</strong><span>🧠 Coach Habit</span></div>
+      <div class="ibstat" data-bk="APPOINTED_ROLE" onclick="setIntelFilterV76('bucket','APPOINTED_ROLE')"><strong id="bCnt_APPOINTED_ROLE">0</strong><span>🎯 Coach Role</span></div>
+      <div class="ibstat" data-bk="QB_HABIT" onclick="setIntelFilterV76('bucket','QB_HABIT')"><strong id="bCnt_QB_HABIT">0</strong><span>🏈 QB Habit</span></div>
+    </div>
+
+    <div class="intel-toolbar">
+      <button class="btn-sync" style="flex:0 0 auto;" id="btnSyncIntelV76" onclick="syncLiveIntelRadar({ fresh: true, manual: true })">🔄 Quét Sâu Live + Repo 24/7</button>
+      <button class="btn-ai-mini" id="btnDistillIntelV76" onclick="runAiDistillMemoryV76()" title="Dùng AI tự rút trích tin thô thành 5 hộc chuẩn Homework">✨ AI Chắt Lọc 5 Hộc</button>
+      <button class="btn-ghost" onclick="toggleIntelAddBox()">➕ Nạp Tay</button>
+      <button class="btn-ghost" onclick="copyIntelMemoryBlockV76()">📋 Copy 5 Hộc</button>
+      <button class="btn-ghost" onclick="pruneOldIntelMemoryV76()" title="Xóa tin chưa ghim quá 7 ngày">🧹 Dọn cũ</button>
+    </div>
+
+    <div class="intel-add-box" id="intelAddBox">
+      <div style="font-size:11.5px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">➕ Nạp thủ công Quote HLV / Coach Habit / Role / QB Habit vào Bộ Nhớ</div>
+      <div class="intel-add-row">
+        <select id="intelAddSport" class="intel-select">
+          <option value="NFL">NFL</option>
+          <option value="NBA">NBA</option>
+          <option value="NHL">NHL</option>
+          <option value="ALL">Khác</option>
+        </select>
+        <select id="intelAddBucket" class="intel-select">
+          <option value="AUTO">Tự phân 5 hộc</option>
+          <option value="INJURY">🏥 Injury/Status</option>
+          <option value="COACH_QUOTE">🎙️ Coach Quote</option>
+          <option value="COACH_HABIT">🧠 Coach Habit</option>
+          <option value="APPOINTED_ROLE">🎯 Coach Role</option>
+          <option value="QB_HABIT">🏈 QB Habit</option>
+        </select>
+        <input id="intelAddEntities" class="intel-input" placeholder="Cầu thủ / Đội (VD: Tucker Kraft, GB)" />
+      </div>
+      <input id="intelAddTitle" class="intel-input" style="width:100%;margin-bottom:6px;" placeholder="Tiêu đề ngắn (VD: OC Adam Stenavich nhấn mạnh nhồi bóng cho Tucker Kraft)" />
+      <textarea id="intelAddBody" style="min-height:60px;font-size:12px;" placeholder="Dán nguyên văn quote HLV, thói quen gọi bài, hoặc tin beat reporter..."></textarea>
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <button class="btn-gambly" style="flex:1;padding:8px 10px;font-size:12px;" onclick="saveManualIntelItemV76()">💾 Lưu &amp; Ghim vào Bộ Nhớ 5 Hộc</button>
+        <button class="btn-ghost" style="padding:8px 10px;font-size:12px;" onclick="toggleIntelAddBox()">Hủy</button>
+      </div>
+    </div>
+
+    <div class="intel-filter-row" id="intelSportFilters">
+      <button type="button" class="intel-pill active" data-sp="ALL" onclick="setIntelFilterV76('sport','ALL')">Tất cả</button>
+      <button type="button" class="intel-pill" data-sp="NFL" onclick="setIntelFilterV76('sport','NFL')">NFL</button>
+      <button type="button" class="intel-pill" data-sp="NBA" onclick="setIntelFilterV76('sport','NBA')">NBA</button>
+      <button type="button" class="intel-pill" data-sp="NHL" onclick="setIntelFilterV76('sport','NHL')">NHL</button>
+      <span style="color:var(--border-strong);">|</span>
+      <button type="button" class="intel-pill active" data-bk="ALL" onclick="setIntelFilterV76('bucket','ALL')">Mọi hộc</button>
+      <button type="button" class="intel-pill" data-bk="PINNED" onclick="setIntelFilterV76('bucket','PINNED')">📌 Đã ghim</button>
+      <button type="button" class="intel-pill" data-bk="REAL_SHIFT" onclick="setIntelFilterV76('bucket','REAL_SHIFT')">✅ Role Thật</button>
+      <button type="button" class="intel-pill" data-bk="TRAP_WATCH" onclick="setIntelFilterV76('bucket','TRAP_WATCH')">⚠️ Bẫy Speak</button>
+    </div>
+
+    <input type="text" id="intelSearchInput" class="intel-search-input" placeholder="🔎 Lọc nhanh bộ nhớ 5 hộc theo cầu thủ, đội, HLV, QB (VD: Kraft, Roush, Purdy, Ben Johnson)..." oninput="renderIntelRadarListV76()" />
+    <div style="font-size:11px;color:var(--muted);margin-bottom:7px;">
+      💡 Tự nạp <code>intel-memory.json</code> (GitHub Actions quét ngầm 24/7) + Live Radar + kết quả Google Search AI. Bấm <strong>⚡ Đẩy OUT/Q</strong> trên thẻ Injury để trừ thẳng vào điểm RV &amp; On/Off!
+    </div>
+    <div class="intel-list" id="intelRadarList"></div>
   </div>
 
   <div class="box" id="hwBox" style="display:none;">
@@ -1537,7 +1801,7 @@
 
     <div class="mode-bar-v71" id="ckModeToggleBar">
       <div class="mode-bar-top">
-        <span>🎛️ Chế độ Đệm Dự Phóng (Role-First v7.4)</span>
+        <span>🎛️ Chế độ Đệm Dự Phóng (Role-First v7.6)</span>
         <span class="override-badge active" id="ckModeStatusBadge">🎯 Mainline 10% (SGP+ Odd Đẹp)</span>
       </div>
       <div class="mode-seg-group">
@@ -1578,14 +1842,14 @@
   <div class="master-table-box" id="masterTableBox">
     <div class="master-table-head">
       <div>
-        <h2>📊 BẢNG THẨM ĐỊNH ROLE-FIRST MASTER HOMEWORK v7.4</h2>
+        <h2>📊 BẢNG THẨM ĐỊNH ROLE-FIRST MASTER HOMEWORK v7.6</h2>
         <p id="masterTableMeta">Bước 1: Quét 7 cổng & Lọc Roster · Bước 2: AI Google Search dựng 13 BOX Trận → Chấm từng Leg</p>
         <div id="aiTableStatusBadge" class="ai-done-badge ok">✅ Sẵn sàng</div>
       </div>
       <button class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)" title="Chấm lại riêng phần AI sau khi sửa tay">🧠 Chấm lại AI</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px;">
-      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v7.4 GỬI GEMINI</button>
+      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v7.6 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 11px;font-size:12.5px;border-radius:10px;" title="Mở hộp Copy / Share iOS dự phòng" onclick="copyForGemini(true)">📤</button>
     </div>
     <div class="table-scroll">
@@ -1610,7 +1874,7 @@
   <div class="action-dock" id="actionDock" style="display:none;">
     <div class="dock-heading">⚡ Xuất bảng kiểm định & Copy nhanh sang Gambly</div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v7.4 GỬI GEMINI</button>
+      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v7.6 GỬI GEMINI</button>
       <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 12px;font-size:13px;border-radius:12px;" title="Mở hộp Copy / Share iOS" onclick="copyForGemini(true)">📤</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
@@ -1946,8 +2210,13 @@
       syncMultiSource({ fresh: true, silent: true });
     }, AUTO_LIVE_INTERVAL_MS);
 
-    // Initial launch sync (Today + Tomorrow simultaneously)
-    syncMultiSource({ fresh: true, silent: false });
+    // Load Persistent 5-Bucket Homework Memory immediately on boot
+    loadIntelMemoryV76();
+
+    // Initial launch sync (Today + Tomorrow + Repo 24/7 Memory + Live Radar)
+    syncMultiSource({ fresh: true, silent: false }).then(() => {
+      syncLiveIntelRadar({ fresh: false, manual: false });
+    });
   });
 
   function setChip(id, active) {
@@ -1956,6 +2225,782 @@
     if (active) el.classList.add('on');
     else el.classList.remove('on');
   }
+
+  // ============================================================================
+  // v7.6 5-BUCKET LIVE INTEL RADAR, 24/7 REPO MEMORY & AI AUTO-DISTILLER ENGINE
+  // 5 Hộc Homework: INJURY | COACH_QUOTE | COACH_HABIT | APPOINTED_ROLE | QB_HABIT
+  // ============================================================================
+  const INTEL_STORAGE_KEY_V76 = 'checkkeo_intel_memory_v76';
+  const INTEL_LEGACY_KEY_V75 = 'checkkeo_intel_memory_v1';
+  const INTEL_AUTO_SYNC_COOLDOWN_MS = 3 * 60 * 1000;
+  const BUCKET_META_V76 = {
+    INJURY: { icon: '🏥', label: 'INJURY' },
+    COACH_QUOTE: { icon: '🎙️', label: 'COACH QUOTE' },
+    COACH_HABIT: { icon: '🧠', label: 'COACH HABIT' },
+    APPOINTED_ROLE: { icon: '🎯', label: 'COACH ROLE' },
+    QB_HABIT: { icon: '🏈', label: 'QB HABIT' },
+    WEATHER: { icon: '🌧️', label: 'WEATHER' }
+  };
+
+  const intelRadarStateV76 = {
+    items: [],
+    sportFilter: 'ALL',
+    bucketFilter: 'ALL',
+    lastSyncTs: 0,
+    syncedAtStr: '',
+    repoSyncedAt: '',
+    syncing: false,
+    distilling: false
+  };
+
+  function classifyIntelBucketsClientV76(title, summary) {
+    const txt = `${title || ''} ${summary || ''}`;
+    const buckets = [];
+    if (/\b(ruled out|out for|will not play|won't play|did not travel|not traveling|inactive|placed on ir|injured reserve|ltir|scratched|downgraded|dnp|did not practice|concussion|doubtful|questionable|gtd|game-time|elevated|practice squad|activated|cleared to play|off injury report|upgraded|limited practice|full practice|surgery|week-to-week|day-to-day|hamstring|ankle|knee|shoulder|back injury|illness|personal reasons)\b/i.test(txt)) {
+      buckets.push('INJURY');
+    }
+    if (/\b(coach|hc |oc |dc |coordinator|praised|more touches|get him the ball|get the ball|step up|larger role|bigger role|opportunities|uptick|featured|confidence|dependable|scratching the surface|said |says |told reporters|expects |expecting|excited to see|press conference|presser|on why|spoke about|happy with where)\b/i.test(txt)) {
+      buckets.push('COACH_QUOTE');
+    }
+    if (/\b(12 personnel|13 personnel|21 personnel|play-action|play action|red zone|goal line|goal-line|short-yardage|short yardage|rotation|minutes limit|minute restriction|minutes cap|blowout|fourth quarter|q4|scheme|game plan|tendency|habit|run-heavy|pass-heavy|blitz|zone coverage|man coverage|committee|split carries|time share|workload management)\b/i.test(txt)) {
+      buckets.push('COACH_HABIT');
+    }
+    if (/\b(step up|increased volume|more volume|snap|snaps|snap share|starter|starting|will start|starting goalie|promoted|top-6|top six|line 1|first line|pp1|power play 1|bellcow|lead back|slot role|wr1|te1|rb1|depth chart|carries|target share|vacated|takes over|next man up|sixth man|6th man|first-team reps|1st-team reps|morning skate|line rush)\b/i.test(txt)) {
+      buckets.push('APPOINTED_ROLE');
+    }
+    if (/\b(check down|checkdown|scrambler|dual-threat|dual threat|pocket passer|favorite target|fav target|first-read|first read|qb |quarterback|backup qb|starting qb|under center|throws to|passing volume|air yards|deep ball|scramble|designed runs|rpo)\b/i.test(txt)) {
+      buckets.push('QB_HABIT');
+    }
+    if (/\b(wind|gusts|heavy rain|rainstorm|snow|blizzard|freezing|mph|weather|storm|wet field)\b/i.test(txt)) {
+      buckets.push('WEATHER');
+    }
+    if (!buckets.length) buckets.push('COACH_QUOTE');
+
+    let signalQuality = 'NEUTRAL';
+    const hasRealShift = /\b(ruled out|did not travel|placed on ir|dnp|inactive|elevated|snap|snaps|90%|80%|every-down|starting|will start|pp1|line 1|top-6|vacated|takes over|lead back|te1|wr1|rb1|more touches|get the ball|get him the ball)\b/i.test(txt);
+    const hasTrapWatch = /\b(blocking|effort|ownership|maturing|rebuild|next six weeks|pass protecting|pass protection|committee|split|practice habits)\b/i.test(txt) && !/\b(90%|every-down|bellcow|wr1|te1|rb1|pp1)\b/i.test(txt);
+    if (hasTrapWatch && buckets.includes('COACH_QUOTE')) signalQuality = 'TRAP_WATCH';
+    else if (hasRealShift) signalQuality = 'REAL_SHIFT';
+    return { buckets, signalQuality };
+  }
+
+  function normalizeItemBucketsV76(item) {
+    if (!item) return ['COACH_QUOTE'];
+    const validSet = new Set(['INJURY', 'COACH_QUOTE', 'COACH_HABIT', 'APPOINTED_ROLE', 'QB_HABIT', 'WEATHER']);
+    const legacyMap = { STATUS: 'INJURY', COACHSPEAK: 'COACH_QUOTE', ROLE_SPIKE: 'APPOINTED_ROLE', BEAT: 'COACH_QUOTE' };
+    const rawList = Array.isArray(item.buckets) && item.buckets.length ? item.buckets : (Array.isArray(item.tags) ? item.tags : []);
+    const mapped = [...new Set(rawList.map(t => legacyMap[t] || t).filter(t => validSet.has(t)))];
+    if (mapped.length) return mapped;
+    return classifyIntelBucketsClientV76(item.title, item.summary).buckets;
+  }
+
+  function makeClientIntelIdV76(sport, title) {
+    const base = `${String(sport || 'ALL').toUpperCase()}:${norm(title).slice(0, 84)}`;
+    let hash = 2166136261;
+    for (let i = 0; i < base.length; i++) {
+      hash ^= base.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return `intel_${String(sport || 'all').toLowerCase()}_${(hash >>> 0).toString(36)}`;
+  }
+
+  function getWeek13SeedIntelV76() {
+    const todayCst = getCstDateStr();
+    if (todayCst > '2026-12-08') return [];
+    const baseTs = Date.now() - 60000;
+    return [
+      {
+        id: 'seed_w13_roush', sport: 'NFL', pinned: true, source: 'HC Ben Johnson / Week 13',
+        title: 'CHI TE Sam Roush inherits every-down TE1 role (90.7% snaps) after Colston Loveland injury & Cole Kmet IR',
+        summary: 'Ben Johnson runs 12/13 personnel with play-action TE leaks in the red zone and confirmed high confidence in Roush (68 snaps, 5-for-5 for 31 yds on Thanksgiving).',
+        entities: ['Sam Roush', 'Colston Loveland', 'Cole Kmet', 'CHI', 'Bears', 'JAX'],
+        buckets: ['INJURY', 'COACH_QUOTE', 'COACH_HABIT', 'APPOINTED_ROLE'], signalQuality: 'REAL_SHIFT',
+        injuryOverride: 'OUT: Colston Loveland', priority: 3, ts: baseTs
+      },
+      {
+        id: 'seed_w13_kraft', sport: 'NFL', pinned: true, source: 'OC Adam Stenavich / Week 13',
+        title: 'GB OC Adam Stenavich & Jordan Love target squeaky-wheel rebound for TE Tucker Kraft',
+        summary: 'Stenavich: "We\'ve just gotta make sure that we get the ball in his hands more." LaFleur schemes TE bootlegs/YAC & designed TE carries; Watson, Golden & Jonnu Smith Questionable.',
+        entities: ['Tucker Kraft', 'Jordan Love', 'Christian Watson', 'Matthew Golden', 'Jonnu Smith', 'GB', 'Packers', 'NO'],
+        buckets: ['COACH_QUOTE', 'COACH_HABIT', 'APPOINTED_ROLE', 'INJURY'], signalQuality: 'REAL_SHIFT',
+        injuryOverride: 'Q: Christian Watson, Matthew Golden, Jonnu Smith', priority: 3, ts: baseTs - 1000
+      },
+      {
+        id: 'seed_w13_raridon', sport: 'NFL', pinned: true, source: 'HC Mike Vrabel / Week 13',
+        title: 'NE QB Drake Maye OUT -> Tommy DeVito starts; Vrabel praises big TE Eli Raridon in 12 personnel',
+        summary: 'Backup QB Tommy DeVito leans on big TE seam targets (Raridon 3-for-69 last week). Romeo Doubs + 3 starting OL Questionable vs BUF.',
+        entities: ['Eli Raridon', 'Drake Maye', 'Tommy DeVito', 'Romeo Doubs', 'NE', 'Patriots', 'BUF'],
+        buckets: ['INJURY', 'COACH_QUOTE', 'QB_HABIT', 'APPOINTED_ROLE'], signalQuality: 'REAL_SHIFT',
+        injuryOverride: 'OUT: Drake Maye | Q: Romeo Doubs', priority: 3, ts: baseTs - 2000
+      },
+      {
+        id: 'seed_w13_perine', sport: 'NFL', pinned: true, source: 'HC Zac Taylor / Week 13',
+        title: 'CIN HC Zac Taylor red-zone habit favors RB Samaje Perine ("Mr. Dependable") in short yardage',
+        summary: 'Zac Taylor pulls lighter Chase Brown near the goal line (Perine 3 TDs on 72 carries vs Brown 1 rush TD on 131 carries). Burrow Q/expected to play; Tee Higgins Full Fri.',
+        entities: ['Samaje Perine', 'Chase Brown', 'Joe Burrow', 'Tee Higgins', 'CIN', 'Bengals', 'CLE'],
+        buckets: ['COACH_QUOTE', 'COACH_HABIT', 'APPOINTED_ROLE', 'INJURY'], signalQuality: 'REAL_SHIFT',
+        injuryOverride: 'Q: Joe Burrow', priority: 3, ts: baseTs - 3000
+      },
+      {
+        id: 'seed_w13_purdy', sport: 'NFL', pinned: true, source: 'Late Fri Beat Report / Week 13',
+        title: 'SF QB Brock Purdy (personal) Questionable & DID NOT TRAVEL; WR Deebo Samuel OUT (Mac Jones standby)',
+        summary: 'Purdy stayed back for birth of second child; Deebo Samuel (shoulder) ruled OUT; Mike Evans (Achilles) Questionable vs NYG.',
+        entities: ['Brock Purdy', 'Mac Jones', 'Deebo Samuel', 'Mike Evans', 'SF', '49ers', 'NYG'],
+        buckets: ['INJURY', 'QB_HABIT'], signalQuality: 'REAL_SHIFT',
+        injuryOverride: 'OUT: Deebo Samuel | Q: Brock Purdy, Mike Evans', priority: 3, ts: baseTs - 4000
+      },
+      {
+        id: 'seed_w13_kupp_price', sport: 'NFL', pinned: true, source: 'Fri DNP Downgrade / Week 13 MNF',
+        title: 'SEA WR Cooper Kupp (hip) & RB Jadarian Price (knee) downgraded to DNP Fri; DAL TE Jake Ferguson DNP',
+        summary: 'Limited Thu -> DNP Fri downgrades ahead of MNF; Zach Charbonnet and Rashid Shaheed / Tory Horton in line for expanded volume.',
+        entities: ['Cooper Kupp', 'Jadarian Price', 'Zach Charbonnet', 'Jake Ferguson', 'SEA', 'DAL'],
+        buckets: ['INJURY', 'APPOINTED_ROLE'], signalQuality: 'REAL_SHIFT',
+        injuryOverride: 'Q: Cooper Kupp, Jadarian Price, Jake Ferguson', priority: 3, ts: baseTs - 5000
+      },
+      {
+        id: 'seed_w13_jax_outs', sport: 'NFL', pinned: false, source: 'Fri Final Injury Report / Week 13',
+        title: 'JAX rules out RB1 Bhayshul Tuten, WR1 Parker Washington & TE1 Brenton Strange @ CHI (storm forecast)',
+        summary: 'Chris Rodriguez Jr. takes over lead/goal-line back (3 TDs last week) and Jakobi Meyers is clear WR1 in heavy rain/wind at Soldier Field.',
+        entities: ['Bhayshul Tuten', 'Parker Washington', 'Brenton Strange', 'Chris Rodriguez Jr.', 'Jakobi Meyers', 'JAX', 'CHI'],
+        buckets: ['INJURY', 'APPOINTED_ROLE', 'WEATHER'], signalQuality: 'REAL_SHIFT',
+        injuryOverride: 'OUT: Bhayshul Tuten, Parker Washington, Brenton Strange', priority: 3, ts: baseTs - 6000
+      },
+      {
+        id: 'seed_w13_monty_qj_coleman', sport: 'NFL', pinned: true, source: 'Coachspeak Trap Audit / Week 13',
+        title: 'TRAP WATCH: David Montgomery (pass-pro praise, 50% split vs PIT #1 run D), Quentin Johnston (blocking praise, Herbert Q), Kevin Coleman Jr. (rebuild talk)',
+        summary: 'DeMeco Ryans praised Montgomery checkdowns/pass-pro with Woody Marks back; Harbaugh praised QJ effort/ownership (6 targets L3); Hafley cited rebuild reps for Coleman.',
+        entities: ['David Montgomery', 'Woody Marks', 'Quentin Johnston', 'Justin Herbert', 'Kevin Coleman Jr.', 'Malik Washington', 'HOU', 'PIT', 'LAC', 'TB', 'MIA', 'DEN'],
+        buckets: ['COACH_QUOTE', 'COACH_HABIT'], signalQuality: 'TRAP_WATCH',
+        injuryOverride: 'Q: Justin Herbert | OUT: Malik Washington', priority: 2, ts: baseTs - 7000
+      }
+    ];
+  }
+
+  function loadIntelMemoryV76() {
+    try {
+      let raw = JSON.parse(localStorage.getItem(INTEL_STORAGE_KEY_V76) || 'null');
+      if (!raw) raw = JSON.parse(localStorage.getItem(INTEL_LEGACY_KEY_V75) || 'null');
+      const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : null);
+      if (arr && arr.length > 0) {
+        intelRadarStateV76.items = arr
+          .filter(x => x && x.title && !x.archived)
+          .map(x => {
+            const bks = normalizeItemBucketsV76(x);
+            const cls = classifyIntelBucketsClientV76(x.title, x.summary);
+            return { ...x, buckets: bks, tags: bks, signalQuality: x.signalQuality || cls.signalQuality };
+          });
+      } else {
+        intelRadarStateV76.items = getWeek13SeedIntelV76();
+        saveIntelMemoryV76();
+      }
+    } catch (e) {
+      intelRadarStateV76.items = getWeek13SeedIntelV76();
+    }
+    updateIntelBadgesV76();
+    renderIntelRadarListV76();
+  }
+
+  function saveIntelMemoryV76() {
+    try {
+      const trimmed = intelRadarStateV76.items
+        .filter(x => x && !x.archived)
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.priority || 1) - (a.priority || 1) || (b.ts || 0) - (a.ts || 0))
+        .slice(0, 200);
+      intelRadarStateV76.items = trimmed;
+      localStorage.setItem(INTEL_STORAGE_KEY_V76, JSON.stringify(trimmed));
+    } catch (e) {}
+    updateIntelBadgesV76();
+  }
+
+  function mergeIntoIntelMemoryV76(incomingList = []) {
+    if (!Array.isArray(incomingList) || !incomingList.length) return 0;
+    const byId = new Map();
+    const byNormTitle = new Map();
+    intelRadarStateV76.items.forEach(it => {
+      if (!it || it.archived) return;
+      byId.set(it.id, it);
+      byNormTitle.set(norm(it.title).slice(0, 72), it);
+    });
+
+    let added = 0;
+    for (const raw of incomingList) {
+      if (!raw || !raw.title) continue;
+      const sport = String(raw.sport || 'ALL').toUpperCase();
+      const id = raw.id || makeClientIntelIdV76(sport, raw.title);
+      const nt = norm(raw.title).slice(0, 72);
+      const bks = normalizeItemBucketsV76(raw);
+      const cls = classifyIntelBucketsClientV76(raw.title, raw.summary);
+      const existing = byId.get(id) || byNormTitle.get(nt);
+      if (existing) {
+        if (raw.summary && (!existing.summary || raw.summary.length > existing.summary.length)) existing.summary = raw.summary;
+        if (Array.isArray(raw.entities) && raw.entities.length) {
+          existing.entities = [...new Set([...(existing.entities || []), ...raw.entities])].slice(0, 10);
+        }
+        existing.buckets = [...new Set([...(existing.buckets || []), ...bks])];
+        existing.tags = existing.buckets;
+        if (raw.signalQuality && raw.signalQuality !== 'NEUTRAL') existing.signalQuality = raw.signalQuality;
+        if (raw.injuryOverride && !existing.injuryOverride) existing.injuryOverride = raw.injuryOverride;
+        if (raw.pinned) existing.pinned = true;
+        if (raw.ts && raw.ts > (existing.ts || 0)) existing.ts = raw.ts;
+      } else {
+        const entry = {
+          id,
+          sport,
+          title: String(raw.title).trim(),
+          summary: String(raw.summary || '').trim(),
+          source: String(raw.source || 'Live Radar').trim(),
+          url: String(raw.url || '').trim(),
+          ts: Number(raw.ts || Date.now()),
+          buckets: bks,
+          tags: bks,
+          signalQuality: raw.signalQuality || cls.signalQuality,
+          injuryOverride: String(raw.injuryOverride || '').trim(),
+          priority: Number(raw.priority || 2),
+          entities: Array.isArray(raw.entities) ? raw.entities : [],
+          pinned: !!raw.pinned,
+          distilled: !!raw.distilled,
+          archived: false
+        };
+        intelRadarStateV76.items.unshift(entry);
+        byId.set(id, entry);
+        byNormTitle.set(nt, entry);
+        added += 1;
+      }
+    }
+    saveIntelMemoryV76();
+    renderIntelRadarListV76();
+    return added;
+  }
+
+  async function fetchRepoIntelMemoryJsonV76() {
+    try {
+      const res = await fetch(`./intel-memory.json?_cb=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return null;
+      const j = await res.json();
+      if (j && Array.isArray(j.items)) return j;
+    } catch (e) {}
+    return null;
+  }
+
+  async function fetchDirectBrowserEspnIntelFallbackV76() {
+    const endpoints = [
+      { sport: 'NFL', url: 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/news?limit=20' },
+      { sport: 'NBA', url: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news?limit=16' },
+      { sport: 'NHL', url: 'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/news?limit=16' }
+    ];
+    const settled = await Promise.allSettled(endpoints.map(e => fetchCorsJsonSafe(e.url, 4200)));
+    const out = [];
+    settled.forEach((res, idx) => {
+      if (res.status !== 'fulfilled' || !res.value || !Array.isArray(res.value.articles)) return;
+      const sp = endpoints[idx].sport;
+      res.value.articles.forEach(a => {
+        const title = String(a.headline || '').trim();
+        const summary = String(a.description || '').trim();
+        if (!title || /\b(best bets|parlay|odds|predictions|picks|fantasy rankings|mock draft)\b/i.test(title)) return;
+        const ents = [];
+        (a.categories || []).forEach(c => {
+          if (c && (c.type === 'athlete' || c.type === 'team') && c.description) ents.push(String(c.description).trim());
+        });
+        const cls = classifyIntelBucketsClientV76(title, summary);
+        out.push({
+          id: makeClientIntelIdV76(sp, title),
+          sport: sp,
+          title,
+          summary: summary && norm(summary) !== norm(title) ? summary : '',
+          source: 'ESPN Live',
+          url: (a.links && a.links.web && a.links.web.href) || '',
+          ts: a.published ? (new Date(a.published).getTime() || Date.now()) : Date.now(),
+          buckets: cls.buckets,
+          tags: cls.buckets,
+          signalQuality: cls.signalQuality,
+          priority: 2,
+          entities: [...new Set(ents)].slice(0, 8)
+        });
+      });
+    });
+    return out;
+  }
+
+  async function syncLiveIntelRadar(opts = {}) {
+    if (intelRadarStateV76.syncing) return 0;
+    if (!opts.fresh && intelRadarStateV76.lastSyncTs && (Date.now() - intelRadarStateV76.lastSyncTs) < INTEL_AUTO_SYNC_COOLDOWN_MS) {
+      return 0;
+    }
+    intelRadarStateV76.syncing = true;
+    const btn = document.getElementById('btnSyncIntelV76');
+    if (btn && opts.manual) { btn.disabled = true; btn.textContent = '⏳ Đang quét sâu 6 cổng + Repo 24/7...'; }
+
+    try {
+      const [repoData, liveBackend] = await Promise.all([
+        fetchRepoIntelMemoryJsonV76(),
+        hubDB.backendOnline
+          ? fetchJson(`/api/intel-radar?sport=ALL${opts.fresh ? '&fresh=1' : ''}`, 10500).catch(() => null)
+          : Promise.resolve(null)
+      ]);
+
+      let totalAdded = 0;
+      const srcParts = [];
+      if (repoData && Array.isArray(repoData.items) && repoData.items.length) {
+        totalAdded += mergeIntoIntelMemoryV76(repoData.items);
+        intelRadarStateV76.repoSyncedAt = repoData.updatedAtCst || '';
+        srcParts.push(`Repo 24/7 (${repoData.items.length})`);
+      }
+
+      let liveItems = [];
+      if (liveBackend && liveBackend.ok && Array.isArray(liveBackend.items)) {
+        liveItems = liveBackend.items;
+        intelRadarStateV76.syncedAtStr = liveBackend.syncedAt || '';
+        srcParts.push(`Live ${(liveBackend.sourcesOk || []).length} cổng`);
+      } else {
+        liveItems = await fetchDirectBrowserEspnIntelFallbackV76();
+        intelRadarStateV76.syncedAtStr = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit' }) + ' CST';
+        if (liveItems.length) srcParts.push('ESPN Direct');
+      }
+
+      if (liveItems.length) totalAdded += mergeIntoIntelMemoryV76(liveItems);
+
+      intelRadarStateV76.lastSyncTs = Date.now();
+      const metaEl = document.getElementById('intelSyncMeta');
+      if (metaEl) {
+        metaEl.textContent = `Sync ${intelRadarStateV76.syncedAtStr || intelRadarStateV76.repoSyncedAt || 'OK'} (${srcParts.join(' + ') || 'Local'} · +${totalAdded} mới)`;
+      }
+      if (opts.manual) showToast(`📡 Quét xong (${srcParts.join(' + ')}) — đã nạp +${totalAdded} tin mới vào Bộ Nhớ 5 Hộc!`);
+      return totalAdded;
+    } finally {
+      intelRadarStateV76.syncing = false;
+      if (btn) { btn.disabled = false; btn.textContent = '🔄 Quét Sâu Live + Repo 24/7'; }
+      updateIntelBadgesV76();
+    }
+  }
+
+  async function runAiDistillMemoryV76() {
+    if (intelRadarStateV76.distilling) return;
+    const rawKey = cleanApiKeyStr(document.getElementById('geminiApiKey')?.value || '');
+    if (!rawKey && !hubDB.aiServerReady) {
+      document.getElementById('hwBox').style.display = 'block';
+      document.getElementById('geminiApiKey')?.focus();
+      showToast('Gắn Gemini API Key ở ⚙️ để bật AI Tự Chắt Lọc 5 Hộc!');
+      return;
+    }
+    const candidates = intelRadarStateV76.items.filter(x => x && !x.archived && !x.distilled).slice(0, 42);
+    if (!candidates.length) { showToast('Chưa có tin thô mới — bấm 🔄 Quét Sâu Live trước!'); return; }
+
+    intelRadarStateV76.distilling = true;
+    const btn = document.getElementById('btnDistillIntelV76');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ AI đang chắt lọc 5 hộc...'; }
+
+    try {
+      let distilledList = [];
+      if (hubDB.backendOnline && (hubDB.aiServerReady || rawKey)) {
+        const res = await fetchWithHardTimeout('/api/intel-distill', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clientApiKey: rawKey, items: candidates })
+        }, 16000);
+        const j = await res.json();
+        if (j && j.ok && Array.isArray(j.distilled)) distilledList = j.distilled;
+      }
+
+      if (!distilledList.length && rawKey) {
+        const models = await resolveClientGeminiModels(rawKey);
+        const sys = [
+          'Bạn là Chuyên gia Chắt Lọc Trí Nhớ Master Homework 5 Hộc (NFL, NBA, NHL).',
+          'Từ các tin thô, rút trích tối đa 12 thẻ tri thức chuẩn Homework vào 5 hộc: INJURY, COACH_QUOTE, COACH_HABIT, APPOINTED_ROLE, QB_HABIT.',
+          'Gắn `signalQuality`: "REAL_SHIFT" (đổi vai trò thật), "TRAP_WATCH" (bẫy coachspeak rỗng), hoặc "NEUTRAL". Nếu rõ ca chấn thương mới, ghi `injuryOverride` (VD: "OUT: Deebo Samuel" hoặc "Q: Brock Purdy").',
+          'Trả về JSON: {"distilled": [{"sport":"NFL|NBA|NHL","buckets":["COACH_QUOTE","APPOINTED_ROLE"],"signalQuality":"REAL_SHIFT|TRAP_WATCH|NEUTRAL","title":"...","summary":"...","entities":["..."],"injuryOverride":"","priority":3}]}'
+        ].join('\n');
+        const out = await runStructuredHomeworkJsonV501(models, rawKey, sys, {
+          items: candidates.map(x => ({ sport: x.sport, source: x.source, title: x.title, summary: x.summary }))
+        }, 14500);
+        const arr = (out && out.data && Array.isArray(out.data.distilled)) ? out.data.distilled : [];
+        distilledList = arr.filter(x => x && x.title).map(x => {
+          const sp = String(x.sport || 'NFL').toUpperCase();
+          const bks = normalizeItemBucketsV76(x);
+          return {
+            id: makeClientIntelIdV76(sp, 'ai_' + x.title),
+            sport: sp,
+            title: sanitizeIndependentText(x.title),
+            summary: sanitizeIndependentText(x.summary || ''),
+            source: '🧠 AI 5-Hộc Chắt Lọc',
+            ts: Date.now(),
+            buckets: bks,
+            tags: bks,
+            signalQuality: ['REAL_SHIFT', 'TRAP_WATCH', 'NEUTRAL'].includes(x.signalQuality) ? x.signalQuality : 'NEUTRAL',
+            priority: 3,
+            entities: Array.isArray(x.entities) ? x.entities.slice(0, 8) : [],
+            injuryOverride: String(x.injuryOverride || '').trim(),
+            pinned: true,
+            distilled: true
+          };
+        });
+      }
+
+      if (distilledList.length) {
+        const added = mergeIntoIntelMemoryV76(distilledList);
+        showToast(`✨ AI đã chắt lọc & ghim ${distilledList.length} thẻ 5 Hộc (+${added} thẻ mới) vào Bộ Nhớ!`);
+      } else {
+        showToast('⚠️ AI chưa rút trích thêm thẻ mới — thử lại sau khi quét tin mới.');
+      }
+    } catch (err) {
+      showToast('⚠️ Lỗi AI Chắt Lọc: ' + String(err && err.message || err).slice(0, 48));
+    } finally {
+      intelRadarStateV76.distilling = false;
+      if (btn) { btn.disabled = false; btn.textContent = '✨ AI Chắt Lọc 5 Hộc'; }
+    }
+  }
+
+  // v7.6 AUTO-LEARN: Tự ghi nhớ mọi tin mới phát hiện được từ Google Search Live lúc chạy Master Homework!
+  function autoLearnFromSearchReconV76(reconText, gamesArr = []) {
+    if (!reconText || reconText.length < 40) return 0;
+    const sportGuess = (gamesArr && gamesArr.length === 1 && gamesArr[0].league) ? gamesArr[0].league : 'ALL';
+    const lines = String(reconText)
+      .split(/\r?\n/)
+      .map(l => l.replace(/^[•\-*\d.)\s]+/, '').trim())
+      .filter(l => l.length >= 28 && /\b(out|doubtful|questionable|dnp|travel|starter|line 1|pp1|snap|coach|qb|checkdown|target|bellcow|committee|personnel|red zone|elevated)\b/i.test(l));
+    if (!lines.length) return 0;
+    const learned = lines.slice(0, 6).map(ln => {
+      const cls = classifyIntelBucketsClientV76(ln, '');
+      return {
+        id: makeClientIntelIdV76(sportGuess, 'gsearch_' + ln.slice(0, 80)),
+        sport: sportGuess,
+        title: clipClean(ln, 130),
+        summary: ln.length > 130 ? ln : '',
+        source: '🌐 AI Search Auto-Learn',
+        ts: Date.now(),
+        buckets: cls.buckets,
+        tags: cls.buckets,
+        signalQuality: cls.signalQuality,
+        priority: 3,
+        entities: (gamesArr || []).map(g => g.matchup).slice(0, 4),
+        pinned: false
+      };
+    });
+    return mergeIntoIntelMemoryV76(learned);
+  }
+
+  function pushIntelToOverrideV76(id, forceTier = '') {
+    const it = intelRadarStateV76.items.find(x => x.id === id);
+    if (!it) return;
+    let patch = String(it.injuryOverride || '').trim();
+    if (!patch) {
+      const pName = (it.entities && it.entities.find(e => e.includes(' '))) || '';
+      if (!pName) { showToast('Không nhận diện được tên cầu thủ — hãy nhập trực tiếp vào ô Ghi đè!'); return; }
+      const tier = forceTier || (/\b(ruled out|placed on ir|inactive|scratched|out for)\b/i.test(`${it.title} ${it.summary}`) ? 'OUT' : 'Q');
+      patch = `${tier}: ${pName}`;
+    }
+    const ovInput = document.getElementById('manualInjuryOverride');
+    if (!ovInput) return;
+    const cur = String(ovInput.value || '').trim();
+    if (cur.toLowerCase().includes(patch.toLowerCase())) {
+      showToast(`✅ Đã có sẵn "${patch}" trong ô Ghi đè chấn thương!`);
+      return;
+    }
+    ovInput.value = cur ? `${cur} | ${patch}` : patch;
+    onManualOverrideInputV62();
+    showToast(`⚡ Đã đẩy "${patch}" vào Ghi đè RV & On/Off!`);
+  }
+
+  function updateIntelBadgesV76() {
+    const active = intelRadarStateV76.items.filter(x => x && !x.archived);
+    const pinnedCount = active.filter(x => x.pinned).length;
+    const cntEl = document.getElementById('intelMemCount');
+    if (cntEl) cntEl.textContent = active.length;
+    const chipEl = document.getElementById('chip_Intel_Radar');
+    if (chipEl) {
+      chipEl.textContent = `🧠 Bộ Nhớ 5 Hộc: ${active.length}${pinnedCount ? ` (📌${pinnedCount})` : ''}`;
+      if (active.length > 0) chipEl.classList.add('on');
+      else chipEl.classList.remove('on');
+    }
+    ['INJURY', 'COACH_QUOTE', 'COACH_HABIT', 'APPOINTED_ROLE', 'QB_HABIT'].forEach(bk => {
+      const el = document.getElementById('bCnt_' + bk);
+      if (el) el.textContent = active.filter(x => (x.buckets || []).includes(bk)).length;
+    });
+  }
+
+  function toggleIntelRadarPanel() {
+    const p = document.getElementById('intelRadarPanel');
+    if (!p) return;
+    const willOpen = !p.classList.contains('open');
+    p.classList.toggle('open', willOpen);
+    if (willOpen) {
+      renderIntelRadarListV76();
+      if (!intelRadarStateV76.lastSyncTs) syncLiveIntelRadar({ fresh: false, manual: false });
+    }
+  }
+
+  function toggleIntelAddBox() {
+    const b = document.getElementById('intelAddBox');
+    if (b) b.classList.toggle('open');
+  }
+
+  function saveManualIntelItemV76() {
+    const sp = (document.getElementById('intelAddSport')?.value || 'NFL').toUpperCase();
+    const chosenBk = (document.getElementById('intelAddBucket')?.value || 'AUTO').toUpperCase();
+    const entsRaw = (document.getElementById('intelAddEntities')?.value || '').trim();
+    const title = (document.getElementById('intelAddTitle')?.value || '').trim();
+    const body = (document.getElementById('intelAddBody')?.value || '').trim();
+    if (!title && !body) { showToast('Nhập tiêu đề hoặc nội dung quote HLV trước khi lưu!'); return; }
+    const finalTitle = title || body.slice(0, 95);
+    const entities = entsRaw ? entsRaw.split(/[,;|]+/).map(s => s.trim()).filter(Boolean) : [];
+    const autoCls = classifyIntelBucketsClientV76(finalTitle, body);
+    const finalBuckets = chosenBk === 'AUTO' ? autoCls.buckets : [...new Set([chosenBk, ...autoCls.buckets])];
+    mergeIntoIntelMemoryV76([{
+      id: makeClientIntelIdV76(sp, finalTitle + '_' + Date.now()),
+      sport: sp,
+      title: finalTitle,
+      summary: title ? body : '',
+      source: 'Manual Pin',
+      ts: Date.now(),
+      buckets: finalBuckets,
+      tags: finalBuckets,
+      signalQuality: autoCls.signalQuality,
+      priority: 3,
+      entities,
+      pinned: true
+    }]);
+    if (document.getElementById('intelAddEntities')) document.getElementById('intelAddEntities').value = '';
+    if (document.getElementById('intelAddTitle')) document.getElementById('intelAddTitle').value = '';
+    if (document.getElementById('intelAddBody')) document.getElementById('intelAddBody').value = '';
+    toggleIntelAddBox();
+    showToast('📌 Đã lưu & ghim vào Bộ Nhớ 5 Hộc Homework!');
+  }
+
+  function setIntelFilterV76(kind, val) {
+    if (kind === 'sport') {
+      intelRadarStateV76.sportFilter = val;
+      document.querySelectorAll('#intelSportFilters [data-sp]').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-sp') === val);
+      });
+    } else {
+      const nextVal = (intelRadarStateV76.bucketFilter === val && val !== 'ALL') ? 'ALL' : val;
+      intelRadarStateV76.bucketFilter = nextVal;
+      document.querySelectorAll('#intelSportFilters [data-bk], #intelBucketStats [data-bk]').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-bk') === nextVal);
+      });
+    }
+    renderIntelRadarListV76();
+  }
+
+  function togglePinIntelV76(id) {
+    const it = intelRadarStateV76.items.find(x => x.id === id);
+    if (!it) return;
+    it.pinned = !it.pinned;
+    saveIntelMemoryV76();
+    renderIntelRadarListV76();
+  }
+
+  function deleteIntelV76(id) {
+    intelRadarStateV76.items = intelRadarStateV76.items.filter(x => x.id !== id);
+    saveIntelMemoryV76();
+    renderIntelRadarListV76();
+  }
+
+  function pruneOldIntelMemoryV76() {
+    const cutoff = Date.now() - (7 * 24 * 3600 * 1000);
+    const before = intelRadarStateV76.items.length;
+    intelRadarStateV76.items = intelRadarStateV76.items.filter(x => x.pinned || (x.ts || 0) >= cutoff);
+    const removed = before - intelRadarStateV76.items.length;
+    saveIntelMemoryV76();
+    renderIntelRadarListV76();
+    showToast(removed > 0 ? `🧹 Đã dọn ${removed} tin cũ (>7 ngày, giữ nguyên tin đã ghim)!` : '✅ Không có tin cũ quá hạn!');
+  }
+
+  function isIntelOnActiveSlateV76(item) {
+    const pool = [...(hubDB.games || []), ...(hubDB.nextDayGames || []), ...(hubDB.nflDay2Games || [])];
+    if (!pool.length) return false;
+    const hay = norm(`${item.title || ''} ${item.summary || ''} ${(item.entities || []).join(' ')}`);
+    const haySp = ` ${hay} `;
+    return pool.some(g => {
+      if (item.sport && item.sport !== 'ALL' && g.league !== item.sport) return false;
+      const checks = [g.awayAbbr, g.homeAbbr, g.awayLoc, g.homeLoc, g.awayName, g.homeName]
+        .map(norm).filter(x => x.length >= 2);
+      return checks.some(tok => tok.length <= 3 ? haySp.includes(` ${tok} `) : hay.includes(tok));
+    });
+  }
+
+  function fmtIntelAgeV76(ts) {
+    if (!ts) return '';
+    const mins = Math.max(0, Math.round((Date.now() - ts) / 60000));
+    if (mins < 60) return `${mins}p trước`;
+    const hrs = Math.round(mins / 60);
+    if (hrs < 48) return `${hrs}h trước`;
+    return `${Math.round(hrs / 24)} ngày trước`;
+  }
+
+  function renderIntelRadarListV76() {
+    const listEl = document.getElementById('intelRadarList');
+    if (!listEl) return;
+    const q = norm(document.getElementById('intelSearchInput')?.value || '');
+    const sp = intelRadarStateV76.sportFilter;
+    const bk = intelRadarStateV76.bucketFilter;
+
+    const filtered = intelRadarStateV76.items
+      .filter(it => it && !it.archived)
+      .filter(it => sp === 'ALL' || it.sport === sp || it.sport === 'ALL')
+      .filter(it => {
+        if (bk === 'ALL') return true;
+        if (bk === 'PINNED') return !!it.pinned;
+        if (bk === 'REAL_SHIFT' || bk === 'TRAP_WATCH') return it.signalQuality === bk;
+        return Array.isArray(it.buckets) && it.buckets.includes(bk);
+      })
+      .filter(it => {
+        if (!q) return true;
+        const hay = norm(`${it.title} ${it.summary} ${(it.entities || []).join(' ')} ${it.source}`);
+        return hay.includes(q);
+      })
+      .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.priority || 1) - (a.priority || 1) || (b.ts || 0) - (a.ts || 0));
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div style="padding:14px;text-align:center;color:var(--muted);font-size:12px;">Chưa có tin khớp bộ lọc. Bấm <strong>🔄 Quét Sâu Live + Repo 24/7</strong> hoặc <strong>➕ Nạp Tay</strong>.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.slice(0, 65).map(it => {
+      const onSlate = isIntelOnActiveSlateV76(it);
+      const bks = it.buckets || ['COACH_QUOTE'];
+      const tagHtml = bks.map(t => {
+        const meta = BUCKET_META_V76[t] || { icon: '•', label: t };
+        return `<span class="itag itag-${escapeHtml(t)}">${meta.icon} ${escapeHtml(meta.label)}</span>`;
+      }).join('');
+      const sigBadge = it.signalQuality === 'REAL_SHIFT'
+        ? '<span class="itag itag-REAL_SHIFT">✅ ROLE THẬT</span>'
+        : (it.signalQuality === 'TRAP_WATCH' ? '<span class="itag itag-TRAP_WATCH">⚠️ BẪY SPEAK</span>' : '');
+      const canPushInj = bks.includes('INJURY') && (it.injuryOverride || (it.entities && it.entities.some(e => e.includes(' '))));
+      return `
+        <div class="intel-card ${it.pinned ? 'pinned' : ''}">
+          <div class="intel-card-top">
+            <div class="intel-badges">
+              <span class="tag tag-sport" style="margin-right:0;">${escapeHtml(it.sport || 'ALL')}</span>
+              ${onSlate ? '<span class="itag itag-SLATE">🏟️ ON SLATE</span>' : ''}
+              ${tagHtml}
+              ${sigBadge}
+            </div>
+            <div class="intel-card-actions">
+              ${canPushInj ? `<button type="button" class="btn-sync" style="flex:0 0 auto;" onclick="pushIntelToOverrideV76('${escapeHtml(it.id)}')" title="Đẩy vào ô Ghi đè OUT/Q để trừ điểm RV ngay">⚡ Đẩy OUT/Q</button>` : ''}
+              <button type="button" class="btn-ghost" onclick="togglePinIntelV76('${escapeHtml(it.id)}')">${it.pinned ? '📌 Bỏ ghim' : '📌 Ghim'}</button>
+              <button type="button" class="del-btn" onclick="deleteIntelV76('${escapeHtml(it.id)}')">✕</button>
+            </div>
+          </div>
+          <div style="font-weight:800;color:#f8fafc;line-height:1.38;">${escapeHtml(it.title)}</div>
+          ${it.summary ? `<div style="margin-top:3px;color:#cbd5e1;font-size:11.5px;line-height:1.4;">${escapeHtml(it.summary)}</div>` : ''}
+          <div style="margin-top:4px;font-size:10.5px;color:var(--muted);">${escapeHtml(it.source || 'Live')} · ${fmtIntelAgeV76(it.ts)}${it.entities && it.entities.length ? ` · 🏷️ ${escapeHtml(it.entities.slice(0, 4).join(', '))}` : ''}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function matchIntelMemoryForLegV76(leg) {
+    if (!leg || !intelRadarStateV76.items.length) return [];
+    const legLeague = (leg.gameKey ? String(leg.gameKey).split(':')[0] : '') || leg.sportHint || '';
+    const legNames = [
+      ...(leg.resolvedNames || []),
+      ...(leg.subjects || []),
+      leg.subject || ''
+    ].map(s => stripSuffixTokens(norm(s)).join(' ')).filter(s => s.length >= 4);
+
+    const gObj = leg.gameKey ? findGameByKey(leg.gameKey) : null;
+    const teamAbbrs = new Set([leg.teamAbbr, gObj?.awayAbbr, gObj?.homeAbbr].filter(Boolean).map(x => norm(x)));
+    const teamFullNames = [gObj?.awayName, gObj?.homeName, gObj?.awayLoc, gObj?.homeLoc].map(norm).filter(s => s.length >= 4);
+
+    const scored = [];
+    for (const it of intelRadarStateV76.items) {
+      if (!it || it.archived) continue;
+      if (legLeague && it.sport && it.sport !== 'ALL' && it.sport !== legLeague) continue;
+      const hay = norm(`${it.title || ''} ${it.summary || ''} ${(it.entities || []).join(' ')}`);
+      const hayPad = ` ${hay} `;
+      let hitScore = 0;
+
+      for (const pName of legNames) {
+        if (hay.includes(pName)) { hitScore += 10; break; }
+        const parts = pName.split(' ');
+        if (parts.length >= 2 && parts[parts.length - 1].length >= 5) {
+          const last = parts[parts.length - 1];
+          const first = parts[0];
+          if (hayPad.includes(` ${last} `) && hayPad.includes(` ${first} `)) { hitScore += 9; break; }
+        }
+      }
+      if (hitScore === 0) {
+        for (const tn of teamFullNames) {
+          if (hay.includes(tn)) { hitScore += 4; break; }
+        }
+      }
+      if (hitScore === 0) {
+        for (const ab of teamAbbrs) {
+          if (ab.length >= 2 && hayPad.includes(` ${ab} `)) { hitScore += 3; break; }
+        }
+      }
+      if (hitScore > 0) {
+        scored.push({ item: it, score: hitScore + (it.pinned ? 3 : 0) + (it.distilled ? 2 : 0) + (it.priority || 1) });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score || (b.item.ts || 0) - (a.item.ts || 0));
+    return scored.slice(0, 4).map(x => x.item);
+  }
+
+  function getRelevantIntelMemoryV76(legs = [], gamesArr = []) {
+    const active = intelRadarStateV76.items.filter(x => x && !x.archived);
+    if (!active.length) return [];
+    const activeLeagues = new Set([
+      ...(legs || []).map(l => (l.gameKey ? String(l.gameKey).split(':')[0] : '') || l.sportHint || ''),
+      ...(gamesArr || []).map(g => g.league || '')
+    ].filter(Boolean).map(x => String(x).toUpperCase()));
+
+    const byId = new Map();
+    (legs || []).forEach(l => {
+      (l.intelMemoryHits || matchIntelMemoryForLegV76(l)).forEach(it => {
+        if (it && !byId.has(it.id)) byId.set(it.id, it);
+      });
+    });
+    active.filter(it => it.pinned).forEach(it => {
+      if (!activeLeagues.size || it.sport === 'ALL' || activeLeagues.has(it.sport)) {
+        if (!byId.has(it.id)) byId.set(it.id, it);
+      }
+    });
+    return [...byId.values()]
+      .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.priority || 1) - (a.priority || 1))
+      .slice(0, 24)
+      .map(it => ({
+        sport: it.sport,
+        buckets: it.buckets || ['COACH_QUOTE'],
+        signalQuality: it.signalQuality || 'NEUTRAL',
+        pinned: !!it.pinned,
+        source: it.source || '',
+        title: it.title,
+        summary: clipClean(it.summary || '', 210),
+        entities: (it.entities || []).slice(0, 6)
+      }));
+  }
+
+  function formatIntelMemoryBlockTextV76(items) {
+    if (!items || !items.length) return '';
+    return items.map(it => {
+      const bks = (it.buckets && it.buckets.length) ? `[${it.buckets.join('/')}]` : '[INTEL]';
+      const sig = it.signalQuality === 'TRAP_WATCH' ? '[⚠️TRAP]' : (it.signalQuality === 'REAL_SHIFT' ? '[✅SHIFT]' : '');
+      const pin = it.pinned ? '📌 ' : '';
+      return `- ${pin}[${it.sport}]${bks}${sig} ${it.title}${it.summary ? ` — ${clipClean(it.summary, 150)}` : ''}`;
+    }).join('\n');
+  }
+
+  function copyIntelMemoryBlockV76() {
+    const items = getRelevantIntelMemoryV76(currentLegs, []);
+    const allFallback = items.length ? items : intelRadarStateV76.items.filter(x => !x.archived).slice(0, 24);
+    if (!allFallback.length) { showToast('Bộ nhớ 5 Hộc đang trống — bấm Quét Sâu Live trước!'); return; }
+    const txt = `=== CHECK KÈO v7.6 BỘ NHỚ 5 HỘC HOMEWORK (${allFallback.length} TIN) ===\n${formatIntelMemoryBlockTextV76(allFallback)}`;
+    copyText(txt, `📋 Đã copy ${allFallback.length} tin từ Bộ Nhớ 5 Hộc!`);
+  }
+
+  window.CheckKeoMemory = {
+    getAll: () => [...intelRadarStateV76.items],
+    sync: (opts) => syncLiveIntelRadar(opts || { fresh: true }),
+    distill: () => runAiDistillMemoryV76(),
+    add: (item) => mergeIntoIntelMemoryV76([item]),
+    getRelevant: (legs, games) => getRelevantIntelMemoryV76(legs || currentLegs, games || []),
+    getHomeworkPromptBlock: (sport = 'ALL') => {
+      const list = intelRadarStateV76.items.filter(x => !x.archived && (sport === 'ALL' || x.sport === sport || x.sport === 'ALL')).slice(0, 24);
+      return formatIntelMemoryBlockTextV76(list);
+    }
+  };
+
 
   // ====== v6.2 3-TIER INJURY CLASSIFIER + MANUAL OVERRIDE ENGINE (CHỐNG TRỄ API & BẪY DAY-TO-DAY) ======
   function getManualOverrideRawV62() {
@@ -2391,10 +3436,11 @@
           const nflT2Badge = hubDB.nflDay2Games.length ? ` · +${hubDB.nflDay2Games.length} NFL T+2` : '';
 
           dot.className = 'dot ok';
-          txt.textContent = `LIVE ${activeCount}/7 CỔNG v7.4 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai${nflT2Badge}) · ${Object.keys(hubDB.injuries).length} ca OUT/Q`;
+          txt.textContent = `LIVE ${activeCount}/7 CỔNG v7.6 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai${nflT2Badge}) · ${Object.keys(hubDB.injuries).length} ca OUT/Q`;
           warmActiveLeaguesStandingsV37([...hubDB.games, ...hubDB.nextDayGames, ...hubDB.nflDay2Games]);
           renderSlateDrawer();
-          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Role-First (v7.4)!');
+          syncLiveIntelRadar({ fresh: !!opts.manual, manual: false });
+          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Bộ Nhớ 5 Hộc + Role-First (v7.6)!');
           return true;
         }
       } catch (e) {
@@ -6975,13 +8021,13 @@
       b1.classList.remove('locked');
       b1.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI đang chạy ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v7.4 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v7.6 GỬI GEMINI';
     }
     if (b2) {
       b2.classList.remove('locked');
       b2.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v7.4 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v7.6 GỬI GEMINI';
     }
     if (badge) {
       if (isAiRunning) {
@@ -7030,6 +8076,29 @@
       activeSlipQbSig = [...activeSlipQbNames].sort().join('|');
       await Promise.all(parsed.map(evaluateLegMultiSource));
       if (myToken !== activeScanToken) return;
+
+      // v7.6: Match 5-Bucket Homework Memory against every leg automatically
+      parsed.forEach(l => {
+        l.intelMemoryHits = matchIntelMemoryForLegV76(l);
+        if (l.intelMemoryHits && l.intelMemoryHits.length) {
+          const directPlayerNames = [...(l.resolvedNames || []), ...(l.subjects || []), l.subject || '']
+            .map(s => stripSuffixTokens(norm(s)).join(' ')).filter(s => s.length >= 4);
+          l.intelMemoryHits.forEach(hit => {
+            const hay = norm(`${hit.title} ${hit.summary}`);
+            const mentionsThisPlayer = directPlayerNames.some(pn => hay.includes(pn));
+            if (mentionsThisPlayer && (hit.buckets || []).includes('INJURY') && /\b(ruled out|did not travel|placed on ir|inactive|scratched)\b/i.test(`${hit.title} ${hit.summary}`)) {
+              if (!l.reasons.some(r => r.includes('INTEL MEMORY INJURY'))) {
+                l.reasons.unshift(`📡 INTEL MEMORY INJURY [${hit.source}]: ${clipClean(hit.title, 115)}`);
+                if (l.status === 'green') l.status = 'yellow';
+              }
+            } else if (mentionsThisPlayer && hit.signalQuality === 'TRAP_WATCH' && l.dir === 'OVER') {
+              if (!l.reasons.some(r => r.includes('COACHSPEAK TRAP'))) {
+                l.reasons.push(`⚠️ COACHSPEAK TRAP WATCH [${hit.source}]: ${clipClean(hit.title, 110)}`);
+              }
+            }
+          });
+        }
+      });
 
       auditCrossLegCorrelations(parsed);
       populateIndependentBaselineForAllLegs(parsed);
@@ -9509,7 +10578,8 @@
           comparableOpponents: l.comparableSummary || '',
           matchupDossier: cleanDossier,
           scannerFlags: cleanReasons,
-          beatFacts24h: l.newsSummary
+          beatFacts24h: l.newsSummary,
+          matchedIntelMemory: (l.intelMemoryHits || []).map(im => `[${(im.buckets || []).join('/')}]${im.signalQuality === 'TRAP_WATCH' ? '[TRAP]' : ''} ${im.title}${im.summary ? ' — ' + clipClean(im.summary, 130) : ''}`)
         };
       });
 
@@ -9533,6 +10603,7 @@
               queries: recon.queries || [],
               sources: recon.sources || []
             };
+            if (recon.intelText) autoLearnFromSearchReconV76(recon.intelText, gamesArr);
           }
 
           // NHỊP 2B: Dựng khung 13 BOX từng trận + Thẩm định từng Leg bằng Structured JSON chuẩn 100%
@@ -9571,16 +10642,19 @@
             '     * V7.2 UNMAPPED_NO_GREEN_LOCK (CHỐNG AI BỊA ĐỘI CŨ): Với MỌI chân có `gameKey="UNMAPPED"` hoặc `statLog` rỗng (chưa có dữ liệu ESPN/NHL thực tế), TUYỆT ĐỐI CẤM tự bịa đội bóng/giải đại học cũ (như UCLA/RU) hay chế số dự phóng ảo, và TUYỆT ĐỐI CẤM chấm "green" — BẮT BUỘC giữ "yellow" và nhắc kiểm tra lại tên/lịch thi đấu!',
             '     * V7.1 POS-MATCHED RETURNING STAR & 3PA VOLUME FLOOR: (a) Trụ cột trở lại CHỈ nén chỉ số cùng vị trí/khu vực (PG trở lại như Ja Morant TUYỆT ĐỐI KHÔNG nén Rebounds của Center — CẤM đặt `roleCompressed: true` cho cửa REB của Center khi chỉ có PG trở lại!). (b) Với cửa NBA `Over 1.5 3PM`, BẮT BUỘC cầu thủ có TB ≥ 5.5 3PA/trận (≥ 7.2 3PA cho 2.5 3PM) mới được chấm "green" — dưới 5.5 3PA (như 4.0 3PA) luôn khóa trần "yellow" dù đồng đội OUT!',
             '     * V7.0 ROLE-FIRST 2-LANE (BỎ BẪY AVERAGE): Chấm theo `Rate × Phút Role thực tế hôm nay` thay vì average quá khứ. Ở LANE 2 (mới lên Starter như Sam Merrill thay Harden OUT), bỏ qua L5 dự bị cũ và đánh giá theo phút đá chính dự kiến. Tuyệt đối phân biệt Primary Creator (AST/36 ≥ 6.2) với Combo/Scoring Guard (AST/36 < 5.4): CẤM chấm "green" cửa AST đơn cho Scoring Guard chỉ vì đồng đội chấn thương (tránh bẫy Ayo Dosunmu 0 AST — đổi sang PTS/PRA hoặc Primary Creator thật)!',
+            '     * V7.6 BỘ NHỚ 5 HỘC (`liveIntelMemory` & `matchedIntelMemory`): BẮT BUỘC đọc đủ 5 hộc INJURY / COACH_QUOTE / COACH_HABIT / APPOINTED_ROLE / QB_HABIT. Phân biệt tuyệt đối ROLE SHIFT THẬT (có khoảng trống chấn thương + snap tăng như Sam Roush/Tucker Kraft) với BẪY COACHSPEAK RỖNG (`TRAP_WATCH` — khen blocking/effort/rebuild nhưng thiếu target/carry thực tế)!',
             '     * V7.4 POSITIONAL_ROOM_IR + CLEAN_L5_COACH_HABIT + COMPARABLE_OPPONENTS: BẮT BUỘC đối chiếu `positionalRoomAlerts` (phòng vị trí rỗng tính cả IR như NFL TE wipeout/13-personnel vulture, OL chip-block, DL run funnel; NBA rụng ≥2 Big/Guard; NHL rụng ≥2 D tăng SOG), `cleanL5CoachHabit` (đã loại blowout) và `comparableOpponents` (2–3 đối thủ tương đồng gần nhất) để đọc đúng ý đồ HLV và tránh bị nhiễu bởi blowout/box-score bề nổi!',
             '     * V7.0 NBA_LOW_MIN_BAN & PLAYMAKER_DECOUPLE: Loại thẳng ("red") cầu thủ NBA có phút Role dự kiến dưới 21p và khóa trần ("yellow") dưới 24p khỏi xiên nhiều chân; ở Lane 1 cảnh báo nếu L3 tụt >= 25% (cắt "red" nếu tụt >= 40%) so với nền mùa. Nhóm Elite Playmaker (APG >= 8.0) đánh giá độc lập cửa Assists, KHÔNG tự loại chỉ vì đội thua Spread.',
             '  5. ĐỀ XUẤT ĐỔI NGƯỜI THEO ROLE & WORKLOAD (`pivotBet`, `pivotReason`): Với MỖI chân bị chấm "yellow" hoặc "red" (do tụt Role/Bench/Line 3, mất workload, H2H lạnh, hoặc không đúng Matchup Funnel ở NFL/NBA/NHL), nếu trong cùng trận có 1 cầu thủ khỏe mạnh khác hưởng lợi trực tiếp về Role/Workload/Funnel (VD: NBA đồng đội Starter/6th Man ≥ 24p nhận thêm phút & FGA khi trụ cột OUT; NFL WR/TE/RB đúng phễu thủ đối phương; NHL tiền đạo L1/L2 hoặc hậu vệ D1/PP1 KHÔNG nằm trong `bottom6Avoid` — RIÊNG NHL SOG CHỈ dùng chuẩn `Over 1.5 Shots on Goal`, CẤM đề xuất Over 2.5+ SOG, CẤM gợi ý trùng cầu thủ đang có sẵn ở chân khác trên vé và CẤM gợi ý hậu vệ NHL không đá PP1!), hãy điền `pivotBet` theo chuẩn .5 Gambly (VD: "Jerry Jeudy Over 44.5 Receiving Yards", "Mavrik Bourque Over 1.5 Shots on Goal", "Kenrich Williams Over 12.5 Points + Rebounds + Assists") và `pivotReason` cực gọn (<= 15 từ). Nếu chân là "green" hoặc không cần đổi người thì để `pivotBet`: "".',
             'Trả về đúng JSON theo cấu trúc: {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "...", "rolePivots": ["..."]}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "liveScratchFound": false, "qbSwitchTrap": false, "roleCompressed": false, "nonFavTargetTrap": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "...", "pivotBet": "", "pivotReason": ""}]}'
           ].join('\n');
 
+          const intelMemForAiV76 = getRelevantIntelMemoryV76(currentLegs, gamesArr);
           const payloadObj = {
             slateDate: slateDateVal,
             cushionMode: `${getCushionProfileV71().label} (Floor ${getCushionProfileV71().lane1Floor}% / Lane2 ${getCushionProfileV71().lane2Floor}%)`,
             manualInjuryOverrides: getScopedManualOverrideV63(currentLegs) || 'Không có ghi đè tay',
+            liveIntelMemory: intelMemForAiV76,
             liveGoogleSearchIntel: recon.intelText || 'Dùng dữ liệu thực tế từ 7 cổng bên dưới.',
             games: gamesArr,
             legs: compactLegs
@@ -9601,6 +10675,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             date: slateDateVal,
+            liveIntelMemory: getRelevantIntelMemoryV76(currentLegs, [...uniqueGamesMap.values()]),
             legs: compactLegs
           })
         }, 12000);
@@ -9966,6 +11041,12 @@
 
         ${leg.statSummary ? `<div class="stat-strip">${escapeHtml(leg.statSummary)}</div>` : ''}
         ${(leg.cleanL5Summary || leg.comparableSummary) ? `<div class="stat-strip" style="border-color:rgba(168,85,247,0.35);background:rgba(168,85,247,0.08);">${leg.cleanL5Summary ? `<div>🧠 ${escapeHtml(leg.cleanL5Summary)}</div>` : ''}${leg.comparableSummary ? `<div style="margin-top:3px;">🔁 ${escapeHtml(leg.comparableSummary)}</div>` : ''}</div>` : ''}
+        ${(leg.intelMemoryHits && leg.intelMemoryHits.length) ? `
+          <div class="intel-leg-strip">
+            <div class="intel-leg-strip-title">🧠 Bộ nhớ 5 Hộc khớp kèo (${leg.intelMemoryHits.length} tin)</div>
+            ${leg.intelMemoryHits.map(im => `<div style="margin-bottom:3px;">• <strong>[${escapeHtml((im.buckets || ['INTEL']).join('/'))}]</strong> ${im.signalQuality === 'TRAP_WATCH' ? '⚠️ ' : (im.signalQuality === 'REAL_SHIFT' ? '✅ ' : '')}${escapeHtml(im.title)}${im.summary ? ` — <span style="color:#cbd5e1;">${escapeHtml(clipClean(im.summary, 145))}</span>` : ''}</div>`).join('')}
+          </div>
+        ` : ''}
         ${leg.newsSummary ? `<div class="news-strip">${escapeHtml(leg.newsSummary)}</div>` : ''}
         ${leg.reasons.length ? `<div class="reason-list">${leg.reasons.map(rs => `<div>${escapeHtml(rs)}</div>`).join('')}</div>` : ''}
         <input class="note-input" placeholder="Ghi chú cá nhân (tự động cập nhật lên Bảng Tổng Hợp)..." value="${escapeHtml(leg.note)}" oninput="updateLegNote('${leg.id}', this.value)" />
@@ -10181,19 +11262,24 @@
       : '';
 
     const manualOvExport = getScopedManualOverrideV63(currentLegs);
+    const intelExportItemsV76 = getRelevantIntelMemoryV76(currentLegs, []);
+    const intelExportBlockV76 = intelExportItemsV76.length
+      ? `\n🧠 BỘ NHỚ 5 HỘC HOMEWORK (${intelExportItemsV76.length} tin khớp/ghim):\n${formatIntelMemoryBlockTextV76(intelExportItemsV76.slice(0, 14))}`
+      : '';
     const cProfExp = getCushionProfileV71();
     return [
-      `CHECK KÈO v7.4 (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · ${cProfExp.shortTag} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
+      `CHECK KÈO v7.6 (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · ${cProfExp.shortTag} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
       manualOvExport ? `⚡ Ghi đè chấn thương sát giờ: ${manualOvExport}` : '',
       hw ? `📝 Ghi chú: ${hw}` : '',
       slipAiOverview ? `🧠 Tổng kết: ${clipClean(slipAiOverview, 240)}` : '',
       gameLines.length ? `\n📘 TRẬN ĐẤU & 13 BOX (${currentSearchMeta.usedSearch ? 'Search Live' : '7 Cổng'}):\n${gameLines.join('\n')}` : '',
+      intelExportBlockV76,
       `\n📊 BẢNG KIỂM ĐỊNH (${rowsToExport.length}/${currentLegs.length} chân):`,
       ...mdHeader,
       ...mdRows,
       urgentNews.length ? `\n📰 TIN NÓNG 24H:\n${urgentNews.join('\n')}` : '',
       redCompactNote,
-      `\n👉 Double-Check Lưỡng Viện v7.4 (${cProfExp.label} · Role-First 2-Lane): bám Role/Workload thật + Funnel + H2H; ${cProfExp.mode === 'mainline' ? 'giữ thẳng 🟢 mốc Mainline khi đệm ≥ 10% (không hạ sâu mất odd), đổi ngang Combo cho 🟡' : 'giữ 🟢, chỉnh/pivot 🟡 về đệm 18–25%'}, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
+      `\n👉 Double-Check Lưỡng Viện v7.6 (${cProfExp.label} · Role-First 2-Lane): bám Role/Workload thật + Funnel + H2H; ${cProfExp.mode === 'mainline' ? 'giữ thẳng 🟢 mốc Mainline khi đệm ≥ 10% (không hạ sâu mất odd), đổi ngang Combo cho 🟡' : 'giữ 🟢, chỉnh/pivot 🟡 về đệm 18–25%'}, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
     ].filter(Boolean).join('\n');
   }
 
@@ -10202,8 +11288,8 @@
       if (!currentLegs.length) { showToast('Chưa có chân kèo nào để copy!'); return; }
       const out = buildGeminiExportText(false);
       const msg = aiInFlight
-        ? '⚡ Đã copy ngay bảng gọn v7.4!'
-        : '📋 Đã copy bảng gọn v7.4 gửi Gemini!';
+        ? '⚡ Đã copy ngay bảng gọn v7.6!'
+        : '📋 Đã copy bảng gọn v7.6 gửi Gemini!';
       if (forceOpenModal) {
         openCopyModal(out, msg);
         return;
