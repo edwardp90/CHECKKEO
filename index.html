@@ -2167,10 +2167,10 @@
   function getWeek13SeedIntelV76() {
     const todayCst = getCstDateStr();
     if (todayCst > '2026-12-08') return [];
-    const baseTs = Date.now() - 60000;
+    const baseTs = Date.now() - (18 * 3600 * 1000);
     return [
       {
-        id: 'seed_w13_roush', sport: 'NFL', pinned: true, source: 'HC Ben Johnson / Week 13',
+        id: 'seed_w13_roush', sport: 'NFL', pinned: false, source: 'HC Ben Johnson / Week 13',
         title: 'CHI TE Sam Roush inherits every-down TE1 role (90.7% snaps) after Colston Loveland injury & Cole Kmet IR',
         summary: 'Ben Johnson runs 12/13 personnel with play-action TE leaks in the red zone and confirmed high confidence in Roush (68 snaps, 5-for-5 for 31 yds on Thanksgiving).',
         entities: ['Sam Roush', 'Colston Loveland', 'Cole Kmet', 'CHI', 'Bears', 'JAX'],
@@ -2178,7 +2178,7 @@
         injuryOverride: 'OUT: Colston Loveland', priority: 3, ts: baseTs
       },
       {
-        id: 'seed_w13_kraft', sport: 'NFL', pinned: true, source: 'OC Adam Stenavich / Week 13',
+        id: 'seed_w13_kraft', sport: 'NFL', pinned: false, source: 'OC Adam Stenavich / Week 13',
         title: 'GB OC Adam Stenavich & Jordan Love target squeaky-wheel rebound for TE Tucker Kraft',
         summary: 'Stenavich: "We\'ve just gotta make sure that we get the ball in his hands more." LaFleur schemes TE bootlegs/YAC & designed TE carries; Watson, Golden & Jonnu Smith Questionable.',
         entities: ['Tucker Kraft', 'Jordan Love', 'Christian Watson', 'Matthew Golden', 'Jonnu Smith', 'GB', 'Packers', 'NO'],
@@ -2186,7 +2186,7 @@
         injuryOverride: 'Q: Christian Watson, Matthew Golden, Jonnu Smith', priority: 3, ts: baseTs - 1000
       },
       {
-        id: 'seed_w13_raridon', sport: 'NFL', pinned: true, source: 'HC Mike Vrabel / Week 13',
+        id: 'seed_w13_raridon', sport: 'NFL', pinned: false, source: 'HC Mike Vrabel / Week 13',
         title: 'NE QB Drake Maye OUT -> Tommy DeVito starts; Vrabel praises big TE Eli Raridon in 12 personnel',
         summary: 'Backup QB Tommy DeVito leans on big TE seam targets (Raridon 3-for-69 last week). Romeo Doubs + 3 starting OL Questionable vs BUF.',
         entities: ['Eli Raridon', 'Drake Maye', 'Tommy DeVito', 'Romeo Doubs', 'NE', 'Patriots', 'BUF'],
@@ -2194,7 +2194,7 @@
         injuryOverride: 'OUT: Drake Maye | Q: Romeo Doubs', priority: 3, ts: baseTs - 2000
       },
       {
-        id: 'seed_w13_perine', sport: 'NFL', pinned: true, source: 'HC Zac Taylor / Week 13',
+        id: 'seed_w13_perine', sport: 'NFL', pinned: false, source: 'HC Zac Taylor / Week 13',
         title: 'CIN HC Zac Taylor red-zone habit favors RB Samaje Perine ("Mr. Dependable") in short yardage',
         summary: 'Zac Taylor pulls lighter Chase Brown near the goal line (Perine 3 TDs on 72 carries vs Brown 1 rush TD on 131 carries). Burrow Q/expected to play; Tee Higgins Full Fri.',
         entities: ['Samaje Perine', 'Chase Brown', 'Joe Burrow', 'Tee Higgins', 'CIN', 'Bengals', 'CLE'],
@@ -2202,7 +2202,7 @@
         injuryOverride: 'Q: Joe Burrow', priority: 3, ts: baseTs - 3000
       },
       {
-        id: 'seed_w13_purdy', sport: 'NFL', pinned: true, source: 'Late Fri Beat Report / Week 13',
+        id: 'seed_w13_purdy', sport: 'NFL', pinned: false, source: 'Late Fri Beat Report / Week 13',
         title: 'SF QB Brock Purdy (personal) Questionable & DID NOT TRAVEL; WR Deebo Samuel OUT (Mac Jones standby)',
         summary: 'Purdy stayed back for birth of second child; Deebo Samuel (shoulder) ruled OUT; Mike Evans (Achilles) Questionable vs NYG.',
         entities: ['Brock Purdy', 'Mac Jones', 'Deebo Samuel', 'Mike Evans', 'SF', '49ers', 'NYG'],
@@ -2210,7 +2210,7 @@
         injuryOverride: 'OUT: Deebo Samuel | Q: Brock Purdy, Mike Evans', priority: 3, ts: baseTs - 4000
       },
       {
-        id: 'seed_w13_kupp_price', sport: 'NFL', pinned: true, source: 'Fri DNP Downgrade / Week 13 MNF',
+        id: 'seed_w13_kupp_price', sport: 'NFL', pinned: false, source: 'Fri DNP Downgrade / Week 13 MNF',
         title: 'SEA WR Cooper Kupp (hip) & RB Jadarian Price (knee) downgraded to DNP Fri; DAL TE Jake Ferguson DNP',
         summary: 'Limited Thu -> DNP Fri downgrades ahead of MNF; Zach Charbonnet and Rashid Shaheed / Tory Horton in line for expanded volume.',
         entities: ['Cooper Kupp', 'Jadarian Price', 'Zach Charbonnet', 'Jake Ferguson', 'SEA', 'DAL'],
@@ -2226,7 +2226,7 @@
         injuryOverride: 'OUT: Bhayshul Tuten, Parker Washington, Brenton Strange', priority: 3, ts: baseTs - 6000
       },
       {
-        id: 'seed_w13_monty_qj_coleman', sport: 'NFL', pinned: true, source: 'Coachspeak Trap Audit / Week 13',
+        id: 'seed_w13_monty_qj_coleman', sport: 'NFL', pinned: false, source: 'Coachspeak Trap Audit / Week 13',
         title: 'TRAP WATCH: David Montgomery (pass-pro praise, 50% split vs PIT #1 run D), Quentin Johnston (blocking praise, Herbert Q), Kevin Coleman Jr. (rebuild talk)',
         summary: 'DeMeco Ryans praised Montgomery checkdowns/pass-pro with Woody Marks back; Harbaugh praised QJ effort/ownership (6 targets L3); Hafley cited rebuild reps for Coleman.',
         entities: ['David Montgomery', 'Woody Marks', 'Quentin Johnston', 'Justin Herbert', 'Kevin Coleman Jr.', 'Malik Washington', 'HOU', 'PIT', 'LAC', 'TB', 'MIA', 'DEN'],
@@ -2236,6 +2236,18 @@
     ];
   }
 
+  function chronoIntelSortV88(a, b) {
+    const pinA = a && a.userPinned ? 1 : 0;
+    const pinB = b && b.userPinned ? 1 : 0;
+    if (pinB !== pinA) return pinB - pinA;
+    const ta = Number(a && a.ts) || 0;
+    const tb = Number(b && b.ts) || 0;
+    if (Math.abs(tb - ta) <= 10 * 60 * 1000) {
+      return ((b.priority || 1) - (a.priority || 1)) || (tb - ta);
+    }
+    return tb - ta;
+  }
+
   function loadIntelMemoryV76() {
     try {
       let raw = JSON.parse(localStorage.getItem(INTEL_STORAGE_KEY_V76) || 'null');
@@ -2243,12 +2255,23 @@
       const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : null);
       if (arr && arr.length > 0) {
         intelRadarStateV76.items = arr
-          .filter(x => x && x.title && !x.archived && !isIntelItemExpiredV81(x))
           .map(x => {
+            if (!x || !x.title) return null;
+            const isManualPin = !!(x.userPinned || x.source === 'Manual Pin' || x.source === '📱 Social AI Pin' || x.source === '📸 Social Card AI');
             const bks = normalizeItemBucketsV76(x);
             const cls = classifyIntelBucketsClientV76(x.title, x.summary);
-            return { ...x, buckets: bks, tags: bks, signalQuality: x.signalQuality || cls.signalQuality };
-          });
+            return {
+              ...x,
+              pinned: isManualPin,
+              userPinned: isManualPin,
+              buckets: bks,
+              tags: bks,
+              signalQuality: x.signalQuality || cls.signalQuality
+            };
+          })
+          .filter(x => x && !x.archived && !isIntelItemExpiredV81(x))
+          .sort(chronoIntelSortV88);
+        saveIntelMemoryV76();
       } else {
         intelRadarStateV76.items = getWeek13SeedIntelV76();
         saveIntelMemoryV76();
@@ -2261,7 +2284,7 @@
   }
 
   function isIntelItemExpiredV81(it) {
-    if (!it || it.pinned) return false;
+    if (!it || it.userPinned) return false;
     const ageMs = Date.now() - Number(it.ts || Date.now());
     const bks = Array.isArray(it.buckets) ? it.buckets : [];
     const maxDays = (bks.includes('COACH_HABIT') || bks.includes('QB_HABIT'))
@@ -2274,7 +2297,7 @@
     try {
       const valid = intelRadarStateV76.items
         .filter(x => x && !x.archived && !isIntelItemExpiredV81(x))
-        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.priority || 1) - (a.priority || 1) || (b.ts || 0) - (a.ts || 0));
+        .sort(chronoIntelSortV88);
       const perSp = { NBA: [], NHL: [], NFL: [], OTHER: [] };
       valid.forEach(x => {
         const sp = String(x.sport || '').toUpperCase();
@@ -2282,7 +2305,7 @@
         else if (perSp.OTHER.length < 15) perSp.OTHER.push(x);
       });
       const trimmed = [...perSp.NBA, ...perSp.NHL, ...perSp.NFL, ...perSp.OTHER]
-        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.priority || 1) - (a.priority || 1) || (b.ts || 0) - (a.ts || 0))
+        .sort(chronoIntelSortV88)
         .slice(0, 225);
       intelRadarStateV76.items = trimmed;
       localStorage.setItem(INTEL_STORAGE_KEY_V76, JSON.stringify(trimmed));
@@ -2308,18 +2331,30 @@
       const nt = norm(raw.title).slice(0, 72);
       const bks = normalizeItemBucketsV76(raw);
       const cls = classifyIntelBucketsClientV76(raw.title, raw.summary);
-      const existing = byId.get(id) || byNormTitle.get(nt);
+      const isManualPin = !!(raw.userPinned || raw.source === 'Manual Pin' || raw.source === '📱 Social AI Pin' || raw.source === '📸 Social Card AI');
+      const existing = byId.get(id) || (!raw.forceUpdateById ? byNormTitle.get(nt) : null);
       if (existing) {
-        if (raw.summary && (!existing.summary || raw.summary.length > existing.summary.length)) existing.summary = raw.summary;
-        if (Array.isArray(raw.entities) && raw.entities.length) {
-          existing.entities = [...new Set([...(existing.entities || []), ...raw.entities])].slice(0, 10);
+        if (raw.forceUpdateById) {
+          if (norm(existing.title) !== norm(raw.title) || norm(existing.summary || '') !== norm(raw.summary || '')) {
+            existing.title = String(raw.title).trim();
+            existing.summary = String(raw.summary || '').trim();
+            existing.ts = Number(raw.ts || Date.now());
+            added += 1;
+          }
+          if (Array.isArray(raw.entities)) existing.entities = [...new Set(raw.entities)].slice(0, 18);
+          if (raw.injuryOverride !== undefined) existing.injuryOverride = String(raw.injuryOverride || '').trim();
+        } else {
+          if (raw.summary && (!existing.summary || raw.summary.length > existing.summary.length)) existing.summary = raw.summary;
+          if (Array.isArray(raw.entities) && raw.entities.length) {
+            existing.entities = [...new Set([...(existing.entities || []), ...raw.entities])].slice(0, 14);
+          }
+          if (raw.ts && raw.ts > (existing.ts || 0)) existing.ts = raw.ts;
         }
         existing.buckets = [...new Set([...(existing.buckets || []), ...bks])];
         existing.tags = existing.buckets;
         if (raw.signalQuality && raw.signalQuality !== 'NEUTRAL') existing.signalQuality = raw.signalQuality;
         if (raw.injuryOverride && !existing.injuryOverride) existing.injuryOverride = raw.injuryOverride;
-        if (raw.pinned) existing.pinned = true;
-        if (raw.ts && raw.ts > (existing.ts || 0)) existing.ts = raw.ts;
+        if (isManualPin) { existing.pinned = true; existing.userPinned = true; }
       } else {
         const entry = {
           id,
@@ -2334,8 +2369,9 @@
           signalQuality: raw.signalQuality || cls.signalQuality,
           injuryOverride: String(raw.injuryOverride || '').trim(),
           priority: Number(raw.priority || 2),
-          entities: Array.isArray(raw.entities) ? raw.entities : [],
-          pinned: !!raw.pinned,
+          entities: Array.isArray(raw.entities) ? raw.entities.slice(0, 18) : [],
+          pinned: isManualPin,
+          userPinned: isManualPin,
           distilled: !!raw.distilled,
           archived: false
         };
@@ -2350,13 +2386,83 @@
     return added;
   }
 
+  function syncSlateInjuriesToIntelMemoryV88() {
+    const allSlateGames = [...(hubDB.games || []), ...(hubDB.nextDayGames || []), ...(hubDB.nflDay2Games || [])];
+    if (!allSlateGames.length) return 0;
+    const cards = [];
+    const nowTs = Date.now();
+
+    for (const g of allSlateGames) {
+      const lg = String(g.league || '').toUpperCase();
+      if (!['NBA', 'NHL', 'NFL'].includes(lg)) continue;
+      if (g.dayOffset && g.dayOffset > 0 && lg !== 'NFL') continue;
+      const hw = g.homework || {};
+      const aOut = (hw.awayOut || []).filter(p => p && p.name);
+      const hOut = (hw.homeOut || []).filter(p => p && p.name);
+      const aQ = (hw.awayQ || []).filter(p => p && p.name);
+      const hQ = (hw.homeQ || []).filter(p => p && p.name);
+      if (!aOut.length && !hOut.length && !aQ.length && !hQ.length) continue;
+
+      const titleParts = [];
+      if (aOut.length) titleParts.push(`${g.awayAbbr} OUT (${aOut.length}): ${aOut.slice(0, 5).map(p => p.name).join(', ')}`);
+      if (hOut.length) titleParts.push(`${g.homeAbbr} OUT (${hOut.length}): ${hOut.slice(0, 5).map(p => p.name).join(', ')}`);
+      if (!titleParts.length) {
+        if (aQ.length) titleParts.push(`${g.awayAbbr} GTD: ${aQ.slice(0, 4).map(p => p.name).join(', ')}`);
+        if (hQ.length) titleParts.push(`${g.homeAbbr} GTD: ${hQ.slice(0, 4).map(p => p.name).join(', ')}`);
+      }
+      const qSummaryParts = [];
+      if (titleParts.length && (aQ.length || hQ.length)) {
+        if (aQ.length) qSummaryParts.push(`${g.awayAbbr} Q/GTD: ${aQ.slice(0, 5).map(p => p.name).join(', ')}`);
+        if (hQ.length) qSummaryParts.push(`${g.homeAbbr} Q/GTD: ${hQ.slice(0, 5).map(p => p.name).join(', ')}`);
+      }
+      const roomAlerts = typeof getGameRoomAlertsV74 === 'function' ? getGameRoomAlertsV74(g) : [];
+      if (roomAlerts.length) {
+        qSummaryParts.push(roomAlerts.map(a => a.read).join(' · '));
+      }
+
+      const ents = [
+        g.awayAbbr, g.homeAbbr, g.awayName, g.homeName,
+        ...aOut.slice(0, 6).map(p => p.name),
+        ...hOut.slice(0, 6).map(p => p.name),
+        ...aQ.slice(0, 4).map(p => p.name),
+        ...hQ.slice(0, 4).map(p => p.name)
+      ].filter(Boolean);
+
+      const outNamesForOv = [...aOut.slice(0, 4).map(p => p.name), ...hOut.slice(0, 4).map(p => p.name)];
+      cards.push({
+        id: `slate_live_inj_${lg}_${g.awayAbbr}_${g.homeAbbr}_${g.gameDate || ''}`,
+        forceUpdateById: true,
+        sport: lg,
+        title: `[${g.awayAbbr} @ ${g.homeAbbr}] Cập nhật Chấn thương Live: ${titleParts.join(' | ')}`,
+        summary: qSummaryParts.join(' · '),
+        source: '🏥 Live Injury Report',
+        ts: nowTs,
+        buckets: roomAlerts.length ? ['INJURY', 'APPOINTED_ROLE'] : ['INJURY'],
+        tags: roomAlerts.length ? ['INJURY', 'APPOINTED_ROLE'] : ['INJURY'],
+        signalQuality: (aOut.length || hOut.length) ? 'REAL_SHIFT' : 'NEUTRAL',
+        injuryOverride: outNamesForOv.length ? `OUT: ${outNamesForOv.join(', ')}` : '',
+        priority: 3,
+        entities: ents,
+        pinned: false,
+        userPinned: false
+      });
+    }
+    return cards.length ? mergeIntoIntelMemoryV76(cards) : 0;
+  }
+
   async function fetchRepoIntelMemoryJsonV76() {
-    try {
-      const res = await fetch(`./intel-memory.json?_cb=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) return null;
-      const j = await res.json();
-      if (j && Array.isArray(j.items)) return j;
-    } catch (e) {}
+    const urls = [
+      `https://raw.githubusercontent.com/edwardp90/CHECKKEO/main/intel-memory.json?_cb=${Date.now()}`,
+      `./intel-memory.json?_cb=${Date.now()}`
+    ];
+    for (const u of urls) {
+      try {
+        const res = await fetch(u, { cache: 'no-store' });
+        if (!res.ok) continue;
+        const j = await res.json();
+        if (j && Array.isArray(j.items) && j.items.length) return j;
+      } catch (e) {}
+    }
     return null;
   }
 
@@ -2666,6 +2772,7 @@
     const it = intelRadarStateV76.items.find(x => x.id === id);
     if (!it) return;
     it.pinned = !it.pinned;
+    it.userPinned = it.pinned;
     saveIntelMemoryV76();
     renderIntelRadarListV76();
   }
@@ -2730,7 +2837,7 @@
         const hay = norm(`${it.title} ${it.summary} ${(it.entities || []).join(' ')} ${it.source}`);
         return hay.includes(q);
       })
-      .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.priority || 1) - (a.priority || 1) || (b.ts || 0) - (a.ts || 0));
+      .sort(chronoIntelSortV88);
 
     if (!filtered.length) {
       listEl.innerHTML = `<div style="padding:14px;text-align:center;color:var(--muted);font-size:12px;">Chưa có tin khớp bộ lọc. Bấm <strong>🔄 Quét Sâu Live + Repo 24/7</strong> hoặc <strong>➕ Nạp Tay</strong>.</div>`;
@@ -3465,6 +3572,7 @@
             g._origHomework = cloneHomeworkObjV62(g.homework);
           });
           applyInjuryNormalizationAndOverridesV62();
+          syncSlateInjuriesToIntelMemoryV88();
 
           const st = data.sourcesStatus || {};
           Object.keys(st).forEach(k => setChip(k, !!st[k]));
@@ -4331,7 +4439,29 @@
       'seattle seahawks': { abbr: 'SEA', league: 'NFL' }, 'tampa bay buccaneers': { abbr: 'TB', league: 'NFL' },
       'tennessee titans': { abbr: 'TEN', league: 'NFL' }, 'washington commanders': { abbr: 'WAS', league: 'NFL' }
     };
+    const nickAliases = {
+      'blazers': { abbr: 'POR', league: 'NBA' }, 'sixers': { abbr: 'PHI', league: 'NBA' }, '76ers': { abbr: 'PHI', league: 'NBA' },
+      'cavs': { abbr: 'CLE', league: 'NBA' }, 'mavs': { abbr: 'DAL', league: 'NBA' }, 'wolves': { abbr: 'MIN', league: 'NBA' },
+      'pels': { abbr: 'NOP', league: 'NBA' }, 'knicks': { abbr: 'NYK', league: 'NBA' }, 'dubs': { abbr: 'GSW', league: 'NBA' },
+      'grizz': { abbr: 'MEM', league: 'NBA' }, 'spurs': { abbr: 'SAS', league: 'NBA' },
+      'niners': { abbr: 'SF', league: 'NFL' }, '49ers': { abbr: 'SF', league: 'NFL' }, 'pats': { abbr: 'NE', league: 'NFL' },
+      'bucs': { abbr: 'TB', league: 'NFL' }, 'jags': { abbr: 'JAX', league: 'NFL' }, 'cards': { abbr: 'ARI', league: 'NFL' },
+      'bolts': { abbr: 'TBL', league: 'NHL' }, 'habs': { abbr: 'MTL', league: 'NHL' }, 'leafs': { abbr: 'TOR', league: 'NHL' },
+      'wings': { abbr: 'DET', league: 'NHL' }, 'pens': { abbr: 'PIT', league: 'NHL' }, 'caps': { abbr: 'WSH', league: 'NHL' },
+      'avs': { abbr: 'COL', league: 'NHL' }, 'knights': { abbr: 'VGK', league: 'NHL' }, 'canes': { abbr: 'CAR', league: 'NHL' },
+      'preds': { abbr: 'NSH', league: 'NHL' }, 'sens': { abbr: 'OTT', league: 'NHL' }, 'isles': { abbr: 'NYI', league: 'NHL' }
+    };
     if (map[n] && (!targetLg || map[n].league === targetLg)) return map[n];
+    if (nickAliases[n] && (!targetLg || nickAliases[n].league === targetLg)) return nickAliases[n];
+    const rawCode = String(teamName || '').trim().toUpperCase();
+    if (/^[A-Z]{2,4}$/.test(rawCode)) {
+      const checkLgs = targetLg ? [targetLg] : ['NBA', 'NHL', 'NFL'];
+      for (const lg of checkLgs) {
+        const can = canonTeamAbbr(lg, rawCode);
+        const hit = Object.values(map).find(v => v.league === lg && v.abbr === can);
+        if (hit) return hit;
+      }
+    }
     // Only match unique nickname suffixes (never match bare shared city names like "tennessee" or "cincinnati" unless on active NFL/NBA/NHL slate!)
     for (const [k, v] of Object.entries(map)) {
       if (n.length >= 4 && k.endsWith(' ' + n) && (!targetLg || v.league === targetLg)) return v;
@@ -4521,35 +4651,44 @@
   }
 
   function extractTrailingOddsV72(rawLine) {
-    const clean = String(rawLine || '').trim();
+    let clean = String(rawLine || '').trim();
+    const voidRe = /(?:\s*\(\s*(?:void|voided|dnp|scratched|cancelled|canceled|refunded)\s*\)|\s+\b(?:void|voided)\b)\s*$/i;
+    const inlineVoidParenRe = /\s*\(\s*(?:void|voided|dnp|scratched|cancelled|canceled|refunded)\s*\)/ig;
+    const isVoided = voidRe.test(clean) || inlineVoidParenRe.test(clean);
+    const work = clean
+      .replace(inlineVoidParenRe, ' ')
+      .replace(/\s+\b(?:void|voided)\b\s*$/i, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
     // 1. Standard American odds: (-110), (+262), -110, +262
-    const amMatch = clean.match(/\(?([+-]\d{3,4})\)?(?!.*\d)/);
+    const amMatch = work.match(/\(?([+-]\d{3,4})\)?(?!.*\d)/);
     if (amMatch) {
       const odds = parseInt(amMatch[1], 10);
-      const body = clean.replace(amMatch[0], '').replace(/\s+/g, ' ').trim();
-      return { odds, body, normalizedRaw: clean };
+      const body = work.replace(amMatch[0], '').replace(/\s+/g, ' ').trim();
+      return { odds, isVoided, body, normalizedRaw: isVoided && !/\(void\)/i.test(clean) ? `${body} (Void)` : clean };
     }
     // 2. Decimal odds in parentheses: (3.62), (1.91), (4.08)
-    const decParen = clean.match(/\s*\(([1-9]\d?\.\d{2})\)\s*$/);
+    const decParen = work.match(/\s*\(([1-9]\d?\.\d{2})\)\s*$/);
     if (decParen) {
       const us = decimalToAmericanOddsV72(parseFloat(decParen[1]));
       if (us !== null) {
-        const body = clean.slice(0, decParen.index).trim();
-        return { odds: us, body, normalizedRaw: `${body} (${formatAmericanOddsV72(us)})` };
+        const body = work.slice(0, decParen.index).trim();
+        return { odds: us, isVoided, body, normalizedRaw: `${body} (${formatAmericanOddsV72(us)})${isVoided ? ' (Void)' : ''}` };
       }
     }
     // 3. Bare decimal odds at end of line (strictly 2 decimal places like 3.62, 2.36 — never touches .5 lines!)
-    const decBare = clean.match(/(?:\s+|\s*@\s*)([1-9]\d?\.\d{2})\s*$/);
+    const decBare = work.match(/(?:\s+|\s*@\s*)([1-9]\d?\.\d{2})\s*$/);
     if (decBare) {
-      const before = clean.slice(0, decBare.index).trim();
+      const before = work.slice(0, decBare.index).trim();
       if (before && !/(?:over|under|o|u)\s*$/i.test(before)) {
         const us = decimalToAmericanOddsV72(parseFloat(decBare[1]));
         if (us !== null) {
-          return { odds: us, body: before, normalizedRaw: `${before} (${formatAmericanOddsV72(us)})` };
+          return { odds: us, isVoided, body: before, normalizedRaw: `${before} (${formatAmericanOddsV72(us)})${isVoided ? ' (Void)' : ''}` };
         }
       }
     }
-    return { odds: null, body: clean, normalizedRaw: clean };
+    return { odds: null, isVoided, body: work, normalizedRaw: isVoided ? `${work} (Void)` : clean };
   }
 
   function parseRawSlipToItems(rawText) {
@@ -4647,6 +4786,13 @@
       const cur = cleaned[i];
       const nxt = cleaned[i + 1] || '';
       const nxt2 = cleaned[i + 2] || '';
+
+      if (/^\(?\s*(?:void|voided)\s*\)?$/i.test(cur)) {
+        if (merged.length && !/\bvoid\b/i.test(merged[merged.length - 1])) {
+          merged[merged.length - 1] += ' (Void)';
+        }
+        continue;
+      }
 
       if (pureOddsRe.test(cur) && parseStandaloneOddsTokenV72(cur) !== null) {
         const oddClean = fmtOddsTokenV72(cur);
@@ -4874,6 +5020,8 @@
           lineVal,
           isMilestonePlus: false,
           metric: 'TEAM_TOTAL',
+          isVoided: !!oddsInfo.isVoided,
+          inferredSport: hint === 'FOOTBALL_ANY' ? 'NFL' : (hint || ''),
           sportHint: activeSportV8,
           odds,
           gameKey: '', gameKeys: [], teamAbbr: '', resolvedNames: [], playersBrief: [],
@@ -4898,6 +5046,8 @@
           lineVal,
           isMilestonePlus: false,
           metric: 'GAME_TOTAL',
+          isVoided: !!oddsInfo.isVoided,
+          inferredSport: hint === 'FOOTBALL_ANY' ? 'NFL' : (hint || ''),
           sportHint: activeSportV8,
           odds,
           gameKey: '', gameKeys: [], teamAbbr: '', resolvedNames: [], playersBrief: [],
@@ -4982,6 +5132,8 @@
       .replace(/(?:points|pts)\s*\+\s*(?:rebounds|rebs?)\s*\+\s*(?:assists|asts?)|(?:points|pts)\s*\+\s*(?:rebounds|rebs?)|(?:points|pts)\s*\+\s*(?:assists|asts?)|(?:rebounds|rebs?)\s*\+\s*(?:assists|asts?)|\bpra\b|\bp\+r\b|\bp\+a\b|\br\+a\b/ig, '')
       .replace(/\b(anytime\s*touchdown\s*scorer|anytime\s*td\s*scorer|anytime\s*touchdown|anytime\s*td|anytime\s*goalscorer|anytime\s*goal|shots\s*on\s*target|sot|passing\s*touchdowns|passing\s*tds|pass\s*tds|touchdown\s*passes|td\s*passes|rushing\s*touchdowns|receiving\s*touchdowns|touchdowns|touchdown|three\s*pointers\s*made|three\s*pointers|3-pointers\s*made|3-pointers|made\s*threes|threes\s*made|threes|3-pt|3ptm|3pt|3pm|shots\s*on\s*goal|sog|double[\s-]*double|receiving\s*yards|receiving\s*yds|rec\s*yards|rec\s*yds|rushing\s*yards|rushing\s*yds|rush\s*yards|rush\s*yds|passing\s*yards|passing\s*yds|pass\s*yards|pass\s*yds|rushing\s*attempts|rush\s*attempts|passing\s*attempts|pass\s*attempts|pass\s*completions|completions|carries|receptions|total\s*tackles|combined\s*tackles|tackles|sacks|sack|yards|yds|points|pts|rebounds|rebs|reb|assists|asts|ast|o\/u|ou|money\s*line|moneyline|spread|puck\s*line|1st\s*quarter\s*winner|ml|yes|no)\b/ig, '')
       .replace(/\([+-]?\d+(?:\.\d+)?\)/g, '')
+      .replace(/\(\s*(?:void|voided|dnp|scratched|cancelled|canceled|refunded)\s*\)/ig, '')
+      .replace(/\b(?:void|voided|refunded)\b/ig, '')
       .replace(/[-–—+:]+$/g, '')
       .replace(/^[-–—+:]+/g, '')
       .replace(/\s+/g, ' ')
@@ -4993,8 +5145,8 @@
         return {
           id: 'leg_' + Math.random().toString(36).slice(2, 9),
           raw: clean, subject, subjects: [subject], isMultiPlayer: false, multiMode: 'SINGLE',
-          dir: 'GAME_TOTAL', totalDir: dir, lineVal, isMilestonePlus: false, metric: 'GAME_TOTAL',
-          sportHint: activeSportV8, odds,
+          dir: 'GAME_TOTAL', totalDir: dir, lineVal, isMilestonePlus: false, isVoided: !!oddsInfo.isVoided, metric: 'GAME_TOTAL',
+          inferredSport: (lineVal !== null && lineVal >= 175) ? 'NBA' : '', sportHint: activeSportV8, odds,
           gameKey: '', gameKeys: [], teamAbbr: '', resolvedNames: [], playersBrief: [],
           spreadNum: null, hardRedLock: false, yellowCapLock: false, isCushionSafe: false, safeRoleGreen: false, roleProtectedFromRed: false, status: 'yellow', reasons: [], statSummary: '', newsSummary: '',
           usageTelemetry: '', matchupLabel: '', predScore: '', predScript: '', predRole: '', predMinutes: '', blindProj: '',
@@ -5053,7 +5205,7 @@
       subjects: splitInfo.subjects,
       isMultiPlayer: splitInfo.isMultiPlayer,
       multiMode: splitInfo.multiMode,
-      dir, totalDir, lineVal, isMilestonePlus, metric, sportHint: activeSportV8, odds,
+      dir, totalDir, lineVal, isMilestonePlus, isVoided: !!oddsInfo.isVoided, metric, inferredSport: sportHint || '', sportHint: activeSportV8, odds,
       gameKey: '', gameKeys: [], teamAbbr: '', resolvedNames: [], playersBrief: [],
       spreadNum: null, hardRedLock: false, yellowCapLock: false, isCushionSafe: false, safeRoleGreen: false, roleProtectedFromRed: false,
       status: 'yellow', reasons: [], statSummary: '', newsSummary: '',
@@ -8145,7 +8297,35 @@
       if (myToken !== activeScanToken) return;
       applyInjuryNormalizationAndOverridesV62();
 
-      const parsed = parseRawSlipToItems(raw);
+      let parsed = parseRawSlipToItems(raw);
+      // v8.8 AUTO-SPORT GUARD: Nếu người dùng dán vé NBA/NHL khi đang đứng nhầm tab môn khác -> tự động chuyển đúng phòng chuyên khoa!
+      if (parsed.length > 0) {
+        const spVotes = { NBA: 0, NHL: 0, NFL: 0 };
+        parsed.forEach(it => {
+          const inf = String(it.inferredSport || '').toUpperCase();
+          if (spVotes[inf] !== undefined) {
+            spVotes[inf] += 2;
+          } else if (it.subject) {
+            for (const candSp of ['NBA', 'NHL', 'NFL']) {
+              if (guessTeamInfo(it.subject, candSp).abbr) spVotes[candSp] += 1;
+            }
+          }
+        });
+        const rankedSp = Object.entries(spVotes).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+        if (rankedSp.length >= 1) {
+          const topSp = rankedSp[0][0];
+          const topScore = rankedSp[0][1];
+          const curScore = spVotes[activeSportV8] || 0;
+          if (topSp !== activeSportV8 && curScore === 0 && topScore >= 2) {
+            switchSportV8(topSp, false);
+            const slipBoxNow = document.getElementById('slipInput');
+            if (slipBoxNow) slipBoxNow.value = raw;
+            applyInjuryNormalizationAndOverridesV62();
+            parsed = parseRawSlipToItems(raw);
+            showToast(`🔄 Tự chuyển sang phòng ${topSp} khớp với vé đang quét!`);
+          }
+        }
+      }
       // v5.0.13: Gom danh sách QB đang có chân Passing trên vé để khóa chuẩn QB xuất phát (tránh nhận nhầm QB dự bị)
       activeSlipQbNames = new Set();
       parsed.forEach(it => {
@@ -8557,7 +8737,14 @@
       return;
     }
 
-    // ====== SINGLE-SUBJECT INJURY CHECK (v3.8 Smart GTD vs Confirmed OUT Disambiguation!) ======
+    // ====== SINGLE-SUBJECT INJURY & VOID CHECK (v8.8 Void/Scratch Auto-Red + Smart GTD Disambiguation!) ======
+    if (leg.isVoided) {
+      score = 'red';
+      leg.hardRedLock = true;
+      leg.safeRoleGreen = false;
+      leg.roleProtectedFromRed = false;
+      reasons.push(`🚨 CHÂN ĐÃ VOID / NGHỈ THI ĐẤU: ${leg.subject} đã bị gắn nhãn VOID trên vé (không ra sân) — CẮT BỎ & thay bằng cầu thủ hưởng lợi phút/usage!`);
+    }
     const injHit = (leg.dir === 'GAME_TOTAL' || leg.dir === 'TEAM_TOTAL') ? null : getSportInjuryHitV8(subjNorm, activeSportV8);
     if (injHit && !/^(active|available|cleared|healthy|playing|normal|full)$/i.test(String(injHit.status || '').trim())) {
       const srcTag = (injHit.sources || []).join(' + ');
