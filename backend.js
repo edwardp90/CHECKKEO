@@ -1,4 +1,4 @@
-// Multi-Source Master Homework, 5-Bucket Memory & Social Media Radar Backend v8.0 (Strict 3-Sport Isolation: NBA · NHL · NFL) (Vercel Serverless Function)
+// Multi-Source Master Homework, 5-Bucket Memory & Social Media Radar Backend v8.1 (AI X+ · 22+ Social Channels · 3-Sport Isolated) (Strict 3-Sport Isolation: NBA · NHL · NFL) (Vercel Serverless Function)
 // v7.6 Additions: Deep /api/intel-radar (ESPN + RotoWire + PFT + CBS Sports + Targeted Coach/Role/QB Google News RSS), 5-Bucket Homework Classifier (INJURY / COACH_QUOTE / COACH_HABIT / APPOINTED_ROLE / QB_HABIT), /api/intel-distill AI auto-distiller, and v7.6 AI Homework Memory injection.
 // Upgrades in v7.4:
 // 1. Separated 3-Sport Positional Room Scanners (NBA / NFL / NHL) including full IR/OUT depth-chart wipeouts (TE 13-personnel vulture, OL crisis, DL run funnel, NBA Big/Guard wipeout, NHL D/F thin rooms).
@@ -1330,7 +1330,7 @@ function synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies) {
 
 // ====== SLATE AGGREGATOR v3.0 ======
 async function buildUnifiedSlate(dateParam, forceFresh = false) {
-  const cacheKey = `slate_v80:${dateParam}`;
+  const cacheKey = `slate_v81:${dateParam}`;
   const hit = CACHE.get(cacheKey);
   const ttl = forceFresh ? MIN_FRESH_MS : SLATE_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -1675,7 +1675,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
 
   const out = {
     ok: true,
-    version: 'v8.0',
+    version: 'v8.1',
     date: todayIso,
     serverTs: Date.now(),
     aiServerReady: !!process.env.GEMINI_API_KEY,
@@ -1995,19 +1995,32 @@ async function fetchTargetedGoogleNewsV76(query, sourceLabel, sport, maxItems = 
 const BSKY_PUBLIC_API = 'https://public.api.bsky.app/xrpc';
 const BSKY_SPORTS_ACCOUNTS_V77 = {
   NFL: [
-    { handle: 'rapsheet.bsky.social', label: '📱 Bsky · Ian Rapoport' },
-    { handle: 'insidenflnews.bsky.social', label: '📱 Bsky · NFL Wire (Underdog/Schefter)' },
-    { handle: '32beatwriters.com', label: '📱 Bsky · 32BeatWriters' },
-    { handle: 'adamschefter-mirror.bluesky.bot', label: '📱 Bsky · Schefter Mirror' }
+    { handle: 'rapsheet.bsky.social', label: '📱 Social · Ian Rapoport' },
+    { handle: 'tompelissero.bsky.social', label: '📱 Social · Tom Pelissero' },
+    { handle: 'adamscheftermirror.bsky.social', label: '📱 Social · Schefter Mirror' },
+    { handle: 'nflnewsreposterbot.bsky.social', label: '📱 Social · NFL Insiders Wire' },
+    { handle: '32beatwriters.com', label: '📱 Social · 32BeatWriters' },
+    { handle: 'rotowirenfl.bsky.social', label: '📱 Social · RotoWire NFL' },
+    { handle: 'insidenflnews.bsky.social', label: '📱 Social · Inside NFL Wire' },
+    { handle: 'fieldyates.bsky.social', label: '📱 Social · Field Yates' }
   ],
   NBA: [
-    { handle: 'insidenbanews.bsky.social', label: '📱 Bsky · NBA Wire (Shams/Haynes)' },
-    { handle: 'underdognba.bsky.social', label: '📱 Bsky · Underdog NBA' }
+    { handle: 'shamsbot.bsky.social', label: '📱 Social · Shams Charania' },
+    { handle: 'underdognba.bsky.social', label: '📱 Social · Underdog NBA' },
+    { handle: 'insidenbanews.bsky.social', label: '📱 Social · NBA Insiders Wire' },
+    { handle: 'rotowirenba.bsky.social', label: '📱 Social · RotoWire NBA' },
+    { handle: 'thesteinline.bsky.social', label: '📱 Social · Marc Stein' },
+    { handle: 'jakelfischer.bsky.social', label: '📱 Social · Jake Fischer' },
+    { handle: 'hoopsrumors.bsky.social', label: '📱 Social · Hoops Rumors' }
   ],
   NHL: [
-    { handle: 'wyshynski.bsky.social', label: '📱 Bsky · Greg Wyshynski' },
-    { handle: 'nhlinjuryviz.bsky.social', label: '📱 Bsky · NHLInjuryViz' },
-    { handle: 'dfotoronto.bsky.social', label: '📱 Bsky · Daily Faceoff' }
+    { handle: 'lineslineslines.bsky.social', label: '📱 Social · NHL Lines & Goalies' },
+    { handle: 'puckpedia.com', label: '📱 Social · PuckPedia' },
+    { handle: 'prohockeyrumors.bsky.social', label: '📱 Social · ProHockeyRumors' },
+    { handle: 'rotowirenhl.bsky.social', label: '📱 Social · RotoWire NHL' },
+    { handle: 'nhlinjuryviz.bsky.social', label: '📱 Social · NHLInjuryViz' },
+    { handle: 'dfotoronto.bsky.social', label: '📱 Social · Daily Faceoff' },
+    { handle: 'wyshynski.bsky.social', label: '📱 Social · Greg Wyshynski' }
   ]
 };
 
@@ -2025,7 +2038,7 @@ function bskyPostToIntelItemV77(postObj, sport, sourceLabel) {
 
   const createdStr = rec.createdAt || (postObj && postObj.indexedAt) || '';
   const ts = createdStr ? (new Date(createdStr).getTime() || Date.now()) : Date.now();
-  if ((Date.now() - ts) > (5 * 24 * 3600 * 1000)) return null;
+  if ((Date.now() - ts) > (3 * 24 * 3600 * 1000)) return null;
 
   const title = rawText.length > 135 ? (rawText.slice(0, 132).trim() + '…') : rawText;
   const summary = rawText.length > 135 ? rawText.slice(0, 320) : '';
@@ -2077,7 +2090,7 @@ async function fetchBlueskySearchV77(query, sourceLabel, sport, limit = 12) {
 
 async function buildLiveIntelRadar(sportFilter = 'ALL', forceFresh = false) {
   const sp = String(sportFilter || 'ALL').toUpperCase();
-  const cacheKey = `intel_radar_v80:${sp}`;
+  const cacheKey = `intel_radar_v81:${sp}`;
   const hit = CACHE.get(cacheKey);
   const ttl = forceFresh ? MIN_FRESH_MS : INTEL_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -2099,6 +2112,8 @@ async function buildLiveIntelRadar(sportFilter = 'ALL', forceFresh = false) {
       'Coach Presser NFL', 'NFL', 12
     ));
     BSKY_SPORTS_ACCOUNTS_V77.NFL.forEach(acc => pushJob(`Bsky_${acc.handle}`, () => fetchBlueskyAuthorFeedV77(acc.handle, acc.label, 'NFL', 10)));
+    pushJob('BskySearch_NFL', () => fetchBlueskySearchV77('NFL ("ruled out" OR "DNP" OR "did not practice" OR "did not travel" OR "elevated" OR "will start" OR "snap share" OR "12 personnel")', '📱 Social · NFL Live Search', 'NFL', 10));
+    pushJob('PFR_NFL', () => safeFetch('https://www.profootballrumors.com/feed', {}, 4800).then(x => extractRssItemsV76(x, 'ProFootballRumors', 'NFL', 12)));
         pushJob('RoleAndQB_NFL', () => fetchTargetedGoogleNewsV76(
       '(NFL) AND ("ruled out" OR "did not travel" OR "elevated" OR "DNP" OR "starting QB" OR "checkdown" OR "snap share" OR "bellcow" OR "committee") when:2d',
       'Beat Role/QB NFL', 'NFL', 12
@@ -2109,6 +2124,8 @@ async function buildLiveIntelRadar(sportFilter = 'ALL', forceFresh = false) {
     pushJob('RotoWire_NBA', () => safeFetch('https://www.rotowire.com/rss/news.php?sport=NBA', {}, 5000).then(x => extractRssItemsV76(x, 'RotoWire NBA', 'NBA', 16)));
     pushJob('CBS_NBA', () => safeFetch('https://www.cbssports.com/rss/headlines/nba/', {}, 4800).then(x => extractRssItemsV76(x, 'CBS Sports NBA', 'NBA', 12)));
     BSKY_SPORTS_ACCOUNTS_V77.NBA.forEach(acc => pushJob(`Bsky_${acc.handle}`, () => fetchBlueskyAuthorFeedV77(acc.handle, acc.label, 'NBA', 10)));
+    pushJob('BskySearch_NBA', () => fetchBlueskySearchV77('NBA ("ruled out" OR "will start" OR "starting lineup" OR "minutes restriction" OR "questionable" OR "downgraded")', '📱 Social · NBA Live Search', 'NBA', 10));
+    pushJob('HoopsRumors_NBA', () => safeFetch('https://www.hoopsrumors.com/feed', {}, 4800).then(x => extractRssItemsV76(x, 'HoopsRumors', 'NBA', 12)));
         pushJob('CoachRole_NBA', () => fetchTargetedGoogleNewsV76(
       '(NBA) AND (coach OR "starting lineup" OR "minutes restriction" OR "ruled out" OR "questionable" OR "larger role" OR "rotation" OR "downgraded" OR "upgraded") when:2d',
       'Beat Role NBA', 'NBA', 12
@@ -2119,7 +2136,8 @@ async function buildLiveIntelRadar(sportFilter = 'ALL', forceFresh = false) {
     pushJob('RotoWire_NHL', () => safeFetch('https://www.rotowire.com/rss/news.php?sport=NHL', {}, 5000).then(x => extractRssItemsV76(x, 'RotoWire NHL', 'NHL', 16)));
     pushJob('CBS_NHL', () => safeFetch('https://www.cbssports.com/rss/headlines/nhl/', {}, 4800).then(x => extractRssItemsV76(x, 'CBS Sports NHL', 'NHL', 12)));
     BSKY_SPORTS_ACCOUNTS_V77.NHL.forEach(acc => pushJob(`Bsky_${acc.handle}`, () => fetchBlueskyAuthorFeedV77(acc.handle, acc.label, 'NHL', 10)));
-    pushJob('BskySearch_NHL', () => fetchBlueskySearchV77('NHL ("morning skate" OR "starting goalie" OR "PP1" OR "ruled out" OR "scratched")', '📱 Bsky · NHL Live Search', 'NHL', 10));
+    pushJob('BskySearch_NHL', () => fetchBlueskySearchV77('NHL ("morning skate" OR "starting goalie" OR "PP1" OR "ruled out" OR "scratched" OR "line 1")', '📱 Social · NHL Live Search', 'NHL', 10));
+    pushJob('PHR_NHL', () => safeFetch('https://www.prohockeyrumors.com/feed', {}, 4800).then(x => extractRssItemsV76(x, 'ProHockeyRumors', 'NHL', 12)));
         pushJob('LineRush_NHL', () => fetchTargetedGoogleNewsV76(
       '(NHL) AND ("morning skate" OR "line rush" OR "PP1" OR "power play" OR "starting goalie" OR "scratched" OR "ruled out" OR "top line" OR "week-to-week") when:2d',
       'Morning Skate NHL', 'NHL', 12
@@ -2146,7 +2164,7 @@ async function buildLiveIntelRadar(sportFilter = 'ALL', forceFresh = false) {
   const bySport = { NBA: [], NHL: [], NFL: [] };
   allSorted.forEach(it => {
     const s = String(it.sport || '').toUpperCase();
-    if (bySport[s] && bySport[s].length < 55) bySport[s].push(it);
+    if (bySport[s] && bySport[s].length < 75) bySport[s].push(it);
   });
   const items = sp === 'ALL'
     ? [...bySport.NBA, ...bySport.NHL, ...bySport.NFL].sort((a, b) => (b.priority - a.priority) || (b.ts - a.ts))
@@ -2154,7 +2172,7 @@ async function buildLiveIntelRadar(sportFilter = 'ALL', forceFresh = false) {
 
   const out = {
     ok: true,
-    version: 'v8.0',
+    version: 'v8.1',
     sport: sp,
     syncedAt: new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' CST',
     sourcesOk,
@@ -2440,7 +2458,7 @@ module.exports = async (req, res) => {
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v8.0', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v8.1', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));

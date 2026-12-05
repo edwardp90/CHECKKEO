@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Check Kèo v8.0 (Strict 3-Sport Balanced Memory) — 24/7 Autonomous 5-Bucket Intel Scraper (Zero External Dependencies, Node 20+)
+// Check Kèo v8.1 (AI X+ · 22+ Social Sources · Smart Auto-Expiry) (Strict 3-Sport Balanced Memory) — 24/7 Autonomous 5-Bucket Intel Scraper (Zero External Dependencies, Node 20+)
 // Runs via GitHub Actions every 30 min during active US sports hours (and every 2h overnight).
 // Scrapes ESPN News + RotoWire RSS + ProFootballTalk RSS + CBS Sports RSS + Targeted Coach/Role/QB Google News RSS,
 // classifies into 5 Homework Buckets (INJURY, COACH_QUOTE, COACH_HABIT, APPOINTED_ROLE, QB_HABIT),
@@ -9,9 +9,11 @@ const fs = require('fs');
 const path = require('path');
 
 const OUT_FILE = path.join(process.cwd(), 'intel-memory.json');
-const MAX_ITEMS_PER_SPORT = 70;
-const MAX_ITEMS = 210;
-const RETENTION_DAYS = 7;
+const MAX_ITEMS_PER_SPORT = 75;
+const MAX_ITEMS = 225;
+const RETENTION_SOCIAL_INJURY_DAYS = 3;
+const RETENTION_GENERAL_DAYS = 7;
+const RETENTION_HABIT_DAYS = 14;
 
 const HEADERS = {
   'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -181,15 +183,31 @@ async function fetchGoogleRss(q, label, sport, max = 12) {
 
 const BSKY_PUBLIC_API = 'https://public.api.bsky.app/xrpc';
 const BSKY_ACCOUNTS = [
-  { sport: 'NFL', handle: 'rapsheet.bsky.social', label: '📱 Bsky · Ian Rapoport' },
-  { sport: 'NFL', handle: 'insidenflnews.bsky.social', label: '📱 Bsky · NFL Wire (Underdog/Schefter)' },
-  { sport: 'NFL', handle: '32beatwriters.com', label: '📱 Bsky · 32BeatWriters' },
-  { sport: 'NFL', handle: 'adamschefter-mirror.bluesky.bot', label: '📱 Bsky · Schefter Mirror' },
-  { sport: 'NBA', handle: 'insidenbanews.bsky.social', label: '📱 Bsky · NBA Wire (Shams/Haynes)' },
-  { sport: 'NBA', handle: 'underdognba.bsky.social', label: '📱 Bsky · Underdog NBA' },
-  { sport: 'NHL', handle: 'wyshynski.bsky.social', label: '📱 Bsky · Greg Wyshynski' },
-  { sport: 'NHL', handle: 'nhlinjuryviz.bsky.social', label: '📱 Bsky · NHLInjuryViz' },
-  { sport: 'NHL', handle: 'dfotoronto.bsky.social', label: '📱 Bsky · Daily Faceoff' }
+  // NFL (8 verified social insider/beat channels)
+  { sport: 'NFL', handle: 'rapsheet.bsky.social', label: '📱 Social · Ian Rapoport' },
+  { sport: 'NFL', handle: 'tompelissero.bsky.social', label: '📱 Social · Tom Pelissero' },
+  { sport: 'NFL', handle: 'adamscheftermirror.bsky.social', label: '📱 Social · Schefter Mirror' },
+  { sport: 'NFL', handle: 'nflnewsreposterbot.bsky.social', label: '📱 Social · NFL Insiders Wire' },
+  { sport: 'NFL', handle: '32beatwriters.com', label: '📱 Social · 32BeatWriters' },
+  { sport: 'NFL', handle: 'rotowirenfl.bsky.social', label: '📱 Social · RotoWire NFL' },
+  { sport: 'NFL', handle: 'insidenflnews.bsky.social', label: '📱 Social · Inside NFL Wire' },
+  { sport: 'NFL', handle: 'fieldyates.bsky.social', label: '📱 Social · Field Yates' },
+  // NBA (7 verified social insider/lineup channels)
+  { sport: 'NBA', handle: 'shamsbot.bsky.social', label: '📱 Social · Shams Charania' },
+  { sport: 'NBA', handle: 'underdognba.bsky.social', label: '📱 Social · Underdog NBA' },
+  { sport: 'NBA', handle: 'insidenbanews.bsky.social', label: '📱 Social · NBA Insiders Wire' },
+  { sport: 'NBA', handle: 'rotowirenba.bsky.social', label: '📱 Social · RotoWire NBA' },
+  { sport: 'NBA', handle: 'thesteinline.bsky.social', label: '📱 Social · Marc Stein' },
+  { sport: 'NBA', handle: 'jakelfischer.bsky.social', label: '📱 Social · Jake Fischer' },
+  { sport: 'NBA', handle: 'hoopsrumors.bsky.social', label: '📱 Social · Hoops Rumors' },
+  // NHL (7 verified social lines/goalies/insider channels)
+  { sport: 'NHL', handle: 'lineslineslines.bsky.social', label: '📱 Social · NHL Lines & Goalies' },
+  { sport: 'NHL', handle: 'puckpedia.com', label: '📱 Social · PuckPedia' },
+  { sport: 'NHL', handle: 'prohockeyrumors.bsky.social', label: '📱 Social · ProHockeyRumors' },
+  { sport: 'NHL', handle: 'rotowirenhl.bsky.social', label: '📱 Social · RotoWire NHL' },
+  { sport: 'NHL', handle: 'nhlinjuryviz.bsky.social', label: '📱 Social · NHLInjuryViz' },
+  { sport: 'NHL', handle: 'dfotoronto.bsky.social', label: '📱 Social · Daily Faceoff' },
+  { sport: 'NHL', handle: 'wyshynski.bsky.social', label: '📱 Social · Greg Wyshynski' }
 ];
 
 function isActionableSocialPost(text) {
@@ -204,7 +222,7 @@ function mapBskyPost(postObj, sport, sourceLabel) {
   if (!isActionableSocialPost(rawText)) return null;
   const createdStr = rec.createdAt || (postObj && postObj.indexedAt) || '';
   const ts = createdStr ? (new Date(createdStr).getTime() || Date.now()) : Date.now();
-  if ((Date.now() - ts) > (5 * 24 * 3600 * 1000)) return null;
+  if ((Date.now() - ts) > (3 * 24 * 3600 * 1000)) return null;
   const title = rawText.length > 135 ? (rawText.slice(0, 132).trim() + '…') : rawText;
   const summary = rawText.length > 135 ? rawText.slice(0, 320) : '';
   const handle = (postObj && postObj.author && postObj.author.handle) || '';
@@ -297,7 +315,7 @@ async function maybeAiDistillNewItems(newItems) {
 }
 
 async function main() {
-  let existing = { version: 'v8.0', items: [] };
+  let existing = { version: 'v8.1', items: [] };
   if (fs.existsSync(OUT_FILE)) {
     try {
       const parsed = JSON.parse(fs.readFileSync(OUT_FILE, 'utf8'));
@@ -320,7 +338,12 @@ async function main() {
     ['RotoWire_NHL', () => safeFetch('https://www.rotowire.com/rss/news.php?sport=NHL').then(x => parseRss(x, 'RotoWire NHL', 'NHL', 16))],
     ['CBS_NHL', () => safeFetch('https://www.cbssports.com/rss/headlines/nhl/').then(x => parseRss(x, 'CBS Sports NHL', 'NHL', 12))],
     ...BSKY_ACCOUNTS.map(acc => [`Bsky_${acc.handle}`, () => fetchBskyAuthor(acc)]),
-    ['BskySearch_NHL', () => fetchBskySearch('NHL ("morning skate" OR "starting goalie" OR "PP1" OR "ruled out" OR "scratched")', '📱 Bsky · NHL Live Search', 'NHL')],
+    ['BskySearch_NFL', () => fetchBskySearch('NFL ("ruled out" OR "DNP" OR "did not practice" OR "did not travel" OR "elevated" OR "will start" OR "snap share" OR "12 personnel")', '📱 Social · NFL Live Search', 'NFL')],
+    ['BskySearch_NBA', () => fetchBskySearch('NBA ("ruled out" OR "will start" OR "starting lineup" OR "minutes restriction" OR "questionable" OR "downgraded")', '📱 Social · NBA Live Search', 'NBA')],
+    ['BskySearch_NHL', () => fetchBskySearch('NHL ("morning skate" OR "starting goalie" OR "PP1" OR "ruled out" OR "scratched" OR "line 1")', '📱 Social · NHL Live Search', 'NHL')],
+    ['PFR_NFL', () => safeFetch('https://www.profootballrumors.com/feed').then(x => parseRss(x, 'ProFootballRumors', 'NFL', 14))],
+    ['HoopsRumors_NBA', () => safeFetch('https://www.hoopsrumors.com/feed').then(x => parseRss(x, 'HoopsRumors', 'NBA', 14))],
+    ['PHR_NHL', () => safeFetch('https://www.prohockeyrumors.com/feed').then(x => parseRss(x, 'ProHockeyRumors', 'NHL', 14))],
     ['LineRush_NHL', () => fetchGoogleRss('(NHL) AND ("morning skate" OR "line rush" OR "PP1" OR "power play" OR "starting goalie" OR "scratched" OR "ruled out") when:2d', 'Morning Skate NHL', 'NHL', 12)]
   ];
 
@@ -363,9 +386,15 @@ async function main() {
     }
   }
 
-  const cutoffMs = Date.now() - (RETENTION_DAYS * 24 * 3600 * 1000);
+  const nowMs = Date.now();
+  const getItemMaxAgeMs = (it) => {
+    const bks = Array.isArray(it.buckets) ? it.buckets : [];
+    if (bks.includes('COACH_HABIT') || bks.includes('QB_HABIT')) return RETENTION_HABIT_DAYS * 24 * 3600 * 1000;
+    if (it.isSocial || (bks.length === 1 && bks[0] === 'INJURY')) return RETENTION_SOCIAL_INJURY_DAYS * 24 * 3600 * 1000;
+    return RETENTION_GENERAL_DAYS * 24 * 3600 * 1000;
+  };
   const validItems = [...byId.values()]
-    .filter(it => it.pinned || (it.ts || 0) >= cutoffMs)
+    .filter(it => it.pinned || (nowMs - (it.ts || 0)) <= getItemMaxAgeMs(it))
     .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.priority || 1) - (a.priority || 1) || (b.ts || 0) - (a.ts || 0));
 
   const perSportBuckets = { NBA: [], NHL: [], NFL: [], OTHER: [] };
@@ -396,7 +425,7 @@ async function main() {
   }) + ' CST';
 
   const payload = {
-    version: 'v8.0',
+    version: 'v8.1',
     updatedAtIso: new Date().toISOString(),
     updatedAtCst,
     sourcesOk,
