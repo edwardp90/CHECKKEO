@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Check Kèo v7.6 — 24/7 Autonomous 5-Bucket Intel Scraper (Zero External Dependencies, Node 20+)
+// Check Kèo v8.0 (Strict 3-Sport Balanced Memory) — 24/7 Autonomous 5-Bucket Intel Scraper (Zero External Dependencies, Node 20+)
 // Runs via GitHub Actions every 30 min during active US sports hours (and every 2h overnight).
 // Scrapes ESPN News + RotoWire RSS + ProFootballTalk RSS + CBS Sports RSS + Targeted Coach/Role/QB Google News RSS,
 // classifies into 5 Homework Buckets (INJURY, COACH_QUOTE, COACH_HABIT, APPOINTED_ROLE, QB_HABIT),
@@ -9,7 +9,8 @@ const fs = require('fs');
 const path = require('path');
 
 const OUT_FILE = path.join(process.cwd(), 'intel-memory.json');
-const MAX_ITEMS = 180;
+const MAX_ITEMS_PER_SPORT = 70;
+const MAX_ITEMS = 210;
 const RETENTION_DAYS = 7;
 
 const HEADERS = {
@@ -177,6 +178,71 @@ async function fetchGoogleRss(q, label, sport, max = 12) {
   return parseRss(xml, label, sport, max);
 }
 
+
+const BSKY_PUBLIC_API = 'https://public.api.bsky.app/xrpc';
+const BSKY_ACCOUNTS = [
+  { sport: 'NFL', handle: 'rapsheet.bsky.social', label: '📱 Bsky · Ian Rapoport' },
+  { sport: 'NFL', handle: 'insidenflnews.bsky.social', label: '📱 Bsky · NFL Wire (Underdog/Schefter)' },
+  { sport: 'NFL', handle: '32beatwriters.com', label: '📱 Bsky · 32BeatWriters' },
+  { sport: 'NFL', handle: 'adamschefter-mirror.bluesky.bot', label: '📱 Bsky · Schefter Mirror' },
+  { sport: 'NBA', handle: 'insidenbanews.bsky.social', label: '📱 Bsky · NBA Wire (Shams/Haynes)' },
+  { sport: 'NBA', handle: 'underdognba.bsky.social', label: '📱 Bsky · Underdog NBA' },
+  { sport: 'NHL', handle: 'wyshynski.bsky.social', label: '📱 Bsky · Greg Wyshynski' },
+  { sport: 'NHL', handle: 'nhlinjuryviz.bsky.social', label: '📱 Bsky · NHLInjuryViz' },
+  { sport: 'NHL', handle: 'dfotoronto.bsky.social', label: '📱 Bsky · Daily Faceoff' }
+];
+
+function isActionableSocialPost(text) {
+  if (!text || text.length < 24 || isFluffTitle(text)) return false;
+  if (/^(happy |merry |good morning|gm |rt if|giveaway|subscribe|podcast episode|watch live)/i.test(text.trim())) return false;
+  return /\b(out|doubtful|questionable|probable|gtd|dnp|limited|full practice|ir|ltir|injured|injury|concussion|hamstring|ankle|knee|shoulder|illness|inactive|scratched|elevated|activated|practice squad|did not travel|will start|starting|starter|lineup|morning skate|line 1|pp1|power play|goalie|coach|oc |hc |coordinator|snaps|snap share|more touches|get him the ball|larger role|bigger role|step up|bellcow|committee|target|checkdown|12 personnel|13 personnel|red zone|minutes|rotation|waived|signed|traded)\b/i.test(text);
+}
+
+function mapBskyPost(postObj, sport, sourceLabel) {
+  const rec = (postObj && postObj.record) || {};
+  const rawText = String(rec.text || '').replace(/\s+/g, ' ').trim();
+  if (!isActionableSocialPost(rawText)) return null;
+  const createdStr = rec.createdAt || (postObj && postObj.indexedAt) || '';
+  const ts = createdStr ? (new Date(createdStr).getTime() || Date.now()) : Date.now();
+  if ((Date.now() - ts) > (5 * 24 * 3600 * 1000)) return null;
+  const title = rawText.length > 135 ? (rawText.slice(0, 132).trim() + '…') : rawText;
+  const summary = rawText.length > 135 ? rawText.slice(0, 320) : '';
+  const handle = (postObj && postObj.author && postObj.author.handle) || '';
+  const rkey = String((postObj && postObj.uri) || '').split('/').pop() || '';
+  const url = (handle && rkey) ? `https://bsky.app/profile/${handle}/post/${rkey}` : '';
+  const cls = classifyBuckets(title, summary);
+  return {
+    id: makeId(sport, 'bsky_' + title),
+    sport,
+    title,
+    summary,
+    source: sourceLabel || (handle ? `📱 Bsky · @${handle}` : '📱 Bluesky Social'),
+    url,
+    ts,
+    buckets: cls.buckets,
+    tags: cls.buckets,
+    signalQuality: cls.signalQuality,
+    priority: Math.min(3, cls.priority + 1),
+    isSocial: true,
+    entities: [],
+    pinned: false
+  };
+}
+
+async function fetchBskyAuthor(acc) {
+  const data = await safeFetch(`${BSKY_PUBLIC_API}/app.bsky.feed.getAuthorFeed?actor=${encodeURIComponent(acc.handle)}&limit=12&filter=posts_no_replies`, true, 6500);
+  return ((data && Array.isArray(data.feed)) ? data.feed : [])
+    .map(r => mapBskyPost(r && r.post, acc.sport, acc.label))
+    .filter(Boolean);
+}
+
+async function fetchBskySearch(q, label, sport) {
+  const data = await safeFetch(`${BSKY_PUBLIC_API}/app.bsky.feed.searchPosts?q=${encodeURIComponent(q)}&sort=latest&limit=12`, true, 6500);
+  return ((data && Array.isArray(data.posts)) ? data.posts : [])
+    .map(p => mapBskyPost(p, sport, label))
+    .filter(Boolean);
+}
+
 async function maybeAiDistillNewItems(newItems) {
   const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey || newItems.length < 3) return [];
@@ -231,7 +297,7 @@ async function maybeAiDistillNewItems(newItems) {
 }
 
 async function main() {
-  let existing = { version: 'v7.6', items: [] };
+  let existing = { version: 'v8.0', items: [] };
   if (fs.existsSync(OUT_FILE)) {
     try {
       const parsed = JSON.parse(fs.readFileSync(OUT_FILE, 'utf8'));
@@ -253,6 +319,8 @@ async function main() {
     ['ESPN_NHL', () => fetchEspnNews('hockey', 'nhl', 'NHL')],
     ['RotoWire_NHL', () => safeFetch('https://www.rotowire.com/rss/news.php?sport=NHL').then(x => parseRss(x, 'RotoWire NHL', 'NHL', 16))],
     ['CBS_NHL', () => safeFetch('https://www.cbssports.com/rss/headlines/nhl/').then(x => parseRss(x, 'CBS Sports NHL', 'NHL', 12))],
+    ...BSKY_ACCOUNTS.map(acc => [`Bsky_${acc.handle}`, () => fetchBskyAuthor(acc)]),
+    ['BskySearch_NHL', () => fetchBskySearch('NHL ("morning skate" OR "starting goalie" OR "PP1" OR "ruled out" OR "scratched")', '📱 Bsky · NHL Live Search', 'NHL')],
     ['LineRush_NHL', () => fetchGoogleRss('(NHL) AND ("morning skate" OR "line rush" OR "PP1" OR "power play" OR "starting goalie" OR "scratched" OR "ruled out") when:2d', 'Morning Skate NHL', 'NHL', 12)]
   ];
 
@@ -296,8 +364,25 @@ async function main() {
   }
 
   const cutoffMs = Date.now() - (RETENTION_DAYS * 24 * 3600 * 1000);
-  const mergedItems = [...byId.values()]
+  const validItems = [...byId.values()]
     .filter(it => it.pinned || (it.ts || 0) >= cutoffMs)
+    .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.priority || 1) - (a.priority || 1) || (b.ts || 0) - (a.ts || 0));
+
+  const perSportBuckets = { NBA: [], NHL: [], NFL: [], OTHER: [] };
+  for (const it of validItems) {
+    const sp = String(it.sport || '').toUpperCase();
+    if (perSportBuckets[sp]) {
+      if (perSportBuckets[sp].length < MAX_ITEMS_PER_SPORT) perSportBuckets[sp].push(it);
+    } else if (perSportBuckets.OTHER.length < 20) {
+      perSportBuckets.OTHER.push(it);
+    }
+  }
+  const mergedItems = [
+    ...perSportBuckets.NBA,
+    ...perSportBuckets.NHL,
+    ...perSportBuckets.NFL,
+    ...perSportBuckets.OTHER
+  ]
     .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.priority || 1) - (a.priority || 1) || (b.ts || 0) - (a.ts || 0))
     .slice(0, MAX_ITEMS);
 
@@ -311,10 +396,11 @@ async function main() {
   }) + ' CST';
 
   const payload = {
-    version: 'v7.6',
+    version: 'v8.0',
     updatedAtIso: new Date().toISOString(),
     updatedAtCst,
     sourcesOk,
+    countsBySport: { NBA: perSportBuckets.NBA.length, NHL: perSportBuckets.NHL.length, NFL: perSportBuckets.NFL.length },
     count: mergedItems.length,
     items: mergedItems
   };

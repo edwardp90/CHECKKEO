@@ -5,63 +5,77 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Check Kèo" />
-  <meta name="theme-color" content="#060911" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v7.6 — 5-Bucket Homework Memory · 24/7 Intel Radar · 3-Sport Coach Habit</title>
+  <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
+  <title>Check Kèo v8.0 — 3-Sport Isolated Master Homework (NBA · NHL · NFL)</title>
   <style>
     :root {
-      --bg: #060911;
-      --bg-elev: #0c1220;
-      --card: rgba(16, 23, 38, 0.86);
-      --card-solid: #101726;
-      --card2: rgba(24, 34, 54, 0.88);
-      --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(148, 163, 184, 0.26);
+      --bg: #070b14;
+      --surface: #0e1525;
+      --card: rgba(16, 24, 41, 0.88);
+      --card2: rgba(24, 35, 58, 0.9);
+      --border: rgba(148, 163, 184, 0.13);
+      --border-strong: rgba(148, 163, 184, 0.24);
       --text: #f8fafc;
       --text-soft: #cbd5e1;
       --muted: #94a3b8;
       --green: #22c55e;
-      --green-soft: #4ade80;
-      --green-bg: rgba(34, 197, 94, 0.13);
+      --green-bg: rgba(34, 197, 94, 0.14);
       --yellow: #f59e0b;
-      --yellow-soft: #fde047;
-      --yellow-bg: rgba(245, 158, 11, 0.14);
+      --yellow-bg: rgba(245, 158, 11, 0.15);
       --red: #ef4444;
-      --red-soft: #fca5a5;
-      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-bg: rgba(239, 68, 68, 0.15);
       --blue: #38bdf8;
-      --blue-bg: rgba(56, 189, 248, 0.13);
       --purple: #a855f7;
-      --purple-bg: rgba(168, 85, 247, 0.15);
       --teal: #14b8a6;
-      --teal-bg: rgba(20, 184, 166, 0.11);
+      --accent: #f97316;
+      --accent-2: #fb923c;
+      --accent-soft: #fed7aa;
+      --accent-bg: rgba(249, 115, 22, 0.15);
+      --accent-border: rgba(249, 115, 22, 0.45);
+      --accent-glow: rgba(249, 115, 22, 0.16);
       --radius-lg: 18px;
       --radius-md: 13px;
-      --radius-sm: 9px;
-      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      --shadow-btn: 0 6px 20px rgba(0, 0, 0, 0.28);
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+    body[data-sport="NBA"] {
+      --accent: #f97316;
+      --accent-2: #fb923c;
+      --accent-soft: #fed7aa;
+      --accent-bg: rgba(249, 115, 22, 0.15);
+      --accent-border: rgba(249, 115, 22, 0.48);
+      --accent-glow: rgba(249, 115, 22, 0.14);
+    }
+    body[data-sport="NHL"] {
+      --accent: #0ea5e9;
+      --accent-2: #38bdf8;
+      --accent-soft: #bae6fd;
+      --accent-bg: rgba(14, 165, 233, 0.16);
+      --accent-border: rgba(56, 189, 248, 0.48);
+      --accent-glow: rgba(14, 165, 233, 0.15);
+    }
+    body[data-sport="NFL"] {
+      --accent: #10b981;
+      --accent-2: #22c55e;
+      --accent-soft: #a7f3d0;
+      --accent-bg: rgba(16, 185, 129, 0.15);
+      --accent-border: rgba(34, 197, 94, 0.48);
+      --accent-glow: rgba(16, 185, 129, 0.14);
     }
 
-    html {
-      color-scheme: dark;
-      scroll-behavior: smooth;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
 
     body {
       margin: 0;
       min-height: 100vh;
-      padding: calc(env(safe-area-inset-top, 12px) + 12px) 14px calc(env(safe-area-inset-bottom, 22px) + 96px);
+      padding: calc(env(safe-area-inset-top, 10px) + 10px) 14px calc(env(safe-area-inset-bottom, 22px) + 84px);
       background-color: var(--bg);
       background-image:
-        radial-gradient(ellipse 85% 45% at 12% -6%, rgba(56, 189, 248, 0.14), transparent 62%),
-        radial-gradient(ellipse 70% 42% at 92% 4%, rgba(168, 85, 247, 0.12), transparent 58%),
-        radial-gradient(ellipse 65% 40% at 50% 100%, rgba(20, 184, 166, 0.08), transparent 65%);
+        radial-gradient(ellipse 90% 36% at 50% -10%, var(--accent-glow), transparent 68%),
+        radial-gradient(ellipse 60% 35% at 95% 100%, rgba(56, 189, 248, 0.06), transparent 65%);
       background-attachment: fixed;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
@@ -69,179 +83,181 @@
       line-height: 1.48;
       -webkit-font-smoothing: antialiased;
       font-variant-numeric: tabular-nums;
+      transition: background-image 0.25s ease;
     }
 
-    /* Subtle dark scrollbars */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.26); border-radius: 999px; }
 
-    .wrap {
-      max-width: 620px;
-      margin: 0 auto;
-    }
+    .wrap { max-width: 620px; margin: 0 auto; }
 
-    /* ====== HERO HEADER ====== */
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      padding: 14px 15px;
-      border-radius: var(--radius-lg);
-      background: linear-gradient(135deg, rgba(20, 30, 50, 0.92), rgba(12, 18, 32, 0.88));
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-    .title-box { min-width: 0; }
-    .title-box h1 {
-      margin: 0;
-      font-size: 18.5px;
-      font-weight: 900;
-      letter-spacing: -0.35px;
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 7px;
-      background: linear-gradient(100deg, #ffffff 15%, #bae6fd 70%, #a5f3fc 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .ver-badge {
-      display: inline-flex;
-      align-items: center;
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(20, 184, 166, 0.24));
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #7dd3fc;
-      -webkit-text-fill-color: #7dd3fc;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
-    }
-    .title-box p {
-      margin: 4px 0 0;
-      font-size: 11.8px;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-    .btn-gear {
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: rgba(30, 41, 59, 0.8);
-      color: var(--text-soft);
-      border: 1px solid var(--border-strong);
-      font-size: 13px;
-      font-weight: 700;
-      transition: all 0.18s ease;
-    }
-    .btn-gear:hover {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.45);
-      color: #fff;
-    }
-
-    /* ====== LIVE STATUS BAR ====== */
-    .live-bar {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 13px 14px;
-      margin-bottom: 13px;
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-    .live-top {
+    /* ====== v8 SLIM TOP BAR ====== */
+    .v8-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(14, 21, 37, 0.86);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
-    .status-pill {
-      display: inline-flex;
+    .v8-brand { min-width: 0; }
+    .v8-brand-row {
+      display: flex;
       align-items: center;
       gap: 7px;
-      font-size: 11.8px;
-      font-weight: 700;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(8, 13, 24, 0.78);
-      border: 1px solid var(--border-strong);
-      color: #e2e8f0;
-      max-width: 100%;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; display: inline-block; }
-    .dot.ok { background: var(--green); box-shadow: 0 0 10px var(--green); }
-    .dot.wait { background: var(--yellow); box-shadow: 0 0 8px rgba(245, 158, 11, 0.65); }
-    .dot.err { background: var(--red); box-shadow: 0 0 8px rgba(239, 68, 68, 0.7); }
-
-    .source-chips {
+    .v8-brand h1 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+    }
+    .ver-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-soft);
+      letter-spacing: 0.3px;
+    }
+    .v8-live-sub {
       display: flex;
-      flex-wrap: wrap;
-      gap: 5.5px;
-      margin-top: 10px;
-    }
-    .src-chip {
-      font-size: 10.8px;
-      font-weight: 700;
-      padding: 3.5px 8px;
-      border-radius: 999px;
-      background: rgba(8, 13, 24, 0.7);
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 11px;
       color: var(--muted);
-      border: 1px solid rgba(148, 163, 184, 0.15);
-      transition: all 0.2s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .src-chip.on {
-      background: rgba(34, 197, 94, 0.13);
-      color: #6ee7b7;
-      border-color: rgba(34, 197, 94, 0.42);
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.1);
-    }
-    .src-chip.ai-on {
-      background: rgba(168, 85, 247, 0.18);
-      color: #e9d5ff;
-      border-color: rgba(168, 85, 247, 0.5);
-      box-shadow: 0 0 12px rgba(168, 85, 247, 0.18);
-    }
-    .live-controls {
+    .dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; display: inline-block; }
+    .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulseGlow 2.2s infinite ease-in-out; }
+    .dot.wait { background: var(--yellow); }
+    .dot.err { background: var(--red); }
+
+    .v8-top-actions {
       display: flex;
-      gap: 7px;
-      margin-top: 11px;
-      flex-wrap: wrap;
-      align-items: stretch;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
     }
     input[type="date"] {
-      background: rgba(8, 13, 24, 0.85);
+      background: rgba(7, 11, 20, 0.88);
       color: var(--text);
       border: 1px solid var(--border-strong);
-      border-radius: 11px;
-      padding: 8px 11px;
-      font-size: 13px;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 12px;
       font-weight: 700;
       font-family: inherit;
       color-scheme: dark;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      max-width: 126px;
     }
-    input[type="date"]:focus {
-      outline: none;
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    input[type="date"]:focus { outline: none; border-color: var(--accent); }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: rgba(24, 35, 58, 0.78);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .icon-btn:hover { border-color: var(--accent-border); color: #fff; }
+
+    /* ====== v8 HERO 3-SPORT SWITCHER ====== */
+    .sport-switcher-v8 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding: 5px;
+      border-radius: 16px;
+      background: rgba(10, 16, 29, 0.92);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-card);
+    }
+    .sport-tab-v8 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.1px;
+      transition: all 0.18s ease;
+    }
+    .sport-tab-v8 .sp-cnt {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+    }
+    .sport-tab-v8.active {
+      background: var(--accent-bg);
+      color: #ffffff;
+      border-color: var(--accent-border);
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+    .sport-tab-v8.active .sp-cnt {
+      background: var(--accent);
+      color: #060911;
     }
 
-    /* ====== GLOBAL BUTTONS ====== */
+    /* ====== v8 3-VIEW SUB-NAVIGATION ====== */
+    .subnav-v8 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 13px;
+    }
+    .subnav-btn {
+      padding: 8.5px 6px;
+      border-radius: 11px;
+      background: rgba(14, 21, 37, 0.72);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .subnav-btn.active {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: var(--border-strong);
+      color: #ffffff;
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    .v8-view { display: none; }
+    .v8-view.active { display: block; animation: fadeSlideIn 0.18s ease; }
+
+    /* ====== BUTTONS ====== */
     button {
       border: none;
       border-radius: 11px;
@@ -250,72 +266,29 @@
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
-      transition: transform 0.12s ease, filter 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.12s ease, filter 0.16s ease, background 0.18s ease, border-color 0.18s ease;
     }
     button:hover { filter: brightness(1.07); }
     button:active { transform: scale(0.975); }
-    button:disabled { opacity: 0.72; cursor: not-allowed; filter: none; }
+    button:disabled { opacity: 0.68; cursor: not-allowed; filter: none; }
 
     .btn-sync {
       background: rgba(56, 189, 248, 0.13);
       color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.36);
-      flex: 1;
-    }
-    .btn-sync:hover {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: rgba(56, 189, 248, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.34);
     }
     .btn-ghost {
-      background: rgba(24, 34, 54, 0.76);
+      background: rgba(24, 35, 58, 0.74);
       color: var(--text-soft);
       border: 1px solid var(--border);
     }
-    .btn-ghost:hover {
-      background: rgba(34, 48, 74, 0.9);
-      border-color: var(--border-strong);
-      color: #fff;
-    }
 
-    /* ====== DRAWER ====== */
-    .drawer {
-      display: none;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      max-height: 340px;
-      overflow-y: auto;
-    }
-    .drawer.open { display: block; animation: fadeSlideIn 0.2s ease; }
-    .slate-item {
-      padding: 10px 11px;
-      background: rgba(8, 13, 24, 0.8);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      margin-bottom: 8px;
-      transition: border-color 0.15s ease;
-    }
-    .slate-item:hover { border-color: rgba(56, 189, 248, 0.32); }
-    .tag {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 10.8px;
-      font-weight: 800;
-      margin-right: 4px;
-      letter-spacing: 0.2px;
-    }
-    .tag-b2b { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.38); }
-    .tag-blowout { background: var(--yellow-bg); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.38); }
-    .tag-sport { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
-
-    /* ====== MAIN CARDS / BOXES ====== */
+    /* ====== CLEAN CARDS ====== */
     .box {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 14px;
+      padding: 15px;
       margin-bottom: 13px;
       box-shadow: var(--shadow-card);
       backdrop-filter: blur(14px);
@@ -325,15 +298,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 800;
-      color: #93c5fd;
-      margin-bottom: 10px;
+      color: var(--accent-soft);
+      margin-bottom: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.55px;
+      letter-spacing: 0.5px;
     }
 
-    /* ====== SCREENSHOT DROPZONE ====== */
+    /* ====== DROPZONE & INPUT ====== */
     .upload-row { display: flex; gap: 8px; margin-bottom: 10px; }
     .btn-upload {
       flex: 1;
@@ -341,23 +314,18 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(56, 189, 248, 0.12));
-      color: #e9d5ff;
-      border: 1.5px dashed rgba(168, 85, 247, 0.55);
+      background: rgba(255, 255, 255, 0.03);
+      color: #e2e8f0;
+      border: 1.5px dashed var(--accent-border);
       border-radius: 13px;
-      padding: 13px 14px;
-      font-size: 13.5px;
+      padding: 12px 14px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       text-align: center;
       transition: all 0.18s ease;
     }
-    .btn-upload:hover {
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(56, 189, 248, 0.18));
-      border-color: rgba(192, 132, 252, 0.85);
-      box-shadow: 0 0 18px rgba(168, 85, 247, 0.18);
-    }
-    .btn-upload:active { transform: scale(0.985); }
+    .btn-upload:hover { background: var(--accent-bg); }
 
     .ocr-status-box {
       display: none;
@@ -369,711 +337,7 @@
       font-size: 12.5px;
       color: #e2e8f0;
     }
-    .ocr-bar-bg {
-      width: 100%;
-      height: 6px;
-      background: rgba(6, 9, 17, 0.9);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 7px;
-    }
-    .ocr-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #a855f7, #38bdf8, #14b8a6);
-      border-radius: 999px;
-      transition: width 0.22s ease;
-    }
-    .thumb-strip {
-      display: none;
-      gap: 8px;
-      overflow-x: auto;
-      margin-bottom: 10px;
-      padding-bottom: 4px;
-    }
-    .thumb-item {
-      position: relative;
-      flex: 0 0 auto;
-      width: 68px;
-      height: 88px;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1.5px solid rgba(168, 85, 247, 0.45);
-      background: var(--bg);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-    }
-    .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
-
-    /* ====== TEXTAREA & INPUTS ====== */
-    textarea {
-      width: 100%;
-      background: rgba(6, 9, 17, 0.86);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 13.5px;
-      font-family: inherit;
-      resize: vertical;
-      min-height: 118px;
-      line-height: 1.5;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-    textarea::placeholder { color: #64748b; }
-    textarea:focus {
-      outline: none;
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
-    }
-
-    .sample-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 9px;
-      flex-wrap: wrap;
-    }
-    .sample-row button {
-      font-size: 11.3px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      color: #cbd5e1;
-    }
-    .sample-row button:hover {
-      border-color: rgba(56, 189, 248, 0.45);
-      color: #fff;
-      background: rgba(30, 41, 59, 0.9);
-    }
-
-    .scan-actions {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .btn-scan {
-      width: 100%;
-      padding: 14px 16px;
-      font-size: 14.5px;
-      font-weight: 900;
-      letter-spacing: 0.25px;
-      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 55%, #14b8a6 100%);
-      color: #ffffff;
-      border-radius: 13px;
-      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    }
-    .btn-scan:hover {
-      box-shadow: 0 10px 28px rgba(14, 165, 233, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    }
-    .btn-ai-deep {
-      width: 100%;
-      padding: 11px 12px;
-      font-size: 13.5px;
-      font-weight: 800;
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(56, 189, 248, 0.2));
-      color: #e9d5ff;
-      border: 1px solid rgba(168, 85, 247, 0.55);
-      border-radius: 12px;
-    }
-
-    /* ====== AI OVERVIEW BANNER ====== */
-    .ai-overview-banner {
-      display: none;
-      margin-bottom: 13px;
-      padding: 13px 15px;
-      border-radius: var(--radius-lg);
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(16, 23, 38, 0.94));
-      border: 1px solid rgba(192, 132, 252, 0.45);
-      box-shadow: var(--shadow-card);
-      font-size: 12.8px;
-      color: #f3e8ff;
-      line-height: 1.5;
-    }
-
-    /* ====== KPI SUMMARY SCOREBOARD ====== */
-    .summary-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
-      margin-bottom: 13px;
-    }
-    .sum-pill {
-      position: relative;
-      overflow: hidden;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 12px 8px 10px;
-      text-align: center;
-      font-weight: 900;
-      font-size: 22px;
-      line-height: 1.15;
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(12px);
-    }
-    .sum-pill::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-    }
-    .sum-pill span {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-top: 4px;
-      letter-spacing: 0.2px;
-    }
-    .sum-g {
-      border-color: rgba(34, 197, 94, 0.38);
-      background: linear-gradient(180deg, rgba(34, 197, 94, 0.12), rgba(16, 23, 38, 0.92));
-      color: #4ade80;
-    }
-    .sum-g::before { background: linear-gradient(90deg, #22c55e, #10b981); }
-    .sum-y {
-      border-color: rgba(245, 158, 11, 0.4);
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), rgba(16, 23, 38, 0.92));
-      color: #fbbf24;
-    }
-    .sum-y::before { background: linear-gradient(90deg, #f59e0b, #eab308); }
-    .sum-r {
-      border-color: rgba(239, 68, 68, 0.4);
-      background: linear-gradient(180deg, rgba(239, 68, 68, 0.12), rgba(16, 23, 38, 0.92));
-      color: #f87171;
-    }
-    .sum-r::before { background: linear-gradient(90deg, #ef4444, #f43f5e); }
-
-    /* ====== INDIVIDUAL LEG CARDS ====== */
-    .leg-card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: border-color 0.2s ease, transform 0.16s ease;
-    }
-    .leg-card.green {
-      border-color: rgba(34, 197, 94, 0.48);
-      background: linear-gradient(180deg, rgba(34, 197, 94, 0.085) 0%, rgba(16, 23, 38, 0.92) 38%);
-    }
-    .leg-card.yellow {
-      border-color: rgba(245, 158, 11, 0.52);
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.09) 0%, rgba(16, 23, 38, 0.92) 38%);
-    }
-    .leg-card.red {
-      border-color: rgba(239, 68, 68, 0.52);
-      background: linear-gradient(180deg, rgba(239, 68, 68, 0.095) 0%, rgba(16, 23, 38, 0.92) 38%);
-    }
-    .leg-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .leg-index {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 800;
-      letter-spacing: 0.45px;
-      text-transform: uppercase;
-    }
-    .leg-title-input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.22);
-      color: #ffffff;
-      font-size: 15.5px;
-      font-weight: 800;
-      letter-spacing: -0.2px;
-      padding: 5px 0 6px;
-      margin: 2px 0 8px;
-      font-family: inherit;
-    }
-    .leg-title-input:focus {
-      outline: none;
-      border-bottom-color: var(--blue);
-    }
-
-    /* Segmented Traffic Light Control */
-    .light-btns {
-      display: flex;
-      gap: 5px;
-      margin: 6px 0 10px;
-      padding: 4px;
-      border-radius: 12px;
-      background: rgba(6, 9, 17, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-    }
-    .lbtn {
-      flex: 1;
-      padding: 7px 6px;
-      font-size: 12px;
-      font-weight: 800;
-      border-radius: 9px;
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-    }
-    .lbtn.active-g {
-      background: rgba(34, 197, 94, 0.18);
-      color: #4ade80;
-      border-color: rgba(34, 197, 94, 0.6);
-      box-shadow: 0 2px 10px rgba(34, 197, 94, 0.18);
-    }
-    .lbtn.active-y {
-      background: rgba(245, 158, 11, 0.18);
-      color: #fde047;
-      border-color: rgba(245, 158, 11, 0.62);
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.18);
-    }
-    .lbtn.active-r {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.62);
-      box-shadow: 0 2px 10px rgba(239, 68, 68, 0.18);
-    }
-
-    /* TWO-TEAM HOMEWORK EVIDENCE DOSSIER BOX */
-    .hw-dossier {
-      margin: 9px 0;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(20, 184, 166, 0.11), rgba(8, 13, 24, 0.76));
-      border: 1px solid rgba(20, 184, 166, 0.28);
-      border-left: 3.5px solid var(--teal);
-      font-size: 12px;
-      color: #e2e8f0;
-    }
-    .hw-dossier-title {
-      font-size: 10.8px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.45px;
-      color: #5eead4;
-      margin-bottom: 5px;
-    }
-    .hw-dossier-row { margin-bottom: 4px; line-height: 1.44; }
-    .hw-dossier-row:last-child { margin-bottom: 0; }
-
-    /* AI DEEP GAME SCRIPT BOX */
-    .ai-leg-strip {
-      margin: 8px 0;
-      padding: 9px 11px;
-      border-radius: 11px;
-      background: rgba(168, 85, 247, 0.13);
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      border-left: 3.5px solid #a855f7;
-      font-size: 12px;
-      color: #f3e8ff;
-    }
-
-    .reason-list {
-      margin: 8px 0;
-      padding: 9px 11px;
-      border-radius: 11px;
-      background: rgba(6, 9, 17, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      font-size: 12.3px;
-      line-height: 1.46;
-    }
-    .reason-list div { margin-bottom: 5px; }
-    .reason-list div:last-child { margin-bottom: 0; }
-
-    .stat-strip {
-      margin-top: 7px;
-      padding: 8px 11px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.09);
-      border: 1px solid rgba(56, 189, 248, 0.24);
-      font-size: 12px;
-      color: #dbeafe;
-    }
-    .news-strip {
-      margin-top: 7px;
-      padding: 8px 11px;
-      border-radius: 10px;
-      background: rgba(148, 163, 184, 0.08);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      font-size: 11.6px;
-      color: #cbd5e1;
-    }
-    .note-input {
-      width: 100%;
-      margin-top: 9px;
-      background: rgba(6, 9, 17, 0.8);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 11px;
-      font-size: 12.5px;
-      font-family: inherit;
-      transition: border-color 0.18s ease;
-    }
-    .note-input:focus {
-      outline: none;
-      border-color: rgba(245, 158, 11, 0.55);
-    }
-    .del-btn {
-      background: rgba(148, 163, 184, 0.08);
-      color: var(--muted);
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-size: 12px;
-      border: 1px solid transparent;
-    }
-    .del-btn:hover {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.4);
-    }
-
-    /* ====== EXPORT ACTION DOCK ====== */
-    .action-dock {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 9px;
-      margin-top: 16px;
-      padding: 14px;
-      border-radius: var(--radius-lg);
-      background: var(--card);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      box-shadow: var(--shadow-card);
-    }
-    .dock-heading {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.55px;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
-    .btn-gemini {
-      background: linear-gradient(135deg, #facc15, #f59e0b);
-      color: #0b0f17;
-      font-size: 13.8px;
-      font-weight: 900;
-      padding: 13px 14px;
-      border-radius: 12px;
-      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
-    .btn-gambly {
-      background: linear-gradient(135deg, #22c55e, #10b981);
-      color: #042f1a;
-      font-size: 13.8px;
-      font-weight: 900;
-      padding: 13px 14px;
-      border-radius: 12px;
-      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    }
-    .btn-gambly-short {
-      background: linear-gradient(135deg, #14b8a6, #0ea5e9);
-      color: #04202b;
-      font-size: 13.5px;
-      font-weight: 900;
-      padding: 13px 14px;
-      border-radius: 12px;
-      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    }
-    .preview-out {
-      margin-top: 6px;
-      background: rgba(6, 9, 17, 0.9);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 11px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      white-space: pre-wrap;
-      display: none;
-    }
-    .api-key-input {
-      width: 100%;
-      margin-top: 8px;
-      background: rgba(6, 9, 17, 0.88);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 12.5px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .api-key-input:focus {
-      outline: none;
-      border-color: var(--purple);
-      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
-    }
-
-    /* ====== TOAST ====== */
-    .toast {
-      position: fixed;
-      bottom: calc(env(safe-area-inset-bottom, 12px) + 16px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(248, 250, 252, 0.96);
-      color: #0b0f17;
-      font-weight: 800;
-      font-size: 13px;
-      padding: 11px 18px;
-      border-radius: 999px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
-      display: none;
-      z-index: 999;
-      max-width: 90vw;
-      text-align: center;
-      backdrop-filter: blur(8px);
-    }
-
-    /* ====== ANIMATIONS & LIVE BADGE ====== */
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.86); }
-    }
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.95) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .dot.ok { animation: pulseGlow 2.2s infinite ease-in-out; }
-    .auto-live-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.42);
-      padding: 4px 9px;
-      border-radius: 999px;
-    }
-
-    /* ====== MASTER SUMMARY TABLE ====== */
-    .master-table-box {
-      display: none;
-      background: var(--card);
-      border: 1.5px solid rgba(56, 189, 248, 0.36);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(14px);
-    }
-    .master-table-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 11px;
-    }
-    .master-table-head h2 {
-      margin: 0;
-      font-size: 14.2px;
-      font-weight: 900;
-      color: #7dd3fc;
-      letter-spacing: -0.2px;
-    }
-    .master-table-head p {
-      margin: 3px 0 0;
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-    .btn-copy-table {
-      width: 100%;
-      margin-bottom: 10px;
-      background: linear-gradient(135deg, #facc15, #f59e0b);
-      color: #0b0f17;
-      font-size: 13.5px;
-      font-weight: 900;
-      padding: 11.5px 13px;
-      border-radius: 11px;
-      box-shadow: 0 5px 16px rgba(245, 158, 11, 0.25);
-    }
-    .table-scroll {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      background: rgba(6, 9, 17, 0.92);
-    }
-    .master-table {
-      width: 100%;
-      min-width: 860px;
-      border-collapse: collapse;
-      font-size: 12px;
-      line-height: 1.45;
-    }
-    .master-table th:nth-child(1), .master-table td:nth-child(1) {
-      width: 58px;
-      white-space: nowrap;
-      position: sticky;
-      left: 0;
-      z-index: 2;
-      background: #0b111e;
-    }
-    .master-table th:nth-child(1) {
-      background: #141e33;
-      z-index: 3;
-    }
-    .master-table th:nth-child(2), .master-table td:nth-child(2) { min-width: 190px; overflow-wrap: break-word; word-break: normal; }
-    .master-table th:nth-child(3), .master-table td:nth-child(3) { min-width: 145px; }
-    .master-table th:nth-child(4), .master-table td:nth-child(4) { min-width: 200px; }
-    .master-table th:nth-child(5), .master-table td:nth-child(5) { min-width: 160px; }
-    .master-table th:nth-child(6), .master-table td:nth-child(6) { min-width: 205px; }
-
-    .ai-progress-pill {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding: 10px 13px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(56, 189, 248, 0.14));
-      border: 1px solid rgba(192, 132, 252, 0.5);
-      color: #f3e8ff;
-      font-size: 12.5px;
-      font-weight: 700;
-      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.16);
-    }
-    .btn-ai-mini {
-      padding: 7px 11px;
-      font-size: 11.8px;
-      font-weight: 800;
-      border-radius: 10px;
-      background: rgba(168, 85, 247, 0.2);
-      color: #e9d5ff;
-      border: 1px solid rgba(168, 85, 247, 0.5);
-      white-space: nowrap;
-    }
-    .master-table th {
-      background: #141e33;
-      color: #93c5fd;
-      font-size: 10.8px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      text-align: left;
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border-strong);
-      white-space: nowrap;
-    }
-    .master-table td {
-      padding: 9px 10px;
-      border-bottom: 1px solid rgba(38, 50, 72, 0.55);
-      vertical-align: top;
-      color: #e2e8f0;
-    }
-    .master-table tbody tr:nth-child(even) td { background: rgba(16, 23, 38, 0.45); }
-    .master-table tbody tr:nth-child(even) td:first-child { background: #0e1626; }
-    .master-table tr:last-child td { border-bottom: none; }
-    .master-table tr.row-green td:first-child { border-left: 3.5px solid var(--green); }
-    .master-table tr.row-yellow td:first-child { border-left: 3.5px solid var(--yellow); }
-    .master-table tr.row-red td:first-child { border-left: 3.5px solid var(--red); }
-
-    .score-pill {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 2.5px 8px;
-      border-radius: 7px;
-      font-weight: 800;
-      font-size: 11.3px;
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      white-space: nowrap;
-    }
-    .min-pill {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 2.5px 7px;
-      border-radius: 7px;
-      font-weight: 800;
-      font-size: 10.8px;
-      background: rgba(168, 85, 247, 0.16);
-      color: #e9d5ff;
-      border: 1px solid rgba(168, 85, 247, 0.35);
-    }
-
-    /* ====== VETERAN ANALYST BOX ====== */
-    .vet-box {
-      margin: 8px 0;
-      padding: 11px 12px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.13), rgba(10, 16, 30, 0.88));
-      border: 1px solid rgba(168, 85, 247, 0.36);
-      border-left: 3.5px solid #a855f7;
-      font-size: 12px;
-      color: #f3e8ff;
-    }
-    .vet-box-title {
-      font-size: 10.8px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.45px;
-      color: #d8b4fe;
-      margin-bottom: 6px;
-    }
-    .vet-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-      margin-bottom: 7px;
-    }
-    .vet-cell {
-      background: rgba(6, 9, 17, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 9px;
-      padding: 7px 9px;
-      font-size: 11.5px;
-      line-height: 1.4;
-    }
-
-    .btn-copy-table.locked, .btn-gemini.locked {
-      background: var(--card2) !important;
-      color: #e9d5ff !important;
-      border: 1px dashed rgba(168, 85, 247, 0.6) !important;
-      cursor: wait;
-    }
-    .ai-done-badge {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 3.5px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-    }
-    .ai-done-badge.ok {
-      background: rgba(34, 197, 94, 0.15);
-      color: #6ee7b7;
-      border: 1px solid rgba(34, 197, 94, 0.42);
-    }
-    .ai-done-badge.warn {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fde047;
-      border: 1px solid rgba(245, 158, 11, 0.42);
-    }
-    .ai-done-badge.run {
-      background: rgba(168, 85, 247, 0.22);
-      color: #e9d5ff;
-      border: 1px solid rgba(168, 85, 247, 0.55);
-    }
-    .src-chip.ai-running {
-      background: rgba(168, 85, 247, 0.34) !important;
-      color: #fff !important;
-      border-color: #c084fc !important;
-      animation: pulseGlow 1.1s infinite ease-in-out;
-    }
-    .ocr-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
+    .ocr-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .btn-skip-vision {
       padding: 4px 9px;
       font-size: 11px;
@@ -1085,244 +349,68 @@
       white-space: nowrap;
       display: none;
     }
-    .onoff-badge {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 2.5px 8px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 800;
-      background: rgba(20, 184, 166, 0.16);
-      color: #5eead4;
-      border: 1px solid rgba(20, 184, 166, 0.42);
-    }
-    .onoff-badge.guard-red {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.45);
-    }
-    .btn-v37-fix {
-      width: 100%;
-      margin-top: 8px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(20, 184, 166, 0.24), rgba(34, 197, 94, 0.22));
-      color: #6ee7b7;
-      border: 1px solid rgba(34, 197, 94, 0.52);
-      font-size: 12px;
-      font-weight: 800;
-      text-align: left;
-      cursor: pointer;
-      box-shadow: 0 3px 12px rgba(20, 184, 166, 0.16);
-    }
-    .btn-v6-pivot {
-      width: 100%;
-      margin-top: 7px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.22));
-      color: #bae6fd;
-      border: 1px solid rgba(56, 189, 248, 0.52);
-      font-size: 12px;
-      font-weight: 800;
-      text-align: left;
-      cursor: pointer;
-      box-shadow: 0 3px 12px rgba(56, 189, 248, 0.16);
-    }
-    .game-hw-pivots {
-      margin-top: 7px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: rgba(56, 189, 248, 0.11);
-      border: 1px solid rgba(56, 189, 248, 0.34);
-      color: #e0f2fe;
-      font-size: 12px;
-    }
+    .ocr-bar-bg { width: 100%; height: 5px; background: rgba(6, 9, 17, 0.9); border-radius: 999px; overflow: hidden; margin-top: 7px; }
+    .ocr-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #38bdf8); border-radius: 999px; transition: width 0.22s ease; }
 
-    /* ====== iOS COPY MODAL ====== */
-    .copy-modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 6, 12, 0.78);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      z-index: 1200;
-      padding: 16px;
-      align-items: center;
-      justify-content: center;
-    }
-    .copy-modal-backdrop.open { display: flex; }
-    .copy-modal-card {
+    .thumb-strip { display: none; gap: 8px; overflow-x: auto; margin-bottom: 10px; padding-bottom: 4px; }
+    .thumb-item { flex: 0 0 auto; width: 64px; height: 84px; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--accent-border); background: var(--bg); }
+    .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
+
+    textarea {
       width: 100%;
-      max-width: 560px;
-      background: linear-gradient(180deg, #131c2e, #0c1220);
-      border: 1.5px solid rgba(245, 158, 11, 0.55);
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
-      animation: modalPop 0.18s ease-out;
-    }
-    .copy-modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 9px;
-    }
-    .copy-modal-head strong { font-size: 14.5px; color: #fde047; }
-    .copy-modal-ta {
-      width: 100%;
-      min-height: 220px;
-      max-height: 48vh;
-      background: rgba(6, 9, 17, 0.94);
+      background: rgba(7, 11, 20, 0.88);
       color: var(--text);
       border: 1px solid var(--border-strong);
       border-radius: 12px;
-      padding: 11px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 15px;
-      line-height: 1.44;
+      padding: 12px;
+      font-size: 13.5px;
+      font-family: inherit;
       resize: vertical;
+      min-height: 112px;
+      line-height: 1.5;
     }
-    .copy-modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 11px;
-    }
+    textarea::placeholder { color: #64748b; }
+    textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
 
-    /* ====== 13-BOX GAME MASTER HOMEWORK PANEL ====== */
-    .game-hw-panel {
-      display: none;
-      background: linear-gradient(180deg, rgba(20, 184, 166, 0.12), rgba(16, 23, 38, 0.92));
-      border: 1.5px solid rgba(20, 184, 166, 0.42);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(14px);
-    }
-    .game-hw-panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-    .game-hw-panel-head h2 {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 900;
-      color: #5eead4;
-      letter-spacing: -0.2px;
-    }
-    .search-live-pill {
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 3.5px 9px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.16);
-      color: #6ee7b7;
-      border: 1px solid rgba(34, 197, 94, 0.42);
-    }
-    .game-hw-card {
-      background: rgba(6, 9, 17, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-left: 3.5px solid #14b8a6;
-      border-radius: 13px;
-      padding: 11px 12px;
-      margin-bottom: 10px;
-      font-size: 12.2px;
-      line-height: 1.48;
-    }
-    .game-hw-card:last-child { margin-bottom: 0; }
-    .game-hw-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 7px;
-      padding-bottom: 6px;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
-    }
-    .game-hw-row { margin-bottom: 5px; color: #e2e8f0; }
-    .game-hw-row:last-child { margin-bottom: 0; }
-    .game-hw-row strong { color: #7dd3fc; }
-    .grounding-strip {
-      margin-top: 9px;
-      padding-top: 9px;
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .grounding-chip {
-      display: inline-block;
-      margin: 2px 4px 2px 0;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(24, 34, 54, 0.88);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      text-decoration: none;
-      font-size: 10.5px;
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-    .grounding-chip:hover {
-      border-color: rgba(56, 189, 248, 0.5);
-      color: #fff;
-    }
-    .script-fit-badge {
-      display: inline-block;
-      margin-top: 3px;
-      padding: 2.5px 8px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 800;
-    }
-    .script-fit-ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.42); }
-    .script-fit-warn { background: rgba(245, 158, 11, 0.16); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.42); }
-    .script-fit-bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.42); }
-
-
-    /* ====== v6.2 MANUAL INJURY OVERRIDE BAR ====== */
-    .override-bar {
+    /* ====== COLLAPSIBLE QUICK OPTIONS STRIP (KEEPS MAIN SCREEN SUPER CLEAN!) ====== */
+    .quick-opts-toggle {
+      width: 100%;
       margin-top: 10px;
-      padding: 10px 11px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.11), rgba(15, 23, 42, 0.88));
-      border: 1px solid rgba(245, 158, 11, 0.36);
-    }
-    .override-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #fde047;
-    }
-    .override-badge {
-      font-size: 10.5px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      font-size: 12px;
       font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
     }
-    .override-badge.active {
-      background: rgba(245, 158, 11, 0.2);
-      border-color: rgba(245, 158, 11, 0.55);
-      color: #fde047;
+    .quick-opts-toggle.has-ov { border-color: rgba(245, 158, 11, 0.55); color: #fde047; }
+    .quick-opts-body {
+      display: none;
+      margin-top: 9px;
+      padding: 11px;
+      border-radius: 12px;
+      background: rgba(7, 11, 20, 0.76);
+      border: 1px solid var(--border);
+    }
+    .quick-opts-body.open { display: block; animation: fadeSlideIn 0.16s ease; }
+
+    .opt-section-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 0 0 6px;
     }
     .override-input {
       width: 100%;
-      background: rgba(6, 9, 17, 0.9);
+      background: rgba(14, 21, 37, 0.92);
       color: var(--text);
       border: 1px solid var(--border-strong);
       border-radius: 9px;
@@ -1330,246 +418,219 @@
       font-size: 12.5px;
       font-family: inherit;
     }
-    .override-input:focus {
-      outline: none;
-      border-color: var(--yellow);
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
-    }
+    .override-input:focus { outline: none; border-color: var(--yellow); }
     .override-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
       margin-top: 6px;
       font-size: 11px;
       color: var(--muted);
-    }
-    .override-mini-btns {
-      display: flex;
-      gap: 5px;
-    }
-    .override-mini-btns button {
-      padding: 4px 8px;
-      font-size: 11px;
-      border-radius: 8px;
-    }
-
-    /* ====== v7.1 CUSHION MODE TOGGLE BAR ====== */
-    .mode-bar-v71 {
-      margin-top: 10px;
-      padding: 9px 11px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.10), rgba(15, 23, 42, 0.88));
-      border: 1px solid rgba(56, 189, 248, 0.32);
-    }
-    .mode-bar-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 7px;
-      font-size: 11.4px;
+    }
+    .override-badge {
+      font-size: 10.5px;
       font-weight: 800;
-      color: #7dd3fc;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(24, 35, 58, 0.9);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
     }
-    .mode-seg-group {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
+    .override-badge.active { background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.55); color: #fde047; }
+
+    .mode-seg-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
     .mode-seg-btn {
-      padding: 8px 10px;
+      padding: 8px;
       border-radius: 9px;
       font-size: 12px;
       font-weight: 800;
-      background: rgba(6, 9, 17, 0.78);
+      background: rgba(14, 21, 37, 0.86);
       color: var(--muted);
       border: 1px solid var(--border);
-      text-align: center;
     }
-    .mode-seg-btn.active-mainline {
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(20, 184, 166, 0.22));
-      color: #6ee7b7;
-      border-color: rgba(34, 197, 94, 0.65);
-      box-shadow: 0 2px 12px rgba(34, 197, 94, 0.18);
+    .mode-seg-btn.active-mainline { background: rgba(34, 197, 94, 0.2); color: #6ee7b7; border-color: rgba(34, 197, 94, 0.6); }
+    .mode-seg-btn.active-safe { background: rgba(56, 189, 248, 0.2); color: #bae6fd; border-color: rgba(56, 189, 248, 0.6); }
+    .mode-bar-hint { margin-top: 5px; font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+    .sample-row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .sample-row button { font-size: 11.5px; padding: 6px 10px; border-radius: 9px; }
+
+    .btn-scan {
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px 16px;
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #060911;
+      border-radius: 13px;
+      box-shadow: 0 8px 22px var(--accent-glow);
     }
-    .mode-seg-btn.active-safe {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.22));
-      color: #bae6fd;
-      border-color: rgba(56, 189, 248, 0.65);
-      box-shadow: 0 2px 12px rgba(56, 189, 248, 0.18);
-    }
-    .mode-bar-hint {
-      margin-top: 6px;
-      font-size: 11px;
+
+    /* ====== SOURCE CHIPS (TUCKED IN SLATE TAB) ====== */
+    .source-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .src-chip {
+      font-size: 10.8px;
+      font-weight: 700;
+      padding: 3.5px 8px;
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.72);
       color: var(--muted);
-      line-height: 1.4;
+      border: 1px solid rgba(148, 163, 184, 0.15);
     }
+    .src-chip.on { background: rgba(34, 197, 94, 0.13); color: #6ee7b7; border-color: rgba(34, 197, 94, 0.42); }
+    .src-chip.ai-on { background: rgba(168, 85, 247, 0.18); color: #e9d5ff; border-color: rgba(168, 85, 247, 0.5); }
+    .src-chip.ai-running { background: rgba(168, 85, 247, 0.34) !important; color: #fff !important; border-color: #c084fc !important; animation: pulseGlow 1.1s infinite ease-in-out; }
 
-    @media (max-width: 440px) {
-      .vet-grid { grid-template-columns: 1fr; }
-      .header { padding: 12px 13px; }
-      .title-box h1 { font-size: 17px; }
-    }
-
-    /* ====== v7.6 5-BUCKET LIVE INTEL RADAR & HOMEWORK MEMORY PANEL ====== */
-    .intel-panel {
+    /* ====== RESULTS: AI BANNER, 13-BOX, KPI, TABLE, LEG CARDS ====== */
+    .ai-progress-pill {
       display: none;
-      background: linear-gradient(180deg, rgba(16, 28, 48, 0.96), rgba(10, 15, 28, 0.96));
-      border: 1.5px solid rgba(20, 184, 166, 0.45);
-      border-radius: var(--radius-lg);
-      padding: 13px 14px;
-      margin-bottom: 13px;
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(14px);
-    }
-    .intel-panel.open { display: block; animation: fadeSlideIn 0.2s ease; }
-    .intel-head {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .intel-head-title {
+      margin-bottom: 12px;
+      padding: 10px 13px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(192, 132, 252, 0.48);
+      color: #f3e8ff;
       font-size: 12.5px;
-      font-weight: 900;
-      color: #5eead4;
-      letter-spacing: 0.3px;
-      text-transform: uppercase;
+      font-weight: 700;
     }
-    .intel-bucket-stats {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-      margin-bottom: 9px;
+    .ai-overview-banner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 13px 15px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(16, 24, 41, 0.94));
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      font-size: 12.8px;
+      color: #f3e8ff;
+      line-height: 1.5;
     }
-    .ibstat {
-      background: rgba(6, 9, 17, 0.82);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 4px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.16s ease, background 0.16s ease;
+    .game-hw-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 13px;
+      box-shadow: var(--shadow-card);
     }
-    .ibstat:hover, .ibstat.active {
-      border-color: rgba(20, 184, 166, 0.7);
-      background: rgba(20, 184, 166, 0.16);
-    }
+    .game-hw-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .game-hw-panel-head h2 { margin: 0; font-size: 13.5px; font-weight: 900; color: var(--accent-soft); }
+    .search-live-pill { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(34, 197, 94, 0.16); color: #6ee7b7; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .game-hw-card { background: rgba(7, 11, 20, 0.78); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; padding: 11px 12px; margin-bottom: 10px; font-size: 12.2px; line-height: 1.48; }
+    .game-hw-card:last-child { margin-bottom: 0; }
+    .game-hw-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; padding-bottom: 6px; border-bottom: 1px dashed rgba(148, 163, 184, 0.2); }
+    .game-hw-row { margin-bottom: 5px; color: #e2e8f0; }
+    .game-hw-row strong { color: #7dd3fc; }
+    .game-hw-pivots { margin-top: 7px; padding: 8px 10px; border-radius: 9px; background: rgba(56, 189, 248, 0.11); border: 1px solid rgba(56, 189, 248, 0.3); color: #e0f2fe; font-size: 12px; }
+    .grounding-strip { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
+    .grounding-chip { display: inline-block; margin: 2px 4px 2px 0; padding: 3px 8px; border-radius: 999px; background: rgba(24, 35, 58, 0.88); border: 1px solid var(--border); color: #cbd5e1; text-decoration: none; font-size: 10.5px; }
+
+    .summary-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 13px; }
+    .sum-pill { position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 11px 8px 9px; text-align: center; font-weight: 900; font-size: 21px; line-height: 1.15; }
+    .sum-pill::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .sum-pill span { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 3px; }
+    .sum-g { border-color: rgba(34, 197, 94, 0.36); color: #4ade80; }
+    .sum-g::before { background: #22c55e; }
+    .sum-y { border-color: rgba(245, 158, 11, 0.38); color: #fbbf24; }
+    .sum-y::before { background: #f59e0b; }
+    .sum-r { border-color: rgba(239, 68, 68, 0.38); color: #f87171; }
+    .sum-r::before { background: #ef4444; }
+
+    .master-table-box { display: none; background: var(--card); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 14px; margin-bottom: 14px; box-shadow: var(--shadow-card); }
+    .master-table-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .master-table-head h2 { margin: 0; font-size: 14px; font-weight: 900; color: var(--accent-soft); }
+    .master-table-head p { margin: 3px 0 0; font-size: 11.5px; color: var(--muted); }
+    .btn-ai-mini { padding: 7px 11px; font-size: 11.5px; font-weight: 800; border-radius: 10px; background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.45); white-space: nowrap; }
+    .btn-copy-table { width: 100%; background: linear-gradient(135deg, #facc15, #f59e0b); color: #0b0f17; font-size: 13.5px; font-weight: 900; padding: 11px 13px; border-radius: 11px; }
+    .ai-done-badge { display: inline-block; margin-top: 5px; padding: 3px 9px; border-radius: 999px; font-size: 10.8px; font-weight: 800; }
+    .ai-done-badge.ok { background: rgba(34, 197, 94, 0.14); color: #6ee7b7; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .ai-done-badge.warn { background: rgba(245, 158, 11, 0.14); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .ai-done-badge.run { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.5); }
+
+    .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border-strong); border-radius: 12px; background: rgba(7, 11, 20, 0.92); }
+    .master-table { width: 100%; min-width: 840px; border-collapse: collapse; font-size: 12px; line-height: 1.44; }
+    .master-table th { background: #141e33; color: #93c5fd; font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.35px; text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+    .master-table td { padding: 9px 10px; border-bottom: 1px solid rgba(38, 50, 72, 0.5); vertical-align: top; color: #e2e8f0; }
+    .master-table th:nth-child(1), .master-table td:nth-child(1) { width: 56px; white-space: nowrap; position: sticky; left: 0; z-index: 2; background: #0b111e; }
+    .master-table th:nth-child(1) { background: #141e33; z-index: 3; }
+    .master-table tr.row-green td:first-child { border-left: 3.5px solid var(--green); }
+    .master-table tr.row-yellow td:first-child { border-left: 3.5px solid var(--yellow); }
+    .master-table tr.row-red td:first-child { border-left: 3.5px solid var(--red); }
+    .score-pill { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 7px; font-weight: 800; font-size: 11px; background: var(--accent-bg); color: var(--accent-soft); border: 1px solid var(--accent-border); white-space: nowrap; }
+    .min-pill { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 7px; font-weight: 800; font-size: 10.6px; background: rgba(168, 85, 247, 0.16); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.35); }
+
+    .leg-card { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow-card); }
+    .leg-card.green { border-color: rgba(34, 197, 94, 0.46); }
+    .leg-card.yellow { border-color: rgba(245, 158, 11, 0.5); }
+    .leg-card.red { border-color: rgba(239, 68, 68, 0.5); }
+    .leg-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .leg-index { font-size: 11px; color: var(--muted); font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; }
+    .leg-title-input { width: 100%; background: transparent; border: none; border-bottom: 1px dashed rgba(148, 163, 184, 0.22); color: #ffffff; font-size: 15px; font-weight: 800; padding: 5px 0 6px; margin: 2px 0 8px; font-family: inherit; }
+    .leg-title-input:focus { outline: none; border-bottom-color: var(--accent); }
+    .light-btns { display: flex; gap: 5px; margin: 6px 0 10px; padding: 4px; border-radius: 12px; background: rgba(7, 11, 20, 0.72); border: 1px solid var(--border); }
+    .lbtn { flex: 1; padding: 6.5px; font-size: 12px; font-weight: 800; border-radius: 9px; background: transparent; color: var(--muted); border: 1px solid transparent; }
+    .lbtn.active-g { background: rgba(34, 197, 94, 0.18); color: #4ade80; border-color: rgba(34, 197, 94, 0.58); }
+    .lbtn.active-y { background: rgba(245, 158, 11, 0.18); color: #fde047; border-color: rgba(245, 158, 11, 0.58); }
+    .lbtn.active-r { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(239, 68, 68, 0.58); }
+
+    .vet-box { margin: 8px 0; padding: 11px 12px; border-radius: 12px; background: rgba(7, 11, 20, 0.78); border: 1px solid var(--border); border-left: 3.5px solid var(--accent); font-size: 12px; color: #f1f5f9; }
+    .vet-box-title { font-size: 10.6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--accent-soft); margin-bottom: 6px; }
+    .vet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 7px; }
+    .vet-cell { background: rgba(14, 21, 37, 0.85); border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px; font-size: 11.5px; }
+    .hw-dossier { margin: 8px 0; padding: 10px 11px; border-radius: 11px; background: rgba(20, 184, 166, 0.08); border: 1px solid rgba(20, 184, 166, 0.25); font-size: 11.8px; color: #e2e8f0; }
+    .hw-dossier-title { font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: #5eead4; margin-bottom: 4px; }
+    .hw-dossier-row { margin-bottom: 3.5px; line-height: 1.42; }
+    .stat-strip { margin-top: 7px; padding: 8px 10px; border-radius: 10px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.22); font-size: 11.8px; color: #dbeafe; }
+    .news-strip { margin-top: 7px; padding: 8px 10px; border-radius: 10px; background: rgba(148, 163, 184, 0.08); border: 1px solid var(--border); font-size: 11.5px; color: #cbd5e1; }
+    .reason-list { margin: 8px 0; padding: 9px 10px; border-radius: 10px; background: rgba(7, 11, 20, 0.72); border: 1px solid var(--border); font-size: 12px; line-height: 1.45; }
+    .reason-list div { margin-bottom: 4px; }
+    .note-input { width: 100%; margin-top: 8px; background: rgba(7, 11, 20, 0.8); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-family: inherit; }
+    .del-btn { background: rgba(148, 163, 184, 0.1); color: var(--muted); padding: 4px 8px; border-radius: 8px; font-size: 12px; }
+    .onoff-badge { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(20, 184, 166, 0.16); color: #5eead4; border: 1px solid rgba(20, 184, 166, 0.4); }
+    .onoff-badge.guard-red { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+    .btn-v37-fix { width: 100%; margin-top: 8px; padding: 9px 11px; border-radius: 10px; background: rgba(34, 197, 94, 0.18); color: #6ee7b7; border: 1px solid rgba(34, 197, 94, 0.48); font-size: 12px; font-weight: 800; text-align: left; }
+    .btn-v6-pivot { width: 100%; margin-top: 7px; padding: 9px 11px; border-radius: 10px; background: rgba(56, 189, 248, 0.18); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.48); font-size: 12px; font-weight: 800; text-align: left; }
+    .script-fit-badge { display: inline-block; margin-top: 2px; padding: 2px 7px; border-radius: 999px; font-size: 10.2px; font-weight: 800; }
+    .script-fit-ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .script-fit-warn { background: rgba(245, 158, 11, 0.16); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .script-fit-bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    /* ====== EXPORT DOCK ====== */
+    .action-dock { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 14px; padding: 14px; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--border-strong); }
+    .dock-heading { font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); }
+    .btn-gemini { background: linear-gradient(135deg, #facc15, #f59e0b); color: #0b0f17; font-size: 13.5px; font-weight: 900; padding: 12px 14px; border-radius: 12px; }
+    .btn-gambly { background: linear-gradient(135deg, #22c55e, #10b981); color: #042f1a; font-size: 13.5px; font-weight: 900; padding: 12px 14px; border-radius: 12px; }
+    .btn-gambly-short { background: linear-gradient(135deg, #14b8a6, #0ea5e9); color: #04202b; font-size: 13px; font-weight: 900; padding: 12px 14px; border-radius: 12px; }
+    .preview-out { margin-top: 6px; background: rgba(7, 11, 20, 0.9); border: 1px solid var(--border-strong); border-radius: 12px; padding: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; white-space: pre-wrap; display: none; }
+
+    /* ====== INTEL & 5-BUCKET VIEW ====== */
+    .intel-bucket-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+    .ibstat { background: rgba(7, 11, 20, 0.82); border: 1px solid var(--border); border-radius: 10px; padding: 7px 4px; text-align: center; cursor: pointer; }
+    .ibstat:hover, .ibstat.active { border-color: var(--accent-border); background: var(--accent-bg); }
     .ibstat strong { display: block; font-size: 15px; color: #f8fafc; line-height: 1.1; }
     .ibstat span { display: block; font-size: 9.8px; font-weight: 800; color: var(--muted); margin-top: 2px; }
-    .intel-toolbar {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .intel-toolbar button {
-      font-size: 11.3px;
-      padding: 6px 10px;
-      border-radius: 9px;
-    }
-    .intel-filter-row {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-      align-items: center;
-    }
-    .intel-pill {
-      padding: 4px 8.5px;
-      font-size: 10.8px;
-      font-weight: 800;
-      border-radius: 999px;
-      background: rgba(8, 13, 24, 0.8);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-    .intel-pill.active {
-      background: rgba(20, 184, 166, 0.22);
-      color: #5eead4;
-      border-color: rgba(20, 184, 166, 0.6);
-    }
-    .intel-search-input {
-      width: 100%;
-      margin-bottom: 8px;
-      background: rgba(6, 9, 17, 0.88);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 9px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-family: inherit;
-    }
-    .intel-add-box {
-      display: none;
-      margin-bottom: 10px;
-      padding: 10px;
-      border-radius: 11px;
-      background: rgba(6, 9, 17, 0.86);
-      border: 1px dashed rgba(56, 189, 248, 0.45);
-    }
+    .intel-toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
+    .intel-toolbar button { font-size: 11.5px; padding: 7px 10px; border-radius: 9px; }
+    .intel-filter-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 9px; align-items: center; }
+    .intel-pill { padding: 4.5px 9px; font-size: 11px; font-weight: 800; border-radius: 999px; background: rgba(7, 11, 20, 0.8); color: var(--muted); border: 1px solid var(--border); cursor: pointer; }
+    .intel-pill.active { background: var(--accent-bg); color: var(--accent-soft); border-color: var(--accent-border); }
+    .intel-search-input { width: 100%; margin-bottom: 9px; background: rgba(7, 11, 20, 0.88); color: var(--text); border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px 11px; font-size: 12.5px; font-family: inherit; }
+    .intel-add-box { display: none; margin-bottom: 10px; padding: 11px; border-radius: 12px; background: rgba(7, 11, 20, 0.86); border: 1px dashed var(--accent-border); }
     .intel-add-box.open { display: block; }
-    .intel-add-row {
-      display: grid;
-      grid-template-columns: 82px 135px 1fr;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-    @media (max-width: 480px) {
-      .intel-add-row { grid-template-columns: 1fr 1fr; }
-      .intel-bucket-stats { grid-template-columns: repeat(3, 1fr); }
-    }
-    .intel-select, .intel-input {
-      background: rgba(15, 23, 42, 0.92);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 7px 9px;
-      font-size: 12px;
-      font-family: inherit;
-    }
-    .intel-list {
-      max-height: 340px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .intel-card {
-      padding: 9px 10px;
-      border-radius: 11px;
-      background: rgba(8, 13, 24, 0.86);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--teal);
-      font-size: 12px;
-    }
-    .intel-card.pinned {
-      border-color: rgba(245, 158, 11, 0.48);
-      border-left-color: var(--yellow);
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.09), rgba(8, 13, 24, 0.92));
-    }
-    .intel-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 4px;
-    }
+    .intel-add-row { display: grid; grid-template-columns: 145px 1fr; gap: 6px; margin-bottom: 6px; }
+    .intel-select, .intel-input { background: rgba(14, 21, 37, 0.92); color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; padding: 7px 9px; font-size: 12px; font-family: inherit; }
+    .intel-list { display: flex; flex-direction: column; gap: 8px; }
+    .intel-card { padding: 10px 11px; border-radius: 12px; background: rgba(7, 11, 20, 0.84); border: 1px solid var(--border); border-left: 3px solid var(--accent); font-size: 12px; }
+    .intel-card.pinned { border-color: rgba(245, 158, 11, 0.45); border-left-color: var(--yellow); }
+    .intel-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
     .intel-badges { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
-    .itag {
-      font-size: 9.8px;
-      font-weight: 800;
-      padding: 1.5px 6px;
-      border-radius: 5px;
-      letter-spacing: 0.2px;
-    }
+    .itag { font-size: 9.8px; font-weight: 800; padding: 1.5px 6px; border-radius: 5px; }
     .itag-INJURY { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
     .itag-COACH_QUOTE { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.48); }
     .itag-COACH_HABIT { background: rgba(245, 158, 11, 0.18); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.48); }
@@ -1579,314 +640,349 @@
     .itag-SLATE { background: rgba(245, 158, 11, 0.22); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.55); }
     .itag-REAL_SHIFT { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.55); }
     .itag-TRAP_WATCH { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.55); }
+    .itag-SOCIAL { background: rgba(14, 165, 233, 0.22); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.55); }
     .intel-card-actions { display: flex; gap: 4px; flex-wrap: wrap; }
-    .intel-card-actions button {
-      padding: 3px 7px;
-      font-size: 10.3px;
-      border-radius: 7px;
-    }
-    .intel-leg-strip {
-      margin-top: 7px;
-      padding: 8px 11px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(20, 184, 166, 0.12), rgba(245, 158, 11, 0.08));
-      border: 1px solid rgba(20, 184, 166, 0.38);
-      border-left: 3px solid var(--yellow);
-      font-size: 11.7px;
-      color: #f1f5f9;
-    }
-    .intel-leg-strip-title {
-      font-size: 10.6px;
-      font-weight: 900;
-      color: #fde047;
-      text-transform: uppercase;
-      letter-spacing: 0.35px;
-      margin-bottom: 4px;
-    }
+    .intel-card-actions button { padding: 3px 7px; font-size: 10.5px; border-radius: 7px; }
+    .intel-leg-strip { margin-top: 7px; padding: 8px 10px; border-radius: 10px; background: rgba(20, 184, 166, 0.1); border: 1px solid rgba(20, 184, 166, 0.35); border-left: 3px solid var(--yellow); font-size: 11.6px; color: #f1f5f9; }
+    .intel-leg-strip-title { font-size: 10.5px; font-weight: 900; color: #fde047; text-transform: uppercase; margin-bottom: 4px; }
 
+    /* ====== SLATE VIEW CARDS ====== */
+    .slate-item { padding: 11px 12px; background: rgba(7, 11, 20, 0.82); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; margin-bottom: 9px; font-size: 12.2px; }
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; margin-right: 4px; }
+    .tag-b2b { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.38); }
+    .tag-blowout { background: var(--yellow-bg); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.38); }
+    .tag-sport { background: var(--accent-bg); color: var(--accent-soft); border: 1px solid var(--accent-border); }
+
+    /* ====== SETTINGS & MODALS ====== */
+    .api-key-input { width: 100%; background: rgba(7, 11, 20, 0.9); color: var(--text); border: 1px solid var(--border-strong); border-radius: 10px; padding: 9px 11px; font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .toast { position: fixed; bottom: calc(env(safe-area-inset-bottom, 12px) + 16px); left: 50%; transform: translateX(-50%); background: rgba(248, 250, 252, 0.96); color: #0b0f17; font-weight: 800; font-size: 13px; padding: 10px 18px; border-radius: 999px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); display: none; z-index: 999; max-width: 90vw; text-align: center; }
+    .copy-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(3, 6, 12, 0.78); backdrop-filter: blur(8px); z-index: 1200; padding: 16px; align-items: center; justify-content: center; }
+    .copy-modal-backdrop.open { display: flex; }
+    .copy-modal-card { width: 100%; max-width: 560px; background: #101829; border: 1.5px solid rgba(245, 158, 11, 0.5); border-radius: 18px; padding: 16px; }
+    .copy-modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px; }
+    .copy-modal-head strong { font-size: 14px; color: #fde047; }
+    .copy-modal-ta { width: 100%; min-height: 220px; max-height: 48vh; background: rgba(7, 11, 20, 0.94); color: var(--text); border: 1px solid var(--border-strong); border-radius: 12px; padding: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+    .copy-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 11px; }
+
+    @keyframes pulseGlow { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 480px) {
+      .vet-grid { grid-template-columns: 1fr; }
+      .intel-bucket-stats { grid-template-columns: repeat(3, 1fr); }
+      .intel-add-row { grid-template-columns: 1fr; }
+      .v8-topbar { padding: 9px 10px; }
+    }
   </style>
 </head>
-<body>
+<body data-sport="NBA">
 <div class="wrap">
-  <div class="header">
-    <div class="title-box">
-      <h1>🚦 Master Homework <span class="ver-badge">v7.6</span></h1>
-      <p>Bộ Nhớ 5 Hộc (Injury · Coach Quote · Coach Habit · Appointed Role · QB Habit) · Quét Ngầm 24/7 · Role-First</p>
-    </div>
-    <button class="btn-gear" onclick="toggleHwBox()" title="Cài đặt AI & Ghi chú">⚙️ / 📝</button>
-  </div>
 
-  <div class="live-bar">
-    <div class="live-top">
-      <div class="status-pill">
+  <!-- 1. SLIM CLEAN TOP HEADER -->
+  <div class="v8-topbar">
+    <div class="v8-brand">
+      <div class="v8-brand-row">
+        <h1>🚦 Check Kèo</h1>
+        <span class="ver-badge">v8.0</span>
+      </div>
+      <div class="v8-live-sub">
         <span class="dot wait" id="liveDot"></span>
-        <span id="liveStatusText">Đang tự động Live Sync 7 cổng...</span>
+        <span id="liveStatusText">Đang đồng bộ Live...</span>
       </div>
-      <span class="auto-live-tag" id="autoLiveBadge">📡 AUTO-LIVE 60s</span>
     </div>
-    <div class="source-chips" id="sourceChips">
-      <span class="src-chip" id="chip_ESPN">ESPN</span>
-      <span class="src-chip" id="chip_NHL_Official">NHL.com</span>
-      <span class="src-chip" id="chip_NBA_Official">NBA.com</span>
-      <span class="src-chip" id="chip_CBS_Sports">CBS Sports</span>
-      <span class="src-chip" id="chip_RotoWire">RotoWire Lineups</span>
-      <span class="src-chip" id="chip_DailyFaceoff">DailyFaceoff Goalies</span>
-      <span class="src-chip on" id="chip_OpenMeteo">🌤️ Open-Meteo NFL/CFB</span>
-      <span class="src-chip" id="chip_GoogleNews_24h">Beat Fact 24h (No Bias)</span>
-      <span class="src-chip" id="chip_AI_Engine">🔑 AI Key: Chưa gắn</span>
-      <span class="src-chip" id="chip_Intel_Radar" onclick="toggleIntelRadarPanel()" style="cursor:pointer;" title="Mở Bộ Nhớ 5 Hộc Homework">🧠 Bộ Nhớ 5 Hộc: 0</span>
-    </div>
-    <div class="live-controls">
+    <div class="v8-top-actions">
       <input type="date" id="slateDate" onchange="onUserDateChange()" />
-      <button class="btn-ghost" style="flex:1;font-size:12px;" onclick="toggleSlateDrawer()">📋 Xem Lịch & Chấn Thương Live</button>
-      <button class="btn-sync" style="flex:1;font-size:12px;" onclick="toggleIntelRadarPanel()">🧠 Bộ Nhớ 5 Hộc (<span id="intelMemCount">0</span>)</button>
-      <button class="btn-ghost" style="padding:7px 10px;font-size:12px;" title="Làm mới tức thì" onclick="syncMultiSource({ fresh: true, manual: true })">↻</button>
-    </div>
-    <div class="drawer" id="slateDrawer">
-      <div id="slateContent">Đang tự động tải lịch thi đấu...</div>
+      <button type="button" class="icon-btn" title="Làm mới Live" onclick="syncMultiSource({ fresh: true, manual: true })">↻</button>
+      <button type="button" class="icon-btn" title="Cài đặt AI & Ghi chú" onclick="toggleHwBox()">⚙️</button>
     </div>
   </div>
 
-  <div class="intel-panel" id="intelRadarPanel">
-    <div class="intel-head">
-      <div class="intel-head-title">🧠 BỘ NHỚ 5 HỘC MASTER HOMEWORK · RADAR 24/7</div>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <span id="intelSyncMeta" style="font-size:11px;color:var(--muted);">Đang chờ đồng bộ</span>
-        <button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="toggleIntelRadarPanel()">✕ Đóng</button>
-      </div>
-    </div>
-
-    <div class="intel-bucket-stats" id="intelBucketStats">
-      <div class="ibstat" data-bk="INJURY" onclick="setIntelFilterV76('bucket','INJURY')"><strong id="bCnt_INJURY">0</strong><span>🏥 Injury</span></div>
-      <div class="ibstat" data-bk="COACH_QUOTE" onclick="setIntelFilterV76('bucket','COACH_QUOTE')"><strong id="bCnt_COACH_QUOTE">0</strong><span>🎙️ Coach Quote</span></div>
-      <div class="ibstat" data-bk="COACH_HABIT" onclick="setIntelFilterV76('bucket','COACH_HABIT')"><strong id="bCnt_COACH_HABIT">0</strong><span>🧠 Coach Habit</span></div>
-      <div class="ibstat" data-bk="APPOINTED_ROLE" onclick="setIntelFilterV76('bucket','APPOINTED_ROLE')"><strong id="bCnt_APPOINTED_ROLE">0</strong><span>🎯 Coach Role</span></div>
-      <div class="ibstat" data-bk="QB_HABIT" onclick="setIntelFilterV76('bucket','QB_HABIT')"><strong id="bCnt_QB_HABIT">0</strong><span>🏈 QB Habit</span></div>
-    </div>
-
-    <div class="intel-toolbar">
-      <button class="btn-sync" style="flex:0 0 auto;" id="btnSyncIntelV76" onclick="syncLiveIntelRadar({ fresh: true, manual: true })">🔄 Quét Sâu Live + Repo 24/7</button>
-      <button class="btn-ai-mini" id="btnDistillIntelV76" onclick="runAiDistillMemoryV76()" title="Dùng AI tự rút trích tin thô thành 5 hộc chuẩn Homework">✨ AI Chắt Lọc 5 Hộc</button>
-      <button class="btn-ghost" onclick="toggleIntelAddBox()">➕ Nạp Tay</button>
-      <button class="btn-ghost" onclick="copyIntelMemoryBlockV76()">📋 Copy 5 Hộc</button>
-      <button class="btn-ghost" onclick="pruneOldIntelMemoryV76()" title="Xóa tin chưa ghim quá 7 ngày">🧹 Dọn cũ</button>
-    </div>
-
-    <div class="intel-add-box" id="intelAddBox">
-      <div style="font-size:11.5px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">➕ Nạp thủ công Quote HLV / Coach Habit / Role / QB Habit vào Bộ Nhớ</div>
-      <div class="intel-add-row">
-        <select id="intelAddSport" class="intel-select">
-          <option value="NFL">NFL</option>
-          <option value="NBA">NBA</option>
-          <option value="NHL">NHL</option>
-          <option value="ALL">Khác</option>
-        </select>
-        <select id="intelAddBucket" class="intel-select">
-          <option value="AUTO">Tự phân 5 hộc</option>
-          <option value="INJURY">🏥 Injury/Status</option>
-          <option value="COACH_QUOTE">🎙️ Coach Quote</option>
-          <option value="COACH_HABIT">🧠 Coach Habit</option>
-          <option value="APPOINTED_ROLE">🎯 Coach Role</option>
-          <option value="QB_HABIT">🏈 QB Habit</option>
-        </select>
-        <input id="intelAddEntities" class="intel-input" placeholder="Cầu thủ / Đội (VD: Tucker Kraft, GB)" />
-      </div>
-      <input id="intelAddTitle" class="intel-input" style="width:100%;margin-bottom:6px;" placeholder="Tiêu đề ngắn (VD: OC Adam Stenavich nhấn mạnh nhồi bóng cho Tucker Kraft)" />
-      <textarea id="intelAddBody" style="min-height:60px;font-size:12px;" placeholder="Dán nguyên văn quote HLV, thói quen gọi bài, hoặc tin beat reporter..."></textarea>
-      <div style="display:flex;gap:6px;margin-top:6px;">
-        <button class="btn-gambly" style="flex:1;padding:8px 10px;font-size:12px;" onclick="saveManualIntelItemV76()">💾 Lưu &amp; Ghim vào Bộ Nhớ 5 Hộc</button>
-        <button class="btn-ghost" style="padding:8px 10px;font-size:12px;" onclick="toggleIntelAddBox()">Hủy</button>
-      </div>
-    </div>
-
-    <div class="intel-filter-row" id="intelSportFilters">
-      <button type="button" class="intel-pill active" data-sp="ALL" onclick="setIntelFilterV76('sport','ALL')">Tất cả</button>
-      <button type="button" class="intel-pill" data-sp="NFL" onclick="setIntelFilterV76('sport','NFL')">NFL</button>
-      <button type="button" class="intel-pill" data-sp="NBA" onclick="setIntelFilterV76('sport','NBA')">NBA</button>
-      <button type="button" class="intel-pill" data-sp="NHL" onclick="setIntelFilterV76('sport','NHL')">NHL</button>
-      <span style="color:var(--border-strong);">|</span>
-      <button type="button" class="intel-pill active" data-bk="ALL" onclick="setIntelFilterV76('bucket','ALL')">Mọi hộc</button>
-      <button type="button" class="intel-pill" data-bk="PINNED" onclick="setIntelFilterV76('bucket','PINNED')">📌 Đã ghim</button>
-      <button type="button" class="intel-pill" data-bk="REAL_SHIFT" onclick="setIntelFilterV76('bucket','REAL_SHIFT')">✅ Role Thật</button>
-      <button type="button" class="intel-pill" data-bk="TRAP_WATCH" onclick="setIntelFilterV76('bucket','TRAP_WATCH')">⚠️ Bẫy Speak</button>
-    </div>
-
-    <input type="text" id="intelSearchInput" class="intel-search-input" placeholder="🔎 Lọc nhanh bộ nhớ 5 hộc theo cầu thủ, đội, HLV, QB (VD: Kraft, Roush, Purdy, Ben Johnson)..." oninput="renderIntelRadarListV76()" />
-    <div style="font-size:11px;color:var(--muted);margin-bottom:7px;">
-      💡 Tự nạp <code>intel-memory.json</code> (GitHub Actions quét ngầm 24/7) + Live Radar + kết quả Google Search AI. Bấm <strong>⚡ Đẩy OUT/Q</strong> trên thẻ Injury để trừ thẳng vào điểm RV &amp; On/Off!
-    </div>
-    <div class="intel-list" id="intelRadarList"></div>
+  <!-- 2. HERO 3-SPORT ISOLATED WORKSPACE SWITCHER -->
+  <div class="sport-switcher-v8" role="tablist">
+    <button type="button" class="sport-tab-v8 active" id="spTab_NBA" onclick="switchSportV8('NBA')">🏀 NBA <span class="sp-cnt" id="sportCnt_NBA">0</span></button>
+    <button type="button" class="sport-tab-v8" id="spTab_NHL" onclick="switchSportV8('NHL')">🏒 NHL <span class="sp-cnt" id="sportCnt_NHL">0</span></button>
+    <button type="button" class="sport-tab-v8" id="spTab_NFL" onclick="switchSportV8('NFL')">🏈 NFL <span class="sp-cnt" id="sportCnt_NFL">0</span></button>
   </div>
 
+  <!-- 3. CLEAN 3-VIEW SUB-NAVIGATION (ZERO CLUTTER!) -->
+  <div class="subnav-v8">
+    <button type="button" class="subnav-btn active" id="navBtn_scan" onclick="switchSubViewV8('scan')">🔍 Quét Vé</button>
+    <button type="button" class="subnav-btn" id="navBtn_intel" onclick="switchSubViewV8('intel')">🧠 Tin & 5 Hộc (<span id="intelMemCount">0</span>)</button>
+    <button type="button" class="subnav-btn" id="navBtn_slate" onclick="switchSubViewV8('slate')">📅 Lịch & Out</button>
+  </div>
+
+  <!-- SETTINGS DRAWER (HIDDEN BY DEFAULT) -->
   <div class="box" id="hwBox" style="display:none;">
     <div class="box-label">
-      <span>⚙️ Cài đặt Chuyên Gia AI Độc Lập & Tự Động Quét</span>
-      <button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="saveHwNotes()">Lưu</button>
+      <span>⚙️ Cài đặt AI Chuyên Khoa & Ghi chú</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-sync" style="padding:4px 9px;font-size:11px;" onclick="saveHwNotes()">Lưu</button>
+        <button type="button" class="btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="toggleHwBox()">✕</button>
+      </div>
     </div>
-    <textarea id="hwNotes" style="min-height:64px;" placeholder="Ghi chú kịch bản riêng nếu muốn đính kèm vào bảng gửi Gemini..."></textarea>
-    <div style="margin-top:10px;font-size:12px;color:#cbd5e1;line-height:1.45;">
-      🧠 <strong>Chuyên Gia Độc Lập AI (Tự dự đoán Tỉ số, Game Script, Role & Số phút — Không Bias):</strong> Dán Gemini API Key (<code>AIza...</code>) một lần duy nhất:
+    <textarea id="hwNotes" style="min-height:58px;" placeholder="Ghi chú riêng cho kịch bản hôm nay (nếu có)..."></textarea>
+    <div style="margin-top:9px;font-size:12px;color:#cbd5e1;">
+      🔑 <strong>Gemini API Key (<code>AIza...</code>)</strong> — Dùng cho đọc ảnh vé, AI Chắt Lọc 5 Hộc & Master Homework 13 BOX:
     </div>
-    <div style="display:flex;gap:6px;align-items:center;margin-top:8px;">
-      <input type="password" id="geminiApiKey" class="api-key-input" style="margin-top:0;flex:1;" placeholder="AIzaSy..." />
-      <button class="btn-sync" style="flex:0 0 auto;padding:8px 11px;font-size:12px;" onclick="testAndSaveApiKey()">🔌 Lưu & Test Key</button>
+    <div style="display:flex;gap:6px;align-items:center;margin-top:6px;">
+      <input type="password" id="geminiApiKey" class="api-key-input" style="flex:1;" placeholder="AIzaSy..." />
+      <button type="button" class="btn-sync" style="flex:0 0 auto;padding:8px 11px;font-size:12px;" onclick="testAndSaveApiKey()">🔌 Test Key</button>
     </div>
     <div id="aiModelStatusLine" style="margin-top:6px;font-size:11.5px;color:#5eead4;"></div>
     <label style="display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;color:#5eead4;font-weight:700;cursor:pointer;">
       <input type="checkbox" id="liveSearchToggle" checked onchange="saveHwNotes()" />
-      🌐 Bật Google Search Live cho AI (Tra cứu sơ đồ Matchup, tin HLV, đội hình & thời tiết trước khi lập 13 BOX)
+      🌐 Bật Google Search Live cho AI (Chuyên biệt từng môn)
     </label>
     <label style="display:flex;align-items:center;gap:7px;margin-top:6px;font-size:12px;color:var(--muted);cursor:pointer;">
       <input type="checkbox" id="autoRunAiToggle" checked onchange="saveHwNotes()" />
-      Tự động chạy Master Homework AI ngay khi quét vé
+      Tự chạy Master Homework AI ngay khi quét vé
     </label>
     <label style="display:flex;align-items:center;gap:7px;margin-top:6px;font-size:12px;color:var(--muted);cursor:pointer;">
       <input type="checkbox" id="autoScanPasteToggle" checked onchange="saveHwNotes()" />
-      Tự động Live Check ngay khi dán (Paste) kèo vào ô chữ (không cần bấm nút)
+      Tự động quét ngay khi dán (Paste) kèo vào ô chữ
     </label>
   </div>
 
-  <div class="box">
-    <div class="box-label">
-      <span>1. Dán kèo hoặc tải ảnh vé (Tự Live Sync 7 cổng ngầm)</span>
-      <button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="clearSlip()">Xóa</button>
-    </div>
-
-    <input type="file" id="imgUploadInput" accept="image/*" multiple style="display:none;" onchange="handleSlipImages(this.files)" />
-    <div class="upload-row">
-      <label for="imgUploadInput" class="btn-upload">
-        📷 Tải ảnh chụp vé (Tự đọc & tự Live Check)
-      </label>
-    </div>
-
-    <div class="thumb-strip" id="thumbStrip"></div>
-
-    <div class="ocr-status-box" id="ocrStatusBox">
-      <div class="ocr-top-row">
-        <div id="ocrStatusText">⏳ Đang xử lý ảnh...</div>
-        <button type="button" class="btn-skip-vision" id="skipVisionBtn" onclick="abortVisionToLocalOcr()">⏭️ Đọc máy ngay</button>
+  <!-- ========================================================= -->
+  <!-- VIEW 1: QUÉT VÉ (MAIN WORKSPACE — CLEAN & FOCUSED!)       -->
+  <!-- ========================================================= -->
+  <div class="v8-view active" id="viewScanV8">
+    <div class="box">
+      <div class="box-label">
+        <span id="v8SlipTitle">🏀 QUÉT VÉ NBA · CHỈ DỮ LIỆU & LUẬT NBA</span>
+        <button type="button" class="btn-ghost" style="padding:3px 9px;font-size:11px;" onclick="clearSlip()">Xóa</button>
       </div>
-      <div class="ocr-bar-bg"><div class="ocr-bar-fill" id="ocrBarFill"></div></div>
-    </div>
 
-    <textarea id="slipInput" placeholder="Dán kèo vào đây là máy TỰ ĐỘNG Live Update 7 cổng + Tự dự đoán Tỉ số, Script, Role, Số phút & xuất Bảng Tổng Hợp..."></textarea>
-
-    <div class="sample-row">
-      <button class="btn-ghost" onclick="loadSample('nhl_total_v38')">🧪 Test NHL Pts + Total + ML (v6)</button>
-      <button class="btn-ghost" onclick="loadSample('dual33')">🧪 Test Kèo Kép A or B</button>
-      <button class="btn-ghost" onclick="loadSample('draft28')">🧪 Test SGP & Prop</button>
-      <button class="btn-ghost" onclick="addBlankLeg()">➕ Tự thêm 1 chân</button>
-    </div>
-
-    <div class="override-bar" id="ckOverrideBox">
-      <div class="override-top">
-        <span>⚡ Ghi đè chấn thương sát giờ (Ưu tiên cao hơn API)</span>
-        <span class="override-badge" id="ckOverrideStatus">3-Tier RV · Chưa ghi đè</span>
+      <input type="file" id="imgUploadInput" accept="image/*" multiple style="display:none;" onchange="handleSlipImages(this.files)" />
+      <div class="upload-row">
+        <label for="imgUploadInput" class="btn-upload" id="v8UploadLabel">
+          📷 Tải ảnh chụp vé NBA (Tự đọc & tự chấm)
+        </label>
       </div>
-      <input
-        type="text"
-        id="manualInjuryOverride"
-        class="override-input"
-        placeholder="VD: OUT: James Harden | Q: Isaiah Stewart | IN: Tyrese Haliburton, Giannis Antetokounmpo, Ja Morant"
-        oninput="onManualOverrideInputV62()"
-      />
-      <div class="override-foot">
-        <span>Cú pháp: <code>OUT: ... | Q: ... | IN: ...</code> (Probable/Available tự = 0% trừ RV)</span>
-        <div class="override-mini-btns">
-          <button type="button" class="btn-ghost" onclick="clearManualOverrideV62()">✕ Xóa</button>
-          <button type="button" class="btn-sync" style="flex:0 0 auto;" onclick="applyManualOverrideAndRescanV62()">⚡ Áp dụng</button>
+
+      <div class="thumb-strip" id="thumbStrip"></div>
+
+      <div class="ocr-status-box" id="ocrStatusBox">
+        <div class="ocr-top-row">
+          <div id="ocrStatusText">⏳ Đang xử lý ảnh...</div>
+          <button type="button" class="btn-skip-vision" id="skipVisionBtn" onclick="abortVisionToLocalOcr()">⏭️ Đọc máy ngay</button>
+        </div>
+        <div class="ocr-bar-bg"><div class="ocr-bar-fill" id="ocrBarFill"></div></div>
+      </div>
+
+      <textarea id="slipInput" placeholder="Dán kèo NBA vào đây (VD: Nikola Jokic Over 9.5 Assists, Austin Reaves Over 18.5 Points)..."></textarea>
+
+      <!-- COLLAPSIBLE QUICK OPTIONS (OVERRIDE · CUSHION MODE · TEST SAMPLE) -->
+      <button type="button" class="quick-opts-toggle" id="v8QuickOptsToggle" onclick="toggleQuickOptsV8()">
+        <span id="v8QuickOptsSummary">🎛️ Tùy chỉnh nhanh · 🎯 Mainline 10% · 0 ghi đè · Mẫu test</span>
+        <span id="v8QuickOptsArrow">▾</span>
+      </button>
+
+      <div class="quick-opts-body" id="v8QuickOptsBody">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <span class="opt-section-title" style="margin:0;">⚡ Ghi đè chấn thương sát giờ (<span id="v8OvSportLabel">NBA</span>)</span>
+          <span class="override-badge" id="ckOverrideStatus">0 ghi đè tay</span>
+        </div>
+        <input
+          type="text"
+          id="manualInjuryOverride"
+          class="override-input"
+          placeholder="VD: OUT: James Harden | Q: Isaiah Stewart | IN: Giannis Antetokounmpo"
+          oninput="onManualOverrideInputV62()"
+        />
+        <div class="override-foot">
+          <span>Chỉ áp dụng riêng cho phòng <strong id="v8OvSportHint">NBA</strong></span>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="clearManualOverrideV62()">✕ Xóa</button>
+            <button type="button" class="btn-sync" style="padding:4px 9px;font-size:11px;" onclick="applyManualOverrideAndRescanV62()">⚡ Áp dụng</button>
+          </div>
+        </div>
+
+        <div style="margin-top:11px;padding-top:10px;border-top:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="opt-section-title" style="margin:0;">🎛️ Chế độ Đệm Dự Phóng</span>
+            <span class="override-badge active" id="ckModeStatusBadge">🎯 Mainline 10%</span>
+          </div>
+          <div class="mode-seg-group">
+            <button type="button" class="mode-seg-btn active-mainline" id="btnModeMainline" onclick="setCushionModeV71('mainline', true)">🎯 Mainline 10% (Giữ Odd)</button>
+            <button type="button" class="mode-seg-btn" id="btnModeSafe" onclick="setCushionModeV71('safe', true)">🛡️ An toàn 20% (Alt Sâu)</button>
+          </div>
+          <div class="mode-bar-hint" id="ckModeHintText">
+            Đệm ≥ 10% (Làn 2 ≥ 8%) → giữ thẳng 🟢 mốc Mainline, không ép hạ sâu xuống -300/-500.
+          </div>
+        </div>
+
+        <div class="sample-row" style="padding-top:10px;border-top:1px solid var(--border);">
+          <button type="button" class="btn-ghost" id="v8SampleBtn" onclick="loadSample('active_sport')">🧪 Test mẫu NBA</button>
+          <button type="button" class="btn-ghost" onclick="addBlankLeg()">➕ Tự thêm 1 chân</button>
         </div>
       </div>
+
+      <button type="button" class="btn-scan" id="scanBtn" onclick="scanAndAuditSlip()">🔍 PHÂN TÍCH MASTER HOMEWORK NBA</button>
     </div>
 
-    <div class="mode-bar-v71" id="ckModeToggleBar">
-      <div class="mode-bar-top">
-        <span>🎛️ Chế độ Đệm Dự Phóng (Role-First v7.6)</span>
-        <span class="override-badge active" id="ckModeStatusBadge">🎯 Mainline 10% (SGP+ Odd Đẹp)</span>
+    <div class="ai-progress-pill" id="aiLiveProgressPill">🧠 AI chuyên khoa đang phân tích...</div>
+    <div class="ai-overview-banner" id="aiOverviewBanner"></div>
+
+    <div class="game-hw-panel" id="gameHomeworkBox">
+      <div class="game-hw-panel-head">
+        <h2 id="v8GameHwTitle">📘 MASTER HOMEWORK 13 BOX · NBA</h2>
+        <span class="search-live-pill" id="searchGroundingBadge">🌐 Google Search Live</span>
       </div>
-      <div class="mode-seg-group">
-        <button type="button" class="mode-seg-btn active-mainline" id="btnModeMainline" onclick="setCushionModeV71('mainline', true)">🎯 Mainline 10% (Giữ Odd)</button>
-        <button type="button" class="mode-seg-btn" id="btnModeSafe" onclick="setCushionModeV71('safe', true)">🛡️ An toàn 20% (Alt Sâu)</button>
+      <div id="gameHomeworkBody"></div>
+      <div class="grounding-strip" id="searchGroundingFoot" style="display:none;"></div>
+    </div>
+
+    <div class="summary-bar" id="summaryBar" style="display:none;">
+      <div class="sum-pill sum-g"><div id="cntG">0</div><span>🟢 Giữ Kèo</span></div>
+      <div class="sum-pill sum-y"><div id="cntY">0</div><span>🟡 Chỉnh Line</span></div>
+      <div class="sum-pill sum-r"><div id="cntR">0</div><span>🔴 Cắt Bỏ</span></div>
+    </div>
+
+    <div class="master-table-box" id="masterTableBox">
+      <div class="master-table-head">
+        <div>
+          <h2 id="v8TableTitle">📊 BẢNG THẨM ĐỊNH NBA · v8.0</h2>
+          <p id="masterTableMeta">Chuyên khoa riêng biệt — không trộn dữ liệu môn khác</p>
+          <div id="aiTableStatusBadge" class="ai-done-badge ok">✅ Sẵn sàng</div>
+        </div>
+        <button type="button" class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)">🧠 Chấm lại AI</button>
       </div>
-      <div class="mode-bar-hint" id="ckModeHintText">
-        Đệm ≥ 10% (Làn 2 ≥ 8%) → giữ thẳng 🟢 mốc Mainline, không ép hạ sâu xuống -300/-500; sát mốc 0–9% ưu tiên đổi ngang Combo.
+      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px;">
+        <button type="button" class="btn-copy-table" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.0 GỬI GEMINI</button>
+        <button type="button" class="btn-sync" style="padding:10px 11px;font-size:12.5px;" title="Share iOS" onclick="copyForGemini(true)">📤</button>
+      </div>
+      <div class="table-scroll">
+        <table class="master-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Chân Kèo</th>
+              <th>Trận & Tỉ Số</th>
+              <th>Game Script</th>
+              <th>Role & Phút</th>
+              <th>Dự Phóng & Xử Lý</th>
+            </tr>
+          </thead>
+          <tbody id="masterTableBody"></tbody>
+        </table>
       </div>
     </div>
 
-    <div class="scan-actions">
-      <button class="btn-scan" id="scanBtn" onclick="scanAndAuditSlip()">🔍 PHÂN TÍCH MASTER HOMEWORK & DỰ ĐOÁN ĐỘC LẬP</button>
-    </div>
-  </div>
+    <div id="legsContainer"></div>
 
-  <div class="ai-progress-pill" id="aiLiveProgressPill">🧠 Chuyên gia Độc Lập đang tự dự đoán Tỉ số, Script & Số phút (~3 giây)...</div>
-
-  <div class="ai-overview-banner" id="aiOverviewBanner"></div>
-
-  <!-- v5.0.13 STAGE 1 OUTPUT: 13-BOX GAME MASTER HOMEWORK (BUILT BEFORE LEG AUDITS!) -->
-  <div class="game-hw-panel" id="gameHomeworkBox">
-    <div class="game-hw-panel-head">
-      <h2>📘 MASTER HOMEWORK TRẬN ĐẤU (13 BOX · ĐỌC TRẬN TRƯỚC KHI CHẤM LEG)</h2>
-      <span class="search-live-pill" id="searchGroundingBadge">🌐 Google Search Live</span>
-    </div>
-    <div id="gameHomeworkBody"></div>
-    <div class="grounding-strip" id="searchGroundingFoot" style="display:none;"></div>
-  </div>
-
-  <div class="summary-bar" id="summaryBar" style="display:none;">
-    <div class="sum-pill sum-g"><div id="cntG">0</div><span>🟢 Đạt Chuẩn</span></div>
-    <div class="sum-pill sum-y"><div id="cntY">0</div><span>🟡 Cần Chỉnh</span></div>
-    <div class="sum-pill sum-r"><div id="cntR">0</div><span>🔴 Cắt Bỏ</span></div>
-  </div>
-
-  <!-- v3.7 MASTER INDEPENDENT RESULTS TABLE FOR 1-CLICK COPY TO GEMINI -->
-  <div class="master-table-box" id="masterTableBox">
-    <div class="master-table-head">
-      <div>
-        <h2>📊 BẢNG THẨM ĐỊNH ROLE-FIRST MASTER HOMEWORK v7.6</h2>
-        <p id="masterTableMeta">Bước 1: Quét 7 cổng & Lọc Roster · Bước 2: AI Google Search dựng 13 BOX Trận → Chấm từng Leg</p>
-        <div id="aiTableStatusBadge" class="ai-done-badge ok">✅ Sẵn sàng</div>
+    <div class="action-dock" id="actionDock" style="display:none;">
+      <div class="dock-heading">⚡ Xuất bảng & Copy sang Gambly</div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
+        <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.0 GỬI GEMINI</button>
+        <button type="button" class="btn-sync" style="padding:10px 12px;" onclick="copyForGemini(true)">📤</button>
       </div>
-      <button class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)" title="Chấm lại riêng phần AI sau khi sửa tay">🧠 Chấm lại AI</button>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px;">
-      <button type="button" class="btn-copy-table" style="margin-bottom:0;" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v7.6 GỬI GEMINI</button>
-      <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 11px;font-size:12.5px;border-radius:10px;" title="Mở hộp Copy / Share iOS dự phòng" onclick="copyForGemini(true)">📤</button>
-    </div>
-    <div class="table-scroll">
-      <table class="master-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Chân Kèo</th>
-            <th>Trận & Dự Đoán Tỉ Số</th>
-            <th>Game Script Độc Lập</th>
-            <th>Role & Số Phút Chơi</th>
-            <th>Dự Phóng Độc Lập & Xử Lý</th>
-          </tr>
-        </thead>
-        <tbody id="masterTableBody"></tbody>
-      </table>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
+        <button type="button" class="btn-gambly" onclick="copyForGambly()">⚡ COPY GAMBLY (CHỈ 🟢 · FULL .5)</button>
+        <button type="button" class="btn-sync" style="padding:10px 12px;" onclick="copyForGambly(true)">📤</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
+        <button type="button" class="btn-gambly-short" onclick="copyForGamblyShort()">🚀 COPY GAMBLY SHORT-CODE (CHỈ 🟢)</button>
+        <button type="button" class="btn-sync" style="padding:10px 12px;" onclick="copyForGamblyShort(true)">📤</button>
+      </div>
+      <textarea class="preview-out" id="exportPreview" rows="7" onclick="this.focus();this.setSelectionRange(0,this.value.length);"></textarea>
     </div>
   </div>
 
-  <div id="legsContainer"></div>
+  <!-- ========================================================= -->
+  <!-- VIEW 2: TIN TỨC, SOCIAL & BỘ NHỚ 5 HỘC (ISOLATED SPORT!)  -->
+  <!-- ========================================================= -->
+  <div class="v8-view" id="viewIntelV8">
+    <div class="box" id="intelRadarPanel">
+      <div class="box-label" style="margin-bottom:8px;">
+        <span id="v8IntelTitle">🧠 BỘ NHỚ 5 HỘC & SOCIAL · NBA</span>
+        <span id="intelSyncMeta" style="font-size:10.8px;color:var(--muted);text-transform:none;font-weight:600;">Đang đồng bộ</span>
+      </div>
 
-  <div class="action-dock" id="actionDock" style="display:none;">
-    <div class="dock-heading">⚡ Xuất bảng kiểm định & Copy nhanh sang Gambly</div>
-    <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-      <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v7.6 GỬI GEMINI</button>
-      <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 12px;font-size:13px;border-radius:12px;" title="Mở hộp Copy / Share iOS" onclick="copyForGemini(true)">📤</button>
+      <div class="intel-bucket-stats" id="intelBucketStats">
+        <div class="ibstat" data-bk="INJURY" onclick="setIntelFilterV76('bucket','INJURY')"><strong id="bCnt_INJURY">0</strong><span id="bLbl_INJURY">🏥 Injury</span></div>
+        <div class="ibstat" data-bk="COACH_QUOTE" onclick="setIntelFilterV76('bucket','COACH_QUOTE')"><strong id="bCnt_COACH_QUOTE">0</strong><span id="bLbl_COACH_QUOTE">🎙️ Coach Quote</span></div>
+        <div class="ibstat" data-bk="COACH_HABIT" onclick="setIntelFilterV76('bucket','COACH_HABIT')"><strong id="bCnt_COACH_HABIT">0</strong><span id="bLbl_COACH_HABIT">🧠 Rotation</span></div>
+        <div class="ibstat" data-bk="APPOINTED_ROLE" onclick="setIntelFilterV76('bucket','APPOINTED_ROLE')"><strong id="bCnt_APPOINTED_ROLE">0</strong><span id="bLbl_APPOINTED_ROLE">🎯 Role/Start</span></div>
+        <div class="ibstat" data-bk="QB_HABIT" onclick="setIntelFilterV76('bucket','QB_HABIT')"><strong id="bCnt_QB_HABIT">0</strong><span id="bLbl_QB_HABIT">🏀 PG/Usage</span></div>
+      </div>
+
+      <div class="intel-toolbar">
+        <button type="button" class="btn-sync" id="btnSyncIntelV76" onclick="syncLiveIntelRadar({ fresh: true, manual: true })">🔄 Quét Live</button>
+        <button type="button" class="btn-ai-mini" id="btnDistillIntelV76" onclick="runAiDistillMemoryV76()">✨ AI Lọc 5 Hộc</button>
+        <button type="button" class="btn-ghost" onclick="toggleIntelAddBox()">➕ Nạp Ảnh / Tweet</button>
+        <button type="button" class="btn-ghost" onclick="copyIntelMemoryBlockV76()">📋 Copy</button>
+        <button type="button" class="btn-ghost" onclick="pruneOldIntelMemoryV76()" title="Dọn tin cũ >7 ngày">🧹</button>
+      </div>
+
+      <div class="intel-add-box" id="intelAddBox">
+        <div style="font-size:11.5px;font-weight:800;color:var(--accent-soft);margin-bottom:7px;">➕ Nạp Tin / Ảnh X·IG·Cody Brown thẳng vào phòng <span id="v8AddSportBadge">NBA</span></div>
+        <input type="hidden" id="intelAddSport" value="NBA" />
+        <div class="intel-add-row">
+          <select id="intelAddBucket" class="intel-select">
+            <option value="AUTO">Tự phân 5 hộc</option>
+            <option value="INJURY">🏥 Injury/Status</option>
+            <option value="COACH_QUOTE">🎙️ Coach Quote</option>
+            <option value="COACH_HABIT">🧠 Coach Habit</option>
+            <option value="APPOINTED_ROLE">🎯 Appointed Role</option>
+            <option value="QB_HABIT">⭐ Habit / Usage</option>
+          </select>
+          <input id="intelAddEntities" class="intel-input" placeholder="Cầu thủ / Đội (VD: Nikola Jokic, DEN)" />
+        </div>
+        <input id="intelAddTitle" class="intel-input" style="width:100%;margin-bottom:6px;" placeholder="Tiêu đề ngắn hoặc để trống nếu chỉ dán Tweet..." />
+        <textarea id="intelAddBody" style="min-height:60px;font-size:12px;" placeholder="Dán nguyên văn Tweet X, quote HLV hoặc tin beat reporter..."></textarea>
+        <input type="file" id="socialImgInputV77" accept="image/*" multiple style="display:none;" onchange="handleSocialScreenshotsToMemoryV77(this.files)" />
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+          <label for="socialImgInputV77" class="btn-sync" style="flex:1;padding:7px 9px;font-size:11.5px;text-align:center;cursor:pointer;border-radius:9px;">📸 Ảnh X/IG/Cody Brown</label>
+          <button type="button" class="btn-ai-mini" id="btnParseSocialTextV77" onclick="parsePastedSocialThreadV77()" style="padding:7px 9px;font-size:11.5px;">⚡ AI Tách đoạn Tweet</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button type="button" class="btn-gambly" style="flex:1;padding:8px 10px;font-size:12px;" onclick="saveManualIntelItemV76()">💾 Lưu &amp; Ghim</button>
+          <button type="button" class="btn-ghost" style="padding:8px 10px;font-size:12px;" onclick="toggleIntelAddBox()">Hủy</button>
+        </div>
+      </div>
+
+      <div class="intel-filter-row" id="intelSportFilters">
+        <button type="button" class="intel-pill active" data-bk="ALL" onclick="setIntelFilterV76('bucket','ALL')">Tất cả</button>
+        <button type="button" class="intel-pill" data-bk="SOCIAL" onclick="setIntelFilterV76('bucket','SOCIAL')">📱 Social</button>
+        <button type="button" class="intel-pill" data-bk="PINNED" onclick="setIntelFilterV76('bucket','PINNED')">📌 Đã ghim</button>
+        <button type="button" class="intel-pill" data-bk="REAL_SHIFT" onclick="setIntelFilterV76('bucket','REAL_SHIFT')">✅ Role Thật</button>
+        <button type="button" class="intel-pill" data-bk="TRAP_WATCH" onclick="setIntelFilterV76('bucket','TRAP_WATCH')">⚠️ Bẫy Speak</button>
+      </div>
+
+      <input type="text" id="intelSearchInput" class="intel-search-input" placeholder="🔎 Tìm cầu thủ, đội, HLV trong phòng này..." oninput="renderIntelRadarListV76()" />
+      <div class="intel-list" id="intelRadarList"></div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-      <button type="button" class="btn-gambly" onclick="copyForGambly()">⚡ COPY HỘP GAMBLY (CHỈ CHÂN 🟢 · FULL .5)</button>
-      <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 12px;font-size:13px;border-radius:12px;" title="Mở hộp Copy / Share iOS cho Gambly" onclick="copyForGambly(true)">📤</button>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-      <button type="button" class="btn-gambly-short" onclick="copyForGamblyShort()">🚀 COPY GAMBLY SHORT-CODE (CHỈ CHÂN 🟢 · CHỐNG RỚT CHÂN)</button>
-      <button type="button" class="btn-sync" style="flex:0 0 auto;padding:10px 12px;font-size:13px;border-radius:12px;" title="Mở hộp Copy / Share iOS Short-Code" onclick="copyForGamblyShort(true)">📤</button>
-    </div>
-    <textarea class="preview-out" id="exportPreview" rows="8" style="width:100%;color:var(--text);font-size:13px;" onclick="this.focus();this.setSelectionRange(0,this.value.length);"></textarea>
   </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: LỊCH THI ĐẤU & CHẤN THƯƠNG (ISOLATED SPORT!)      -->
+  <!-- ========================================================= -->
+  <div class="v8-view" id="viewSlateV8">
+    <div class="box" id="slateDrawer">
+      <div class="box-label">
+        <span id="v8SlateTitle">📅 LỊCH THI ĐẤU & CHẤN THƯƠNG · NBA</span>
+        <button type="button" class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="syncMultiSource({ fresh: true, manual: true })">↻ Làm mới</button>
+      </div>
+      <div id="slateContent">Đang tải lịch thi đấu...</div>
+    </div>
+
+    <div class="box" style="padding:12px 14px;">
+      <div class="opt-section-title" style="margin-bottom:8px;">📡 Tình trạng Cổng Dữ Liệu Live (Auto-Sync 60s)</div>
+      <div class="source-chips" id="sourceChips">
+        <span class="src-chip" id="chip_ESPN">ESPN</span>
+        <span class="src-chip" id="chip_NHL_Official">NHL.com</span>
+        <span class="src-chip" id="chip_NBA_Official">NBA.com</span>
+        <span class="src-chip" id="chip_CBS_Sports">CBS Sports</span>
+        <span class="src-chip" id="chip_RotoWire">RotoWire</span>
+        <span class="src-chip" id="chip_DailyFaceoff">DailyFaceoff</span>
+        <span class="src-chip on" id="chip_OpenMeteo">Open-Meteo</span>
+        <span class="src-chip" id="chip_GoogleNews_24h">Beat 24h</span>
+        <span class="src-chip" id="chip_AI_Engine">AI Key</span>
+        <span class="src-chip" id="chip_Intel_Radar" onclick="switchSubViewV8('intel')" style="cursor:pointer;">5 Hộc: 0</span>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <div class="toast" id="toast">Đã copy!</div>
@@ -1897,13 +993,13 @@
       <strong id="copyModalTitle">📋 Hộp Copy & Share Nhanh (iOS)</strong>
       <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:12px;" onclick="closeCopyModal()">✕ Đóng</button>
     </div>
-    <div style="font-size:12px;color:#cbd5e1;margin-bottom:7px;">Chạm <strong>📋 Copy</strong>, hoặc dùng <strong>📤 Share iOS → Sao chép</strong> (luôn ăn 100% trên iPhone), hoặc giữ vào khung chữ chọn <strong>Copy</strong>:</div>
+    <div style="font-size:12px;color:#cbd5e1;margin-bottom:7px;">Chạm <strong>📋 Copy</strong> hoặc <strong>📤 Share iOS → Sao chép</strong>:</div>
     <textarea id="copyModalTextarea" class="copy-modal-ta" onclick="selectAllModalText()"></textarea>
-    <div class="copy-modal-actions" style="grid-template-columns:1fr 1fr;">
-      <button type="button" class="btn-gambly" style="padding:11px 6px;font-size:13px;" onclick="shareFromModalIOS()">📤 Share iOS (Copy 100%)</button>
+    <div class="copy-modal-actions">
+      <button type="button" class="btn-gambly" style="padding:11px 6px;font-size:13px;" onclick="shareFromModalIOS()">📤 Share iOS</button>
       <button type="button" class="btn-gemini" style="padding:11px 6px;font-size:13px;" onclick="retryCopyFromModal()">📋 Copy ngay</button>
       <button type="button" class="btn-sync" style="padding:9px 6px;font-size:12px;" onclick="copyCompactFromModal()">⚡ Rút gọn (Bỏ 🔴)</button>
-      <button type="button" class="btn-ghost" style="padding:9px 6px;font-size:12px;" onclick="selectAllModalText()">✂️ Bôi đen khung chữ</button>
+      <button type="button" class="btn-ghost" style="padding:9px 6px;font-size:12px;" onclick="selectAllModalText()">✂️ Bôi đen</button>
     </div>
   </div>
 </div>
@@ -1917,6 +1013,7 @@
     nflDay2Games: [],
     b2bTeams: {},
     injuries: {},
+    injuriesBySport: { NBA: {}, NHL: {}, NFL: {} },
     origInjuries: {},
     nbaStarters: {},
     nhlGoalies: {},
@@ -1938,6 +1035,208 @@
     lastAutoCstDate: '',
     activeSyncPromise: null
   };
+
+
+  let activeSportV8 = 'NBA'; // 'NBA' | 'NHL' | 'NFL'
+  let activeSubViewV8 = 'scan'; // 'scan' | 'intel' | 'slate'
+
+  const SPORT_UI_META_V8 = {
+    NBA: {
+      icon: '🏀', name: 'NBA',
+      placeholder: 'Dán kèo NBA vào đây (VD: Nikola Jokic Over 9.5 Assists, Austin Reaves Over 18.5 Points, Lakers +4.5)...',
+      ovPlaceholder: 'VD: OUT: James Harden | Q: Isaiah Stewart | IN: Giannis Antetokounmpo',
+      entPlaceholder: 'Cầu thủ / Đội NBA (VD: Austin Reaves, LAL)',
+      buckets: { INJURY: '🏥 Injury', COACH_QUOTE: '🎙️ Coach Quote', COACH_HABIT: '🧠 Rotation', APPOINTED_ROLE: '🎯 Starter/Role', QB_HABIT: '🏀 PG/Usage' }
+    },
+    NHL: {
+      icon: '🏒', name: 'NHL',
+      placeholder: 'Dán kèo NHL vào đây (VD: Connor McDavid Over 1.5 Shots on Goal, Kyle Connor Over 0.5 Points, Oilers ML)...',
+      ovPlaceholder: 'VD: OUT: Auston Matthews | Q: Jack Hughes | IN: Igor Shesterkin',
+      entPlaceholder: 'Cầu thủ / Đội NHL (VD: Connor McDavid, EDM)',
+      buckets: { INJURY: '🏥 Injury', COACH_QUOTE: '🎙️ Coach Quote', COACH_HABIT: '🧠 Line Habit', APPOINTED_ROLE: '🎯 L1/L2 Role', QB_HABIT: '🏒 PP1/Goalie' }
+    },
+    NFL: {
+      icon: '🏈', name: 'NFL',
+      placeholder: 'Dán kèo NFL vào đây (VD: Tucker Kraft Over 39.5 Receiving Yards, Josh Allen Over 239.5 Passing Yards, Bears -2.5)...',
+      ovPlaceholder: 'VD: OUT: Deebo Samuel, Drake Maye | Q: Brock Purdy | IN: Tee Higgins',
+      entPlaceholder: 'Cầu thủ / Đội NFL (VD: Tucker Kraft, GB)',
+      buckets: { INJURY: '🏥 Injury', COACH_QUOTE: '🎙️ Coach Quote', COACH_HABIT: '🧠 Coach Habit', APPOINTED_ROLE: '🎯 Snap/Role', QB_HABIT: '🏈 QB Habit' }
+    }
+  };
+
+  function makeEmptyWorkspaceV8() {
+    return {
+      slipText: '',
+      legs: [],
+      aiOverview: '',
+      gamesHomework: [],
+      searchMeta: { usedSearch: false, queries: [], sources: [] },
+      overrideRaw: '',
+      aiStatusMeta: { state: 'idle', label: '✅ Sẵn sàng' }
+    };
+  }
+  const sportWorkspacesV8 = {
+    NBA: makeEmptyWorkspaceV8(),
+    NHL: makeEmptyWorkspaceV8(),
+    NFL: makeEmptyWorkspaceV8()
+  };
+
+  function getSportGamesV8(sport = activeSportV8) {
+    const sp = String(sport || activeSportV8).toUpperCase();
+    const today = (hubDB.games || []).filter(g => g.league === sp);
+    const next = (hubDB.nextDayGames || []).filter(g => g.league === sp);
+    const day2 = sp === 'NFL' ? (hubDB.nflDay2Games || []).filter(g => g.league === 'NFL') : [];
+    return { today, next, day2, all: [...today, ...next, ...day2] };
+  }
+
+  function getSportInjuryHitV8(nameNorm, sport = activeSportV8) {
+    if (!nameNorm) return null;
+    const sp = String(sport || activeSportV8).toUpperCase();
+    const bySp = hubDB.injuriesBySport && hubDB.injuriesBySport[sp];
+    if (bySp && bySp[nameNorm]) return bySp[nameNorm];
+    const base = stripSuffixTokens(nameNorm).join(' ');
+    if (bySp && base && bySp[base]) return bySp[base];
+    const flat = hubDB.injuries && (hubDB.injuries[nameNorm] || (base && hubDB.injuries[base]));
+    if (flat && (!flat.league || String(flat.league).toUpperCase() === sp)) return flat;
+    return null;
+  }
+
+  function refreshQuickOptsSummaryV8() {
+    const sumEl = document.getElementById('v8QuickOptsSummary');
+    const togEl = document.getElementById('v8QuickOptsToggle');
+    if (!sumEl || !togEl) return;
+    const rawOv = getManualOverrideRawV62();
+    const ovCount = parseManualInjuryOverrideV62(rawOv).list.length;
+    const modeTxt = activeCushionModeV71 === 'safe' ? '🛡️ An toàn 20%' : '🎯 Mainline 10%';
+    sumEl.textContent = `🎛️ Tùy chỉnh · ${modeTxt} · ${ovCount} ghi đè ${activeSportV8} · Mẫu test`;
+    togEl.classList.toggle('has-ov', ovCount > 0);
+  }
+
+  function toggleQuickOptsV8() {
+    const b = document.getElementById('v8QuickOptsBody');
+    const a = document.getElementById('v8QuickOptsArrow');
+    if (!b) return;
+    const open = b.classList.toggle('open');
+    if (a) a.textContent = open ? '▴' : '▾';
+  }
+
+  function switchSubViewV8(viewName) {
+    activeSubViewV8 = ['scan', 'intel', 'slate'].includes(viewName) ? viewName : 'scan';
+    ['scan', 'intel', 'slate'].forEach(v => {
+      const btn = document.getElementById('navBtn_' + v);
+      const pane = document.getElementById('view' + v.charAt(0).toUpperCase() + v.slice(1) + 'V8');
+      if (btn) btn.classList.toggle('active', v === activeSubViewV8);
+      if (pane) pane.classList.toggle('active', v === activeSubViewV8);
+    });
+    if (activeSubViewV8 === 'intel') {
+      renderIntelRadarListV76();
+      if (!intelRadarStateV76.lastSyncTs) syncLiveIntelRadar({ fresh: false, manual: false });
+    } else if (activeSubViewV8 === 'slate') {
+      renderSlateDrawer();
+    }
+  }
+
+  function saveActiveWorkspaceV8() {
+    const ws = sportWorkspacesV8[activeSportV8];
+    if (!ws) return;
+    ws.slipText = (document.getElementById('slipInput')?.value) || '';
+    ws.legs = currentLegs;
+    ws.aiOverview = slipAiOverview;
+    ws.gamesHomework = currentGamesHomework;
+    ws.searchMeta = currentSearchMeta;
+    ws.overrideRaw = getManualOverrideRawV62();
+    ws.aiStatusMeta = aiStatusMeta;
+  }
+
+  function applySportUiLabelsV8() {
+    const meta = SPORT_UI_META_V8[activeSportV8] || SPORT_UI_META_V8.NBA;
+    document.body.dataset.sport = activeSportV8;
+    ['NBA', 'NHL', 'NFL'].forEach(sp => {
+      const el = document.getElementById('spTab_' + sp);
+      if (el) el.classList.toggle('active', sp === activeSportV8);
+    });
+    const setTxt = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
+    setTxt('v8SlipTitle', `${meta.icon} QUÉT VÉ ${meta.name} · CHỈ DỮ LIỆU & LUẬT ${meta.name}`);
+    setTxt('v8UploadLabel', `📷 Tải ảnh chụp vé ${meta.name} (Tự đọc & tự chấm)`);
+    setTxt('scanBtn', `🔍 PHÂN TÍCH MASTER HOMEWORK ${meta.name}`);
+    setTxt('v8OvSportLabel', meta.name);
+    setTxt('v8OvSportHint', meta.name);
+    setTxt('v8SampleBtn', `🧪 Test mẫu ${meta.name}`);
+    setTxt('v8GameHwTitle', `📘 MASTER HOMEWORK 13 BOX · ${meta.name}`);
+    setTxt('v8TableTitle', `📊 BẢNG THẨM ĐỊNH ${meta.name} · v8.0`);
+    setTxt('v8IntelTitle', `🧠 BỘ NHỚ 5 HỘC & SOCIAL · ${meta.name}`);
+    setTxt('v8AddSportBadge', meta.name);
+    setTxt('v8SlateTitle', `📅 LỊCH THI ĐẤU & CHẤN THƯƠNG · ${meta.name}`);
+
+    const slipEl = document.getElementById('slipInput');
+    if (slipEl) slipEl.placeholder = meta.placeholder;
+    const ovEl = document.getElementById('manualInjuryOverride');
+    if (ovEl) ovEl.placeholder = meta.ovPlaceholder;
+    const entEl = document.getElementById('intelAddEntities');
+    if (entEl) entEl.placeholder = meta.entPlaceholder;
+    const addSpEl = document.getElementById('intelAddSport');
+    if (addSpEl) addSpEl.value = activeSportV8;
+
+    Object.entries(meta.buckets).forEach(([bk, lbl]) => {
+      setTxt('bLbl_' + bk, lbl);
+    });
+    refreshQuickOptsSummaryV8();
+  }
+
+  function updateSportTabCountsV8() {
+    ['NBA', 'NHL', 'NFL'].forEach(sp => {
+      const el = document.getElementById('sportCnt_' + sp);
+      if (!el) return;
+      const g = getSportGamesV8(sp);
+      const cnt = sp === 'NFL' ? g.all.length : g.today.length;
+      el.textContent = cnt;
+    });
+  }
+
+  function switchSportV8(newSport, skipSave = false) {
+    const sp = ['NBA', 'NHL', 'NFL'].includes(newSport) ? newSport : 'NBA';
+    if (!skipSave && sp === activeSportV8) return;
+    if (!skipSave) saveActiveWorkspaceV8();
+
+    activeSportV8 = sp;
+    intelRadarStateV76.sportFilter = sp;
+    intelRadarStateV76.bucketFilter = 'ALL';
+    try { localStorage.setItem('mh_v8_active_sport', sp); } catch (e) {}
+
+    const ws = sportWorkspacesV8[sp];
+    const slipEl = document.getElementById('slipInput');
+    if (slipEl) slipEl.value = ws.slipText || '';
+    const ovEl = document.getElementById('manualInjuryOverride');
+    if (ovEl) ovEl.value = ws.overrideRaw || '';
+
+    currentLegs = ws.legs || [];
+    slipAiOverview = ws.aiOverview || '';
+    currentGamesHomework = ws.gamesHomework || [];
+    currentSearchMeta = ws.searchMeta || { usedSearch: false, queries: [], sources: [] };
+    aiStatusMeta = ws.aiStatusMeta || { state: 'idle', label: '✅ Sẵn sàng' };
+
+    const banner = document.getElementById('aiOverviewBanner');
+    if (banner) {
+      if (slipAiOverview) {
+        banner.style.display = 'block';
+        banner.innerHTML = `<strong>🧠 TỔNG KẾT MASTER HOMEWORK ${sp}:</strong><div style="margin-top:4px;">${escapeHtml(slipAiOverview)}</div>`;
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    document.querySelectorAll('#intelSportFilters [data-bk], #intelBucketStats [data-bk]').forEach(el => {
+      el.classList.toggle('active', el.getAttribute('data-bk') === 'ALL');
+    });
+
+    applySportUiLabelsV8();
+    applyInjuryNormalizationAndOverridesV62();
+    renderGameHomeworkPanel();
+    renderLegs();
+    renderSlateDrawer();
+    updateIntelBadgesV76();
+    renderIntelRadarListV76();
+  }
 
   let currentLegs = [];
   let slipAiOverview = '';
@@ -1997,6 +1296,7 @@
       badge.className = 'override-badge active';
       badge.textContent = isMain ? '🎯 Mainline 10% (SGP+ Odd Đẹp)' : '🛡️ An toàn 20% (Alt Line Sâu)';
     }
+    if (typeof refreshQuickOptsSummaryV8 === 'function') refreshQuickOptsSummaryV8();
     if (hint) {
       hint.textContent = isMain
         ? 'Đệm ≥ 10% (Làn 2 ≥ 8%) → giữ thẳng 🟢 mốc Mainline, không ép hạ sâu xuống -300/-500; sát mốc 0–9% ưu tiên đổi ngang Combo.'
@@ -2152,11 +1452,13 @@
       if (savedSearch !== null && document.getElementById('liveSearchToggle')) document.getElementById('liveSearchToggle').checked = (savedSearch === '1');
       const savedAutoPaste = localStorage.getItem('mh_auto_paste_scan');
       if (savedAutoPaste !== null) document.getElementById('autoScanPasteToggle').checked = (savedAutoPaste === '1');
-      const savedOvDate = localStorage.getItem('mh_manual_override_date_v62');
-      const savedOvVal = localStorage.getItem('mh_manual_override_v62');
-      if (savedOvDate === todayCst && savedOvVal && document.getElementById('manualInjuryOverride')) {
-        document.getElementById('manualInjuryOverride').value = savedOvVal;
-      }
+      ['NBA', 'NHL', 'NFL'].forEach(sp => {
+        const dSp = localStorage.getItem('mh_v8_ov_date_' + sp);
+        const vSp = localStorage.getItem('mh_v8_ov_' + sp);
+        if (dSp === todayCst && vSp) sportWorkspacesV8[sp].overrideRaw = vSp;
+      });
+      const savedSp = localStorage.getItem('mh_v8_active_sport');
+      if (['NBA', 'NHL', 'NFL'].includes(savedSp)) activeSportV8 = savedSp;
       const savedModeV71 = localStorage.getItem('mh_cushion_mode_v71');
       if (savedModeV71 === 'safe' || savedModeV71 === 'mainline') {
         activeCushionModeV71 = savedModeV71;
@@ -2212,6 +1514,7 @@
 
     // Load Persistent 5-Bucket Homework Memory immediately on boot
     loadIntelMemoryV76();
+    switchSportV8(activeSportV8, true);
 
     // Initial launch sync (Today + Tomorrow + Repo 24/7 Memory + Live Radar)
     syncMultiSource({ fresh: true, silent: false }).then(() => {
@@ -2227,7 +1530,7 @@
   }
 
   // ============================================================================
-  // v7.6 5-BUCKET LIVE INTEL RADAR, 24/7 REPO MEMORY & AI AUTO-DISTILLER ENGINE
+  // v8.0 5-BUCKET LIVE INTEL RADAR, 24/7 REPO MEMORY & AI AUTO-DISTILLER ENGINE
   // 5 Hộc Homework: INJURY | COACH_QUOTE | COACH_HABIT | APPOINTED_ROLE | QB_HABIT
   // ============================================================================
   const INTEL_STORAGE_KEY_V76 = 'checkkeo_intel_memory_v76';
@@ -2582,7 +1885,7 @@
       showToast('Gắn Gemini API Key ở ⚙️ để bật AI Tự Chắt Lọc 5 Hộc!');
       return;
     }
-    const candidates = intelRadarStateV76.items.filter(x => x && !x.archived && !x.distilled).slice(0, 42);
+    const candidates = intelRadarStateV76.items.filter(x => x && !x.archived && !x.distilled && String(x.sport || '').toUpperCase() === activeSportV8).slice(0, 42);
     if (!candidates.length) { showToast('Chưa có tin thô mới — bấm 🔄 Quét Sâu Live trước!'); return; }
 
     intelRadarStateV76.distilling = true;
@@ -2649,7 +1952,7 @@
     }
   }
 
-  // v7.6 AUTO-LEARN: Tự ghi nhớ mọi tin mới phát hiện được từ Google Search Live lúc chạy Master Homework!
+  // v8.0 AUTO-LEARN: Tự ghi nhớ mọi tin mới phát hiện được từ Google Search Live lúc chạy Master Homework!
   function autoLearnFromSearchReconV76(reconText, gamesArr = []) {
     if (!reconText || reconText.length < 40) return 0;
     const sportGuess = (gamesArr && gamesArr.length === 1 && gamesArr[0].league) ? gamesArr[0].league : 'ALL';
@@ -2697,11 +2000,12 @@
     }
     ovInput.value = cur ? `${cur} | ${patch}` : patch;
     onManualOverrideInputV62();
-    showToast(`⚡ Đã đẩy "${patch}" vào Ghi đè RV & On/Off!`);
+    refreshQuickOptsSummaryV8();
+    showToast(`⚡ Đã đẩy "${patch}" vào Ghi đè ${activeSportV8}!`);
   }
 
   function updateIntelBadgesV76() {
-    const active = intelRadarStateV76.items.filter(x => x && !x.archived);
+    const active = intelRadarStateV76.items.filter(x => x && !x.archived && String(x.sport || '').toUpperCase() === activeSportV8);
     const pinnedCount = active.filter(x => x.pinned).length;
     const cntEl = document.getElementById('intelMemCount');
     if (cntEl) cntEl.textContent = active.length;
@@ -2717,7 +2021,9 @@
     });
   }
 
-  function toggleIntelRadarPanel() {
+  function toggleIntelRadarPanel() { switchSubViewV8(activeSubViewV8 === 'intel' ? 'scan' : 'intel'); return;
+  }
+  function _legacyToggleIntelRadarPanel() {
     const p = document.getElementById('intelRadarPanel');
     if (!p) return;
     const willOpen = !p.classList.contains('open');
@@ -2734,7 +2040,7 @@
   }
 
   function saveManualIntelItemV76() {
-    const sp = (document.getElementById('intelAddSport')?.value || 'NFL').toUpperCase();
+    const sp = activeSportV8;
     const chosenBk = (document.getElementById('intelAddBucket')?.value || 'AUTO').toUpperCase();
     const entsRaw = (document.getElementById('intelAddEntities')?.value || '').trim();
     const title = (document.getElementById('intelAddTitle')?.value || '').trim();
@@ -2806,7 +2112,7 @@
   }
 
   function isIntelOnActiveSlateV76(item) {
-    const pool = [...(hubDB.games || []), ...(hubDB.nextDayGames || []), ...(hubDB.nflDay2Games || [])];
+    const pool = getSportGamesV8(activeSportV8).all;
     if (!pool.length) return false;
     const hay = norm(`${item.title || ''} ${item.summary || ''} ${(item.entities || []).join(' ')}`);
     const haySp = ` ${hay} `;
@@ -2831,16 +2137,17 @@
     const listEl = document.getElementById('intelRadarList');
     if (!listEl) return;
     const q = norm(document.getElementById('intelSearchInput')?.value || '');
-    const sp = intelRadarStateV76.sportFilter;
+    const sp = activeSportV8;
     const bk = intelRadarStateV76.bucketFilter;
 
     const filtered = intelRadarStateV76.items
       .filter(it => it && !it.archived)
-      .filter(it => sp === 'ALL' || it.sport === sp || it.sport === 'ALL')
+      .filter(it => String(it.sport || '').toUpperCase() === sp)
       .filter(it => {
         if (bk === 'ALL') return true;
         if (bk === 'PINNED') return !!it.pinned;
         if (bk === 'REAL_SHIFT' || bk === 'TRAP_WATCH') return it.signalQuality === bk;
+        if (bk === 'SOCIAL') return !!(it.isSocial || /bsky|social|x\.com|twitter|cody brown|threads|instagram/i.test(String(it.source || '')));
         return Array.isArray(it.buckets) && it.buckets.includes(bk);
       })
       .filter(it => {
@@ -2873,6 +2180,7 @@
               <span class="tag tag-sport" style="margin-right:0;">${escapeHtml(it.sport || 'ALL')}</span>
               ${onSlate ? '<span class="itag itag-SLATE">🏟️ ON SLATE</span>' : ''}
               ${tagHtml}
+              ${(it.isSocial || /bsky|social/i.test(String(it.source || ''))) ? '<span class="itag itag-SOCIAL">📱 SOCIAL</span>' : ''}
               ${sigBadge}
             </div>
             <div class="intel-card-actions">
@@ -2891,7 +2199,7 @@
 
   function matchIntelMemoryForLegV76(leg) {
     if (!leg || !intelRadarStateV76.items.length) return [];
-    const legLeague = (leg.gameKey ? String(leg.gameKey).split(':')[0] : '') || leg.sportHint || '';
+    const legLeague = activeSportV8;
     const legNames = [
       ...(leg.resolvedNames || []),
       ...(leg.subjects || []),
@@ -2905,7 +2213,7 @@
     const scored = [];
     for (const it of intelRadarStateV76.items) {
       if (!it || it.archived) continue;
-      if (legLeague && it.sport && it.sport !== 'ALL' && it.sport !== legLeague) continue;
+      if (String(it.sport || '').toUpperCase() !== legLeague) continue;
       const hay = norm(`${it.title || ''} ${it.summary || ''} ${(it.entities || []).join(' ')}`);
       const hayPad = ` ${hay} `;
       let hitScore = 0;
@@ -2951,10 +2259,8 @@
         if (it && !byId.has(it.id)) byId.set(it.id, it);
       });
     });
-    active.filter(it => it.pinned).forEach(it => {
-      if (!activeLeagues.size || it.sport === 'ALL' || activeLeagues.has(it.sport)) {
-        if (!byId.has(it.id)) byId.set(it.id, it);
-      }
+    active.filter(it => it.pinned && String(it.sport || '').toUpperCase() === activeSportV8).forEach(it => {
+      if (!byId.has(it.id)) byId.set(it.id, it);
     });
     return [...byId.values()]
       .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.priority || 1) - (a.priority || 1))
@@ -2985,8 +2291,155 @@
     const items = getRelevantIntelMemoryV76(currentLegs, []);
     const allFallback = items.length ? items : intelRadarStateV76.items.filter(x => !x.archived).slice(0, 24);
     if (!allFallback.length) { showToast('Bộ nhớ 5 Hộc đang trống — bấm Quét Sâu Live trước!'); return; }
-    const txt = `=== CHECK KÈO v7.6 BỘ NHỚ 5 HỘC HOMEWORK (${allFallback.length} TIN) ===\n${formatIntelMemoryBlockTextV76(allFallback)}`;
+    const txt = `=== CHECK KÈO v8.0 [${activeSportV8}] BỘ NHỚ 5 HỘC HOMEWORK (${allFallback.length} TIN) ===\n${formatIntelMemoryBlockTextV76(allFallback)}`;
     copyText(txt, `📋 Đã copy ${allFallback.length} tin từ Bộ Nhớ 5 Hộc!`);
+  }
+
+
+  async function parsePastedSocialThreadV77() {
+    const rawKey = cleanApiKeyStr(document.getElementById('geminiApiKey')?.value || '');
+    const text = [
+      document.getElementById('intelAddTitle')?.value || '',
+      document.getElementById('intelAddBody')?.value || ''
+    ].join('\n').trim();
+    if (!text || text.length < 15) { showToast('Dán đoạn bài X/Threads/Facebook vào ô nội dung trước!'); return; }
+    if (!rawKey) {
+      saveManualIntelItemV76();
+      return;
+    }
+    const btn = document.getElementById('btnParseSocialTextV77');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ AI đang tách 5 hộc...'; }
+    try {
+      const models = await resolveClientGeminiModels(rawKey);
+      const sys = [
+        'Bạn là Chuyên gia Bóc Tách Tin Social Media Thể Thao (X/Twitter, Bluesky, Instagram, Threads, Cody Brown, Beat Reporters) vào Bộ Nhớ 5 Hộc Master Homework.',
+        'Đọc đoạn text social được dán và rút trích mọi tin có giá trị kèo thành từng thẻ riêng biệt vào 5 hộc: INJURY, COACH_QUOTE, COACH_HABIT, APPOINTED_ROLE, QB_HABIT.',
+        'Tách bạch rõ `signalQuality`: "REAL_SHIFT" (có khoảng trống chấn thương/snap tăng/starter mới) hay "TRAP_WATCH" (coachspeak khen effort/blocking rỗng).',
+        'Nếu có ca chấn thương rõ ràng, điền `injuryOverride` (VD: "OUT: Deebo Samuel" hoặc "Q: Brock Purdy").',
+        'Trả về JSON: {"distilled":[{"sport":"NFL|NBA|NHL","buckets":["COACH_QUOTE","APPOINTED_ROLE"],"signalQuality":"REAL_SHIFT|TRAP_WATCH|NEUTRAL","title":"...","summary":"...","entities":["Tên Cầu Thủ","Mã Đội"],"injuryOverride":"","priority":3}]}'
+      ].join('\n');
+      const out = await runStructuredHomeworkJsonV501(models, rawKey, sys, { socialPost: text }, 13500);
+      const arr = (out && out.data && Array.isArray(out.data.distilled)) ? out.data.distilled : [];
+      if (!arr.length) { saveManualIntelItemV76(); return; }
+      const cards = arr.filter(x => x && x.title).map(x => {
+        const sp = activeSportV8;
+        const bks = normalizeItemBucketsV76(x);
+        return {
+          id: makeClientIntelIdV76(sp, 'soc_' + x.title),
+          sport: sp,
+          title: sanitizeIndependentText(x.title),
+          summary: sanitizeIndependentText(x.summary || ''),
+          source: '📱 Social AI Pin',
+          ts: Date.now(),
+          buckets: bks,
+          tags: bks,
+          signalQuality: ['REAL_SHIFT', 'TRAP_WATCH', 'NEUTRAL'].includes(x.signalQuality) ? x.signalQuality : 'NEUTRAL',
+          injuryOverride: String(x.injuryOverride || '').trim(),
+          priority: 3,
+          entities: Array.isArray(x.entities) ? x.entities.slice(0, 8) : [],
+          isSocial: true,
+          pinned: true,
+          distilled: true
+        };
+      });
+      mergeIntoIntelMemoryV76(cards);
+      if (document.getElementById('intelAddTitle')) document.getElementById('intelAddTitle').value = '';
+      if (document.getElementById('intelAddBody')) document.getElementById('intelAddBody').value = '';
+      toggleIntelAddBox();
+      showToast(`📱 AI đã tách & ghim ${cards.length} thẻ Social vào Bộ Nhớ 5 Hộc!`);
+    } catch (err) {
+      showToast('⚠️ Lỗi AI tách Social: ' + String(err && err.message || err).slice(0, 48));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '⚡ AI Tách đoạn Tweet dán trên'; }
+    }
+  }
+
+  async function handleSocialScreenshotsToMemoryV77(fileList) {
+    const files = [...(fileList || [])].filter(f => f.type && f.type.startsWith('image/'));
+    if (!files.length) return;
+    const rawKey = cleanApiKeyStr(document.getElementById('geminiApiKey')?.value || '');
+    if (!rawKey) {
+      document.getElementById('hwBox').style.display = 'block';
+      document.getElementById('geminiApiKey')?.focus();
+      showToast('Gắn Gemini API Key ở ⚙️ để đọc ảnh chụp X / IG / Cody Brown thẳng vào 5 Hộc!');
+      document.getElementById('socialImgInputV77').value = '';
+      return;
+    }
+    showToast(`📸 Đang đọc ${files.length} ảnh Social & phân 5 Hộc Homework...`);
+    try {
+      const rawUrls = await Promise.all(files.map(fileToDataUrl));
+      const compressedUrls = await Promise.all(rawUrls.map(compressImageForVision));
+      const models = await resolveClientGeminiModels(rawKey);
+      const parts = [
+        {
+          text: [
+            'Read these sports social media screenshots (X/Twitter, Instagram, Cody Brown cards, beat reporter quotes, injury reports).',
+            'Extract EVERY actionable player/coach/injury/QB-habit/role insight into our 5-Bucket Homework Memory JSON.',
+            'Buckets: INJURY, COACH_QUOTE, COACH_HABIT, APPOINTED_ROLE, QB_HABIT.',
+            'Set signalQuality to "REAL_SHIFT" (vacated volume/snap spike/confirmed injury) or "TRAP_WATCH" (empty blocking/effort/rebuild praise).',
+            'Output strictly valid JSON: {"distilled":[{"sport":"NFL|NBA|NHL","buckets":["COACH_QUOTE","APPOINTED_ROLE"],"signalQuality":"REAL_SHIFT|TRAP_WATCH|NEUTRAL","title":"Short actionable Vietnamese/English headline","summary":"1-2 concise sentences with exact stats/quotes","entities":["Player Name","TEAM"],"injuryOverride":"OUT: Name or Q: Name if applicable","priority":3}]}'
+          ].join('\n')
+        },
+        ...compressedUrls.map(u => {
+          const [meta, b64] = u.split(',');
+          const mime = (meta.match(/data:([^;]+)/) || [null, 'image/jpeg'])[1];
+          return { inline_data: { mime_type: mime, data: b64 } };
+        })
+      ];
+
+      let cards = [];
+      for (const modelId of models.slice(0, 3)) {
+        try {
+          const res = await postGeminiGenerateSafe(
+            modelId,
+            rawKey,
+            { contents: [{ parts }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } },
+            14000
+          );
+          if (!res.ok) continue;
+          const j = await res.json();
+          const txt = (((j.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('').trim();
+          const parsed = extractJsonSafe(txt);
+          const arr = Array.isArray(parsed && parsed.distilled) ? parsed.distilled : [];
+          if (arr.length) {
+            cards = arr.filter(x => x && x.title).map(x => {
+              const sp = activeSportV8;
+              const bks = normalizeItemBucketsV76(x);
+              return {
+                id: makeClientIntelIdV76(sp, 'socimg_' + x.title),
+                sport: sp,
+                title: sanitizeIndependentText(x.title),
+                summary: sanitizeIndependentText(x.summary || ''),
+                source: '📸 Social Card AI',
+                ts: Date.now(),
+                buckets: bks,
+                tags: bks,
+                signalQuality: ['REAL_SHIFT', 'TRAP_WATCH', 'NEUTRAL'].includes(x.signalQuality) ? x.signalQuality : 'NEUTRAL',
+                injuryOverride: String(x.injuryOverride || '').trim(),
+                priority: 3,
+                entities: Array.isArray(x.entities) ? x.entities.slice(0, 8) : [],
+                isSocial: true,
+                pinned: true,
+                distilled: true
+              };
+            });
+            break;
+          }
+        } catch (e) {}
+      }
+
+      if (cards.length) {
+        mergeIntoIntelMemoryV76(cards);
+        toggleIntelAddBox();
+        showToast(`✅ Đã đọc ảnh & nạp ${cards.length} thẻ Social vào Bộ Nhớ 5 Hộc!`);
+      } else {
+        showToast('⚠️ Không trích xuất được thẻ nào từ ảnh — thử ảnh rõ chữ hơn!');
+      }
+    } catch (err) {
+      showToast('❌ Lỗi đọc ảnh Social: ' + String(err && err.message || err).slice(0, 48));
+    } finally {
+      document.getElementById('socialImgInputV77').value = '';
+    }
   }
 
   window.CheckKeoMemory = {
@@ -3169,7 +2622,7 @@
       if (origHit && origHit.team) return { team: origHit.team, league: origHit.league || '' };
       const stHit = hubDB.nbaStarters && (hubDB.nbaStarters[rec.nFull] || hubDB.nbaStarters[rec.nBase]);
       if (stHit && stHit.team) return { team: stHit.team, league: 'NBA' };
-      const allGames = [...(hubDB.games || []), ...(hubDB.nextDayGames || []), ...(hubDB.nflDay2Games || [])];
+      const allGames = getSportGamesV8(activeSportV8).all;
       for (const g of allGames) {
         const p37 = g._v37Proj;
         if (!p37 || !p37.teamRosters) continue;
@@ -3203,6 +2656,13 @@
       }
     }
     hubDB.injuries = freshInjuries;
+    const bySpMap = { NBA: {}, NHL: {}, NFL: {} };
+    Object.entries(freshInjuries).forEach(([k, v]) => {
+      if (!v) return;
+      const lg = String(v.league || (v._manual ? activeSportV8 : '')).toUpperCase();
+      if (bySpMap[lg]) bySpMap[lg][k] = v;
+    });
+    hubDB.injuriesBySport = bySpMap;
 
     const allGames = [...(hubDB.games || []), ...(hubDB.nextDayGames || []), ...(hubDB.nflDay2Games || [])];
     const ovSig = getManualOverrideSigV62();
@@ -3313,12 +2773,14 @@
 
   function onManualOverrideInputV62() {
     const val = getManualOverrideRawV62();
+    if (sportWorkspacesV8[activeSportV8]) sportWorkspacesV8[activeSportV8].overrideRaw = val;
     try {
       const d = (document.getElementById('slateDate') && document.getElementById('slateDate').value) || getCstDateStr();
-      localStorage.setItem('mh_manual_override_v62', val);
-      localStorage.setItem('mh_manual_override_date_v62', d);
+      localStorage.setItem('mh_v8_ov_' + activeSportV8, val);
+      localStorage.setItem('mh_v8_ov_date_' + activeSportV8, d);
     } catch (e) {}
     applyInjuryNormalizationAndOverridesV62();
+    refreshQuickOptsSummaryV8();
     renderSlateDrawer();
   }
 
@@ -3436,11 +2898,12 @@
           const nflT2Badge = hubDB.nflDay2Games.length ? ` · +${hubDB.nflDay2Games.length} NFL T+2` : '';
 
           dot.className = 'dot ok';
-          txt.textContent = `LIVE ${activeCount}/7 CỔNG v7.6 (${data.syncedAt}) · ${hubDB.games.length} trận hôm nay (+${hubDB.nextDayGames.length} ngày mai${nflT2Badge}) · ${Object.keys(hubDB.injuries).length} ca OUT/Q`;
+          txt.textContent = `LIVE ${activeCount}/7 · ${data.syncedAt}`;
+          updateSportTabCountsV8();
           warmActiveLeaguesStandingsV37([...hubDB.games, ...hubDB.nextDayGames, ...hubDB.nflDay2Games]);
           renderSlateDrawer();
           syncLiveIntelRadar({ fresh: !!opts.manual, manual: false });
-          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Bộ Nhớ 5 Hộc + Role-First (v7.6)!');
+          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Bộ Nhớ 5 Hộc + Role-First (v8.0)!');
           return true;
         }
       } catch (e) {
@@ -3486,11 +2949,15 @@
 
   function renderSlateDrawer() {
     const box = document.getElementById('slateContent');
-    const upcomingNflExtra = [
-      ...(hubDB.nextDayGames || []).filter(g => g.league === 'NFL' || g.league === 'NCAAF'),
-      ...(hubDB.nflDay2Games || [])
-    ];
-    const renderList = [...(hubDB.games || []), ...upcomingNflExtra];
+    if (!box) return;
+    const spGames = getSportGamesV8(activeSportV8);
+    const renderList = activeSportV8 === 'NFL'
+      ? spGames.all
+      : (spGames.today.length ? spGames.today : spGames.next);
+    if (!renderList.length) {
+      box.innerHTML = `<div style="padding:14px;text-align:center;color:var(--muted);">Chưa có trận <strong>${activeSportV8}</strong> cho ngày đã chọn — thử đổi ngày ở góc trên.</div>`;
+      return;
+    }
     if (!renderList.length) {
       box.innerHTML = '<div>Chưa có danh sách trận đấu cho ngày đã chọn.</div>';
       return;
@@ -3537,7 +3004,7 @@
     }).join('');
   }
 
-  function toggleSlateDrawer() { document.getElementById('slateDrawer').classList.toggle('open'); }
+  function toggleSlateDrawer() { switchSubViewV8(activeSubViewV8 === 'slate' ? 'scan' : 'slate'); }
   function toggleHwBox() {
     const el = document.getElementById('hwBox');
     el.style.display = el.style.display === 'none' ? 'block' : 'none';
@@ -3713,7 +3180,7 @@
     if (!matchupList) return { intelText: '', usedSearch: false, queries: [], sources: [], searchModel: '' };
 
     const reconPrompt = [
-      `Ngày thi đấu: ${slateDateVal}. Hãy dùng Google Search tra cứu nhanh thông tin thực địa mới nhất cho các trận/cầu thủ sau: ${matchupList}.`,
+      `Môn thi đấu: ${activeSportV8} · Ngày: ${slateDateVal}. Hãy dùng Google Search tra cứu nhanh thông tin thực địa mới nhất CHỈ CHO ${activeSportV8} với các trận/cầu thủ sau: ${matchupList}.`,
       `Với mỗi trận, tóm tắt ngắn gọn 3 gạch đầu dòng thực tế (tổng cộng dưới 320 từ, văn bản thuần, KHÔNG viết JSON):`,
       `1) Chấn thương/Inactives phút chót, đội hình xuất phát/tuyến đá thật hôm nay (NBA Starter, NHL Line 1-4/PP1, NFL Depth Chart #1) & giới hạn phút nếu có.`,
       `2) PHỄU PHÒNG NGỰ THEO VỊ TRÍ (Positional Matchup Funnel) & H2H: Hàng thủ đối thủ đang để hở vị trí nào nhất và khóa chặt vị trí nào (NFL: WR biên vs Slot vs TE vs RB checkdown; NBA: PG/Wing/Center/3PT góc; NHL: bóp trung lộ/slot hay hở cánh, đối đầu PP% vs PK%) & thời tiết gió/mưa nếu là NFL/NCAAF.`,
@@ -4194,7 +3661,8 @@
   }
 
   // ====== TEAM RESOLVER (NBA 30 + NHL 32 + NFL 32 + Dynamic NCAAF) ======
-  function guessTeamInfo(teamName) {
+  function guessTeamInfo(teamName, forceLeague = '') {
+    const targetLg = String(forceLeague || activeSportV8 || '').toUpperCase();
     const n = norm(teamName);
     const map = {
       'atlanta hawks': { abbr: 'ATL', league: 'NBA' }, 'boston celtics': { abbr: 'BOS', league: 'NBA' },
@@ -4247,10 +3715,10 @@
       'seattle seahawks': { abbr: 'SEA', league: 'NFL' }, 'tampa bay buccaneers': { abbr: 'TB', league: 'NFL' },
       'tennessee titans': { abbr: 'TEN', league: 'NFL' }, 'washington commanders': { abbr: 'WAS', league: 'NFL' }
     };
-    if (map[n]) return map[n];
+    if (map[n] && (!targetLg || map[n].league === targetLg)) return map[n];
     // Only match unique nickname suffixes (never match bare shared city names like "tennessee" or "cincinnati" unless on active NFL/NBA/NHL slate!)
     for (const [k, v] of Object.entries(map)) {
-      if (n.length >= 5 && k.endsWith(' ' + n)) return v;
+      if (n.length >= 4 && k.endsWith(' ' + n) && (!targetLg || v.league === targetLg)) return v;
     }
     return { abbr: '', league: '' };
   }
@@ -4301,11 +3769,9 @@
   }
 
   function findGameForMatchupPair(teamATxt, teamBTxt, preferredLeague = '') {
-    const infoA = guessTeamInfo(teamATxt);
-    const infoB = guessTeamInfo(teamBTxt);
-    const lgHint = (preferredLeague && preferredLeague !== 'FOOTBALL_ANY')
-      ? preferredLeague
-      : (infoA.league || infoB.league || '');
+    const lgHint = activeSportV8;
+    const infoA = guessTeamInfo(teamATxt, lgHint);
+    const infoB = guessTeamInfo(teamBTxt, lgHint);
     const abbrA = infoA.abbr ? canonTeamAbbr(lgHint || infoA.league, infoA.abbr) : '';
     const abbrB = infoB.abbr ? canonTeamAbbr(lgHint || infoB.league, infoB.abbr) : '';
     const normA = norm(teamATxt);
@@ -4333,10 +3799,12 @@
   }
 
   function findGameForSubject(subjText, preferredLeague = '', knownAbbr = '') {
+    const lockedLg = activeSportV8;
     const sNorm = norm(subjText);
-    const tInfo = guessTeamInfo(subjText);
+    const tInfo = guessTeamInfo(subjText, lockedLg);
     const abbr = knownAbbr || tInfo.abbr;
-    const lg = (preferredLeague && preferredLeague !== 'FOOTBALL_ANY') ? preferredLeague : tInfo.league;
+    const lg = lockedLg;
+    preferredLeague = lockedLg;
 
     const hitToday = searchPoolForSubject(hubDB.games, sNorm, preferredLeague, abbr, lg);
     if (hitToday) return hitToday;
@@ -4790,7 +4258,7 @@
           lineVal,
           isMilestonePlus: false,
           metric: 'TEAM_TOTAL',
-          sportHint: hint,
+          sportHint: activeSportV8,
           odds,
           gameKey: '', gameKeys: [], teamAbbr: '', resolvedNames: [], playersBrief: [],
           spreadNum: null, hardRedLock: false, yellowCapLock: false, isCushionSafe: false, safeRoleGreen: false, roleProtectedFromRed: false,
@@ -4814,7 +4282,7 @@
           lineVal,
           isMilestonePlus: false,
           metric: 'GAME_TOTAL',
-          sportHint: hint,
+          sportHint: activeSportV8,
           odds,
           gameKey: '', gameKeys: [], teamAbbr: '', resolvedNames: [], playersBrief: [],
           spreadNum: null, hardRedLock: false, yellowCapLock: false, isCushionSafe: false, safeRoleGreen: false, roleProtectedFromRed: false,
@@ -4910,7 +4378,7 @@
           id: 'leg_' + Math.random().toString(36).slice(2, 9),
           raw: clean, subject, subjects: [subject], isMultiPlayer: false, multiMode: 'SINGLE',
           dir: 'GAME_TOTAL', totalDir: dir, lineVal, isMilestonePlus: false, metric: 'GAME_TOTAL',
-          sportHint: lineVal >= 175 ? 'NBA' : 'FOOTBALL_ANY', odds,
+          sportHint: activeSportV8, odds,
           gameKey: '', gameKeys: [], teamAbbr: '', resolvedNames: [], playersBrief: [],
           spreadNum: null, hardRedLock: false, yellowCapLock: false, isCushionSafe: false, safeRoleGreen: false, roleProtectedFromRed: false, status: 'yellow', reasons: [], statSummary: '', newsSummary: '',
           usageTelemetry: '', matchupLabel: '', predScore: '', predScript: '', predRole: '', predMinutes: '', blindProj: '',
@@ -4969,7 +4437,7 @@
       subjects: splitInfo.subjects,
       isMultiPlayer: splitInfo.isMultiPlayer,
       multiMode: splitInfo.multiMode,
-      dir, totalDir, lineVal, isMilestonePlus, metric, sportHint, odds,
+      dir, totalDir, lineVal, isMilestonePlus, metric, sportHint: activeSportV8, odds,
       gameKey: '', gameKeys: [], teamAbbr: '', resolvedNames: [], playersBrief: [],
       spreadNum: null, hardRedLock: false, yellowCapLock: false, isCushionSafe: false, safeRoleGreen: false, roleProtectedFromRed: false,
       status: 'yellow', reasons: [], statSummary: '', newsSummary: '',
@@ -5014,17 +4482,18 @@
   async function getMultiSourcePlayer(name, sportHint, isTeam = false) {
     const nLetters = norm(name).replace(/[^a-z]/g, '');
     if (!isTeam && nLetters.length < 3) return null;
+    const effSport = activeSportV8;
 
-    const k = `${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
+    const k = `${norm(name)}:${effSport}:${isTeam ? 'T' : 'P'}`;
     const cached = hubDB.playerCache[k];
     if (cached && (Date.now() - (cached._ts || 0)) <= PLAYER_CACHE_MAX_AGE_MS) return cached;
     if (hubDB.backendOnline) {
       try {
-        const res = await fetchJson(`/api/player?name=${encodeURIComponent(name)}&sport=${encodeURIComponent(sportHint || '')}${isTeam ? '&team=1' : ''}&fresh=1`, 9000);
+        const res = await fetchJson(`/api/player?name=${encodeURIComponent(name)}&sport=${encodeURIComponent(effSport)}${isTeam ? '&team=1' : ''}&fresh=1`, 9000);
         if (res && res.ok) {
           if (!isTeam) {
-            if (res.espnPlayer && !isStrictPlayerNameMatchV73(name, res.espnPlayer.name)) res.espnPlayer = null;
-            if (res.nhlPlayer && !isStrictPlayerNameMatchV73(name, res.nhlPlayer.name)) res.nhlPlayer = null;
+            if (res.espnPlayer && (!isStrictPlayerNameMatchV73(name, res.espnPlayer.name) || (res.espnPlayer.league && res.espnPlayer.league !== effSport))) res.espnPlayer = null;
+            if (res.nhlPlayer && (effSport !== 'NHL' || !isStrictPlayerNameMatchV73(name, res.nhlPlayer.name))) res.nhlPlayer = null;
           }
           res._ts = Date.now();
           hubDB.playerCache[k] = res;
@@ -5138,7 +4607,7 @@
       if (!pool || !pool.length) continue;
       const extCanon = canonTeamAbbr(extracted.league, extracted.teamAbbr);
       const direct = pool.find(g =>
-        g.league === extracted.league &&
+        g.league === activeSportV8 && g.league === extracted.league &&
         extCanon &&
         (canonTeamAbbr(g.league, g.awayAbbr) === extCanon || canonTeamAbbr(g.league, g.homeAbbr) === extCanon)
       );
@@ -8021,13 +7490,13 @@
       b1.classList.remove('locked');
       b1.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI đang chạy ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v7.6 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v8.0 GỬI GEMINI';
     }
     if (b2) {
       b2.classList.remove('locked');
       b2.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v7.6 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v8.0 GỬI GEMINI';
     }
     if (badge) {
       if (isAiRunning) {
@@ -8077,7 +7546,7 @@
       await Promise.all(parsed.map(evaluateLegMultiSource));
       if (myToken !== activeScanToken) return;
 
-      // v7.6: Match 5-Bucket Homework Memory against every leg automatically
+      // v8.0: Match 5-Bucket Homework Memory against every leg automatically
       parsed.forEach(l => {
         l.intelMemoryHits = matchIntelMemoryForLegV76(l);
         if (l.intelMemoryHits && l.intelMemoryHits.length) {
@@ -8119,7 +7588,7 @@
       }
     } finally {
       if (myToken === activeScanToken) {
-        btn.textContent = '🔍 PHÂN TÍCH MASTER HOMEWORK & DỰ ĐOÁN ĐỘC LẬP';
+        btn.textContent = `🔍 PHÂN TÍCH MASTER HOMEWORK ${activeSportV8}`;
         btn.disabled = false;
       }
     }
@@ -8265,7 +7734,7 @@
 
       const resolvedPlayers = await Promise.all(leg.subjects.map(async (subName) => {
         const sNorm = norm(subName);
-        const injHit = hubDB.injuries[sNorm];
+        const injHit = getSportInjuryHitV8(sNorm, activeSportV8);
         const bundle = await getMultiSourcePlayer(subName, leg.sportHint, false);
         const ext = extractSeriesFromMulti(bundle, lookupMetric, leg.sportHint);
         const gameObj = findGameForExtractedPlayer(ext);
@@ -8473,7 +7942,7 @@
     }
 
     // ====== SINGLE-SUBJECT INJURY CHECK (v3.8 Smart GTD vs Confirmed OUT Disambiguation!) ======
-    const injHit = (leg.dir === 'GAME_TOTAL' || leg.dir === 'TEAM_TOTAL') ? null : hubDB.injuries[subjNorm];
+    const injHit = (leg.dir === 'GAME_TOTAL' || leg.dir === 'TEAM_TOTAL') ? null : getSportInjuryHitV8(subjNorm, activeSportV8);
     if (injHit && !/^(active|available|cleared|healthy|playing|normal|full)$/i.test(String(injHit.status || '').trim())) {
       const srcTag = (injHit.sources || []).join(' + ');
       const isStarterSingle = !!(hubDB.nbaStarters[subjNorm]);
@@ -10608,46 +10077,58 @@
 
           // NHỊP 2B: Dựng khung 13 BOX từng trận + Thẩm định từng Leg bằng Structured JSON chuẩn 100%
           if (progPill) progPill.textContent = '📘 Nhịp 2B/2: Đang dựng bảng Master Homework 13 BOX & thẩm định từng Leg...';
+          const cProfV8 = getCushionProfileV71();
+          const cushionRuleV8 = cProfV8.mode === 'mainline'
+            ? `CHẾ ĐỘ ĐỆM MAINLINE 10% (SGP+ ODD ĐẸP): Nếu đệm Rate×Role đạt ≥ 10% (Làn 2 ≥ 8%; trận Blowout/PF ≥ 15%), GIỮ THẲNG 🟢 MỐC MAINLINE — TUYỆT ĐỐI KHÔNG khuyên hạ line sâu xuống -250/-500 làm mất odd! Nếu sát mốc 0–9%, ưu tiên đổi ngang Combo cùng vùng giá Mainline.`
+            : `CHẾ ĐỘ ĐỆM AN TOÀN 20%: Yêu cầu đệm ≥ 20% (Làn 2 ≥ 18%; trận Blowout/PF ≥ 25%), ưu tiên mốc Alt 18–25%.`;
+
+          const sportPromptBlocksV8 = {
+            NBA: [
+              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NBA v8.0 (CHỈ XỬ LÝ NBA, CẤM NHẮC NFL/QB/NHL/SOG).',
+              'GIAI ĐOẠN 1 (`gamesHomework`): Dựng 13 BOX cho từng trận NBA từ dữ liệu thực tế + Google Search + Bộ Nhớ 5 Hộc NBA:',
+              '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương OUT/GTD sát giờ (ưu tiên tuyệt đối `manualInjuryOverrides`), B2B, phòng vị trí rỗng (`positionalRoomAlerts`: NBA_BIG_WIPEOUT / NBA_GUARD_THIN / NBA_WING_THIN).',
+              '  * `boxSchemeMatchup` (BOX 5-8): Sơ đồ phòng ngự đối thủ (Drop/Switch, bảo vệ sơn, thả 3PT góc) & `comparableOpponents` (2–3 đối thủ cùng hồ sơ).',
+              '  * `boxCoachAndRotation` (BOX 9-11): Ý đồ HLV, rotation & phân bổ phút/FGA theo `activeRoleLineups` và `cleanL5CoachHabit` (đã loại blowout ≥16đ).',
+              '  * `boxGameScript` (BOX 12-13): Kịch bản 4 hiệp, rủi ro rút trụ cột Q4 khi dẫn sâu & chốt `predScore` thống nhất. Thêm `rolePivots` (2–3 cầu thủ NBA khỏe mạnh ≥24p hưởng lợi workload).',
+              'GIAI ĐOẠN 2 (`results` — thẩm định từng chân NBA, trả đúng `legId` và `bet` gốc):',
+              `  * ${cushionRuleV8}`,
+              '  * ROLE-FIRST 2-LANE: Tính theo `Rate × Phút Role thực tế hôm nay`. Ở Làn 2 (đôn lên Starter), bỏ qua L5 dự bị cũ. Phân biệt Primary Creator (AST/36 ≥ 6.2) vs Combo/Scoring Guard (AST/36 < 5.4 — CẤM chấm "green" cửa AST đơn chỉ vì đồng đội OUT!).',
+              '  * SÀN PHÚT & 3PA: Loại thẳng ("red") cầu thủ NBA < 21p và khóa trần ("yellow") < 24p khỏi xiên; với Over 1.5 3PM bắt buộc ≥ 5.5 3PA/trận (≥ 7.2 3PA cho 2.5 3PM).',
+              '  * TRỤ CỘT TRỞ LẠI: Chỉ nén chỉ số cùng nhóm vị trí (PG trở lại TUYỆT ĐỐI KHÔNG nén REB của Center!). Elite Playmaker (APG ≥ 8.0) tách riêng cửa Assists khỏi Spread đội.',
+              '  * BỘ NHỚ 5 HỘC NBA (`liveIntelMemory` & `matchedIntelMemory`): Đối chiếu Injury, Coach Quote (tách ROLE THẬT vs BẪY COACHSPEAK), Rotation Habit, Starter/Role và PG/Usage.'
+            ],
+            NHL: [
+              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NHL v8.0 (CHỈ XỬ LÝ NHL, CẤM NHẮC NBA/3PA/NFL/QB).',
+              'GIAI ĐOẠN 1 (`gamesHomework`): Dựng 13 BOX cho từng trận NHL từ dữ liệu thực tế + Google Search + Bộ Nhớ 5 Hộc NHL:',
+              '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương OUT/LTIR/Scratched sát giờ (ưu tiên tuyệt đối `manualInjuryOverrides`), B2B, Starting Goalie SV%, phòng vị trí rỗng (`positionalRoomAlerts`: NHL_DEFENSE_THIN_SOG / NHL_TOP6_ELEVATION / NHL_GOALIE_INJURY).',
+              '  * `boxSchemeMatchup` (BOX 5-8): Sơ đồ công-thủ 5v5, đối đầu PP% vs PK%, phễu sút khung thành & `h2hVsOpponent` / `comparableOpponents`.',
+              '  * `boxCoachAndRotation` (BOX 9-11): Tuyến thật hôm nay theo `activeRoleLineups` (L1/L2 + PP1 vs `bottom6Avoid` L3/L4) & `cleanL5CoachHabit` (TOI bỏ blowout ≥4 bàn).',
+              '  * `boxGameScript` (BOX 12-13): Kịch bản 3 hiệp, thế trận áp đặt hay rượt đuổi & chốt `predScore`. Thêm `rolePivots` (2–3 cầu thủ NHL Top-6/PP1 khỏe mạnh — MỌI Pivot SOG chỉ dùng `Over 1.5 Shots on Goal`).',
+              'GIAI ĐOẠN 2 (`results` — thẩm định từng chân NHL, trả đúng `legId` và `bet` gốc):',
+              '  * LUẬT CỨNG NHL: KHÓA ĐỎ ("red") 100% mọi kèo NHL chấp -1.5 Puck Line, mọi kèo NHL Total, và mọi cửa SOG của tiền đạo Line 3/Line 4 (`bottom6Avoid`) hoặc TOI < 16.5p (kể cả khi đá PP1!).',
+              '  * KỶ LUẬT SOG: Chỉ đánh `Over 1.5 Shots on Goal` (2+ SOG, vùng -120 đến -250); TUYỆT ĐỐI KHÔNG tự đẩy lên Over 2.5 SOG (3+ SOG). Cấm hậu vệ không đá PP1 lên "green".',
+              '  * BỘ NHỚ 5 HỘC NHL (`liveIntelMemory` & `matchedIntelMemory`): Đối chiếu Morning Skate, Line Rush, PP1, Starting Goalie và tin chấn thương.'
+            ],
+            NFL: [
+              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NFL v8.0 (CHỈ XỬ LÝ NFL, CẤM NHẮC NBA/NHL/SOG).',
+              'GIAI ĐOẠN 1 (`gamesHomework`): Dựng 13 BOX cho từng trận NFL từ dữ liệu thực tế + Google Search + Bộ Nhớ 5 Hộc NFL:',
+              '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương OUT/IR/DNP/Did Not Travel (ưu tiên tuyệt đối `manualInjuryOverrides`), phòng vị trí rỗng tính cả IR (`positionalRoomAlerts`: NFL_TE_WIPEOUT_VULTURE, NFL_OL_CRISIS, NFL_WR_DEPLETED, NFL_INTERIOR_RUN_FUNNEL, NFL_MIDDLE_CHECKDOWN_FUNNEL), và BẮT BUỘC dùng đúng `verifiedStadiumWeather` (Open-Meteo — cấm bịa mưa gió ở sân Dome kín!).',
+              '  * `boxSchemeMatchup` (BOX 5-8): Phễu phòng ngự theo vị trí (mở WR biên vs Slot vs TE vs RB checkdown vs Run D) & `comparableOpponents`.',
+              '  * `boxCoachAndRotation` (BOX 9-11): Ý đồ HC/OC (12/13 personnel, red-zone habit, RB Bellcow vs `verifiedRbBackfields` Committee, `verifiedQbHabits` & Top 2 Fav Targets) kết hợp `cleanL5CoachHabit` (bỏ blowout ≥17đ).',
+              '  * `boxGameScript` (BOX 12-13): Kịch bản 4 hiệp, dẫn điểm chạy đốt giờ vs rượt đuổi ném bóng & chốt `predScore`. Thêm `rolePivots` (2–3 cầu thủ NFL khỏe mạnh hưởng lợi snap/funnel).',
+              'GIAI ĐOẠN 2 (`results` — thẩm định từng chân NFL, trả đúng `legId` và `bet` gốc):',
+              `  * ${cushionRuleV8}`,
+              '  * LUẬT CỨNG NFL: QB1 OUT/IR -> KHÓA ĐỎ ("red", `qbSwitchTrap`: true) mọi RB Receiving Under. RB1 OUT -> KHÓA ĐỎ mọi Under của RB2 đôn lên. Mưa gió SEVERE_IMPACT -> khóa ĐỎ Over Pass/WR đội cửa trên, khóa trần 🟡 đội cửa dưới. Không trộn kịch bản xung đột trên NFL SGP.',
+              '  * BỘ NHỚ 5 HỘC NFL (`liveIntelMemory` & `matchedIntelMemory`): Đối chiếu Injury, Coach Quote (tách ROLE THẬT như Sam Roush/Tucker Kraft vs BẪY COACHSPEAK RỖNG khen blocking/effort), Coach Habit, Appointed Role và QB Habit.'
+            ]
+          };
+
           const sys = [
-            'Bạn là Hệ Thống Kiểm Định Master Homework 13 BOX Độc Lập (NBA, NFL, NHL, NCAAF, Bóng đá C1/EPL/LaLiga).',
-            'QUY TRÌNH BẮT BUỘC 2 GIAI ĐOẠN (ĐỌC TRẬN 13 BOX TRƯỚC → KIỂM ĐỊNH LEG SAU):',
-            '- GIAI ĐOẠN 1 (`gamesHomework` — xuất ra TRƯỚC): Với MỖI trận trong `games` (và trận của cầu thủ `UNMAPPED` nếu có), kết hợp `liveGoogleSearchIntel` + dữ liệu 7 cổng để lập đủ 4 cụm của 13 BOX (TUYỆT ĐỐI không neo kèo chấp nhà cái, cấm dùng "theo chuyên gia", "consensus"):',
-            '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương/Inactives sát giờ (ƯU TIÊN TUYỆT ĐỐI `manualInjuryOverrides` nếu người dùng có nhập — ghi đè mọi tin API/Search cũ; ghi đủ toàn bộ ca OUT và tách rõ ca Q/GTD không trừ RV), lịch B2B, thủ môn/QB xuất phát, và BẮT BUỘC dùng đúng thông số `verifiedStadiumWeather` (từ Open-Meteo + Cờ Mái Vòm) cho NFL/NCAAF — TUYỆT ĐỐI CẤM bịa mưa gió cho Sân Mái Vòm Kín và CẤM thổi phồng mưa nhẹ / gió < 15 mph thành bão lớn đè bẹp đường ném!',
-            '  * `boxSchemeMatchup` (BOX 5-8): PHỄU PHÒNG NGỰ THEO VỊ TRÍ (Matchup Funnel) & H2H thực sự — chỉ rõ hàng thủ đối thủ đang nhả sản lượng cho vị trí nào và khóa chặt vị trí nào (VD NFL: mở WR biên nhưng khóa TE như LV khóa Fannin thả Jeudy; NHL: PK khóa trung lộ như NSH khóa Pinto/Greig; NBA: Drop/Switch, Paint/3PT góc).',
-            '  * `boxCoachAndRotation` (BOX 9-11): Bám sát `activeRoleLineups` thật hôm nay (TUYỆT ĐỐI CẤM tự phong L1/Starter trái với `activeRoleLineups` hoặc khi TOI 5v5 tụt thấp!). Phân tích ý đồ HLV, phân bổ workload mới khi có người OUT/đổi Role (NBA: ai nhận thêm phút/FGA/usage; NFL: RB bellcow vs chia tải + QB Habit & Top 2 Fav Targets; NHL: ai đá L1/L2/PP1 thật).',
-            '  * `boxGameScript` (BOX 12-13): Kịch bản 4 hiệp & rủi ro rút trụ cột / dự bị xả bóng Garbage Time Q4; chốt `predScore` thống nhất 100%.',
-            '  * `rolePivots`: Mảng 2–3 gợi ý ngắn dạng `"Cầu thủ (Đội · Vị trí/Role) — Cửa .5 đề xuất: Lý do hưởng lợi workload/funnel"` cho chính trận đó (áp dụng cho cả NFL, NBA và NHL; CHỈ chọn cầu thủ khỏe mạnh trong `activeRoleLineups` / đang thi đấu hôm nay, CẤM chọn người OUT/GTD!).',
-            '- GIAI ĐOẠN 2 (`results` — thẩm định từng Leg đối chiếu trực tiếp vào `gamesHomework` vừa lập):',
-            '  1. Gắn nhãn `scriptFit`: "KHỚP HOMEWORK" | "CẨN TRỌNG BIẾN SỐ / GIỜ RÁC" | "NGƯỢC SCRIPT / GÃY ROLE".',
-            '  2. Chốt số dự phóng `aiProjNum` (kiểu SỐ thực cho prop/total; null cho kèo chấp/ML) và `projNote` ngắn gọn nhất quán với `aiProjNum`.',
-            '  3. LUẬT CỨNG v5.0.13 (VI PHẠM LÀ TỰ ĐỘNG HẠ ĐỎ 🔴 / KHÓA TRẦN 🟡):',
-            '     * STRICT AND-GATE & HARD-RED JUICE ≤ -265 (v5.0.13): Chỉ chấm "green" khi đạt ĐỒNG THỜI đệm ≥ 20% VÀ L5 ≥ 3/5 VÀ L10 ≥ 65% (khi đủ ≥ 8 trận L10; với kèo 3PM/REC/RUSH_ATT mốc ≤ 3.5 bắt buộc trung vị L5 vượt mốc; với NHL Over 1.5 SOG bắt buộc TB L5 ≥ 1.8 SOG). KHÓA ĐỎ ("red") mọi chân odds ≤ -265 (gồm cả Moneyline ≤ -265); TUYỆT ĐỐI CẤM đẩy mốc lên cao làm phá đệm để né giá rác, CẤM gợi ý nâng mốc Under lệch quá +28% so với line gốc, và mọi gợi ý chỉnh Yards NFL phải tròn bước 5 yards chuẩn sàn (44.5, 49.5, 174.5, 194.5)!',
-            '     * ML MODEL MARGIN + NO BLOWOUT/PF IMMUNITY + CAPS (v5.0.13): (a) Moneyline BẮT BUỘC có Model Margin > 0 (dự phóng thắng) mới được chấm "green"; nếu Model dự phóng thua hoặc cửa trên chấp ≥ 7.5đ chưa dán odds -> khóa trần "yellow" và khuyên đổi sang Alt Spread (tránh mua sâu ≥ +5.5đ khi chưa có odds). (b) Trận NBA chấp sâu ≥ 11.5 hoặc cầu thủ dính ≥ 3.3 PF/trận: khóa trần tối đa "yellow" trừ khi đệm sau trừ 14% phút Q4 vẫn ≥ 25%. (c) Kèo QB Over Rush Attempts, Over Sacks (khi L10 < 70%) hoặc cầu thủ mẫu < 5 trận ở vai trò hiện tại: khóa trần tối đa "yellow". (d) Đội NBA vắng ≥ 2 tay ghi điểm ≥ 13 PPG: khóa trần "yellow" cho Under PTS đánh ≥ 20p. (e) Đội NFL công < 20 PPG chấp cửa trên khi Model Margin < 7.0đ: khóa trần "yellow".',
-            '     * QB HABIT, FAV TARGET & QB AGGREGATOR RULE: (a) Nếu QB xuất phát hay tự chạy (>=5 carries / >=28 rush yds/trận), trừ kỳ vọng rush/TD của RB; nếu RB chưa đạt đệm 24–25% -> khuyên BỎ chọn RB khác thay vì ép xuống floor line. (b) Nếu cầu thủ đánh Over Receptions/Yards KHÔNG nằm trong Top 2 Fav Targets ruột của QB (TE/WR3-5 khi QB ưu tiên WR biên hoặc dàn WR chính đầy đủ), đặt `nonFavTargetTrap`: true (khóa trần "yellow", hoặc "red" nếu là WR4-5) và gợi ý trong `aiAction` gộp thẳng lên `QB Over Alt Passing Yards` (đệm 18–25%) nếu sân Dome/Khô! (c) Cấm chấm "green" cùng lúc cho 2 RB chạy bóng cùng 1 đội.',
-            '     * WEATHER FAVORITE vs UNDERDOG SPLIT: Dưới mưa gió nặng (SEVERE_IMPACT / mưa >=70% + gió giật >=25 mph): KHÓA ĐỎ ("red") Over Passing/Pass Attempts/WR Rec cho đội CỬA TRÊN (<= -3.5, dẫn điểm là đóng hòm chạy bóng); còn với đội CỬA DƯỚI sâu (>= +6.5) phải ném đuổi điểm 35–40 lần, chỉ khóa trần "yellow" cho Over WR1/QB và KHÔNG tự chấm "green" mù quáng cho Under Pass/WR1 nếu đệm < 25%.',
-            '     * PASS ATTEMPTS SCRIPT RULE: Chỉ chấm "green" cho QB Over Pass Attempts khi thuộc đội cửa dưới (>= +3.5) hoặc trận Dome nhịp cao hai chiều; với QB cửa trên (<= -3.5) luôn khóa trần "yellow" và khuyên đổi sang QB Alt Passing Yards.',
-            '     * RB COMMITTEE & POWER-BACK RULE: Đối chiếu `verifiedRbBackfields`. Nếu backfield chia tải (RB2 >= 6.5 car hoặc >= 32% share, đặc biệt trên sân mưa bùn), khóa trần "yellow" và khuyên BỎ chọn RB Bellcow khác nếu đệm < 24%.',
-            '     * LB PASS-FUNNEL & DOME CAP: LB của đội cửa trên chấp sâu (<= -5.5) dễ bị hút cạn Tackle vì đối thủ bỏ chạy ném 40 lần vào Secondary -> khuyên BỎ chọn LB đội cửa dưới (CẤM ép hạ xuống floor line 4.5/5.5 giá -450). CẤM Alt Under giá xấu hơn -250 trong sân Dome.',
-            '     * MODEL-VS-TICKET CONFLICT & ZERO-BIAS TOTAL (v5.0.13): Toàn bộ đệm Total tính 100% từ Model Total độc lập (đã trừ -8.0đ nếu mưa bão SEVERE_IMPACT và -3.5đ nếu MODERATE_IMPACT), KHÔNG dùng đệm theo kèo gốc nhà cái để cấp "green". Nếu Model Total cao hơn Market O/U >= +3.0đ (nghiêng OVER) mà vé đánh UNDER — hoặc thấp hơn <= -3.0đ mà vé đánh OVER — BẮT BUỘC giữ "red" (NO PLAY, cấm đánh ngược Model để đu Sharp)!',
-            '     * QB-SWITCH & ON/OFF RULE: QB1 OUT/IR -> CẤM ĐỎ ("red", `qbSwitchTrap`: true) mọi RB Receiving Under. RB1 OUT -> CẤM ĐỎ mọi Under của RB2 đôn lên. Trụ cột vừa bình phục -> hạ RB2/WR4-5 (`roleCompressed`: true).',
-            '     * LEG ID LOCK: Mỗi phần tử trong `results` BẮT BUỘC trả đúng `legId` và `bet` gốc từ đầu vào `legs`, TUYỆT ĐỐI không bỏ sót hoặc ghép lệch hàng!',
-            '  4. Chốt `aiLight` ("green"|"yellow"|"red") & `aiAction`:',
-            '     * "green" ("🟢 GIỮ KÈO — ..."): Khớp Script + đúng Role HLV + đúng QB Habit/Fav Target + đủ đệm ngọt 18–25% (không dính floor line odds rác) và KHÔNG vi phạm bất kỳ Luật cứng v5.0.13 nào.',
-            '     * "yellow" ("🟡 CHỈNH LINE / ĐỔI CỬA — ..."): Đúng Role nhưng đệm mỏng (<18%), dính `nonFavTargetTrap`, rủi ro Garbage Time Q4 hoặc GTD -> chỉ rõ mốc cần đổi trong vùng đệm ngọt 18–25% (`verifiedAltSuggestion`); nếu vượt 25% mới sống thì ghi rõ BỎ CHỌN KÈO KHÁC; với NFL/NCAAF Total tuyệt đối CẤM gợi ý mua Alt Total lệch quá ±6.5 điểm so với kèo gốc.',
-            '     * "red" ("🔴 CẮT BỎ — ..."): Cầu thủ OUT/Inactive (`liveScratchFound`: true), dính `qbSwitchTrap`/`roleCompressed`, xung đột/ngược hẳn Game Script, đánh ngược Role, hoặc `hardRedLock`=true.',
-            '     * V6.3 NHL_LINE3_SOG_BAN & NHL_SOG_1_5_ONLY: CẤM tuyệt đối chọn tiền đạo NHL đang đá Line 3/Line 4 (`bottom6Avoid`) hoặc TOI < 16.5p cho cửa SOG, kể cả có PP1 (như Ovechkin L3). MỌI Pivot NHL SOG mặc định chỉ dùng chuẩn `Over 1.5 Shots on Goal` (2+ SOG, vùng -120 đến -250) — TUYỆT ĐỐI KHÔNG tự đẩy lên `Over 2.5 SOG` (3+ SOG).',
-            '     * V6.3 NHL_PUCK_LINE_NEG_BAN & JUICE_FLOOR: Khóa "red" 100% với MỌI kèo NHL chấp -1.5. TUYỆT ĐỐI KHÔNG khuyên đổi sang Moneyline hay +1.5 nếu giá sàn xấu hơn hoặc bằng -265 (vd: -285, -375).',
-            '     * V6.3 ALT_SPREAD_DIRECTION: Khi khuyên mua Alt Spread lấy đệm an toàn, số điểm Spread BẮT BUỘC dịch tăng lên theo chiều có lợi (-3.5 -> -1.5; +4.5 -> +6.5). CẤM gợi ý ngược chiều (-3.5 -> -5.5).',
-            `     * V7.1 CHẾ ĐỘ ĐỆM ĐANG CHẠY (${getCushionProfileV71().label}): ${getCushionProfileV71().mode === 'mainline' ? 'ĐÂY LÀ CHẾ ĐỘ MAINLINE 10% (SGP+ 6 CHÂN ODD ĐẸP): Nếu đệm Rate×Role đạt ≥ 10% (Làn 2 ≥ 8%; trận Blowout/PF ≥ 15%), HÃY GIỮ THẲNG 🟢 MỐC MAINLINE — TUYỆT ĐỐI KHÔNG khuyên hạ line sâu xuống -250/-500 làm mất odd! Nếu sát mốc 0–9%, ưu tiên đổi ngang Combo (P+R/P+A/R+A/PRA) cùng vùng giá Mainline.' : 'ĐÂY LÀ CHẾ ĐỘ AN TOÀN 20%: Yêu cầu đệm ≥ 20% (Làn 2 ≥ 18%, Blowout/PF ≥ 25%), ưu tiên vùng Alt 18–25%.'}`,
-            '     * V7.2 UNMAPPED_NO_GREEN_LOCK (CHỐNG AI BỊA ĐỘI CŨ): Với MỌI chân có `gameKey="UNMAPPED"` hoặc `statLog` rỗng (chưa có dữ liệu ESPN/NHL thực tế), TUYỆT ĐỐI CẤM tự bịa đội bóng/giải đại học cũ (như UCLA/RU) hay chế số dự phóng ảo, và TUYỆT ĐỐI CẤM chấm "green" — BẮT BUỘC giữ "yellow" và nhắc kiểm tra lại tên/lịch thi đấu!',
-            '     * V7.1 POS-MATCHED RETURNING STAR & 3PA VOLUME FLOOR: (a) Trụ cột trở lại CHỈ nén chỉ số cùng vị trí/khu vực (PG trở lại như Ja Morant TUYỆT ĐỐI KHÔNG nén Rebounds của Center — CẤM đặt `roleCompressed: true` cho cửa REB của Center khi chỉ có PG trở lại!). (b) Với cửa NBA `Over 1.5 3PM`, BẮT BUỘC cầu thủ có TB ≥ 5.5 3PA/trận (≥ 7.2 3PA cho 2.5 3PM) mới được chấm "green" — dưới 5.5 3PA (như 4.0 3PA) luôn khóa trần "yellow" dù đồng đội OUT!',
-            '     * V7.0 ROLE-FIRST 2-LANE (BỎ BẪY AVERAGE): Chấm theo `Rate × Phút Role thực tế hôm nay` thay vì average quá khứ. Ở LANE 2 (mới lên Starter như Sam Merrill thay Harden OUT), bỏ qua L5 dự bị cũ và đánh giá theo phút đá chính dự kiến. Tuyệt đối phân biệt Primary Creator (AST/36 ≥ 6.2) với Combo/Scoring Guard (AST/36 < 5.4): CẤM chấm "green" cửa AST đơn cho Scoring Guard chỉ vì đồng đội chấn thương (tránh bẫy Ayo Dosunmu 0 AST — đổi sang PTS/PRA hoặc Primary Creator thật)!',
-            '     * V7.6 BỘ NHỚ 5 HỘC (`liveIntelMemory` & `matchedIntelMemory`): BẮT BUỘC đọc đủ 5 hộc INJURY / COACH_QUOTE / COACH_HABIT / APPOINTED_ROLE / QB_HABIT. Phân biệt tuyệt đối ROLE SHIFT THẬT (có khoảng trống chấn thương + snap tăng như Sam Roush/Tucker Kraft) với BẪY COACHSPEAK RỖNG (`TRAP_WATCH` — khen blocking/effort/rebuild nhưng thiếu target/carry thực tế)!',
-            '     * V7.4 POSITIONAL_ROOM_IR + CLEAN_L5_COACH_HABIT + COMPARABLE_OPPONENTS: BẮT BUỘC đối chiếu `positionalRoomAlerts` (phòng vị trí rỗng tính cả IR như NFL TE wipeout/13-personnel vulture, OL chip-block, DL run funnel; NBA rụng ≥2 Big/Guard; NHL rụng ≥2 D tăng SOG), `cleanL5CoachHabit` (đã loại blowout) và `comparableOpponents` (2–3 đối thủ tương đồng gần nhất) để đọc đúng ý đồ HLV và tránh bị nhiễu bởi blowout/box-score bề nổi!',
-            '     * V7.0 NBA_LOW_MIN_BAN & PLAYMAKER_DECOUPLE: Loại thẳng ("red") cầu thủ NBA có phút Role dự kiến dưới 21p và khóa trần ("yellow") dưới 24p khỏi xiên nhiều chân; ở Lane 1 cảnh báo nếu L3 tụt >= 25% (cắt "red" nếu tụt >= 40%) so với nền mùa. Nhóm Elite Playmaker (APG >= 8.0) đánh giá độc lập cửa Assists, KHÔNG tự loại chỉ vì đội thua Spread.',
-            '  5. ĐỀ XUẤT ĐỔI NGƯỜI THEO ROLE & WORKLOAD (`pivotBet`, `pivotReason`): Với MỖI chân bị chấm "yellow" hoặc "red" (do tụt Role/Bench/Line 3, mất workload, H2H lạnh, hoặc không đúng Matchup Funnel ở NFL/NBA/NHL), nếu trong cùng trận có 1 cầu thủ khỏe mạnh khác hưởng lợi trực tiếp về Role/Workload/Funnel (VD: NBA đồng đội Starter/6th Man ≥ 24p nhận thêm phút & FGA khi trụ cột OUT; NFL WR/TE/RB đúng phễu thủ đối phương; NHL tiền đạo L1/L2 hoặc hậu vệ D1/PP1 KHÔNG nằm trong `bottom6Avoid` — RIÊNG NHL SOG CHỈ dùng chuẩn `Over 1.5 Shots on Goal`, CẤM đề xuất Over 2.5+ SOG, CẤM gợi ý trùng cầu thủ đang có sẵn ở chân khác trên vé và CẤM gợi ý hậu vệ NHL không đá PP1!), hãy điền `pivotBet` theo chuẩn .5 Gambly (VD: "Jerry Jeudy Over 44.5 Receiving Yards", "Mavrik Bourque Over 1.5 Shots on Goal", "Kenrich Williams Over 12.5 Points + Rebounds + Assists") và `pivotReason` cực gọn (<= 15 từ). Nếu chân là "green" hoặc không cần đổi người thì để `pivotBet`: "".',
-            'Trả về đúng JSON theo cấu trúc: {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "...", "rolePivots": ["..."]}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "liveScratchFound": false, "qbSwitchTrap": false, "roleCompressed": false, "nonFavTargetTrap": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "...", "pivotBet": "", "pivotReason": ""}]}'
-          ].join('\n');
+            ...(sportPromptBlocksV8[activeSportV8] || sportPromptBlocksV8.NBA),
+            '  * LUẬT CHUNG: Giữ `hardRedLock=true` là "red". Với chân `gameKey="UNMAPPED"` hoặc thiếu `statLog` thực tế -> KHÓA TRẦN "yellow", cấm bịa đội cũ hay số ảo. CẤM gợi ý đổi sang cửa giá rác ≤ -265. Khi khuyên mua Alt Spread an toàn, số điểm Spread phải dịch tăng lên (-3.5 -> -1.5; +4.5 -> +6.5).',
+            '  * `aiAction`: "green" = "🟢 GIỮ KÈO — ..." | "yellow" = "🟡 CHỈNH LINE / ĐỔI CỬA — ..." | "red" = "🔴 CẮT BỎ — ...". Nếu chân "yellow"/"red" có người thay thế sáng cửa trong cùng trận, điền `pivotBet` (.5 chuẩn Gambly, không trùng cầu thủ đã có trên vé) & `pivotReason`.',
+            'Trả về đúng JSON: {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "...", "rolePivots": ["..."]}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "liveScratchFound": false, "qbSwitchTrap": false, "roleCompressed": false, "nonFavTargetTrap": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "...", "pivotBet": "", "pivotReason": ""}]}'
+          ].join('\\n');
 
           const intelMemForAiV76 = getRelevantIntelMemoryV76(currentLegs, gamesArr);
           const payloadObj = {
@@ -10674,6 +10155,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            sport: activeSportV8,
             date: slateDateVal,
             liveIntelMemory: getRelevantIntelMemoryV76(currentLegs, [...uniqueGamesMap.values()]),
             legs: compactLegs
@@ -10909,8 +10391,9 @@
           state: 'ok',
           label: `✅ ĐÃ LẬP MASTER HOMEWORK 13 BOX & CHẤM XONG (${usedModelLabel} · ${elapsed}s) — Bấm nút Vàng để Copy!`
         };
+        saveActiveWorkspaceV8();
         renderLegs();
-        showToast(`✅ Đã chốt Master Homework 13 BOX (${elapsed}s)!`);
+        showToast(`✅ Đã chốt Master Homework ${activeSportV8} (${elapsed}s)!`);
       }
     } catch (err) {
       const shortErr = String(err && err.message || err).slice(0, 55);
@@ -11268,7 +10751,7 @@
       : '';
     const cProfExp = getCushionProfileV71();
     return [
-      `CHECK KÈO v7.6 (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · ${cProfExp.shortTag} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
+      `CHECK KÈO v8.0 [${activeSportV8}] (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · ${cProfExp.shortTag} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
       manualOvExport ? `⚡ Ghi đè chấn thương sát giờ: ${manualOvExport}` : '',
       hw ? `📝 Ghi chú: ${hw}` : '',
       slipAiOverview ? `🧠 Tổng kết: ${clipClean(slipAiOverview, 240)}` : '',
@@ -11279,7 +10762,7 @@
       ...mdRows,
       urgentNews.length ? `\n📰 TIN NÓNG 24H:\n${urgentNews.join('\n')}` : '',
       redCompactNote,
-      `\n👉 Double-Check Lưỡng Viện v7.6 (${cProfExp.label} · Role-First 2-Lane): bám Role/Workload thật + Funnel + H2H; ${cProfExp.mode === 'mainline' ? 'giữ thẳng 🟢 mốc Mainline khi đệm ≥ 10% (không hạ sâu mất odd), đổi ngang Combo cho 🟡' : 'giữ 🟢, chỉnh/pivot 🟡 về đệm 18–25%'}, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
+      `\n👉 Double-Check Lưỡng Viện v8.0 (${cProfExp.label} · Role-First 2-Lane): bám Role/Workload thật + Funnel + H2H; ${cProfExp.mode === 'mainline' ? 'giữ thẳng 🟢 mốc Mainline khi đệm ≥ 10% (không hạ sâu mất odd), đổi ngang Combo cho 🟡' : 'giữ 🟢, chỉnh/pivot 🟡 về đệm 18–25%'}, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
     ].filter(Boolean).join('\n');
   }
 
@@ -11288,8 +10771,8 @@
       if (!currentLegs.length) { showToast('Chưa có chân kèo nào để copy!'); return; }
       const out = buildGeminiExportText(false);
       const msg = aiInFlight
-        ? '⚡ Đã copy ngay bảng gọn v7.6!'
-        : '📋 Đã copy bảng gọn v7.6 gửi Gemini!';
+        ? '⚡ Đã copy ngay bảng gọn v8.0!'
+        : '📋 Đã copy bảng gọn v8.0 gửi Gemini!';
       if (forceOpenModal) {
         openCopyModal(out, msg);
         return;
@@ -11570,6 +11053,32 @@
   }
 
   function loadSample(type) {
+    if (type === 'active_sport') {
+      if (activeSportV8 === 'NBA') {
+        document.getElementById('slipInput').value = [
+          'Nikola Jokic Over 9.5 Assists (-135)',
+          'Franz Wagner Over 22.5 Points + Rebounds (-180)',
+          'Josh Giddey Under 2.5 Three Pointers Made (-190)',
+          'Houston Rockets -5.5 Alternate Spread (-190)'
+        ].join('\n');
+      } else if (activeSportV8 === 'NHL') {
+        document.getElementById('slipInput').value = [
+          'Connor McDavid Over 1.5 Shots on Goal (-220)',
+          'Kyle Connor Over 0.5 Points (-165)',
+          'Sebastian Aho Over 0.5 Points (-160)',
+          'Carolina Hurricanes Moneyline (-185)'
+        ].join('\n');
+      } else {
+        document.getElementById('slipInput').value = [
+          'Tucker Kraft Over 39.5 Receiving Yards (-135)',
+          'Sam Roush Over 24.5 Receiving Yards (-125)',
+          'Josh Allen Over 229.5 Passing Yards (-150)',
+          'Chicago Bears -2.5 Alternate Spread (-145)'
+        ].join('\n');
+      }
+      scanAndAuditSlip();
+      return;
+    }
     if (type === 'nhl_total_v38') {
       document.getElementById('slipInput').value = [
         'Kyle Connor Over 0.5 Points (-165)',

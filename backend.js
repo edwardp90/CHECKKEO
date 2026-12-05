@@ -1,4 +1,4 @@
-// Multi-Source Master Homework & 5-Bucket Live Intel Radar Backend v7.6 (Vercel Serverless Function)
+// Multi-Source Master Homework, 5-Bucket Memory & Social Media Radar Backend v8.0 (Strict 3-Sport Isolation: NBA · NHL · NFL) (Vercel Serverless Function)
 // v7.6 Additions: Deep /api/intel-radar (ESPN + RotoWire + PFT + CBS Sports + Targeted Coach/Role/QB Google News RSS), 5-Bucket Homework Classifier (INJURY / COACH_QUOTE / COACH_HABIT / APPOINTED_ROLE / QB_HABIT), /api/intel-distill AI auto-distiller, and v7.6 AI Homework Memory injection.
 // Upgrades in v7.4:
 // 1. Separated 3-Sport Positional Room Scanners (NBA / NFL / NHL) including full IR/OUT depth-chart wipeouts (TE 13-personnel vulture, OL crisis, DL run funnel, NBA Big/Guard wipeout, NHL D/F thin rooms).
@@ -1330,7 +1330,7 @@ function synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies) {
 
 // ====== SLATE AGGREGATOR v3.0 ======
 async function buildUnifiedSlate(dateParam, forceFresh = false) {
-  const cacheKey = `slate_v74:${dateParam}`;
+  const cacheKey = `slate_v80:${dateParam}`;
   const hit = CACHE.get(cacheKey);
   const ttl = forceFresh ? MIN_FRESH_MS : SLATE_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -1666,9 +1666,16 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
     g.homework = synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies);
   });
 
+  const injuriesBySport = { NBA: {}, NHL: {}, NFL: {} };
+  Object.entries(injuries || {}).forEach(([k, v]) => {
+    if (!v) return;
+    const sp = String(v.league || '').toUpperCase();
+    if (injuriesBySport[sp]) injuriesBySport[sp][k] = v;
+  });
+
   const out = {
     ok: true,
-    version: 'v7.6',
+    version: 'v8.0',
     date: todayIso,
     serverTs: Date.now(),
     aiServerReady: !!process.env.GEMINI_API_KEY,
@@ -1677,6 +1684,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
     games,
     b2bTeams,
     injuries,
+    injuriesBySport,
     nbaStarters,
     nhlGoalies,
     dfoGoalies,
@@ -1689,7 +1697,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
 
 // ====== PLAYER MULTI-SOURCE LOOKUP ======
 async function lookupMultiSourcePlayer(name, sportHint, isTeam = false, forceFresh = false) {
-  const key = `player_v74:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
+  const key = `player_v80:${norm(name)}:${sportHint || ''}:${isTeam ? 'T' : 'P'}`;
   const hit = CACHE.get(key);
   const ttl = forceFresh ? MIN_FRESH_MS : PLAYER_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -1982,9 +1990,94 @@ async function fetchTargetedGoogleNewsV76(query, sourceLabel, sport, maxItems = 
   return extractRssItemsV76(xml, sourceLabel, sport, maxItems);
 }
 
+
+// ====== 11A-SOCIAL. v7.7 FREE LIVE BLUESKY SOCIAL WIRE (NO API KEY REQUIRED) ======
+const BSKY_PUBLIC_API = 'https://public.api.bsky.app/xrpc';
+const BSKY_SPORTS_ACCOUNTS_V77 = {
+  NFL: [
+    { handle: 'rapsheet.bsky.social', label: '📱 Bsky · Ian Rapoport' },
+    { handle: 'insidenflnews.bsky.social', label: '📱 Bsky · NFL Wire (Underdog/Schefter)' },
+    { handle: '32beatwriters.com', label: '📱 Bsky · 32BeatWriters' },
+    { handle: 'adamschefter-mirror.bluesky.bot', label: '📱 Bsky · Schefter Mirror' }
+  ],
+  NBA: [
+    { handle: 'insidenbanews.bsky.social', label: '📱 Bsky · NBA Wire (Shams/Haynes)' },
+    { handle: 'underdognba.bsky.social', label: '📱 Bsky · Underdog NBA' }
+  ],
+  NHL: [
+    { handle: 'wyshynski.bsky.social', label: '📱 Bsky · Greg Wyshynski' },
+    { handle: 'nhlinjuryviz.bsky.social', label: '📱 Bsky · NHLInjuryViz' },
+    { handle: 'dfotoronto.bsky.social', label: '📱 Bsky · Daily Faceoff' }
+  ]
+};
+
+function isActionableSocialPostV77(text) {
+  if (!text || text.length < 24) return false;
+  if (isNoisyBettingFluffTitleV76(text)) return false;
+  if (/^(happy |merry |good morning|gm |rt if|giveaway|subscribe|podcast episode|watch live)/i.test(text.trim())) return false;
+  return /\b(out|doubtful|questionable|probable|gtd|dnp|limited|full practice|ir|ltir|injured|injury|concussion|hamstring|ankle|knee|shoulder|illness|inactive|scratched|elevated|activated|practice squad|did not travel|will start|starting|starter|lineup|morning skate|line 1|pp1|power play|goalie|coach|oc |hc |coordinator|snaps|snap share|more touches|get him the ball|larger role|bigger role|step up|bellcow|committee|target|checkdown|12 personnel|13 personnel|red zone|minutes|rotation|waived|signed|traded)\b/i.test(text);
+}
+
+function bskyPostToIntelItemV77(postObj, sport, sourceLabel) {
+  const rec = (postObj && postObj.record) || {};
+  const rawText = String(rec.text || '').replace(/\s+/g, ' ').trim();
+  if (!isActionableSocialPostV77(rawText)) return null;
+
+  const createdStr = rec.createdAt || (postObj && postObj.indexedAt) || '';
+  const ts = createdStr ? (new Date(createdStr).getTime() || Date.now()) : Date.now();
+  if ((Date.now() - ts) > (5 * 24 * 3600 * 1000)) return null;
+
+  const title = rawText.length > 135 ? (rawText.slice(0, 132).trim() + '…') : rawText;
+  const summary = rawText.length > 135 ? rawText.slice(0, 320) : '';
+  const handle = (postObj && postObj.author && postObj.author.handle) || '';
+  const rkey = String((postObj && postObj.uri) || '').split('/').pop() || '';
+  const url = (handle && rkey) ? `https://bsky.app/profile/${handle}/post/${rkey}` : '';
+  const cls = classifyIntelBucketsV76(title, summary);
+
+  return {
+    id: makeIntelIdV76(sport, 'bsky_' + title),
+    sport,
+    title,
+    summary,
+    source: sourceLabel || (handle ? `📱 Bsky · @${handle}` : '📱 Bluesky Social'),
+    url,
+    ts,
+    buckets: cls.buckets,
+    tags: cls.tags,
+    signalQuality: cls.signalQuality,
+    priority: Math.min(3, cls.priority + 1),
+    isSocial: true,
+    entities: []
+  };
+}
+
+async function fetchBlueskyAuthorFeedV77(handle, sourceLabel, sport, limit = 12) {
+  const url = `${BSKY_PUBLIC_API}/app.bsky.feed.getAuthorFeed?actor=${encodeURIComponent(handle)}&limit=${limit}&filter=posts_no_replies`;
+  const data = await safeFetch(url, { forceJson: true }, 4600);
+  const feed = (data && Array.isArray(data.feed)) ? data.feed : [];
+  const out = [];
+  for (const row of feed) {
+    const it = bskyPostToIntelItemV77(row && row.post, sport, sourceLabel);
+    if (it) out.push(it);
+  }
+  return out;
+}
+
+async function fetchBlueskySearchV77(query, sourceLabel, sport, limit = 12) {
+  const url = `${BSKY_PUBLIC_API}/app.bsky.feed.searchPosts?q=${encodeURIComponent(query)}&sort=latest&limit=${limit}`;
+  const data = await safeFetch(url, { forceJson: true }, 4600);
+  const posts = (data && Array.isArray(data.posts)) ? data.posts : [];
+  const out = [];
+  for (const p of posts) {
+    const it = bskyPostToIntelItemV77(p, sport, sourceLabel);
+    if (it) out.push(it);
+  }
+  return out;
+}
+
 async function buildLiveIntelRadar(sportFilter = 'ALL', forceFresh = false) {
   const sp = String(sportFilter || 'ALL').toUpperCase();
-  const cacheKey = `intel_radar_v76:${sp}`;
+  const cacheKey = `intel_radar_v80:${sp}`;
   const hit = CACHE.get(cacheKey);
   const ttl = forceFresh ? MIN_FRESH_MS : INTEL_TTL_MS;
   if (hit && Date.now() - hit.ts < ttl) return hit.data;
@@ -2005,7 +2098,8 @@ async function buildLiveIntelRadar(sportFilter = 'ALL', forceFresh = false) {
       '(NFL) AND ("head coach" OR "offensive coordinator" OR "more touches" OR "get him the ball" OR "step up" OR "larger role" OR "12 personnel" OR "13 personnel" OR "red zone") when:2d',
       'Coach Presser NFL', 'NFL', 12
     ));
-    pushJob('RoleAndQB_NFL', () => fetchTargetedGoogleNewsV76(
+    BSKY_SPORTS_ACCOUNTS_V77.NFL.forEach(acc => pushJob(`Bsky_${acc.handle}`, () => fetchBlueskyAuthorFeedV77(acc.handle, acc.label, 'NFL', 10)));
+        pushJob('RoleAndQB_NFL', () => fetchTargetedGoogleNewsV76(
       '(NFL) AND ("ruled out" OR "did not travel" OR "elevated" OR "DNP" OR "starting QB" OR "checkdown" OR "snap share" OR "bellcow" OR "committee") when:2d',
       'Beat Role/QB NFL', 'NFL', 12
     ));
@@ -2014,7 +2108,8 @@ async function buildLiveIntelRadar(sportFilter = 'ALL', forceFresh = false) {
     pushJob('ESPN_NBA', () => fetchEspnSportNewsV76('basketball', 'nba', 'NBA'));
     pushJob('RotoWire_NBA', () => safeFetch('https://www.rotowire.com/rss/news.php?sport=NBA', {}, 5000).then(x => extractRssItemsV76(x, 'RotoWire NBA', 'NBA', 16)));
     pushJob('CBS_NBA', () => safeFetch('https://www.cbssports.com/rss/headlines/nba/', {}, 4800).then(x => extractRssItemsV76(x, 'CBS Sports NBA', 'NBA', 12)));
-    pushJob('CoachRole_NBA', () => fetchTargetedGoogleNewsV76(
+    BSKY_SPORTS_ACCOUNTS_V77.NBA.forEach(acc => pushJob(`Bsky_${acc.handle}`, () => fetchBlueskyAuthorFeedV77(acc.handle, acc.label, 'NBA', 10)));
+        pushJob('CoachRole_NBA', () => fetchTargetedGoogleNewsV76(
       '(NBA) AND (coach OR "starting lineup" OR "minutes restriction" OR "ruled out" OR "questionable" OR "larger role" OR "rotation" OR "downgraded" OR "upgraded") when:2d',
       'Beat Role NBA', 'NBA', 12
     ));
@@ -2023,7 +2118,9 @@ async function buildLiveIntelRadar(sportFilter = 'ALL', forceFresh = false) {
     pushJob('ESPN_NHL', () => fetchEspnSportNewsV76('hockey', 'nhl', 'NHL'));
     pushJob('RotoWire_NHL', () => safeFetch('https://www.rotowire.com/rss/news.php?sport=NHL', {}, 5000).then(x => extractRssItemsV76(x, 'RotoWire NHL', 'NHL', 16)));
     pushJob('CBS_NHL', () => safeFetch('https://www.cbssports.com/rss/headlines/nhl/', {}, 4800).then(x => extractRssItemsV76(x, 'CBS Sports NHL', 'NHL', 12)));
-    pushJob('LineRush_NHL', () => fetchTargetedGoogleNewsV76(
+    BSKY_SPORTS_ACCOUNTS_V77.NHL.forEach(acc => pushJob(`Bsky_${acc.handle}`, () => fetchBlueskyAuthorFeedV77(acc.handle, acc.label, 'NHL', 10)));
+    pushJob('BskySearch_NHL', () => fetchBlueskySearchV77('NHL ("morning skate" OR "starting goalie" OR "PP1" OR "ruled out" OR "scratched")', '📱 Bsky · NHL Live Search', 'NHL', 10));
+        pushJob('LineRush_NHL', () => fetchTargetedGoogleNewsV76(
       '(NHL) AND ("morning skate" OR "line rush" OR "PP1" OR "power play" OR "starting goalie" OR "scratched" OR "ruled out" OR "top line" OR "week-to-week") when:2d',
       'Morning Skate NHL', 'NHL', 12
     ));
@@ -2045,17 +2142,25 @@ async function buildLiveIntelRadar(sportFilter = 'ALL', forceFresh = false) {
     }
   });
 
-  const items = [...byId.values()]
-    .sort((a, b) => (b.priority - a.priority) || (b.ts - a.ts))
-    .slice(0, 110);
+  const allSorted = [...byId.values()].sort((a, b) => (b.priority - a.priority) || (b.ts - a.ts));
+  const bySport = { NBA: [], NHL: [], NFL: [] };
+  allSorted.forEach(it => {
+    const s = String(it.sport || '').toUpperCase();
+    if (bySport[s] && bySport[s].length < 55) bySport[s].push(it);
+  });
+  const items = sp === 'ALL'
+    ? [...bySport.NBA, ...bySport.NHL, ...bySport.NFL].sort((a, b) => (b.priority - a.priority) || (b.ts - a.ts))
+    : (bySport[sp] || allSorted.slice(0, 60));
 
   const out = {
     ok: true,
-    version: 'v7.6',
+    version: 'v8.0',
     sport: sp,
     syncedAt: new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' CST',
     sourcesOk,
+    countsBySport: { NBA: bySport.NBA.length, NHL: bySport.NHL.length, NFL: bySport.NFL.length },
     count: items.length,
+    bySport,
     items
   };
   CACHE.set(cacheKey, { ts: Date.now(), data: out });
@@ -2175,26 +2280,43 @@ async function runDeepAiHomework(payload) {
 
   const candidates = await discoverGeminiModels(apiKey);
 
+  const activeSport = String((payload && payload.sport) || '').toUpperCase();
+  const sportSpecificRules = activeSport === 'NBA'
+    ? [
+        'CHUYÊN BIỆT NBA (TUYỆT ĐỐI KHÔNG NHẮC NHL/NFL/QB):',
+        '- Phòng vị trí (IR/OUT): NBA_BIG_WIPEOUT (rụng >=2 Big), NBA_GUARD_THIN, NBA_WING_THIN; đối chiếu cleanL5CoachHabit (bỏ blowout >=16đ) & comparableOpponents.',
+        '- Role-First 2-Lane: Phân biệt Primary Creator (AST/36 >= 6.2) vs Combo/Scoring Guard (AST/36 < 5.4 — cấm bơm AST đơn chỉ vì đồng đội OUT).',
+        '- Loại cầu thủ < 21p ("red") và khóa trần < 24p ("yellow") khỏi xiên; kiểm tra sàn 3PA (>= 5.5 3PA cho Over 1.5 3PM); tách riêng Elite Playmaker (APG >= 8.0) khỏi Spread đội.',
+        '- Trụ cột trở lại chỉ nén chỉ số cùng nhóm vị trí (PG trở lại không nén REB của Center).'
+      ]
+    : (activeSport === 'NHL'
+      ? [
+          'CHUYÊN BIỆT NHL (TUYỆT ĐỐI KHÔNG NHẮC NBA/NFL/QB):',
+          '- Khóa ĐỎ ("red") mọi kèo chấp -1.5 Puck Line, mọi kèo NHL Total, và mọi cửa SOG của tiền đạo Line 3/Line 4 hoặc TOI < 16.5p (kể cả đá PP1).',
+          '- Kỷ luật NHL SOG: Chỉ đánh Over 1.5 Shots on Goal (2+ SOG, giá -120 đến -250); mọi Pivot NHL SOG chỉ dùng Over 1.5 SOG (KHÔNG đẩy lên Over 2.5 SOG).',
+          '- Đối chiếu Starting Goalie SV%, phòng vị trí NHL_DEFENSE_THIN_SOG / NHL_TOP6_ELEVATION, cleanL5CoachHabit (TOI bỏ blowout >=4 bàn) & H2H.'
+        ]
+      : (activeSport === 'NFL'
+        ? [
+            'CHUYÊN BIỆT NFL (TUYỆT ĐỐI KHÔNG NHẮC NBA/NHL/SOG):',
+            '- Đối chiếu QB Habit (scrambler vs pocket, Top 2 Fav Targets), RB Committee vs Bellcow, 12/13 personnel TE Vulture, phòng vị trí (TE/OL/WR/DL/LB tính cả IR).',
+            '- Kiểm tra Open-Meteo Kickoff Weather (Sân mái vòm kín cấm bịa mưa gió; mưa gió nặng tách Favorite chạy đốt giờ vs Underdog buộc ném đuổi).',
+            '- QB1 OUT/IR -> cấm Đỏ mọi RB Receiving Under. Không trộn kịch bản xung đột trên NFL SGP.'
+          ]
+        : [
+            '- Áp dụng đúng luật riêng của từng môn (NBA / NHL / NFL), không trộn thuật ngữ giữa các môn.'
+          ]));
+
   const systemInstruction = [
-    'Bạn là Hệ Thống Kiểm Định Master Homework 13 BOX Độc Lập (NBA, NHL, NFL, NCAAF, Bóng đá C1/LaLiga/EPL).',
-    'NGUYÊN TẮC ĐỘC LẬP TUYỆT ĐỐI (ZERO-BIAS):',
-    '- Phân tích trực tiếp từ dữ liệu thô thực tế trong JSON (thành tích tổng & sân nhà/khách, lịch nghỉ B2B, danh sách chấn thương OUT/IR/Q, đội hình xuất phát/thủ môn, chuỗi game log L5/L10 và khối lượng FGA/3PA/MIN/TOI/Carries/Targets).',
-    '- NGHIÊM CẤM neo theo kèo chấp/tài xỉu nhà cái hay nhận định chuyên gia mạng; CẤM dùng "theo chuyên gia", "giới chuyên môn", "consensus". Cấm bịa số liệu ngoài JSON.',
-    'QUY TRÌNH 2 GIAI ĐOẠN BẮT BUỘC:',
-    '1. Dựng `gamesHomework` (13 BOX theo từng trận trước): chốt `predScore` thống nhất 100% cho mọi chân cùng trận cùng 4 cụm `boxEnvAndInjuries`, `boxSchemeMatchup`, `boxCoachAndRotation`, `boxGameScript`.',
-    '2. Thẩm định từng chân trong `results` (trả đúng `legId` và `bet` gốc): chấm theo Game Script + Role HLV + Coach Read + đệm an toàn 20–25%. Giữ `hardRedLock=true` là "red".',
-    '   - "green": "🟢 GIỮ KÈO — ..." (khớp kịch bản trận, đúng Role & đủ đệm an toàn).',
-    '   - "yellow": "🟡 CHỈNH LINE / ĐỔI CỬA — ..." (đệm mỏng hoặc có biến số cần hạ Alt line / đổi Combo).',
-    '   - "red": "🔴 CẮT BỎ — ..." (chấn thương OUT/IR, gãy Role, ngược Game Script hoặc hardRedLock=true).',
-    '3. LUẬT CỨNG ROLE-FIRST 2-LANE + COACH HABIT v7.4 BẮT BUỘC:',
-    '   - V7.6 BỘ NHỚ 5 HỘC (`liveIntelMemory` — INJURY / COACH_QUOTE / COACH_HABIT / APPOINTED_ROLE / QB_HABIT): BẮT BUỘC đối chiếu toàn bộ 5 hộc tri thức từ bộ nhớ trước khi chốt Game Script, Role và Đèn. Tách bạch tuyệt đối ROLE SHIFT THẬT (có khoảng trống chấn thương/snap tăng) với BẪY COACHSPEAK RỖNG (khen effort/blocking nhưng thiếu target/carry)!',
-    '   - PHÒNG VỊ TRÍ (IR/OUT) & ĐỐI THỦ TƯƠNG ĐỒNG: Đọc trực tiếp `positionalRoomAlerts`, `cleanL5CoachHabit` (đã loại blowout) và `comparableOpponents` (2–3 đối thủ cùng hồ sơ đã gặp) để dự đoán bài HLV (12/13 personnel TE vulture, OL chip-block, NBA double-team post, NHL tăng/giảm TOI line).',
-    '   - ROLE-FIRST (Rate × Role Volume): Ưu tiên dự phóng từ Role thực tế hôm nay (Starter mới lên / Line thật / Vacated Usage theo đúng vị trí) thay vì average quá khứ. CẤM bơm cửa AST đơn cho combo/scoring guard (AST/36 < 5.4) chỉ vì đồng đội chấn thương (tránh bẫy Ayo Dosunmu 0 AST)!',
-    '   - NHL: KHÓA ĐỎ ("red") mọi kèo chấp -1.5 và mọi cửa SOG của tiền đạo Line 3/Line 4 (hoặc TOI < 16.5p, kể cả PP1). Mọi Pivot NHL SOG mặc định chỉ dùng Over 1.5 Shots on Goal (KHÔNG đẩy Over 2.5 SOG).',
-    '   - GIÁ RÁC & ALT SPREAD: CẤM gợi ý đổi sang cửa có giá <= -265 (như ML -285/-375). Khi khuyên mua Alt Spread an toàn, số điểm BẮT BUỘC dịch tăng lên (-3.5 -> -1.5; +4.5 -> +6.5), cấm ngược chiều.',
-    '   - NBA: Loại cầu thủ < 24 phút khỏi xiên nhiều chân; chặn bám mù nền mùa khi L3 tụt >= 25–40%; tách riêng cửa Assists của Elite Playmaker (APG >= 8.0) khỏi Spread đội bóng.',
-    'Trả về ĐÚNG JSON hợp lệ theo mẫu:',
-    '{"slipOverview": "2 câu tổng kết độc lập về cấu trúc toàn vé", "gamesHomework": [{"gameKey": "LEAGUE:AWAY@HOME", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "..."}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": null, "projNote": "...", "blindProj": "...", "aiAction": "🟢 GIỮ KÈO — ... | 🟡 CHỈNH LINE / ĐỔI CỬA — ... | 🔴 CẮT BỎ — ..."}]}'
+    `Bạn là Hệ Thống Kiểm Định Master Homework 13 BOX Độc Lập v8.0 — CHUYÊN KHOA ${activeSport || 'THỂ THAO'}.`,
+    'NGUYÊN TẮC ĐỘC LẬP TUYỆT ĐỐI (ZERO-BIAS): Phân tích trực tiếp từ dữ liệu thực tế trong JSON, không neo theo kèo nhà cái hay chuyên gia mạng, không bịa số liệu.',
+    'QUY TRÌNH 2 GIAI ĐOẠN:',
+    '1. Dựng `gamesHomework` (13 BOX theo từng trận): chốt `predScore` thống nhất cùng `boxEnvAndInjuries`, `boxSchemeMatchup`, `boxCoachAndRotation`, `boxGameScript`.',
+    '2. Thẩm định từng chân trong `results` (trả đúng `legId` và `bet` gốc): chấm theo Game Script + Role HLV + Bộ Nhớ 5 Hộc (`liveIntelMemory`). Giữ `hardRedLock=true` là "red".',
+    '   - "green": "🟢 GIỮ KÈO — ..." | "yellow": "🟡 CHỈNH LINE / ĐỔI CỬA — ..." | "red": "🔴 CẮT BỎ — ..."',
+    ...sportSpecificRules,
+    '   - CẤM gợi ý đổi sang cửa giá rác <= -265; khi khuyên Alt Spread an toàn, số điểm Spread phải dịch tăng lên (-3.5 -> -1.5; +4.5 -> +6.5).',
+    'Trả về ĐÚNG JSON: {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "..."}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": null, "projNote": "...", "blindProj": "...", "aiAction": "..."}]}'
   ].join('\n');
 
   let lastErr = 'Không gọi được Gemini model';
@@ -2318,7 +2440,7 @@ module.exports = async (req, res) => {
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v7.6', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v8.0', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));
