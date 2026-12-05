@@ -1,7 +1,7 @@
 {
   "version": "v8.1",
-  "updatedAtIso": "2026-12-05T17:17:12.427Z",
-  "updatedAtCst": "Dec 05, 11:17 AM CST",
+  "updatedAtIso": "2026-12-05T18:13:47.567Z",
+  "updatedAtCst": "Dec 05, 12:13 PM CST",
   "sourcesOk": [
     "ESPN_NFL",
     "RotoWire_NFL",
@@ -26,7 +26,6 @@
     "Bsky_rotowirenba.bsky.social",
     "Bsky_lineslineslines.bsky.social",
     "Bsky_puckpedia.com",
-    "Bsky_rotowirenhl.bsky.social",
     "Bsky_nhlinjuryviz.bsky.social",
     "Bsky_dfotoronto.bsky.social",
     "PFR_NFL",
@@ -263,6 +262,110 @@
       "injuryOverride": "Q: Justin Herbert | OUT: Malik Washington",
       "priority": 2,
       "ts": 1796451693732
+    },
+    {
+      "id": "intel_nfl_ny07qd",
+      "sport": "NFL",
+      "title": "Harold Fannin Jr. cleared concussion protocol and has no game status for Week 13.",
+      "summary": "",
+      "source": "📱 Social · Inside NFL Wire",
+      "url": "https://bsky.app/profile/insidenflnews.bsky.social/post/3n3wvsngeis2a",
+      "ts": 1796494377489,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 3,
+      "isSocial": true,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_u12yez",
+      "sport": "NFL",
+      "title": "Justin Herbert clears concussion protocol, set to start vs. Bucs",
+      "summary": "The Chargers will have their starting quarterback for Sunday's game against the Buccaneers.",
+      "source": "ProFootballTalk",
+      "url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/justin-herbert-clears-concussion-protocol-set-to-start-vs-bucs",
+      "ts": 1796492857000,
+      "buckets": [
+        "INJURY",
+        "APPOINTED_ROLE",
+        "QB_HABIT"
+      ],
+      "tags": [
+        "INJURY",
+        "APPOINTED_ROLE",
+        "QB_HABIT"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_rkgtar",
+      "sport": "NHL",
+      "title": "Maple Leafs lineup news: Gavin McKenna game-time decision vs. Hurricanes, Anthony Stolarz starts",
+      "summary": "",
+      "source": "📱 Social · Daily Faceoff",
+      "url": "https://bsky.app/profile/dfotoronto.bsky.social/post/3n3wubjbybw2w",
+      "ts": 1796492728000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 3,
+      "isSocial": true,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1636uil",
+      "sport": "NHL",
+      "title": "This will be enough to swipe first place for highest aggregate AAV of players out with injury/illness for a game so far this season",
+      "summary": "",
+      "source": "📱 Social · NHLInjuryViz",
+      "url": "https://bsky.app/profile/nhlinjuryviz.bsky.social/post/3n3wt4micqc2l",
+      "ts": 1796491490829,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 3,
+      "isSocial": true,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_vfwj8y",
+      "sport": "NFL",
+      "title": "Brandon Aiyuk: Won't be elevated for Week 13",
+      "summary": "The Commanders will not elevate Aiyuk from the practice squad to the active roster ahead of Sunday's game against the Titans, Adam Schefter of ESPN reports. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NFL",
+      "url": "https://www.rotowire.com//football/player/brandon-aiyuk-14386",
+      "ts": 1796491380000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [
+        "Brandon Aiyuk"
+      ],
+      "pinned": false
     },
     {
       "id": "intel_nfl_ciuvcj",
@@ -1671,6 +1774,27 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_753115",
+      "sport": "NFL",
+      "title": "Week 13's Worst Starting QB Is Our Favorite Bet - Complex",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiWEFVX3lxTFBkRV93d296V2twNk5QNWl1a1ZfVlZmb2M4aEZQUkswV01NUTFodmMxTmNDa1BRbkJGcE9RWjhndld1TkVsbmxCWnFtRHJGTS1TajRPY3R5c2g?oc=5\" target=\"_blank\">Week 13's Worst Starting QB Is Our Favorite Bet</a> <font color=\"#6f6f6f\">Complex</font>",
+      "source": "Complex",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBkRV93d296V2twNk5QNWl1a1ZfVlZmb2M4aEZQUkswV01NUTFodmMxTmNDa1BRbkJGcE9RWjhndld1TkVsbmxCWnFtRHJGTS1TajRPY3R5c2g?oc=5",
+      "ts": 1796339167000,
+      "buckets": [
+        "APPOINTED_ROLE",
+        "QB_HABIT"
+      ],
+      "tags": [
+        "APPOINTED_ROLE",
+        "QB_HABIT"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nhl_1m0yleg",
       "sport": "NHL",
       "title": "Will check later but when he plays regular season Game 1,000 tonight, Zach Bogosian could be the player with most games missed to in…",
@@ -1796,24 +1920,251 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_4o1fyq",
+      "id": "intel_nba_1h7rvlu",
+      "sport": "NBA",
+      "title": "Scottie Barnes: Will play Monday",
+      "summary": "Barnes (knee/elbow) will play in Monday's game against the Hornets, Vivek Jacob of the Raptors' official site reports. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NBA",
+      "url": "https://www.rotowire.com//basketball/player/scottie-barnes-5390",
+      "ts": 1796494020000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Scottie Barnes"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1dm7sw7",
       "sport": "NFL",
-      "title": "Former All-Pro and 10-time Pro Bowl LB Bobby Wagner, who most recently played for the Commanders, is signing with the Lions after vi…",
-      "summary": "Former All-Pro and 10-time Pro Bowl LB Bobby Wagner, who most recently played for the Commanders, is signing with the Lions after visiting, sources say. A high-profile addition to their defense, Wagner will start on the practice squad to get acclimated.",
-      "source": "📱 Social · Ian Rapoport",
-      "url": "https://bsky.app/profile/rapsheet.bsky.social/post/3n3pdilk3jk2y",
-      "ts": 1796234194447,
+      "title": "Sources: Commanders not adding Brandon Aiyuk off practice squad",
+      "summary": "Commanders receiver Brandon Aiyuk won't be signed off the practice squad in time for Sunday's game at Tennessee, sources told ESPN's Adam Schefter.",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/nfl/story/_/id/50693361/sources-commanders-not-adding-brandon-aiyuk-practice-squad",
+      "ts": 1796493986000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Washington Commanders",
+        "Brandon Aiyuk"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1a928xy",
+      "sport": "NFL",
+      "title": "Report: Christian Watson clears concussion protocol, set to play vs. Saints",
+      "summary": "The Packers will have one of their best players available for Sunday's game against the Saints.",
+      "source": "ProFootballTalk",
+      "url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/report-christian-watson-clears-concussion-protocol-set-to-play-vs-saints",
+      "ts": 1796493817000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1pkwoj7",
+      "sport": "NFL",
+      "title": "Fantasy football rankings for Week 13: Quarterback",
+      "summary": "Fantasy football rankings from Matt Bowen, Mike Clay, Tristan H. Cockcroft, Daniel Dopp, Eric Karabell, Liz Loza, Eric Moody and Field Yates.",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/fantasy/football/story/_/page/FFWeeklyPlayerRank26-50647884/nfl-fantasy-football-rankings-2026-qb-quarterback",
+      "ts": 1796493759000,
+      "buckets": [
+        "QB_HABIT"
+      ],
+      "tags": [
+        "QB_HABIT"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_11cez1l",
+      "sport": "NBA",
+      "title": "RJ Barrett: Progressing in recovery",
+      "summary": "Head coach Darko Rajakovic said Saturday that Barrett (hamstring) is progressing well in his recovery but still has a few more steps to complete before being cleared to play, Michael Grange of Sportsnet.ca reports. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NBA",
+      "url": "https://www.rotowire.com//basketball/player/rj-barrett-4767",
+      "ts": 1796493480000,
       "buckets": [
         "INJURY",
-        "APPOINTED_ROLE"
+        "COACH_QUOTE"
       ],
       "tags": [
         "INJURY",
-        "APPOINTED_ROLE"
+        "COACH_QUOTE"
       ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "isSocial": true,
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "RJ Barrett"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1p8fkra",
+      "sport": "NFL",
+      "title": "Romeo Doubs: Set to return for Week 13",
+      "summary": "The Patriots are expected to activate Doubs (shoulder) from injured reserve Saturday, Tom Pelissero of Netflix reports. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NFL",
+      "url": "https://www.rotowire.com//football/player/romeo-doubs-16027",
+      "ts": 1796493420000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Romeo Doubs"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1h457ch",
+      "sport": "NFL",
+      "title": "Justin Herbert: Set to return Sunday",
+      "summary": "Herbert (concussion) is set to return for Sunday's game against the Buccaneers, Tom Pelissero of Netflix reports. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NFL",
+      "url": "https://www.rotowire.com//football/player/justin-herbert-14446",
+      "ts": 1796493120000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Justin Herbert"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_yj61gr",
+      "sport": "NFL",
+      "title": "Christian Watson: On track to play Sunday",
+      "summary": "Watson (concussion/rib) is expected to play against the Saints on Sunday, Tom Pelissero of Netflix reports. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NFL",
+      "url": "https://www.rotowire.com//football/player/christian-watson-15946",
+      "ts": 1796492940000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Christian Watson"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_nae5jj",
+      "sport": "NFL",
+      "title": "Patriots To Activate WR Romeo Doubs",
+      "summary": "Patriots wide receiver Romeo Doubs is set to return from a five-game absence in Week 13. The team plans to activate Doubs from IR, Jeremy Fowler of ESPN reports. Doubs, who hasn&#8217;t played since he went down with a shoulder injury in Week 6, is listed as questionable for Sunday. However, a source told Fowler [&#8230;]",
+      "source": "ProFootballRumors",
+      "url": "https://www.profootballrumors.com/2026/12/patriots-to-activate-wr-romeo-doubs",
+      "ts": 1796492661000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1tgb1dq",
+      "sport": "NBA",
+      "title": "Pelle Larsson: Limited in Saturday's practice",
+      "summary": "Larsson (ankle) was a limited participant in Saturday's practice, Eric Nehm of The Athletic reports. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NBA",
+      "url": "https://www.rotowire.com//basketball/player/pelle-larsson-6013",
+      "ts": 1796492520000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Pelle Larsson"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_etmnmt",
+      "sport": "NHL",
+      "title": "David Pastrnak: Set to return Saturday",
+      "summary": "Pastrnak (lower body) is expected to be activated from injured reserve and play in Saturday's home clash against the Red Wings, per Scott McLaughlin of WEEI. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NHL",
+      "url": "https://www.rotowire.com//hockey/player/david-pastrnak-4405",
+      "ts": 1796492520000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "David Pastrnak"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_14nzcbb",
+      "sport": "NFL",
+      "title": "Is Brock Purdy playing vs. Giants: 49ers QB doesn&#039;t travel with team due to personal reasons",
+      "summary": "Purdy&#039;s wife is expected to give birth soon, which is why he stayed behind",
+      "source": "CBS Sports NFL",
+      "url": "https://www.cbssports.com/nfl/news/is-brock-purdy-playing-vs-giants-49ers-qb-game-status-update/",
+      "ts": 1796492346000,
+      "buckets": [
+        "INJURY",
+        "QB_HABIT"
+      ],
+      "tags": [
+        "INJURY",
+        "QB_HABIT"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
       "entities": [],
       "pinned": false
     },
@@ -2166,156 +2517,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_119sjlp",
-      "sport": "NFL",
-      "title": "Report: Deshaun Watson likely to miss entire 2027 season",
-      "summary": "The Browns' quarterback is done not just for this year, but likely for next year as well.",
-      "source": "ProFootballTalk",
-      "url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/report-deshaun-watson-likely-to-miss-entire-2027-season",
-      "ts": 1796481090000,
-      "buckets": [
-        "QB_HABIT"
-      ],
-      "tags": [
-        "QB_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_3im4j8",
-      "sport": "NFL",
-      "title": "Multiple NFL teams have reached out to Bill Belichick about returning to pro football in 2027. The possibility of Belichick taking a…",
-      "summary": "Multiple NFL teams have reached out to Bill Belichick about returning to pro football in 2027. The possibility of Belichick taking a job in the upcoming cycle is considered very real. (per Tom Pelissero)",
-      "source": "📱 Social · Inside NFL Wire",
-      "url": "https://bsky.app/profile/insidenflnews.bsky.social/post/3n3wicamhwc2f",
-      "ts": 1796479868547,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "isSocial": true,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_mnmlks",
-      "sport": "NFL",
-      "title": "NFL Mailbag: Ravens, Saints, Penix, No. 1 Pick, Tag Candidates",
-      "summary": "This week&#8217;s edition of the PFR mailbag touches on potential changes along the sidelines and in the front office for Baltimore and New Orleans. The Falcons&#8217; QB situation, along with possibilities at the top of the draft board and franchise tag candidates are also covered. Brad asks: Will the Ravens make major changes this offse",
-      "source": "ProFootballRumors",
-      "url": "https://www.profootballrumors.com/2026/12/nfl-mailbag-ravens-saints-penix-no-1-pick-tag-candidates",
-      "ts": 1796475611000,
-      "buckets": [
-        "QB_HABIT"
-      ],
-      "tags": [
-        "QB_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "NFL Mailbag"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_jx3p5b",
-      "sport": "NFL",
-      "title": "Red Zone Rundown: Gibbs, St. Brown on Pace for NFL Scrimmage Yards Record - CBS Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMisgFBVV95cUxOcGxNcnNXeF9ZUTlKOTVvX0RnblItVjJ6UG1GOURlWi1IVV9YbGxkbFR5OGR0THNHTjBtd0RJU1pqUFNCX3hxdlp1UEVLd3Y3eDBnOVV5akFXcUVnNEhVVU5FWDlsR3RDdUFXYnhtTUsyN2VpZVVwMkZvQkx2bFNLQVdEU3lmcTAwb0hxSjVZNGZNdjNCclktX0daYjNwUmFMNUx3SUYyMlRpejdpZTNldVRB?oc=5\" target=\"_blank\">Red Zone Rundown: Gibbs, St",
-      "source": "CBS Sports",
-      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOcGxNcnNXeF9ZUTlKOTVvX0RnblItVjJ6UG1GOURlWi1IVV9YbGxkbFR5OGR0THNHTjBtd0RJU1pqUFNCX3hxdlp1UEVLd3Y3eDBnOVV5akFXcUVnNEhVVU5FWDlsR3RDdUFXYnhtTUsyN2VpZVVwMkZvQkx2bFNLQVdEU3lmcTAwb0hxSjVZNGZNdjNCclktX0daYjNwUmFMNUx3SUYyMlRpejdpZTNldVRB?oc=5",
-      "ts": 1796475461000,
-      "buckets": [
-        "COACH_HABIT"
-      ],
-      "tags": [
-        "COACH_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Red Zone Rundown"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_12uqwlc",
-      "sport": "NFL",
-      "title": "Brock Purdy's ankle better as 49ers list QB as questionable for personal reasons",
-      "summary": "49ers coach Kyle Shanahan says Brock Purdy is \"good to go\" following an ankle injury, though the 49ers have listed the quarterback as questionable for personal reasons.",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/nfl/story/_/id/50686648/49ers-qb-purdy-ankle-good-go-vs-giants-says-shanahan",
-      "ts": 1796475405000,
-      "buckets": [
-        "INJURY",
-        "COACH_QUOTE",
-        "QB_HABIT"
-      ],
-      "tags": [
-        "INJURY",
-        "COACH_QUOTE",
-        "QB_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "San Francisco 49ers",
-        "Brock Purdy",
-        "Mac Jones",
-        "Kurtis Rourke"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_408h5t",
-      "sport": "NFL",
-      "title": "Bengals' Joe Burrow navigates ankle injury like wily vet",
-      "summary": "Joe Burrow has dealt with enough injuries in his career to know when something is worth worrying about.",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/nfl/story/_/id/50686588/bengals-joe-burrow-navigates-ankle",
-      "ts": 1796468410000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Cincinnati Bengals",
-        "Joe Burrow"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1huan64",
-      "sport": "NFL",
-      "title": "49ers could finish this season with the best red zone touchdown rate ever",
-      "summary": "The 49ers have scored touchdowns on 81.8 percent of their red zone possessions, the highest rate on record.",
-      "source": "ProFootballTalk",
-      "url": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/49ers-could-finish-this-season-with-the-best-red-zone-touchdown-rate-ever",
-      "ts": 1796462101000,
-      "buckets": [
-        "COACH_HABIT"
-      ],
-      "tags": [
-        "COACH_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_vb72mj",
       "sport": "NHL",
       "title": "Morning Skate Report: Dec. 5, 2026 - NHL.com",
@@ -2520,25 +2721,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_i7p4pw",
-      "sport": "NFL",
-      "title": "Rams Willing To Use Franchise Tag On WR Puka Nacua?",
-      "summary": "Puka Nacua is in the early stages of recovering from his season-ending knee surgery. As a pending free agent, it remains to be seen where he will be playing in 2027. Nothing is imminent at this time with respect to a new Rams pact being worked out, per Amazon Prime&#8217;s James Palmer (video link). Talks with [&#8230;]",
-      "source": "ProFootballRumors",
-      "url": "https://www.profootballrumors.com/2026/12/rams-willing-to-use-franchise-tag-on-wr-puka-nacua",
-      "ts": 1796437224000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_1vaupfi",
       "sport": "NBA",
       "title": "Lillard Out for NBA Cup Quarterfinal vs Grizzlies, Holiday Questionable - 懂球帝",
@@ -2619,55 +2801,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_6lmvit",
-      "sport": "NFL",
-      "title": "49ers QB Brock Purdy (ankle) 'good to go' vs. Giants, says Kyle Shanahan",
-      "summary": "49ers head coach Kyle Shanahan says QB Brock Purdy is \"good to go\" against the Giants after missing last week's game with an ankle injury.",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/nfl/story/_/id/50686648/49ers-qb-purdy-ankle-good-go-vs-giants-says-shanahan",
-      "ts": 1796432454000,
-      "buckets": [
-        "INJURY",
-        "COACH_QUOTE",
-        "QB_HABIT"
-      ],
-      "tags": [
-        "INJURY",
-        "COACH_QUOTE",
-        "QB_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "San Francisco 49ers",
-        "Brock Purdy",
-        "Mac Jones",
-        "Kurtis Rourke"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_kmrdn3",
-      "sport": "NFL",
-      "title": "NFL Practice Squad Updates: 12/4/26",
-      "summary": "Today&#8217;s practice squad transactions heading into the weekend: New York Giants Signed: P Bryce Baringer, QB Jake Haener Placed on practice squad/injured list: WR LaJohntay Wester Released: C Geno VanDeMark The Giants did some taxi squad shuffling today, and they seem to be establishing a trend. After recently adding the former Ravens",
-      "source": "ProFootballRumors",
-      "url": "https://www.profootballrumors.com/2026/12/nfl-practice-squad-updates-12-4-26",
-      "ts": 1796431280000,
-      "buckets": [
-        "INJURY",
-        "QB_HABIT"
-      ],
-      "tags": [
-        "INJURY",
-        "QB_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_7nxj7f",
       "sport": "NBA",
       "title": "Tight ankle kept Kings G Monk from entering Christie's penultimate game as coach",
@@ -2688,31 +2821,6 @@
       "entities": [
         "Sacramento Kings",
         "Malik Monk"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1ewd7fr",
-      "sport": "NFL",
-      "title": "Do the 49ers have the best red zone offense ever? Here's what the numbers say",
-      "summary": "The Niners have elite red zone efficiency, with the NFL's best scoring rates since at least 1978. What makes them so unstoppable inside the 20?",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/nfl/story/_/id/50677030/san-francisco-49ers-red-zone-offense-shanahan-purdy-kittle",
-      "ts": 1796430141000,
-      "buckets": [
-        "COACH_HABIT"
-      ],
-      "tags": [
-        "COACH_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "San Francisco 49ers",
-        "Brock Purdy",
-        "Mike Evans",
-        "Christian McCaffrey",
-        "George Kittle"
       ],
       "pinned": false
     },
@@ -3072,6 +3180,153 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_gnz64",
+      "sport": "NBA",
+      "title": "Immanuel Quickley: Good to go for Monday",
+      "summary": "Quickley (foot) is good to go for Monday's game against the Hornets, Vivek Jacob of the Raptors' official site reports. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NBA",
+      "url": "https://www.rotowire.com//basketball/player/immanuel-quickley-5201",
+      "ts": 1796494200000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Immanuel Quickley"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_7qhw6j",
+      "sport": "NHL",
+      "title": "Jake Allen: Facing Penguins",
+      "summary": "Allen will defend the road crease in Saturday's clash against the Penguins, per Amanda Stein of the Devils' official site. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NHL",
+      "url": "https://www.rotowire.com//hockey/player/jake-allen-3050",
+      "ts": 1796494080000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Jake Allen"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1klnlex",
+      "sport": "NHL",
+      "title": "Arturs Silovs: Slated to face New Jersey",
+      "summary": "Silovs is expected to start at home against New Jersey on Saturday, per Michelle Crechiolo of the Penguins' official site. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NHL",
+      "url": "https://www.rotowire.com//hockey/player/arturs-silovs-6177",
+      "ts": 1796494020000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Arturs Silovs"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_zbp11g",
+      "sport": "NHL",
+      "title": "Metropolitan Notes: Rust, Shepard, Kyrou, Grebenkin",
+      "summary": "Notes from the Metropolitan including Bryan Rust wanting to stay in Pittsburgh, Washington could get a winger back on the road, and more.",
+      "source": "ProHockeyRumors",
+      "url": "https://www.prohockeyrumors.com/2026/12/metropolitan-notes-rust-shepard-kyrou-grebenkin.html",
+      "ts": 1796493676000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Metropolitan Notes"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1hlvrlf",
+      "sport": "NHL",
+      "title": "Simon Edvinsson: Not making season debut yet",
+      "summary": "Edvinsson (not injury related) won't make his season debut Saturday versus Boston, per the NHL media site. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NHL",
+      "url": "https://www.rotowire.com//hockey/player/simon-edvinsson-6455",
+      "ts": 1796493360000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Simon Edvinsson"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1lmsum2",
+      "sport": "NBA",
+      "title": "Lakers Notes: Williams, Sexton, Trade Idea, Thiero",
+      "summary": "Forward Ziaire Williams admits he was blindsided when the Nets decided to decline their $6.25MM option on his contract this past summer, making him an unrestricted free agent. Williams wound up signing a one-year, minimum-salary deal with the Lakers. &#8220;I just liked the situation I was in. Being in Brooklyn, I thought I was there [&#8",
+      "source": "HoopsRumors",
+      "url": "https://www.hoopsrumors.com/2026/12/lakers-notes-williams-sexton-trade-idea-thiero.html",
+      "ts": 1796493219000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Lakers Notes"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_16n6lm0",
+      "sport": "NHL",
+      "title": "Cam Talbot: Guarding road goal",
+      "summary": "Talbot is set to start on the road against Nashville on Saturday, per Blue Jackets' on-air host Dave Maetzold. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NHL",
+      "url": "https://www.rotowire.com//hockey/player/cam-talbot-3671",
+      "ts": 1796491200000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Cam Talbot"
+      ],
+      "pinned": false
+    },
+    {
       "id": "intel_nhl_18vozjw",
       "sport": "NHL",
       "title": "Anthony Stolarz: Set to face Carolina",
@@ -3301,6 +3556,25 @@
       "entities": [
         "Dylan Harper"
       ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_wx21ef",
+      "sport": "NHL",
+      "title": "Ottawa Senators NHL Line Combinations - Daily Faceoff",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMieEFVX3lxTE1PYTIzalZrSFNxSDNfdW80MG5PbFV0clh5eXJ2d2JmY3Bxc2JqUUdwTlRMVzZFRDJJLTdXYi1WUGNRZ0x3NmNZMmxMRmNzR3F2VHJlNDQwWjZjYVYyX09OdGpWZFB5c1NOajdiNWgyLV95UzRCaFBXYQ?oc=5\" target=\"_blank\">Ottawa Senators NHL Line Combinations</a> <font color=\"#6f6f6f\">Daily Faceoff</font>",
+      "source": "Daily Faceoff",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1PYTIzalZrSFNxSDNfdW80MG5PbFV0clh5eXJ2d2JmY3Bxc2JqUUdwTlRMVzZFRDJJLTdXYi1WUGNRZ0x3NmNZMmxMRmNzR3F2VHJlNDQwWjZjYVYyX09OdGpWZFB5c1NOajdiNWgyLV95UzRCaFBXYQ?oc=5",
+      "ts": 1796484720000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
       "pinned": false
     },
     {
@@ -4129,74 +4403,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nhl_h35nid",
-      "sport": "NHL",
-      "title": "Snuggerud, Hofer spark the Blues in a 3-0 win over the Blackhawks",
-      "summary": "— Jimmy Snuggerud had two goals and an assist, Joel Hofer made 19 saves for his third shutout of the season and 11th overall and the St. Louis Blues beat the Chicago Blackhawks 3-0 on Friday night.",
-      "source": "ESPN News",
-      "url": "http://www.espn.com/nhl/recap?gameId=401892856",
-      "ts": 1796442402000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "St. Louis Blues",
-        "Chicago Blackhawks"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_g2gjti",
-      "sport": "NHL",
-      "title": "Chicago Blackhawks vs. St. Louis Blues: Game Highlights",
-      "summary": "",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/video/clip/_/id/50689171/game-highlights",
-      "ts": 1796442235000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "St. Louis Blues",
-        "Logan Mailloux",
-        "Drew Commesso",
-        "Pius Suter",
-        "Chicago Blackhawks",
-        "Connor McMichael",
-        "Jimmy Snuggerud"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1epn7t",
-      "sport": "NHL",
-      "title": "New Jersey Devils NHL Line Combinations - Daily Faceoff",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMie0FVX3lxTE5lTnMxOGdCRVlldFJraVpyVTlBdWJIXzFOeUlVcTZkY3RjdkMtWHo4azFldGxNQk5xdzNnNkVhUC1QQjR2VE5nd0VhWFNGd3ZBV2k1M3Fzek5TNHZwa0R6bk9TRkxQRmMyWEZrcGhBS1VpUk9acldaUHdVQQ?oc=5\" target=\"_blank\">New Jersey Devils NHL Line Combinations</a> <font color=\"#6f6f6f\">Daily Faceoff</font>",
-      "source": "Daily Faceoff",
-      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5lTnMxOGdCRVlldFJraVpyVTlBdWJIXzFOeUlVcTZkY3RjdkMtWHo4azFldGxNQk5xdzNnNkVhUC1QQjR2VE5nd0VhWFNGd3ZBV2k1M3Fzek5TNHZwa0R6bk9TRkxQRmMyWEZrcGhBS1VpUk9acldaUHdVQQ?oc=5",
-      "ts": 1796440800000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_1u9oavm",
       "sport": "NBA",
       "title": "Jalen Johnson: Drops 23 points in win",
@@ -4239,112 +4445,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nhl_omlyu",
-      "sport": "NHL",
-      "title": "Blackhawks Hoping To Move Kevin Korchinski For Forward Help",
-      "summary": "The Chicago Blackhawks would like to add some forward help and are open to moving young defenseman Kevin Korchinski to get it.",
-      "source": "ProHockeyRumors",
-      "url": "https://www.prohockeyrumors.com/2026/12/blackhawks-hoping-to-move-kevin-korchinski-for-forward-help.html",
-      "ts": 1796439569000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_kes1xg",
-      "sport": "NHL",
-      "title": "Seattle Kraken NHL Line Combinations - Daily Faceoff",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMid0FVX3lxTFBVVjRQamRjOS0wM3g0ckhmOUs0RHRRTGtmbnhSUXlvSXlBcVBHdVlEbEJJRXBsUkg0aVRPN1BuTXEwa2FhQUJhUEpTRHJrVXJmNFE4NFpSamttOFhVUEtFRTFqOU5YaGFEVzhtV0VjSVhseVkwZllz?oc=5\" target=\"_blank\">Seattle Kraken NHL Line Combinations</a> <font color=\"#6f6f6f\">Daily Faceoff</font>",
-      "source": "Daily Faceoff",
-      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBVVjRQamRjOS0wM3g0ckhmOUs0RHRRTGtmbnhSUXlvSXlBcVBHdVlEbEJJRXBsUkg0aVRPN1BuTXEwa2FhQUJhUEpTRHJrVXJmNFE4NFpSamttOFhVUEtFRTFqOU5YaGFEVzhtV0VjSVhseVkwZllz?oc=5",
-      "ts": 1796439480000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_kf7kmq",
-      "sport": "NHL",
-      "title": "San Jose Sharks vs. New York Islanders: Game Highlights",
-      "summary": "",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/video/clip/_/id/50688856/game-highlights",
-      "ts": 1796439196000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Ty Dellandrea",
-        "Macklin Celebrini",
-        "Alexander Wennberg",
-        "Mason Marchment",
-        "New York Islanders",
-        "Emil Heineman",
-        "Mathew Barzal",
-        "San Jose Sharks"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1rrdlxq",
-      "sport": "NHL",
-      "title": "Joey Daccord: Protecting road net",
-      "summary": "Daccord will guard the road goal versus the Ducks on Friday, Ducks PA Announcer Phil Hulett reports. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NHL",
-      "url": "https://www.rotowire.com//hockey/player/joey-daccord-4848",
-      "ts": 1796437920000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Joey Daccord"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_g5wp5e",
-      "sport": "NHL",
-      "title": "Mattias Samuelsson To Miss At Least A Month",
-      "summary": "Buffalo Sabres defenseman Mattias Samuelsson will miss at least the next month due to a lower-body injury.",
-      "source": "ProHockeyRumors",
-      "url": "https://www.prohockeyrumors.com/2026/12/mattias-samuelsson-to-miss-at-least-a-month.html",
-      "ts": 1796435953000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_w6ibsw",
       "sport": "NBA",
       "title": "Trail Blazers president of business operations Dewayne Hankins to step down",
@@ -4362,27 +4462,6 @@
       "priority": 1,
       "entities": [
         "Portland Trail Blazers"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_wfie2d",
-      "sport": "NHL",
-      "title": "Leevi Merilainen: Tending twine Friday",
-      "summary": "Merilainen will protect the home goal versus the Sabres on Friday, Jeff Paterson of CanucksArmy.com reports. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NHL",
-      "url": "https://www.rotowire.com//hockey/player/leevi-merilainen-6365",
-      "ts": 1796434320000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Leevi Merilainen"
       ],
       "pinned": false
     },
@@ -4748,105 +4827,6 @@
       "signalQuality": "NEUTRAL",
       "priority": 1,
       "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1f7pvrs",
-      "sport": "NBA",
-      "title": "How ‘Coach’ Anthony Edwards is showing Minnesota he ‘knows what the hell he’s talking about’ while out with injury - Yahoo Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilwFBVV95cUxNajZUV1MyUXBXUTVkcmJNRlpJekY2UUk1WXM1VnRncENsWW1RUXJOeVV3bl95bTFEZ284WHFEd3Jja2Q5cWUzZU9GZmpVSm9CZThUdF9Udjh6U3otMEhiVzNOajBjdWJWa3lEVlBHdEZNT1E4WEtEWFBUVHlkUHJkbERTWUpkQmZlZU4zOUpteXVKNHB3WTZ3?oc=5\" target=\"_blank\">How ‘Coach’ Anthony Edwards is showing Minnesota he ‘knows what",
-      "source": "Yahoo Sports",
-      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNajZUV1MyUXBXUTVkcmJNRlpJekY2UUk1WXM1VnRncENsWW1RUXJOeVV3bl95bTFEZ284WHFEd3Jja2Q5cWUzZU9GZmpVSm9CZThUdF9Udjh6U3otMEhiVzNOajBjdWJWa3lEVlBHdEZNT1E4WEtEWFBUVHlkUHJkbERTWUpkQmZlZU4zOUpteXVKNHB3WTZ3?oc=5",
-      "ts": 1796402515000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_7xiepx",
-      "sport": "NBA",
-      "title": "2026 NBA betting promos: Get almost $4,000 in bonuses from top online betting apps, sportsbooks on Friday 12/4",
-      "summary": "Top NBA betting apps include DraftKings, FanDuel, BetMGM, bet365, Caesars, Fanatics Sportsbook and Hard Rock Bet",
-      "source": "CBS Sports NBA",
-      "url": "https://www.cbssports.com/betting/news/2026-nba-betting-promos-get-almost-4000-bonuses-top-online-betting-apps-sportsbooks-friday-124/",
-      "ts": 1796399587000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1nwnxck",
-      "sport": "NBA",
-      "title": "Bulls Notes: Splitter, Buzelis, Giddey, Powell, More",
-      "summary": "The Bulls&#8217; four-game winning streak came to an end on Thursday vs. Cleveland, but the team has improved since its 1-9 start, winning seven of its past 11 games and becoming &#8220;more connected&#8221; during that time, in the words of Matas Buzelis (story via Jamal Collier of ESPN). The impact of new head coach Tiago [&#8230;]",
-      "source": "HoopsRumors",
-      "url": "https://www.hoopsrumors.com/2026/12/bulls-notes-splitter-buzelis-giddey-powell-more.html",
-      "ts": 1796397987000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Bulls Notes"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_11biomk",
-      "sport": "NBA",
-      "title": "Klay Thompson passes Ray Allen on NBA 3-point list, strengthening case as second greatest shooter in history",
-      "summary": "Thompson jumped Allen for third on the all-time 3-point list on Thursday amid his bounce-back season with the Heat",
-      "source": "CBS Sports NBA",
-      "url": "https://www.cbssports.com/nba/news/klay-thompson-nba-3-point-list-second-greatest-shooter-ray-allen/",
-      "ts": 1796396367000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_hkncd2",
-      "sport": "NBA",
-      "title": "Jingle Ball vs. basketball: The Pistons' potential NBA Cup scheduling conflict",
-      "summary": "If the Pistons advance to the NBA Cup semifinals, a scheduling conflict with Channel 95.5's annual holiday concert pushes their game to another day.",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/nba/story/_/id/50679407/detroit-pistons-jingle-ball-nba-cup",
-      "ts": 1796393814000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Detroit Pistons"
-      ],
       "pinned": false
     }
   ]
