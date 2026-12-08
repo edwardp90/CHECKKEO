@@ -1,7 +1,7 @@
 {
   "version": "v8.8",
-  "updatedAtIso": "2026-12-08T08:21:38.411Z",
-  "updatedAtCst": "Dec 08, 02:21 AM CST",
+  "updatedAtIso": "2026-12-08T09:57:26.259Z",
+  "updatedAtCst": "Dec 08, 03:57 AM CST",
   "sourcesOk": [
     "ESPN_NFL",
     "Yahoo_NFL",
@@ -9,7 +9,6 @@
     "RotoWire_NFL",
     "Breaking6h_NFL",
     "CoachPresser_NFL",
-    "RoleAndQB_NFL",
     "ESPN_NBA",
     "Yahoo_NBA",
     "CBS_NBA",
@@ -47,6 +46,307 @@
   "count": 225,
   "items": [
     {
+      "id": "intel_nfl_1esg3e0",
+      "sport": "NFL",
+      "title": "Jerry Jones: I won't make a coaching change, I don't owe you an answer about why",
+      "summary": "Jones said Brian Schottenheimer will remain the Cowboys' head coach after Monday night's 36-10 loss.",
+      "source": "ProFootball Talk on NBC Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/jerry-jones-wont-coaching-change-093548096.html",
+      "ts": 1796722548000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Jerry Jones"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_12mmsfz",
+      "sport": "NHL",
+      "title": "Former Avalanche Top Pick Begins Comeback Trail Following Major Surgery - The Hockey News",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMizAFBVV95cUxOd0NBaW9yV0VaVlpQdFpZWll2bGN6MWpXaTFJUkY0MXVBNWNkOWZCc08tdFVzaUhYTWNrRWxFbVM3S194SVM4MlJEYU5NSFlrenA5cndobm5MYkFEOElhWklYVjVkM0NFRkpoRFp4OW1lUzcwMXNGZFk4bHo0d3NSNUZZUnh0SEtHQkd5Y2RyMUsyNnFLVTdPbERtb0RrUVBhOEdUbFlmbjdtLTBvV1ZEZThSdUgwYVYyVEVKZjBNWDR2eUZsWGJMZFB3V0M?oc=5\" target=\"",
+      "source": "The Hockey News",
+      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOd0NBaW9yV0VaVlpQdFpZWll2bGN6MWpXaTFJUkY0MXVBNWNkOWZCc08tdFVzaUhYTWNrRWxFbVM3S194SVM4MlJEYU5NSFlrenA5cndobm5MYkFEOElhWklYVjVkM0NFRkpoRFp4OW1lUzcwMXNGZFk4bHo0d3NSNUZZUnh0SEtHQkd5Y2RyMUsyNnFLVTdPbERtb0RrUVBhOEdUbFlmbjdtLTBvV1ZEZThSdUgwYVYyVEVKZjBNWDR2eUZsWGJMZFB3V0M?oc=5",
+      "ts": 1796721786000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_h87kvv",
+      "sport": "NHL",
+      "title": "Former Avalanche Top Pick Begins Comeback Trail Following Major Surgery",
+      "summary": "Former Colorado Avalanche first-round pick Matt Duchene is taking an encouraging step toward an NHL return after undergoing core muscle surgery earlier this season",
+      "source": "The Hockey News - Colorado Avalanche",
+      "url": "https://sports.yahoo.com/nhl/articles/former-avalanche-top-pick-begins-091040814.html",
+      "ts": 1796721040000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1plqvj5",
+      "sport": "NHL",
+      "title": "Blues host the Avalanche after overtime victory",
+      "summary": "Colorado Avalanche (20-7-3, in the Central Division) vs. St. Louis Blues (16-11-3, in the Central Division)",
+      "source": "ESPN News",
+      "url": "http://www.espn.com/nhl/preview?gameId=401892886",
+      "ts": 1796721096000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "St. Louis Blues",
+        "Colorado Avalanche"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_l5wix4",
+      "sport": "NHL",
+      "title": "Hurricanes in action against the Rangers following overtime victory",
+      "summary": "New York Rangers (15-13-2, in the Metropolitan Division) vs. Carolina Hurricanes (22-4-3, in the Metropolitan Division)",
+      "source": "ESPN News",
+      "url": "http://www.espn.com/nhl/preview?gameId=401892885",
+      "ts": 1796721095000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Carolina Hurricanes",
+        "New York Rangers"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_5wnzax",
+      "sport": "NHL",
+      "title": "New Jersey takes on Detroit following Hischier's 2-goal game",
+      "summary": "Detroit Red Wings (10-16-3, in the Atlantic Division) vs. New Jersey Devils (23-8, in the Metropolitan Division)",
+      "source": "ESPN News",
+      "url": "http://www.espn.com/nhl/preview?gameId=401892891",
+      "ts": 1796721093000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "New Jersey Devils",
+        "Detroit Red Wings"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1drt421",
+      "sport": "NHL",
+      "title": "Dallas takes on Toronto following Rantanen's 2-goal showing",
+      "summary": "Toronto Maple Leafs (11-15-5, in the Atlantic Division) vs. Dallas Stars (18-9-2, in the Central Division)",
+      "source": "ESPN News",
+      "url": "http://www.espn.com/nhl/preview?gameId=401892892",
+      "ts": 1796721092000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Dallas Stars",
+        "Toronto Maple Leafs"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_12ny10q",
+      "sport": "NBA",
+      "title": "Mason Plumlee waived by Kings - TalkBasket.net",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMicEFVX3lxTE1hQWpINXNPVzNMc3ptSVJrem84bGNwNlozTlNwRU1iSnZPSlFxY1dHYkxhX0hxRkc1eUNldlZTVUhHbTJLOW5CS29kSWRqaFhYbzlVS1FjMU5BMnM5cG12ZWRfTTIyb1FnOC1vaklZZnU?oc=5\" target=\"_blank\">Mason Plumlee waived by Kings</a> <font color=\"#6f6f6f\">TalkBasket.net</font>",
+      "source": "TalkBasket.net",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1hQWpINXNPVzNMc3ptSVJrem84bGNwNlozTlNwRU1iSnZPSlFxY1dHYkxhX0hxRkc1eUNldlZTVUhHbTJLOW5CS29kSWRqaFhYbzlVS1FjMU5BMnM5cG12ZWRfTTIyb1FnOC1vaklZZnU?oc=5",
+      "ts": 1796720875000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_380cr5",
+      "sport": "NBA",
+      "title": "Grizzlies aren’t fazed by joining Spurs, Hawks and Celtics in NBA Cup semifinals - Northwest Arkansas Democrat-Gazette",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilwFBVV95cUxPOE9MbmFnV1B6ak5PTnlVRGQ4c2lZam1KZzRZYWstSkJrVW9zR09xVXVIbTRoNUFUdmVmMU1BQWRpTkJuakNOb3pEUlkzSWdqLXREZkNDU083eFBGQ1VNYlI0SE15Y3VlclVrMGZaZTVPQUJhLVJyTGpuTU43UVpoUEdBWHZnd1FabmRQVkZ6YmFXdlJnbzcw?oc=5\" target=\"_blank\">Grizzlies aren’t fazed by joining Spurs, Hawks and Celtics in N",
+      "source": "Northwest Arkansas Democrat-Gazette",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPOE9MbmFnV1B6ak5PTnlVRGQ4c2lZam1KZzRZYWstSkJrVW9zR09xVXVIbTRoNUFUdmVmMU1BQWRpTkJuakNOb3pEUlkzSWdqLXREZkNDU083eFBGQ1VNYlI0SE15Y3VlclVrMGZaZTVPQUJhLVJyTGpuTU43UVpoUEdBWHZnd1FabmRQVkZ6YmFXdlJnbzcw?oc=5",
+      "ts": 1796720820000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1pnzh0e",
+      "sport": "NHL",
+      "title": "What Was Edvinsson Getting At About Red Wings? - Detroit Hockey Now",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMigAFBVV95cUxNTGd5Ylh0ckVGNmROUHI4TE85T3IzLUF0S3A1WFFJSWtjc3BjdkxoVnlNMFZsQUhWQXI4elR1NDdnaS1VdjVZVUlSNzU5VFplVWVYWnp0QlZmTkRFYzkycmZFTVhpdFF1UGloQ01vLTZ6YklaNFoyY2d2bmJZVFNHeg?oc=5\" target=\"_blank\">What Was Edvinsson Getting At About Red Wings?</a> <font color=\"#6f6f6f\">Detroit Hockey Now</",
+      "source": "Detroit Hockey Now",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNTGd5Ylh0ckVGNmROUHI4TE85T3IzLUF0S3A1WFFJSWtjc3BjdkxoVnlNMFZsQUhWQXI4elR1NDdnaS1VdjVZVUlSNzU5VFplVWVYWnp0QlZmTkRFYzkycmZFTVhpdFF1UGloQ01vLTZ6YklaNFoyY2d2bmJZVFNHeg?oc=5",
+      "ts": 1796720519000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_5df3xa",
+      "sport": "NFL",
+      "title": "NFL Fans Call Cowboys' Record-Setting Defensive Penalties vs. Seahawks 'Pathetic, Inexcusable Performance' - Pro Football Network",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMipgFBVV95cUxOSHFFWkg4dWRUbHhKWnFLQnVMb2FkU1JoWl9hTXA5Y0ZjUUw0TWVIUEFxWlUtX2VZOUx2MmFMc0hDMVR1UmxCcGQtalhxVTkyeEVGRUhMWW1GMTBnN3laRHV4ekpkRE5tSWJCUGhTYXRpRXMzTXNDTjBQb3djMkZBMkFzeXRCTzdiNmwwUmVsekdjNWU3X3lCQUVyR0JISVZzUTlRS2JB?oc=5\" target=\"_blank\">NFL Fans Call Cowboys' Record-Setting Defen",
+      "source": "Pro Football Network",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOSHFFWkg4dWRUbHhKWnFLQnVMb2FkU1JoWl9hTXA5Y0ZjUUw0TWVIUEFxWlUtX2VZOUx2MmFMc0hDMVR1UmxCcGQtalhxVTkyeEVGRUhMWW1GMTBnN3laRHV4ekpkRE5tSWJCUGhTYXRpRXMzTXNDTjBQb3djMkZBMkFzeXRCTzdiNmwwUmVsekdjNWU3X3lCQUVyR0JISVZzUTlRS2JB?oc=5",
+      "ts": 1796719579000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1bd8k9d",
+      "sport": "NHL",
+      "title": "Cody Glass Injury: Devils Center Out After Rempe Collision - New Jersey Hockey Now",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMib0FVX3lxTE1LLXVjZ0ptT0lsTjBlb1VoMjJvTGxvRm5GZjdZTFJ4UjdVMklTbDNaYUdsaHJQRGliODNIbUtrWVcxQWI2d01TVTdmX3IwMVJkSW1MZ1AxQ1owcTdFYmt3b2ljZnYyWF8xazlzMlZqdw?oc=5\" target=\"_blank\">Cody Glass Injury: Devils Center Out After Rempe Collision</a> <font color=\"#6f6f6f\">New Jersey Hockey Now</font>",
+      "source": "New Jersey Hockey Now",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1LLXVjZ0ptT0lsTjBlb1VoMjJvTGxvRm5GZjdZTFJ4UjdVMklTbDNaYUdsaHJQRGliODNIbUtrWVcxQWI2d01TVTdmX3IwMVJkSW1MZ1AxQ1owcTdFYmt3b2ljZnYyWF8xazlzMlZqdw?oc=5",
+      "ts": 1796719174000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Cody Glass Injury"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_cnhj7d",
+      "sport": "NFL",
+      "title": "Commanders’ Jayden Daniels gets good news on ankle injury after leaving Titans game - ClutchPoints",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiygFBVV95cUxQanRlaXMwSm9MUXlZYUNGLVF5cU1LMTRuMl9wd3NRNm5XOGV2ZWJMWFRZTnRWd2JJTVZHSDh1ZUxScE01aHF4YTFtSlk3VlZRTDhSTGFYU3BlY3I0YTVWX2tPQWJBcERuZWtQZXJwNG16d3ZuMWJpNGNiMnVoeHFNYm16amxFYVNXVFFSQm42ak1xVjdteU5aSHlfeHh0S3lhMl8xUlAwY0VLRUlrYjUzckRORW81S01rMlBURmtodmJMS2FET2hjZUF3?oc=5\" target=\"_bl",
+      "source": "ClutchPoints",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQanRlaXMwSm9MUXlZYUNGLVF5cU1LMTRuMl9wd3NRNm5XOGV2ZWJMWFRZTnRWd2JJTVZHSDh1ZUxScE01aHF4YTFtSlk3VlZRTDhSTGFYU3BlY3I0YTVWX2tPQWJBcERuZWtQZXJwNG16d3ZuMWJpNGNiMnVoeHFNYm16amxFYVNXVFFSQm42ak1xVjdteU5aSHlfeHh0S3lhMl8xUlAwY0VLRUlrYjUzckRORW81S01rMlBURmtodmJMS2FET2hjZUF3?oc=5",
+      "ts": 1796717700000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_l13q7i",
+      "sport": "NFL",
+      "title": "Former Penn State Players Shine in NFL Week 13 - Wisevoter",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMifEFVX3lxTE5yWGZXQlVXajg3UHhRUER3cDFiQno5LTdiQ250cXdZdHI3MWNLTUh0RkVOTzRQMTdDWHZKTTFQTS1IVUh3ZmFEeVdaTjJsNE5VQWQ0eXE2NnRGVjJQazVLeF9JTXFTZVpNUWd6el92bWZFYWx3cjJDUDNmbkE?oc=5\" target=\"_blank\">Former Penn State Players Shine in NFL Week 13</a> <font color=\"#6f6f6f\">Wisevoter</font>",
+      "source": "Wisevoter",
+      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5yWGZXQlVXajg3UHhRUER3cDFiQno5LTdiQ250cXdZdHI3MWNLTUh0RkVOTzRQMTdDWHZKTTFQTS1IVUh3ZmFEeVdaTjJsNE5VQWQ0eXE2NnRGVjJQazVLeF9JTXFTZVpNUWd6el92bWZFYWx3cjJDUDNmbkE?oc=5",
+      "ts": 1796717880000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_qtmps7",
+      "sport": "NHL",
+      "title": "Hollywood Couldn't Have Scripted a Better NHL Debut for Avalanche Rookie",
+      "summary": "In a debut straight out of a Hollywood movie, 23-year-old Ilya Nabokov outdueled his childhood idol, Ilya Sorokin, to deliver an unforgettable first NHL victory for the Colorado Avalanche.",
+      "source": "The Hockey News - Colorado Avalanche",
+      "url": "https://sports.yahoo.com/nhl/articles/hollywood-couldnt-scripted-better-nhl-081656290.html",
+      "ts": 1796717816000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_15ylinb",
       "sport": "NBA",
       "title": "Tyrese Haliburton: ‘You have to be a little delusional’ - TalkBasket.net",
@@ -75,6 +375,44 @@
       "source": "Heavy.com",
       "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPdmxKcVpMOTdLMjN4M3JCN1lGdktRaXB5cThsamdMczRWQWlpRVlmVy1HMjBPSkduMUJla2NmUldqcElyZHk3M0s3RHBicUNRZ1piY1JLSlRHQUtsWFNnNGdRRE96d3BENkV0bU5BQkQ4amNxeC1CNF9hLVdhWGRCN1hGNEhmRWRfQXc1SS16dm1Tdw?oc=5",
       "ts": 1796717406000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_ajfo7i",
+      "sport": "NFL",
+      "title": "Shannon Sharpe Joins NFL World in Calling Out Jerry Jones After Cowboys’ ‘Embarrassing’ Loss - Pro Football Network",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMinwFBVV95cUxNTDNoY2tJQldObHplV2VPOUxXcDZUeVQ4R0lVWVhEQ3FEQmU4SktDelBndVlmTjJuamVxMXRqckIweGFyYlc4VVg5YU9uRnpiV3ZvZnVabnFxU0NXcjI4RGZOR2xmZTY1V2w4RDhxY1dxMFY3Wkh4MkYyTGM4bW1XODFTNkJJVHdPZHVkSDlxYURvYWl4clZ6bS03bjAwa2c?oc=5\" target=\"_blank\">Shannon Sharpe Joins NFL World in Calling Out Jerry ",
+      "source": "Pro Football Network",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNTDNoY2tJQldObHplV2VPOUxXcDZUeVQ4R0lVWVhEQ3FEQmU4SktDelBndVlmTjJuamVxMXRqckIweGFyYlc4VVg5YU9uRnpiV3ZvZnVabnFxU0NXcjI4RGZOR2xmZTY1V2w4RDhxY1dxMFY3Wkh4MkYyTGM4bW1XODFTNkJJVHdPZHVkSDlxYURvYWl4clZ6bS03bjAwa2c?oc=5",
+      "ts": 1796716956000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_xd07st",
+      "sport": "NHL",
+      "title": "Devils vs Rangers: 9-2 Final (Dec 7, 2026) - Hockey.com",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiV0FVX3lxTE9jelpodFBkX1hSSTFPb1NqYlNJZnpYc3l0VU9hWnRRS1lVMnpZWWZramRSVmhDS0F1Z0xMRFphbjJwdmVoSEEtUWN5VmRfRVFQMHpzby1Kaw?oc=5\" target=\"_blank\">Devils vs Rangers: 9-2 Final (Dec 7, 2026)</a> <font color=\"#6f6f6f\">Hockey.com</font>",
+      "source": "Hockey.com",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9jelpodFBkX1hSSTFPb1NqYlNJZnpYc3l0VU9hWnRRS1lVMnpZWWZramRSVmhDS0F1Z0xMRFphbjJwdmVoSEEtUWN5VmRfRVFQMHpzby1Kaw?oc=5",
+      "ts": 1796716924000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -149,6 +487,44 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_lssqtx",
+      "sport": "NBA",
+      "title": "Former player Jontay Porter says NBA knew about his gambling - Field Level Media",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimAFBVV95cUxOb0pIT0tnUXJ2UUI3R0VyQ24zcDI2SURVeVRDaU1rVVZabnVRdHRMdmVzQzRxQnZEb2ZXRnptYWwyVjFMWWFZVzdtSlk2X0pVUzhaQm51WnJBQWc4YkhSU1haUkJYTUg4VnJRZjVYY01pX003eXZXT3NPTktJNy1OYWR4T3l0eTZwZ0hjVklpaHlwamxOaER5Qw?oc=5\" target=\"_blank\">Former player Jontay Porter says NBA knew about his gambling<",
+      "source": "Field Level Media",
+      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOb0pIT0tnUXJ2UUI3R0VyQ24zcDI2SURVeVRDaU1rVVZabnVRdHRMdmVzQzRxQnZEb2ZXRnptYWwyVjFMWWFZVzdtSlk2X0pVUzhaQm51WnJBQWc4YkhSU1haUkJYTUg4VnJRZjVYY01pX003eXZXT3NPTktJNy1OYWR4T3l0eTZwZ0hjVklpaHlwamxOaER5Qw?oc=5",
+      "ts": 1796716319000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_u7bouv",
+      "sport": "NFL",
+      "title": "Broncos Coach Sean Payton Breaks Silence on Courtland Sutton’s Struggles - Heavy.com",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMijwFBVV95cUxOQUV0MU1sOGVsaE1PTWZMU1VBTk05TktQWVBzNjh3YWE1MXdkSjY3aVdCQVBrMEZKT05LajNVQVp5NnVFcTI1VFVDOEN1Yk9fWVkxd2VOaUNiZnF4TlVicUdyUTBhZE5uQVZKRlRSODJQUHVTRlM5MjNqLXczakRoUHpSbzRmQ1VTbE5Ia2hTTQ?oc=5\" target=\"_blank\">Broncos Coach Sean Payton Breaks Silence on Courtland Sutton’s Struggles<",
+      "source": "Heavy.com",
+      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOQUV0MU1sOGVsaE1PTWZMU1VBTk05TktQWVBzNjh3YWE1MXdkSjY3aVdCQVBrMEZKT05LajNVQVp5NnVFcTI1VFVDOEN1Yk9fWVkxd2VOaUNiZnF4TlVicUdyUTBhZE5uQVZKRlRSODJQUHVTRlM5MjNqLXczakRoUHpSbzRmQ1VTbE5Ia2hTTQ?oc=5",
+      "ts": 1796716273000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nfl_d9zyvv",
       "sport": "NFL",
       "title": "Head Coach Mike Vrabel Congratulates Players on their Win over the Bills | NFL Week 13 - New England Patriots",
@@ -168,6 +544,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_15zruo4",
+      "sport": "NFL",
+      "title": "Roosevelt Collins leads second Pro Football Holiday Huddle in Bossier City - 懂球帝",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiT0FVX3lxTE9UMThibDdfS2UxZ2JmOUtrclQxUDNIWjY3VGNBc01RNS1NSFA0c1NzSEQ3ME0tLS0tSUFjbW5NVDFzT25fTk0xLUVlUmVpeGc?oc=5\" target=\"_blank\">Roosevelt Collins leads second Pro Football Holiday Huddle in Bossier City</a> <font color=\"#6f6f6f\">懂球帝</font>",
+      "source": "懂球帝",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9UMThibDdfS2UxZ2JmOUtrclQxUDNIWjY3VGNBc01RNS1NSFA0c1NzSEQ3ME0tLS0tSUFjbW5NVDFzT25fTk0xLUVlUmVpeGc?oc=5",
+      "ts": 1796716200000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nfl_bhsk13",
       "sport": "NFL",
       "title": "Seahawks need just one half vs. Cowboys to do something they’d never done before",
@@ -175,6 +570,25 @@
       "source": "SB Nation",
       "url": "https://sports.yahoo.com/nfl/articles/seahawks-just-one-half-vs-074104078.html",
       "ts": 1796715664000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_bip9xm",
+      "sport": "NHL",
+      "title": "NHL Weekly Schedule - Daily Faceoff",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMia0FVX3lxTE5ZV3BJdWJHZ1cwMnNqMjRJaG54WnNMcWtxV3Z0Rm53QXprNGJRZGVWaVpQLWZjai1jVUc1bnRnQUpwVG9TcVdqN0RZemJwWEg4NnkxTDdkb1JGUTRRbWZOSm9RVkp2TWQwT19J?oc=5\" target=\"_blank\">NHL Weekly Schedule</a> <font color=\"#6f6f6f\">Daily Faceoff</font>",
+      "source": "Daily Faceoff",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5ZV3BJdWJHZ1cwMnNqMjRJaG54WnNMcWtxV3Z0Rm53QXprNGJRZGVWaVpQLWZjai1jVUc1bnRnQUpwVG9TcVdqN0RZemJwWEg4NnkxTDdkb1JGUTRRbWZOSm9RVkp2TWQwT19J?oc=5",
+      "ts": 1796715554000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -263,6 +677,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_zz56qq",
+      "sport": "NFL",
+      "title": "“Mike McDaniel Might Not Ever Coach in the League Again”: NFL Fans React as Kyle Shanahan Shuts Down Reunion With Ex-Chargers OC - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiiAFBVV95cUxQeVZNOUxBTFVxaU52Z25nNjdUbERxWHE1MWE4MVRYV2VWazVPOVdVWldTekx0OFJqeFc2NUJfUDJIdFBUUGd0bjBmMHByME1zZWtxOTFLR3VYb2p4Mjc3aTZVdXpyQk1HWDZMT3gyczh2R0RkTktNdDZpNDQxckFLLURTSW5xOXZx?oc=5\" target=\"_blank\">“Mike McDaniel Might Not Ever Coach in the League Again”: NFL Fans React as Kyle Sh",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQeVZNOUxBTFVxaU52Z25nNjdUbERxWHE1MWE4MVRYV2VWazVPOVdVWldTekx0OFJqeFc2NUJfUDJIdFBUUGd0bjBmMHByME1zZWtxOTFLR3VYb2p4Mjc3aTZVdXpyQk1HWDZMT3gyczh2R0RkTktNdDZpNDQxckFLLURTSW5xOXZx?oc=5",
+      "ts": 1796714520000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nhl_1cglcle",
       "sport": "NHL",
       "title": "Morning Skate Report: Dec. 8, 2026 - NHL.com",
@@ -291,6 +724,25 @@
       "source": "USA TODAY Sports",
       "url": "https://sports.yahoo.com/nfl/articles/jaxon-smith-njigba-m-mnf-071943665.html",
       "ts": 1796714383000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1h4fmqj",
+      "sport": "NBA",
+      "title": "Steve Kerr credits Draymond Green for leadership - TalkBasket.net",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiigFBVV95cUxQaDZsUVZqbGpycGJQN2hpaXlnOUxyUVJXUU1vT3dMX2ZCeXZjRHo2Y3p1Q3Zib2M5THBRQXYyWXZncGdUQmFVTUlxdkR4Z3E0TFZBYU1DWjI5aWxjQjJiNU41NTRmOGFadXRZMlVDM2lmVWZFR2JoelVIeXpVSnJ3cUtPYTdXcEZlcWc?oc=5\" target=\"_blank\">Steve Kerr credits Draymond Green for leadership</a> <font color=\"#6f6f6f\">TalkB",
+      "source": "TalkBasket.net",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQaDZsUVZqbGpycGJQN2hpaXlnOUxyUVJXUU1vT3dMX2ZCeXZjRHo2Y3p1Q3Zib2M5THBRQXYyWXZncGdUQmFVTUlxdkR4Z3E0TFZBYU1DWjI5aWxjQjJiNU41NTRmOGFadXRZMlVDM2lmVWZFR2JoelVIeXpVSnJ3cUtPYTdXcEZlcWc?oc=5",
+      "ts": 1796714371000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -444,6 +896,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_1117p50",
+      "sport": "NBA",
+      "title": "Video - Detroit Pistons Trade Paint Pressure For 3-Point Efficiency Without Jalen Duren - roundtable.io",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMixAFBVV95cUxQSklocndGR3BrQkhyaGJTdDJEb2FXS0NvcnJUX0NNeXVNTVVBV2Vjc3BnUmFyeHIzUHRQbk9QeVAtbGpUYkwwWm0za0JSS25wR2JWeXpFaUo4M3ZhSUsxTDh0ZVM0NGd1TzZpVUoxTUppYjlFV1V3bXNsRWFJeE9jSFBjYkpoUUExTWpqajlNNTlfS0RUbFh6SWotS0dUNUF0ZEd2YUtPVkNNUkNYeUZhLWRxTmpvYVZ2TExHTXE4dTVTMnUy?oc=5\" target=\"_blank\">Vid",
+      "source": "roundtable.io",
+      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQSklocndGR3BrQkhyaGJTdDJEb2FXS0NvcnJUX0NNeXVNTVVBV2Vjc3BnUmFyeHIzUHRQbk9QeVAtbGpUYkwwWm0za0JSS25wR2JWeXpFaUo4M3ZhSUsxTDh0ZVM0NGd1TzZpVUoxTUppYjlFV1V3bXNsRWFJeE9jSFBjYkpoUUExTWpqajlNNTlfS0RUbFh6SWotS0dUNUF0ZEd2YUtPVkNNUkNYeUZhLWRxTmpvYVZ2TExHTXE4dTVTMnUy?oc=5",
+      "ts": 1796713053000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nfl_1co7zmd",
       "sport": "NFL",
       "title": "NFL Fans Question Cowboys HC Brian Schottenheimer's Clock Management While Down 20 vs. Seahawks - Pro Football Network",
@@ -484,6 +955,82 @@
         "Draymond Green",
         "Jordan Poole"
       ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1jnqvs5",
+      "sport": "NBA",
+      "title": "'You wouldn’t know I was hurt' - Stephen Curry on his injury recovery before 47-point Warriors return - HITC",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiugFBVV95cUxNMUVJeWJSNlpUODZwV1U2cGQzT0RyTXExOTZIRGRnYkJXOUUzWE1ObTlQQUVGNW5acjZiamoyaXgwTDJyTWoxa0NpeTREeFVSTjJtTlZfQ3BLZmFhQW9qdEp5U3dRVTFzNlZzdXVVeUFXVV8teWM3Y0RUNk5qMzBQWmxYeFg2Zy1CRkFVMVp5X0Z1Y0dPN0lxVFB0Z2ZIQllYb2M4VTFhMjRsMk1ISTkwbkRNcFVtWS1YU3c?oc=5\" target=\"_blank\">'You wouldn’t kn",
+      "source": "HITC",
+      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNMUVJeWJSNlpUODZwV1U2cGQzT0RyTXExOTZIRGRnYkJXOUUzWE1ObTlQQUVGNW5acjZiamoyaXgwTDJyTWoxa0NpeTREeFVSTjJtTlZfQ3BLZmFhQW9qdEp5U3dRVTFzNlZzdXVVeUFXVV8teWM3Y0RUNk5qMzBQWmxYeFg2Zy1CRkFVMVp5X0Z1Y0dPN0lxVFB0Z2ZIQllYb2M4VTFhMjRsMk1ISTkwbkRNcFVtWS1YU3c?oc=5",
+      "ts": 1796712780000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1h79k1o",
+      "sport": "NFL",
+      "title": "Néchin hit with confirmed 0-5 forfeit as CBAS backs FFA sanction over €246 debt - 懂球帝",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiT0FVX3lxTE0yalFyLUlJOGlDOTAwaW5oMkczR2RWb0ktcWhaUTU0Z2Y2b2xsMnZmTG0zazR5S1VTRkZqaEdYTkdHQk5sZVJoR3JlNTNnbU0?oc=5\" target=\"_blank\">Néchin hit with confirmed 0-5 forfeit as CBAS backs FFA sanction over €246 debt</a> <font color=\"#6f6f6f\">懂球帝</font>",
+      "source": "懂球帝",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE0yalFyLUlJOGlDOTAwaW5oMkczR2RWb0ktcWhaUTU0Z2Y2b2xsMnZmTG0zazR5S1VTRkZqaEdYTkdHQk5sZVJoR3JlNTNnbU0?oc=5",
+      "ts": 1796712600000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_ju19st",
+      "sport": "NBA",
+      "title": "Curry Drops 47, Barnes Ties Record & NBA Cup Semis Set - NGSC Sports -",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMibkFVX3lxTFBTY3FqYXdOZWd4RUh3bGItcFNGeC12Q1hFRFpmWER0ZC13aGoyR01BX09ySl9xNTdCQzdzZU9pUmMzT1RTbEdwbGw2OTZhb21EdENrOURSNjh0OGFCcUhxZDJQZEY1ZU1rWTlIT3N3?oc=5\" target=\"_blank\">Curry Drops 47, Barnes Ties Record & NBA Cup Semis Set</a> <font color=\"#6f6f6f\">NGSC Sports -</font>",
+      "source": "NGSC Sports -",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBTY3FqYXdOZWd4RUh3bGItcFNGeC12Q1hFRFpmWER0ZC13aGoyR01BX09ySl9xNTdCQzdzZU9pUmMzT1RTbEdwbGw2OTZhb21EdENrOURSNjh0OGFCcUhxZDJQZEY1ZU1rWTlIT3N3?oc=5",
+      "ts": 1796712458000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_fkv5b5",
+      "sport": "NBA",
+      "title": "Fantasy Basketball Top 200 Rankings: Anthony Davis continues his resurgence - NBC Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMizgFBVV95cUxPbHdQYU1RZURqOVhYNEp0SXp1U0VLNGtfYVp2aHNsYW1YSi1yTTJjWVpkRk0tckphN0lVbEd6NGREZGNuVmlGV2szWUVYYzI0ZmFzbGxidEFyVE94NUZBVTRzOWNFVThyREJmbmk3aVcwM3gzcDVhaVB1dGxaNzdHWkFBc0wyY19mbU5yVFhnYVp4NVN5QlNoVTVWUkVuNG02ZTUyWWtVWkR2UlVjNHNKekFNTXhOdWU2RVBSZ1loRzYtSUNOQlFEc3pBNkVMdw?oc=5\" targe",
+      "source": "NBC Sports",
+      "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPbHdQYU1RZURqOVhYNEp0SXp1U0VLNGtfYVp2aHNsYW1YSi1yTTJjWVpkRk0tckphN0lVbEd6NGREZGNuVmlGV2szWUVYYzI0ZmFzbGxidEFyVE94NUZBVTRzOWNFVThyREJmbmk3aVcwM3gzcDVhaVB1dGxaNzdHWkFBc0wyY19mbU5yVFhnYVp4NVN5QlNoVTVWUkVuNG02ZTUyWWtVWkR2UlVjNHNKekFNTXhOdWU2RVBSZ1loRzYtSUNOQlFEc3pBNkVMdw?oc=5",
+      "ts": 1796712412000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
       "pinned": false
     },
     {
@@ -588,6 +1135,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_1shwi46",
+      "sport": "NBA",
+      "title": "REPORT: More trades coming for the Utah Jazz",
+      "summary": "An NBA trade rumor involving the Utah Jazz",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nba/articles/report-more-trades-coming-utah-063928770.html",
+      "ts": 1796711968000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nhl_1m9zj4z",
       "sport": "NHL",
       "title": "Preview: Blues vs. Avalanche - NHL.com",
@@ -625,6 +1191,44 @@
       "entities": [
         "Dallas Cowboys"
       ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1s09azf",
+      "sport": "NBA",
+      "title": "Toronto Raptors’ Scottie Barnes scores NBA season-high 54 points in win over Charlotte Hornets - The Straits Times",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMi1gFBVV95cUxPWjlJUEF5NnFEYUQyVVJ3V09Pa3FGS2VGN29RMEtWU2UxTjhEeU9WNnZiRVhjNFJDX0liMFNqN1R2MDZuMlZMU1k5aGs1REd1eUNHak1faTNUckRBQ04wNzA2S3RWVVhXb3diWmhHS0ZHNWl0eXViRTdqQlBZdktVd0E2d0pnVlFvRFFQdTRFYmgzNjJXS3d1cjJhaWVYWS1yeWU5QW1KWmk5Y3RmR01FQi1FbE1JLXRQekV6d2g2WWRmbHJ1Z0V2X2J4czV6ODMtRHBlUTRn?o",
+      "source": "The Straits Times",
+      "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPWjlJUEF5NnFEYUQyVVJ3V09Pa3FGS2VGN29RMEtWU2UxTjhEeU9WNnZiRVhjNFJDX0liMFNqN1R2MDZuMlZMU1k5aGs1REd1eUNHak1faTNUckRBQ04wNzA2S3RWVVhXb3diWmhHS0ZHNWl0eXViRTdqQlBZdktVd0E2d0pnVlFvRFFQdTRFYmgzNjJXS3d1cjJhaWVYWS1yeWU5QW1KWmk5Y3RmR01FQi1FbE1JLXRQekV6d2g2WWRmbHJ1Z0V2X2J4czV6ODMtRHBlUTRn?oc=5",
+      "ts": 1796711520000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_tcpn1g",
+      "sport": "NFL",
+      "title": "Seahawks’ Sam Darnold reveals why Mike Macdonald is his coach most like Darth Vader - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMijgFBVV95cUxQUEJaYkFhRnROQUE1cVRWbW1XeDd5NWhTYk5PV0xldjhFNWtTREVzN0tWSFVXcGxYR01nRTliYWxHa1ZIa29wN1pPT3VadG1VTDZaN0xyWUZVcWxYblJTVjA2dFFteEgwOFRNcnJvNGx4cWxUZm1ScE1iTW1iRTJGZXhvRUs3WVRkSmtPWHBn?oc=5\" target=\"_blank\">Seahawks’ Sam Darnold reveals why Mike Macdonald is his coach most like Dar",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQUEJaYkFhRnROQUE1cVRWbW1XeDd5NWhTYk5PV0xldjhFNWtTREVzN0tWSFVXcGxYR01nRTliYWxHa1ZIa29wN1pPT3VadG1VTDZaN0xyWUZVcWxYblJTVjA2dFFteEgwOFRNcnJvNGx4cWxUZm1ScE1iTW1iRTJGZXhvRUs3WVRkSmtPWHBn?oc=5",
+      "ts": 1796711520000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
       "pinned": false
     },
     {
@@ -761,6 +1365,44 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_1chp22",
+      "sport": "NBA",
+      "title": "Johnny Furphy returns from ACL tear with 7-of-7 half for Noblesville Boom - 懂球帝",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiT0FVX3lxTE56ZFNfdW1rUnExRGF3V0hjamVxODhrUWt1dmtfZHZXZEtWTXV6cEpnNlhlSmY5eTVFZmFMSTZ3Y01tUXNsOHBSMnBLeXVSdms?oc=5\" target=\"_blank\">Johnny Furphy returns from ACL tear with 7-of-7 half for Noblesville Boom</a> <font color=\"#6f6f6f\">懂球帝</font>",
+      "source": "懂球帝",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE56ZFNfdW1rUnExRGF3V0hjamVxODhrUWt1dmtfZHZXZEtWTXV6cEpnNlhlSmY5eTVFZmFMSTZ3Y01tUXNsOHBSMnBLeXVSdms?oc=5",
+      "ts": 1796709000000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_933sac",
+      "sport": "NFL",
+      "title": "NFL Playoff Picture 2026: Updated AFC and NFC standings, bracket, tiebreakers for Week 13",
+      "summary": "Bills and 49ers are currently the No. 1 seeds.",
+      "source": "ProFootball Talk on NBC Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/nfl-playoff-picture-2026-updated-103806636.html",
+      "ts": 1796709600000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_1culmgr",
       "sport": "NBA",
       "title": "Watch Stephen Curry drop 47 in return, lead Warriors to win over Pelicans",
@@ -818,6 +1460,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_bxqyb0",
+      "sport": "NBA",
+      "title": "Lakers assign Cameron Carr to G League for sixth time despite Doncic and Redick praise - 懂球帝",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiT0FVX3lxTE1wQzdfMU9uSUxZc0tPdkNkNTZxUHpkd05qVy1Ea1pLeGRBeFYwNTFjaldxQ1BkQTc1cFVsZkdFZ0xDLWRwemx3Q3Y4eWk2NjQ?oc=5\" target=\"_blank\">Lakers assign Cameron Carr to G League for sixth time despite Doncic and Redick praise</a> <font color=\"#6f6f6f\">懂球帝</font>",
+      "source": "懂球帝",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1wQzdfMU9uSUxZc0tPdkNkNTZxUHpkd05qVy1Ea1pLeGRBeFYwNTFjaldxQ1BkQTc1cFVsZkdFZ0xDLWRwemx3Q3Y4eWk2NjQ?oc=5",
+      "ts": 1796709000000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nhl_szgvln",
       "sport": "NHL",
       "title": "Oilers Face Questions Over Isaac Howard Development - cwibc.co.id",
@@ -825,6 +1486,25 @@
       "source": "cwibc.co.id",
       "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5PZ19xY3loWEM4S1ZGOU1yenUtc1NlRXY0WnBUYkZfTG9Odmd1Wm5NMk5qampRUjdiVTVNUUNJQTJYcElvRnlrZjBMVlNZcDFxZFlfdDZrZERNVzRRZllBaVQ5RTk?oc=5",
       "ts": 1796708943000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_12tkih2",
+      "sport": "NBA",
+      "title": "New Wizards coach gives honest take on Trae Young’s night vs. Knicks - ClutchPoints",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiwAFBVV95cUxPcTJsdG1YNTFOMFlBRGNfN0pzdXBwaFNEeGNiS3RKWXlZUS1PR0ZsMDlLTzg3d2hjQWt4R3ZBRkdqYUU0Xy1yM1NZV19BeHdjdzBVRktBSmxRVVk4VXpiLTZxRnBOdGJiY3hpc25VSlZXX05xdWhnRVp3c2M2VzNqdThQSHN0R0hqZnBTQjdCSm5YWmpDUldqWm4waWNLRXNPWnZ5YlFpa3J1My1uX0VIa2pDSEJjU2tERHpYTGxpSUY?oc=5\" target=\"_blank\">New Wiza",
+      "source": "ClutchPoints",
+      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPcTJsdG1YNTFOMFlBRGNfN0pzdXBwaFNEeGNiS3RKWXlZUS1PR0ZsMDlLTzg3d2hjQWt4R3ZBRkdqYUU0Xy1yM1NZV19BeHdjdzBVRktBSmxRVVk4VXpiLTZxRnBOdGJiY3hpc25VSlZXX05xdWhnRVp3c2M2VzNqdThQSHN0R0hqZnBTQjdCSm5YWmpDUldqWm4waWNLRXNPWnZ5YlFpa3J1My1uX0VIa2pDSEJjU2tERHpYTGxpSUY?oc=5",
+      "ts": 1796708737000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -1081,6 +1761,25 @@
       "source": "USA TODAY Sports",
       "url": "https://sports.yahoo.com/nfl/articles/george-pickens-never-gets-going-053034542.html",
       "ts": 1796707834000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1hah3ta",
+      "sport": "NBA",
+      "title": "Is Giannis Antetokounmpo playing tonight? Heat vs. Pacers injury report - ClutchPoints",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirgFBVV95cUxPSFg5QlhGcXQta09oOGVFOTFlTkhOdlNDZlZrSkpWbm5EY25MYlFhS1NVM25FM1gzVFF6VXhtTzdKbkdscTQ2REZ0VEQtcEpWbmxDT082dWYzZENoS3Ffc2dETW9mdlp6ZjJURVByMC1xRjZUblJ3MTVUbmdtVHJ4akptU2pibFV6amVnOEhJQ1g5Uk5PVUxaOGk5cWUydEZWYXVhcGR3ODJkbVFWbEE?oc=5\" target=\"_blank\">Is Giannis Antetokounmpo playing",
+      "source": "ClutchPoints",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPSFg5QlhGcXQta09oOGVFOTFlTkhOdlNDZlZrSkpWbm5EY25MYlFhS1NVM25FM1gzVFF6VXhtTzdKbkdscTQ2REZ0VEQtcEpWbmxDT082dWYzZENoS3Ffc2dETW9mdlp6ZjJURVByMC1xRjZUblJ3MTVUbmdtVHJ4akptU2pibFV6amVnOEhJQ1g5Uk5PVUxaOGk5cWUydEZWYXVhcGR3ODJkbVFWbEE?oc=5",
+      "ts": 1796707802000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -1596,6 +2295,31 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_19vqzfa",
+      "sport": "NFL",
+      "title": "Tom Brady gets Eli Manning in trouble on MNF",
+      "summary": "",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/video/clip/_/id/50718692/tom-brady-gets-eli-manning-trouble-mnf",
+      "ts": 1796706320000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Seattle Seahawks",
+        "Dallas Cowboys",
+        "Eli Manning",
+        "Peyton Manning",
+        "Tom Brady"
+      ],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_1o7e2ai",
       "sport": "NBA",
       "title": "Jontay Porter says he bet about $500MM on sports from 2021-24 - 懂球帝",
@@ -1836,6 +2560,25 @@
       "source": "HoopsRumors",
       "url": "https://www.hoopsrumors.com/2026/12/and-ones-j-porter-d-lo-jordan-all-star-voting-more.html",
       "ts": 1796705873000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1epn7t",
+      "sport": "NHL",
+      "title": "New Jersey Devils NHL Line Combinations - Daily Faceoff",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMie0FVX3lxTE5lTnMxOGdCRVlldFJraVpyVTlBdWJIXzFOeUlVcTZkY3RjdkMtWHo4azFldGxNQk5xdzNnNkVhUC1QQjR2VE5nd0VhWFNGd3ZBV2k1M3Fzek5TNHZwa0R6bk9TRkxQRmMyWEZrcGhBS1VpUk9acldaUHdVQQ?oc=5\" target=\"_blank\">New Jersey Devils NHL Line Combinations</a> <font color=\"#6f6f6f\">Daily Faceoff</font>",
+      "source": "Daily Faceoff",
+      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5lTnMxOGdCRVlldFJraVpyVTlBdWJIXzFOeUlVcTZkY3RjdkMtWHo4azFldGxNQk5xdzNnNkVhUC1QQjR2VE5nd0VhWFNGd3ZBV2k1M3Fzek5TNHZwa0R6bk9TRkxQRmMyWEZrcGhBS1VpUk9acldaUHdVQQ?oc=5",
+      "ts": 1796705820000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -2592,170 +3335,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_1jz2r58",
-      "sport": "NFL",
-      "title": "NFL playoff picture: What Seahawks win over Cowboys means in Week 13",
-      "summary": "The Seahawks gain spot in the NFC West after win.",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/general/articles/nfl-playoff-picture-seahawks-win-041250283.html",
-      "ts": 1796703170000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_147zzu0",
-      "sport": "NFL",
-      "title": "NFC Coaching Notes: McDaniel, 49ers, Giants, Eagles, Cowboys",
-      "summary": "Since he began his NFL coaching career in 2005, Mike McDaniel has spent a significant amount of time working with Kyle Shanahan. The two were assistants together in Houston (2006-08), Washington (2011-13), Cleveland (2014) and Atlanta (2015-16). When Shanahan left the Falcons to become the 49ers&#8217; head coach in 2017, he brought McDan",
-      "source": "ProFootballRumors",
-      "url": "https://www.profootballrumors.com/2026/12/nfc-coaching-notes-mcdaniel-49ers-giants-eagles-cowboys",
-      "ts": 1796703165000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "NFC Coaching Notes"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_numrt6",
-      "sport": "NFL",
-      "title": "NFC East playoff picture: Commanders stay in second after Cowboys loss",
-      "summary": "Here’s how the NFC East stacks up after all the action from the NFL’s Week 13",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/nfc-east-playoff-picture-commanders-041231193.html",
-      "ts": 1796703151000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1a1aeil",
-      "sport": "NFL",
-      "title": "Did the Packers move back into playoff position on Monday night?",
-      "summary": "The Packers needed some help to move into playoff position Monday night. Did they get it?",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/did-packers-move-back-playoff-041225284.html",
-      "ts": 1796703145000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1wvjx8n",
-      "sport": "NFL",
-      "title": "Monday Night Football: Seahawks embarrass Cowboys 36-10",
-      "summary": "The Seahawks rushed for 208 yards and forced three Dak Prescott turnovers.",
-      "source": "ProFootball Talk on NBC Sports",
-      "url": "https://sports.yahoo.com/nfl/articles/monday-night-football-seahawks-embarrass-041049069.html",
-      "ts": 1796703049000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Monday Night Football"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_ne7pgy",
-      "sport": "NFL",
-      "title": "Week 13 grades for every team: Cowboys get failing Monday night grade, 49ers and Bears both earn &#039;A-&#039;",
-      "summary": "It was an ugly week for the Bengals",
-      "source": "CBS Sports NFL",
-      "url": "https://www.cbssports.com/nfl/news/nfl-week-13-grades-for-all-32-teams-bengals-fail-49ers-bears-bills/",
-      "ts": 1796703020000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_13634ai",
-      "sport": "NFL",
-      "title": "Drew Lock Injury News: Why Isn’t Seahawks QB Playing? What Happened to Seahawks QB? - Yahoo Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMihAFBVV95cUxPWW5iYWNseFAyYThFRnlvVjlkZzJ3Y25vVWFKNzgtUTcxbGhIRFRCckxLZ1djc0s2TjgzbFY5akJrSG1XYkNqdHF6enVta01EQjlNUnBBY0NTM0c4ZjAzOFZ5bkFRY2xpTXhpVnpkOHpZMHBDREh5VS1RbER0NURxQ3NzMV8?oc=5\" target=\"_blank\">Drew Lock Injury News: Why Isn’t Seahawks QB Playing? What Happened to Seahawks QB?</a> ",
-      "source": "Yahoo Sports",
-      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPWW5iYWNseFAyYThFRnlvVjlkZzJ3Y25vVWFKNzgtUTcxbGhIRFRCckxLZ1djc0s2TjgzbFY5akJrSG1XYkNqdHF6enVta01EQjlNUnBBY0NTM0c4ZjAzOFZ5bkFRY2xpTXhpVnpkOHpZMHBDREh5VS1RbER0NURxQ3NzMV8?oc=5",
-      "ts": 1796702400000,
-      "buckets": [
-        "QB_HABIT"
-      ],
-      "tags": [
-        "QB_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1dqkk1o",
-      "sport": "NFL",
-      "title": "Seahawks run rampant, blow out Cowboys 36-10 on MNF",
-      "summary": "",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/video/clip/_/id/50719382/seahawks-run-rampant-blow-cowboys-36-10-mnf",
-      "ts": 1796702924000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Dallas Cowboys",
-        "Uchenna Nwosu",
-        "AJ Barner",
-        "Zach Charbonnet",
-        "Devon Witherspoon",
-        "Dak Prescott",
-        "Seattle Seahawks"
-      ],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_tzp410",
       "sport": "NBA",
       "title": "Buss family closing in on agreement to sell its Lakers stake to Joshua Kushner-led group",
@@ -2817,25 +3396,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_chuirn",
-      "sport": "NFL",
-      "title": "Cowboys embarrass themselves in humiliating loss at Seattle",
-      "summary": "The Cowboys continue to find ways to embarrass themselves",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/cowboys-embarrass-themselves-humiliating-loss-040603980.html",
-      "ts": 1796702763000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_1mgrute",
       "sport": "NHL",
       "title": "Kent Johnson News: Nets winning tally in shootout - RotoWire",
@@ -2854,25 +3414,6 @@
       "entities": [
         "Kent Johnson News"
       ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_17icwzv",
-      "sport": "NFL",
-      "title": "Seahawks-Cowboys score: 7-5! Seahawks steamroll hilariously inept Cowboys defense",
-      "summary": "The Seahawks offense got going against a Cowboys defense that might as well have stayed in Arlington or flown to Cancun.",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/seahawks-cowboys-score-7-5-040528958.html",
-      "ts": 1796702728000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
       "pinned": false
     },
     {
@@ -2898,25 +3439,6 @@
         "New Orleans Pelicans",
         "Zion Williamson"
       ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1ljmlj4",
-      "sport": "NFL",
-      "title": "Where are the Seahawks in the NFC Wild Card standings?",
-      "summary": "Where did the Seahawks end up in the NFC playoff picture after Week 13?",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/where-seahawks-nfc-wild-card-040451127.html",
-      "ts": 1796702691000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
       "pinned": false
     },
     {
@@ -3072,25 +3594,6 @@
       "source": "NBA.com",
       "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNdmF6NnRFTzBqQVhtQkNCN1ZYMzFNQUVseUtuZVlBTjc5RDQ4T0dzRGVWbVVhZUhoeVJkMldLbmN4Q0NYV1hTd0h4V3psVE1FZm9xZzA3N2lyc2V4MG9BbDRtcGxib2c5U1JlSXVGYlJxWW5UN1Zld25qREQwTlFtTk0xaG1kbzhZOVBtQW83TnFSNmh5?oc=5",
       "ts": 1796702159000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_14lpm12",
-      "sport": "NFL",
-      "title": "Sisi Mauigoa, Tyrone Tracy hoping for their Giants return vs. Seahawks",
-      "summary": "Both players told The Post on Monday night that they hope to suit up Sunday against the Seahawks.",
-      "source": "NY Post Sports",
-      "url": "https://sports.yahoo.com/nfl/articles/sisi-mauigoa-tyrone-tracy-hoping-035016722.html",
-      "ts": 1796701816000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -3310,6 +3813,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nhl_10iidzq",
+      "sport": "NHL",
+      "title": "WSH@VAN: Hutson scores PPG against Leevi Merilainen - NHL.com",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMijwFBVV95cUxOMldBamNRdWV5ZERIOTJRYWVxYU90eXZOT3dXNzhEVDA2MWV6Z1pJZzlQeWxnV1JGQW1aSHhXdVY0WmwwVWNEb2h0aDZyTmUxWG5aaUphQnU5RjZSakprSzlDWkdHbEtwRFo1a0VRNmdUeEoxZ2JoM20yWFpBa1BBcmlQZ2JISWM1c0t6VmVycw?oc=5\" target=\"_blank\">WSH@VAN: Hutson scores PPG against Leevi Merilainen</a> <font color=\"#6f6",
+      "source": "NHL.com",
+      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOMldBamNRdWV5ZERIOTJRYWVxYU90eXZOT3dXNzhEVDA2MWV6Z1pJZzlQeWxnV1JGQW1aSHhXdVY0WmwwVWNEb2h0aDZyTmUxWG5aaUphQnU5RjZSakprSzlDWkdHbEtwRFo1a0VRNmdUeEoxZ2JoM20yWFpBa1BBcmlQZ2JISWM1c0t6VmVycw?oc=5",
+      "ts": 1796701456000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nhl_t5lw83",
       "sport": "NHL",
       "title": "Sandin Returns as Capitals Face Canucks in Vancouver - Demokratis.co.id",
@@ -3486,6 +4008,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nhl_1wk1k8v",
+      "sport": "NHL",
+      "title": "Leonard's PPG breaks the ice - NHL.com",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilgFBVV95cUxNd1hvVzdzU2ZTWnNCMFdSZGRndl9IMEstbzYtT2Jqd29LYTM5MjRiOXI5TUd4b0tHZ1RJaUFjVm1LR0hYaGpUdDBiSDRZbUJzVEZSdmdRdWFuQjJONTJJYnBQLTZOekt0YWdQZUItaXV4bTlzOGJUbmFHTlkyM1FndE1vcFVRcXFuc2JsUDhiVnlRNUJta1E?oc=5\" target=\"_blank\">Leonard's PPG breaks the ice</a> <font color=\"#6f6f6f\">NHL.com</",
+      "source": "NHL.com",
+      "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNd1hvVzdzU2ZTWnNCMFdSZGRndl9IMEstbzYtT2Jqd29LYTM5MjRiOXI5TUd4b0tHZ1RJaUFjVm1LR0hYaGpUdDBiSDRZbUJzVEZSdmdRdWFuQjJONTJJYnBQLTZOekt0YWdQZUItaXV4bTlzOGJUbmFHTlkyM1FndE1vcFVRcXFuc2JsUDhiVnlRNUJta1E?oc=5",
+      "ts": 1796700821000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_1ku9rl2",
       "sport": "NBA",
       "title": "Brooklyn Nets vs. Chicago Bulls: Game Highlights",
@@ -3551,67 +4092,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nba_13def1f",
-      "sport": "NBA",
-      "title": "Buss siblings finalizing deal to sell Lakers shares to Josh Kushner after legal battle, Jeanie Buss to rebuy and become minority owner",
-      "summary": "Jeanie Buss appears to have found a way to keep her ownership share of the Lakers and resolve a legal battle with her siblings.",
-      "source": "Yahoo Sports",
-      "url": "https://sports.yahoo.com/nba/breaking-news/article/buss-siblings-finalizing-deal-to-sell-lakers-shares-to-josh-kushner-after-legal-battle-jeanie-buss-to-rebuy-and-become-minority-owner-033417848.html",
-      "ts": 1796700417000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "TRAP_WATCH",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1wt197k",
-      "sport": "NBA",
-      "title": "Dennis Smith Injury: Dealing with ankle issue - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMingFBVV95cUxOTzRselh1VWlYQ3Q5WGswMzA4OFduWXV1WHE1b3dRNHpVWmhOaHBhZ1ZxcVVwVzVGRnJxbThCNXJEMFdhbnhfUmNWZkdLb2p0WGJBMzJpNHhXZ2xJRnZ1UFFQdVFfZ1BzVjhYclhfVVl3bW1MZWJQV2FOYklzVVJST3hQZDBtcHM4d1BPVU94MTVyQ1IwYTBoZHI4Nk1hZw?oc=5\" target=\"_blank\">Dennis Smith Injury: Dealing with ankle issue</a> <fo",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOTzRselh1VWlYQ3Q5WGswMzA4OFduWXV1WHE1b3dRNHpVWmhOaHBhZ1ZxcVVwVzVGRnJxbThCNXJEMFdhbnhfUmNWZkdLb2p0WGJBMzJpNHhXZ2xJRnZ1UFFQdVFfZ1BzVjhYclhfVVl3bW1MZWJQV2FOYklzVVJST3hQZDBtcHM4d1BPVU94MTVyQ1IwYTBoZHI4Nk1hZw?oc=5",
-      "ts": 1796699739000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Dennis Smith Injury"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_fya3r3",
-      "sport": "NBA",
-      "title": "Naz Reid: Secures double-double in loss",
-      "summary": "Reid registered 24 points (8-18 FG, 3-4 3Pt, 5-7 FT), 14 rebounds, one assist, one steal and one block in 40 minutes during Monday's 117-111 loss to Toronto. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NBA",
-      "url": "https://www.rotowire.com//basketball/player/naz-reid-4806",
-      "ts": 1796700060000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Naz Reid"
-      ],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_u4dkrl",
       "sport": "NHL",
       "title": "Nico Hischier has career-best 5 points as Devils rout Rangers 9-2 for 8th straight win",
@@ -3631,46 +4111,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nba_iltrk9",
-      "sport": "NBA",
-      "title": "Scottie Barnes: Erupts for 54 points in victory",
-      "summary": "Barnes collected 54 points (23-38 FG, 1-3 3Pt, 7-10 FT), seven rebounds, seven assists and one block in 39 minutes during Monday's 117-111 win over Charlotte. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NBA",
-      "url": "https://www.rotowire.com//basketball/player/scottie-barnes-5390",
-      "ts": 1796699880000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Scottie Barnes"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_9p81gc",
-      "sport": "NBA",
-      "title": "Stephen Curry embraces contact on 1st bucket back from injury - Yahoo Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikAFBVV95cUxOTmc2UDJkMHQ5alFsTG1JTV9HNEdhTmN1b2JhMVZIQ3k4XzFSRE9FLWVTa3ZDdDBtSGwyZVBlcjNOSFFYc3U2R3F6bVpqalhYeXpnVjZOc0lHb1htZndiZE9VWWlTUE1EbzV3VGwyLTFsZEJyNm5HSVZ4bjBuenYtOTlFNE1WVVIzNDhZaGVyX1Q?oc=5\" target=\"_blank\">Stephen Curry embraces contact on 1st bucket back from injury</a> <font ",
-      "source": "Yahoo Sports",
-      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOTmc2UDJkMHQ5alFsTG1JTV9HNEdhTmN1b2JhMVZIQ3k4XzFSRE9FLWVTa3ZDdDBtSGwyZVBlcjNOSFFYc3U2R3F6bVpqalhYeXpnVjZOc0lHb1htZndiZE9VWWlTUE1EbzV3VGwyLTFsZEJyNm5HSVZ4bjBuenYtOTlFNE1WVVIzNDhZaGVyX1Q?oc=5",
-      "ts": 1796699880000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_4x2oty",
       "sport": "NHL",
       "title": "Kent Johnson scores in shootout, Jet Greaves makes 35 saves as Blue Jackets top Lightning 3-2",
@@ -3678,63 +4118,6 @@
       "source": "Associated Press",
       "url": "https://sports.yahoo.com/nhl/articles/kent-johnson-scores-shootout-jet-031725559.html",
       "ts": 1796699845000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1c6w3fh",
-      "sport": "NBA",
-      "title": "Scottie Barnes is now the highest scoring Raptor of all time",
-      "summary": "The student has become the master as Scottie Barnes eclipses Pascal Siakam’s Raptors scoring high, ties Fred VanVleet",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nba/articles/scottie-barnes-now-highest-scoring-031712977.html",
-      "ts": 1796699832000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_p6fdo7",
-      "sport": "NBA",
-      "title": "Warriors Announce Final Stephen Curry Injury News For Pelicans Game - Yahoo Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilAFBVV95cUxQTFVtZFF2UTdhRlgzTUZrWmRGd3c4Sm5iZ0dyNlM5R3Q3dzl2ZkItN2pmUHBnUlJRSGZPNFhMb2Mta1ktNWNWRG9uRkUyY08yaW5JTEtHNXkwM3Q3TnJpaTI0QzBVSGUxVklaMTVla0RsVXZNVDJvNnptaWNhNVVIMV80NlF6OVd2MjVtSEtQQ1drOTZ6?oc=5\" target=\"_blank\">Warriors Announce Final Stephen Curry Injury News For Pelicans Game",
-      "source": "Yahoo Sports",
-      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQTFVtZFF2UTdhRlgzTUZrWmRGd3c4Sm5iZ0dyNlM5R3Q3dzl2ZkItN2pmUHBnUlJRSGZPNFhMb2Mta1ktNWNWRG9uRkUyY08yaW5JTEtHNXkwM3Q3TnJpaTI0QzBVSGUxVklaMTVla0RsVXZNVDJvNnptaWNhNVVIMV80NlF6OVd2MjVtSEtQQ1drOTZ6?oc=5",
-      "ts": 1796699760000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1sml09t",
-      "sport": "NBA",
-      "title": "Hornets Consider Trading Naz Reid Before NBA Trade Deadline - cwibc.co.id",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiaEFVX3lxTE1zZzhvc0dEYU96dklHOEQ4ZXdPWlAySVJBNER3eFlqWVNjbEZiOXlfT19vSlZVckkwLWNRZ1BsZlZPOEs1LU1KVkFiSWp1YkV5WmJwN29GZ2tTSV9TZlZKVTRGaEg5cmRp?oc=5\" target=\"_blank\">Hornets Consider Trading Naz Reid Before NBA Trade Deadline</a> <font color=\"#6f6f6f\">cwibc.co.id</font>",
-      "source": "cwibc.co.id",
-      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1zZzhvc0dEYU96dklHOEQ4ZXdPWlAySVJBNER3eFlqWVNjbEZiOXlfT19vSlZVckkwLWNRZ1BsZlZPOEs1LU1KVkFiSWp1YkV5WmJwN29GZ2tTSV9TZlZKVTRGaEg5cmRp?oc=5",
-      "ts": 1796699751000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -3812,46 +4195,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nba_ug25lf",
-      "sport": "NBA",
-      "title": "Rudy Gobert News: Not listed on injury report - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMingFBVV95cUxNSndCVGZoOTlJRms1dUgxc05pQ1A1RFJ5UHFfcDR5UHR3amZmcUJObnFWLW5VZzBXeU1sc2dkTC1QckVJUEdac0YyWDdZVEJkMHV1a0xZU2pwSG5IX21TRUdyaTd0aVU2V2RaYzVPWThzU1M5R0dYMjlUOWdQTy1MRllGWTd1MW94RmhQQkdJTkkzWmdxdFB5RHhfLU1odw?oc=5\" target=\"_blank\">Rudy Gobert News: Not listed on injury report</a> <fo",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNSndCVGZoOTlJRms1dUgxc05pQ1A1RFJ5UHFfcDR5UHR3amZmcUJObnFWLW5VZzBXeU1sc2dkTC1QckVJUEdac0YyWDdZVEJkMHV1a0xZU2pwSG5IX21TRUdyaTd0aVU2V2RaYzVPWThzU1M5R0dYMjlUOWdQTy1MRllGWTd1MW94RmhQQkdJTkkzWmdxdFB5RHhfLU1odw?oc=5",
-      "ts": 1796699149000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Rudy Gobert News"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_13qg449",
-      "sport": "NBA",
-      "title": "Tyrese Haliburton proves hamstring injury is behind him with explosive performance - www.sportingnews.com",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMixgFBVV95cUxQYjdoMlBfay1oX2R0SEVHdS1RaDRTYmdrZThVTV94aHRQaEZWUUpSWGIzUC1TSFRQVlAtOVBZNXliN19xY2ZyazJzMmE5N3ZoZEU0d3NKaC1VdU9BYkltRm1MbWJ1akFYTi1LNXlfVUQ3bDdVRnc4Zy1BSzZocl90ZWRBV1d1MU1sN1BYa1l6VlFTcmxNTWlqalJtcENINmg4VzdxT3FHSWRYeEJLQWx5dDEtNWZQRnpzNF9RMk9HbWRzTFo5c1E?oc=5\" target=\"_blank\">",
-      "source": "www.sportingnews.com",
-      "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQYjdoMlBfay1oX2R0SEVHdS1RaDRTYmdrZThVTV94aHRQaEZWUUpSWGIzUC1TSFRQVlAtOVBZNXliN19xY2ZyazJzMmE5N3ZoZEU0d3NKaC1VdU9BYkltRm1MbWJ1akFYTi1LNXlfVUQ3bDdVRnc4Zy1BSzZocl90ZWRBV1d1MU1sN1BYa1l6VlFTcmxNTWlqalJtcENINmg4VzdxT3FHSWRYeEJLQWx5dDEtNWZQRnpzNF9RMk9HbWRzTFo5c1E?oc=5",
-      "ts": 1796698528000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_1o2j8os",
       "sport": "NHL",
       "title": "Devils Rout Rangers 9-2 in NHL Game - Wisevoter",
@@ -3887,28 +4230,6 @@
       "signalQuality": "NEUTRAL",
       "priority": 1,
       "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_14ab4vo",
-      "sport": "NBA",
-      "title": "Tyrese Haliburton makes 6 3-pointers, scores season-high 33 as Pacers roll to 138-110 win over Heat",
-      "summary": "— Tyrese Haliburton made six of Indiana's 20 3-pointers and scored a season-high 33 points in just 21 minutes as the Pacers rolled to a 138-110 victory over the Miami Heat on Monday night.",
-      "source": "ESPN News",
-      "url": "http://www.espn.com/nba/recap?gameId=401937103",
-      "ts": 1796698712000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Indiana Pacers",
-        "Miami Heat"
-      ],
       "pinned": false
     },
     {
@@ -3956,72 +4277,6 @@
       "signalQuality": "NEUTRAL",
       "priority": 1,
       "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_al9v6t",
-      "sport": "NBA",
-      "title": "Miami Heat vs. Indiana Pacers: Game Highlights",
-      "summary": "",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/video/clip/_/id/50718719/game-highlights",
-      "ts": 1796698594000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Miami Heat",
-        "Indiana Pacers",
-        "Tyrese Haliburton",
-        "Bam Adebayo",
-        "Jalen Slawson"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_8ap5i",
-      "sport": "NBA",
-      "title": "Davion Mitchell: Dishes out eight assists https://www.rotowire.com/basketball/player/davion-mitchell-5354",
-      "summary": "",
-      "source": "📱 Social · RotoWire NBA",
-      "url": "https://bsky.app/profile/rotowirenba.bsky.social/post/3n44t27u4cq26",
-      "ts": 1796697568000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "isSocial": true,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1ssiwma",
-      "sport": "NBA",
-      "title": "Davion Mitchell: Dishes out eight assists",
-      "summary": "Mitchell recorded 11 points (3-11 FG, 1-3 3Pt, 4-6 FT), two rebounds and eight assists in 34 minutes during Monday's 138-110 loss to the Pacers. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NBA",
-      "url": "https://www.rotowire.com//basketball/player/davion-mitchell-5354",
-      "ts": 1796697540000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Davion Mitchell"
-      ],
       "pinned": false
     },
     {
@@ -4268,278 +4523,6 @@
       "source": "The Hockey News - Nashville Predators",
       "url": "https://sports.yahoo.com/nhl/articles/former-predators-defenseman-waived-purpose-011823499.html",
       "ts": 1796692703000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_pfj73y",
-      "sport": "NHL",
-      "title": "Cowboys' LT Overton: Placed on injured reserve - CBS Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimAFBVV95cUxQdkk2YktXSDNTUS1YZEd1RnJsNklCTW9TZXZZX1E1U0ZSSW8zWXVZbjlfTC1LbkxXbXhkenBuWm56VDFHczBUaDJSc0k0b3N1VDVKODhmeHU5eXNTNmgtYU92WXFMaGZGbmdqMEJBSHZYSnkweUNYQVJoazdLa1l5eEZNMEVEWndIMENCVXJqUmd4VEV2X0ROTQ?oc=5\" target=\"_blank\">Cowboys' LT Overton: Placed on injured reserve</a> <font colo",
-      "source": "CBS Sports",
-      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQdkk2YktXSDNTUS1YZEd1RnJsNklCTW9TZXZZX1E1U0ZSSW8zWXVZbjlfTC1LbkxXbXhkenBuWm56VDFHczBUaDJSc0k0b3N1VDVKODhmeHU5eXNTNmgtYU92WXFMaGZGbmdqMEJBSHZYSnkweUNYQVJoazdLa1l5eEZNMEVEWndIMENCVXJqUmd4VEV2X0ROTQ?oc=5",
-      "ts": 1796691996000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Cowboys' LT Overton"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_bzfw72",
-      "sport": "NHL",
-      "title": "Lightning Give Tristan Allard NHL Debut Against Columbus - SuaraGarut.ID",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMia0FVX3lxTE1Kd2NDcjBIQnR3TElIUW5lX0R3TmZackx4am9WZ2FoUnQ1UnNkdTZsdlJsNWtYT0s3bmVoY0FiZjNQLXctMjZYR29rYmFnNzJKS00xb29nU2ladWVRbWo0OFIxX19wSFVpdEZN?oc=5\" target=\"_blank\">Lightning Give Tristan Allard NHL Debut Against Columbus</a> <font color=\"#6f6f6f\">SuaraGarut.ID</font>",
-      "source": "SuaraGarut.ID",
-      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1Kd2NDcjBIQnR3TElIUW5lX0R3TmZackx4am9WZ2FoUnQ1UnNkdTZsdlJsNWtYT0s3bmVoY0FiZjNQLXctMjZYR29rYmFnNzJKS00xb29nU2ladWVRbWo0OFIxX19wSFVpdEZN?oc=5",
-      "ts": 1796692355000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_vrl4dx",
-      "sport": "NHL",
-      "title": "Ivar Stenberg Chasing History, Ties Two Modern Swedish Greats",
-      "summary": "There have been 404 Swedish players in NHL history. Of those, only three have ever registered a six-game point streak before the age of 20. Gabriel Landeskog set the benchmark during the 2011-12 season before Rasmus Dahlin tied him during the 2019-20 campaign. With a goal against the Pittsburgh Penguins on Sunday, Ivar Stenberg joined the",
-      "source": "The Hockey News - San Jose Sharks",
-      "url": "https://sports.yahoo.com/nhl/articles/ivar-stenberg-chasing-history-ties-010645015.html",
-      "ts": 1796692005000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_19povaf",
-      "sport": "NHL",
-      "title": "'Don't Let 8 Shoot': Canucks Head Coach Manny Malhotra Speaks About Alex Ovechkin's Career Ahead Of Final Game At Rogers Arena",
-      "summary": "Alex Ovechkin will be playing his final NHL game at Rogers Arena on Monday night.",
-      "source": "The Hockey News - Vancouver Canucks",
-      "url": "https://sports.yahoo.com/nhl/articles/dont-let-8-shoot-canucks-010024328.html",
-      "ts": 1796691624000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1cb44wt",
-      "sport": "NHL",
-      "title": "Warriors' Gui Santos: Entering starting lineup Monday - CBS Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMipAFBVV95cUxNclR6V1lmMXJQdXI2azlvTjBTcm9McXI2dVRYY01OMWlLNXRma25EcGFvUkthSmpmRlE2c3ZLYXhzdVFZeGhzcWJqeld2RGxsVzdQVkQ0ZVhpZjhEelIzZlFibXF2YXppZ09kb2RPVlZCWEViMU8tMmNJeUx1YXM3LWcwZnN1bkxKY3hzaTF6R0V6WVRwVWx2dVJTazNJSl85N2JxTA?oc=5\" target=\"_blank\">Warriors' Gui Santos: Entering starting lineu",
-      "source": "CBS Sports",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNclR6V1lmMXJQdXI2azlvTjBTcm9McXI2dVRYY01OMWlLNXRma25EcGFvUkthSmpmRlE2c3ZLYXhzdVFZeGhzcWJqeld2RGxsVzdQVkQ0ZVhpZjhEelIzZlFibXF2YXppZ09kb2RPVlZCWEViMU8tMmNJeUx1YXM3LWcwZnN1bkxKY3hzaTF6R0V6WVRwVWx2dVJTazNJSl85N2JxTA?oc=5",
-      "ts": 1796690428000,
-      "buckets": [
-        "APPOINTED_ROLE"
-      ],
-      "tags": [
-        "APPOINTED_ROLE"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [
-        "Warriors' Gui Santos"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1ydzc5p",
-      "sport": "NHL",
-      "title": "Injury Updates: Sandin, Faksa, Canucks, Lightning",
-      "summary": "Injury news from around the NHL including Washington getting a defenseman back, several updates from Vancouver, and more.",
-      "source": "ProHockeyRumors",
-      "url": "https://www.prohockeyrumors.com/2026/12/injury-updates-sandin-faksa-canucks-lightning.html",
-      "ts": 1796691020000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Injury Updates"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_jh7d84",
-      "sport": "NHL",
-      "title": "Vladimir Tarasenko kept himself ready for fast-tracked Rangers role - New York Post",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiqAFBVV95cUxPVl9tTmRFR1RtZklsVThQc0tlZVNYQ2ZmNUQyOWVJY2prME5QVmRHLW1hWXYzZWEwdnI3TkVYMU1TbDFtbFlDMVNPZG9WeHpJLVJOU1BLaW9sMldnSWRrY0dmeGIzR3FpMWV1V1QteGpTYlF0UXJiY19zRmJZaUlzVF85blNfNGtjYzlQUXQzaWhrdFVtUm9sVGVxRExKLUt5czdFcGs5eVY?oc=5\" target=\"_blank\">Vladimir Tarasenko kept himself ready fo",
-      "source": "New York Post",
-      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPVl9tTmRFR1RtZklsVThQc0tlZVNYQ2ZmNUQyOWVJY2prME5QVmRHLW1hWXYzZWEwdnI3TkVYMU1TbDFtbFlDMVNPZG9WeHpJLVJOU1BLaW9sMldnSWRrY0dmeGIzR3FpMWV1V1QteGpTYlF0UXJiY19zRmJZaUlzVF85blNfNGtjYzlQUXQzaWhrdFVtUm9sVGVxRExKLUt5czdFcGs5eVY?oc=5",
-      "ts": 1796690460000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_23vrod",
-      "sport": "NHL",
-      "title": "Former Sharks Defenseman Hits Trio of Milestones Against San Jose - The Hockey News",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiwAFBVV95cUxOMnlJcE9fNVN4Z25tLWFoeTN6bHk4Vl9Yeno5WmpwY0tOcWhGVzFvU0NVSGFJTk9nSnFVUmJqQTMzRlEtUnJrWjFERW1iaFhKNVdoV3FVVnRKcVhERFJRWmdKOTFvYnNtMGFaWmpYZTJzRzZXS0VFSldGYThSdktWMXNqdmloSkdmNzFmeHFfTnhmTllISVBaUHZCSnNheXNGdkp2VVBPQTJNdWRPajNoM3lzWE9oSGxQWklwMmFUSkY?oc=5\" target=\"_blank\">Former S",
-      "source": "The Hockey News",
-      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOMnlJcE9fNVN4Z25tLWFoeTN6bHk4Vl9Yeno5WmpwY0tOcWhGVzFvU0NVSGFJTk9nSnFVUmJqQTMzRlEtUnJrWjFERW1iaFhKNVdoV3FVVnRKcVhERFJRWmdKOTFvYnNtMGFaWmpYZTJzRzZXS0VFSldGYThSdktWMXNqdmloSkdmNzFmeHFfTnhmTllISVBaUHZCSnNheXNGdkp2VVBPQTJNdWRPajNoM3lzWE9oSGxQWklwMmFUSkY?oc=5",
-      "ts": 1796690404000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_hty3uq",
-      "sport": "NHL",
-      "title": "Former Sharks Defenseman Hits Trio of Milestones Against San Jose",
-      "summary": "When the San Jose Sharks faced the Pittsburgh Penguins, a familiar face was on the other side, defenseman Erik Karlsson. Karlsson, who spent parts of five seasons with the Sharks, hit a number of milestones with his first of two assists on Sunday.",
-      "source": "The Hockey News - San Jose Sharks",
-      "url": "https://sports.yahoo.com/nhl/articles/former-sharks-defenseman-hits-trio-003909457.html",
-      "ts": 1796690349000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1bysthl",
-      "sport": "NHL",
-      "title": "Fantasy hockey top 10 waiver wire pickups - NHL.com",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimgFBVV95cUxOejhsc1NJUGhYWUFkb3BteVp2eUxHRl8waGd0SFlDZmZSb2FSRE9rLTdrbTRCRTBfTFhYV1BRc01wZUtGbm9lZjhvQllXSFVPX3g1QU1VRDRYaTJxWjdJNjl4ZTlubG90QklDR3EtbjJVUWdaNGpzSEEyZ2xyTkxINU5vaXp0RmViVWJEQWx6cG9wcXpDSGFoNERB?oc=5\" target=\"_blank\">Fantasy hockey top 10 waiver wire pickups</a> <font color=\"",
-      "source": "NHL.com",
-      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOejhsc1NJUGhYWUFkb3BteVp2eUxHRl8waGd0SFlDZmZSb2FSRE9rLTdrbTRCRTBfTFhYV1BRc01wZUtGbm9lZjhvQllXSFVPX3g1QU1VRDRYaTJxWjdJNjl4ZTlubG90QklDR3EtbjJVUWdaNGpzSEEyZ2xyTkxINU5vaXp0RmViVWJEQWx6cG9wcXpDSGFoNERB?oc=5",
-      "ts": 1796689107000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1tim3ab",
-      "sport": "NHL",
-      "title": "Blackhawks Recall Connor Mackey, Place Kevin Korchinski On IR",
-      "summary": "The Chicago Blackhawks have sorted out their roster ahead of a two-game road trip later this week. Defenseman Connor Mackey has been recalled to add depth after Kevin Korchinski sustained an upper-body injury in Friday&#8217;s loss to the St. Louis Blues. Korchinski was hurt on a heavy hit from Blues forward Alexey Toropchenko. He will [&",
-      "source": "ProHockeyRumors",
-      "url": "https://www.prohockeyrumors.com/2026/12/blackhawks-recall-connor-mackey-place-kevin-korchinski-on-ir.html",
-      "ts": 1796688972000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_3cc0t6",
-      "sport": "NHL",
-      "title": "Flyers' David Jiricek Deserves Real Solution to Lack of Opportunity, Playing Time",
-      "summary": "Stagnating in the press box, the former top prospect faces a development crisis.",
-      "source": "The Hockey News - Philadelphia Flyers",
-      "url": "https://sports.yahoo.com/nhl/articles/flyers-david-jiricek-deserves-real-000800511.html",
-      "ts": 1796688480000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1v5k31s",
-      "sport": "NHL",
-      "title": "Hedman Returns as Lightning Faces Blue Jackets - bsinews.id",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMia0FVX3lxTE1ydkwzREo1Y3B4aG9vWGdWOHRmZXh1WnNsS0pMYngxa1RJSVZKMzF3ZE5fOHV1Nm5wY1VibjhXNTB1aU5Rem4xc0ozM1ZGeTVHalRvMHhBQ2NyNDRBWlFXNC1jRXVsWU5URnBj?oc=5\" target=\"_blank\">Hedman Returns as Lightning Faces Blue Jackets</a> <font color=\"#6f6f6f\">bsinews.id</font>",
-      "source": "bsinews.id",
-      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1ydkwzREo1Y3B4aG9vWGdWOHRmZXh1WnNsS0pMYngxa1RJSVZKMzF3ZE5fOHV1Nm5wY1VibjhXNTB1aU5Rem4xc0ozM1ZGeTVHalRvMHhBQ2NyNDRBWlFXNC1jRXVsWU5URnBj?oc=5",
-      "ts": 1796688180000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_ml3jzx",
-      "sport": "NHL",
-      "title": "Hedman Returns as Lightning Face Blue Jackets - Limapagi",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMickFVX3lxTE5iUHlxM0JiT1YzSVREN1dwZWVZeVA4RkloRG5ZekJjdHpGT1BGdXRWTlAzSnNneV92dEl4Qm1zRGFhbzFscmhseDB2UjhtUU5MOU1oV2ZnTVRhX3NRazA3eHBCX2t0eks2aTB5b1RiTVZjZw?oc=5\" target=\"_blank\">Hedman Returns as Lightning Face Blue Jackets</a> <font color=\"#6f6f6f\">Limapagi</font>",
-      "source": "Limapagi",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5iUHlxM0JiT1YzSVREN1dwZWVZeVA4RkloRG5ZekJjdHpGT1BGdXRWTlAzSnNneV92dEl4Qm1zRGFhbzFscmhseDB2UjhtUU5MOU1oV2ZnTVRhX3NRazA3eHBCX2t0eks2aTB5b1RiTVZjZw?oc=5",
-      "ts": 1796688143000,
       "buckets": [
         "COACH_QUOTE"
       ],
