@@ -12320,6 +12320,7 @@
     getIntelMemory: () => (intelRadarStateV76 && Array.isArray(intelRadarStateV76.items)) ? intelRadarStateV76.items : [],
     detectReturningStars: (g, p37, tm) => detectReturningStarsV516(g, p37, tm),
     copyText: (txt, msg) => copyText(txt, msg),
+    openCopyModal: (txt, msg) => openCopyModal(txt, msg),
     showToast: (msg) => showToast(msg),
     switchSubView: (v) => switchSubViewV8(v),
     escapeHtml: (s) => escapeHtml(s),
@@ -14454,10 +14455,14 @@
 
       ${simState.hwFactors.length ? `<div class="sim-hw-chips">${simState.hwFactors.map(f => `<span class="sim-hw-chip ${f.cls}">${esc(f.text)}</span>`).join('')}</div>` : ''}
 
-      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+      <div style="display:flex;gap:6px;margin-bottom:7px;flex-wrap:wrap;">
         <button type="button" class="sim-btn gold" style="flex:1;" onclick="window.CheckKeoSimulator.runMonteCarlo(1000)">🎲 Chạy Lại 1,000 Trận</button>
         <button type="button" class="sim-btn" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ Chỉnh OUT/Pace</button>
         <button type="button" class="sim-btn" onclick="window.CheckKeoSimulator.switchSubTab('live')">🏟️ Xem Live</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px;">
+        <button type="button" class="btn-copy-table" style="padding:9px 11px;font-size:12.2px;" onclick="window.CheckKeoSimulator.copySimReportForGemini('mc', false)">📋 COPY DỰ BÁO &amp; CHỈ SỐ GỬI GEMINI CHẤM</button>
+        <button type="button" class="sim-btn" style="padding:9px 11px;font-size:12.5px;" title="Share iOS" onclick="window.CheckKeoSimulator.copySimReportForGemini('mc', true)">📤</button>
       </div>
 
       <!-- 2. FULL PROJECTED BOXSCORE FOR EVERY PLAYER ON BOTH TEAMS -->
@@ -14648,6 +14653,7 @@
                 <button type="button" class="sim-btn gold" id="ckSimPlayBtn" onclick="window.CheckKeoSimulator.toggleLivePlay()">${simState.live.running ? '⏸ Tạm Dừng' : '▶ Chạy Live'}</button>
                 <button type="button" class="sim-btn" onclick="window.CheckKeoSimulator.simInstantFinish()">⚡ Chạy Nhanh Hết Trận</button>
                 <button type="button" class="sim-btn" onclick="window.CheckKeoSimulator.resetLiveGame()">↺ Mới</button>
+                <button type="button" class="sim-btn gold" onclick="window.CheckKeoSimulator.copySimReportForGemini('live', false)">📋 Copy Gửi Gemini</button>
               </div>
               <div class="sim-ctrl-grp">
                 <button type="button" class="sim-btn sim-speed-btn ${simState.live.speed === 1 ? 'active' : ''}" data-sp="1" onclick="window.CheckKeoSimulator.setLiveSpeed(1)">1x</button>
@@ -14872,6 +14878,116 @@
       });
       const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${lines.join('\n')}`;
       if (b && b.copyText) b.copyText(out, `⚡ Đã copy ${lines.length} chân (.5 chuẩn Gambly) từ Dự Báo Giả Lập!`);
+    },
+    copySimReportForGemini(mode = 'mc', forceModal = false) {
+      const b = bridge();
+      const g = simState.activeGame;
+      if (!g) {
+        if (b && b.showToast) b.showToast('Chưa chọn trận đấu để copy báo cáo giả lập!');
+        return;
+      }
+      if (!simState.mcResults) runMonteCarlo(1000, true);
+      const mc = simState.mcResults;
+      const sp = simState.sport;
+      const t = simState.tuners;
+      const lv = simState.live;
+      const dateStr = g.gameDate || (document.getElementById('slateDate')?.value) || '';
+      const spHomeTxt = mc.avgSpreadHome <= 0 ? `${g.homeAbbr} ${mc.avgSpreadHome.toFixed(1)}` : `${g.awayAbbr} -${mc.avgSpreadHome.toFixed(1)}`;
+
+      const fmtStatusList = (sd, abbr, stFilter) => {
+        const arr = (simState.rosters[sd] || []).filter(p => p.status === stFilter).map(p => p.name);
+        return arr.length ? `${abbr}: ${arr.join(', ')}` : '';
+      };
+      const outLine = [fmtStatusList('away', g.awayAbbr, 'OUT'), fmtStatusList('home', g.homeAbbr, 'OUT')].filter(Boolean).join(' | ');
+      const gtdLine = [fmtStatusList('away', g.awayAbbr, 'GTD'), fmtStatusList('home', g.homeAbbr, 'GTD')].filter(Boolean).join(' | ');
+
+      const fmtBoxTable = (sd, abbr) => {
+        const rows = (mc.boxForecast && mc.boxForecast[sd]) || [];
+        if (!rows.length) return '';
+        if (sp === 'NBA') {
+          const head = `**🏀 ${abbr} — Dự Báo Chỉ Số (TB · Sàn P20–Trần P80):**\n| Cầu thủ | MIN | PTS (P20-P80) | REB | AST | 3PM | PRA (P20-P80) |\n|---|---|---|---|---|---|---|`;
+          const body = rows.map(r => {
+            const s = r.stats;
+            const tg = (r.tags && r.tags.length) ? ` [${r.tags.slice(0, 1).join('')}]` : '';
+            return `| ${r.name} (${r.pos}${r.starter ? '·S' : ''})${tg} | ${s.min.mean} | ${s.pts.mean} (${s.pts.p20}-${s.pts.p80}) | ${s.reb.mean} (${s.reb.p20}-${s.reb.p80}) | ${s.ast.mean} (${s.ast.p20}-${s.ast.p80}) | ${s.tpm.mean} | ${s.pra.mean} (${s.pra.p20}-${s.pra.p80}) |`;
+          }).join('\n');
+          return `${head}\n${body}`;
+        }
+        if (sp === 'NHL') {
+          const head = `**🏒 ${abbr} — Dự Báo Chỉ Số (TB · P20–P80):**\n| Cầu thủ | TOI | SOG (P20-P80) | G | A | PTS |\n|---|---|---|---|---|---|`;
+          const body = rows.map(r => {
+            const s = r.stats;
+            return `| ${r.name} (${r.pos} ${r.line || ''}${r.pp1 ? '·PP1' : ''}) | ${s.min.mean}p | ${s.sog.mean} (${s.sog.p20}-${s.sog.p80}) | ${s.goals.mean} | ${s.ast.mean} | ${s.pts.mean} |`;
+          }).join('\n');
+          return `${head}\n${body}`;
+        }
+        const head = `**🏈 ${abbr} — Dự Báo Chỉ Số (TB · P20–P80):**\n| Cầu thủ (POS) | PASS YDS | RUSH YDS | REC / REC YDS | TD | TCK |\n|---|---|---|---|---|---|`;
+        const body = rows.map(r => {
+          const s = r.stats;
+          const pY = s.passYds.mean > 0 ? `${s.passYds.mean} (${s.passYds.p20}-${s.passYds.p80})` : '—';
+          const ruY = s.rushYds.mean > 2 ? `${s.rushYds.mean} (${s.rushYds.p20}-${s.rushYds.p80})` : '—';
+          const reY = s.recYds.mean > 2 ? `${s.rec.mean} / ${s.recYds.mean} (${s.recYds.p20}-${s.recYds.p80})` : '—';
+          const tdS = s.td.mean > 0.05 ? s.td.mean : '—';
+          const tkS = s.tackles.mean > 1 ? s.tackles.mean : '—';
+          return `| ${r.name} (${r.pos}) | ${pY} | ${ruY} | ${reY} | ${tdS} | ${tkS} |`;
+        }).join('\n');
+        return `${head}\n${body}`;
+      };
+
+      const lines = [
+        `CHECK KÈO ${SIM_VERSION} · BÁO CÁO GIẢ LẬP [${sp}] — ${g.awayAbbr} @ ${g.homeAbbr}${dateStr ? ` (${dateStr})` : ''}`,
+        `🎲 Dự báo ${mc.nSims.toLocaleString()} Sims: **${g.awayAbbr} ${mc.avgAway} - ${mc.avgHome} ${g.homeAbbr}** | Thắng: ${g.awayAbbr} ${mc.awayWinPct}% / ${g.homeAbbr} ${mc.homeWinPct}% | Spread: ${spHomeTxt} | Tổng: ${mc.avgTotal} | Blowout Q4: ${mc.blowoutPct}%`,
+        `⚙️ Tham số: Pace ${Math.round(t.pace * 100)}% · Thủ ${g.awayAbbr} ${Math.round(t.awayDef * 100)}% / ${g.homeAbbr} ${Math.round(t.homeDef * 100)}% · Q4 Blowout=${t.blowoutQ4 ? 'Bật' : 'Tắt'}${t.weatherLabel ? ` · Thời tiết: ${t.weatherLabel}` : ''}`,
+        outLine ? `🏥 OUT áp dụng: ${outLine}` : '',
+        gtdLine ? `⚠️ GTD áp dụng: ${gtdLine}` : '',
+        simState.hwFactors.length ? `📌 Tín hiệu Homework: ${simState.hwFactors.map(f => f.text).join(' · ')}` : '',
+        '',
+        fmtBoxTable('away', g.awayAbbr),
+        '',
+        fmtBoxTable('home', g.homeAbbr)
+      ];
+
+      if (mc.autoPicks && mc.autoPicks.length) {
+        lines.push('', `🎯 KÈO SÁNG TỰ SINH TỪ 1,000 SIMS (${mc.modeLabel}):`);
+        mc.autoPicks.forEach((pk, idx) => {
+          lines.push(`${idx + 1}. ${pk.player} (${pk.teamAbbr}) ${pk.dir} ${pk.line} ${SHORT_METRIC[pk.metric] || pk.metric} | Sim TB: ${pk.mean} (${pk.p20}-${pk.p80}) · Ăn ${pk.hitPct}% · Đệm +${pk.cushPct}%`);
+        });
+      }
+
+      if (mc.props && mc.props.length) {
+        lines.push('', `🎫 VÉ ĐANG LÊN TRONG GIẢ LẬP (${mc.props.length} chân):`);
+        mc.props.forEach((pr, idx) => {
+          const ic = pr.verdict === 'green' ? '🟢' : (pr.verdict === 'red' ? '🔴' : '🟡');
+          lines.push(`${idx + 1}. ${ic} ${pr.player} ${pr.dir} ${pr.line} ${SHORT_METRIC[pr.metric] || pr.metric} | Sim TB: ${pr.mean} (${pr.p20}-${pr.p80}) · Ăn ${pr.hitPct}% · Đệm ${pr.cushPct >= 0 ? '+' : ''}${pr.cushPct}%`);
+        });
+      }
+
+      if ((mode === 'live' || lv.finished) && (lv.awayScore > 0 || lv.homeScore > 0)) {
+        const pPrefix = sp === 'NHL' ? `P${lv.period}` : `Q${lv.period}`;
+        const stLbl = lv.finished ? 'FINAL' : `${pPrefix} ${fmtClock(lv.clockSec)}`;
+        lines.push('', `🏟️ KẾT QUẢ MÔ PHỎNG LIVE 60FPS (${stLbl}): **${g.awayAbbr} ${lv.awayScore} - ${lv.homeScore} ${g.homeAbbr}**`);
+        ['away', 'home'].forEach(sd => {
+          const ab = sd === 'away' ? g.awayAbbr : g.homeAbbr;
+          const bRows = Object.values(lv.box[sd] || {}).filter(r => r.status !== 'OUT');
+          if (sp === 'NBA') {
+            lines.push(`- ${ab} Live: ` + bRows.map(r => `${shortLastName(r.name)} ${r.pts}p/${r.reb}r/${r.ast}a/${r.tpm}t`).join(' · '));
+          } else if (sp === 'NHL') {
+            lines.push(`- ${ab} Live: ` + bRows.map(r => `${shortLastName(r.name)} ${r.sog}SOG/${r.goals}G/${r.ast}A`).join(' · '));
+          } else {
+            lines.push(`- ${ab} Live: ` + bRows.map(r => `${shortLastName(r.name)} ${r.passYds}pY/${r.rushYds}ru/${r.recYds}re/${r.td + r.passTd}TD`).join(' · '));
+          }
+        });
+      }
+
+      lines.push('', `👉 Hết trận chấm đối chiếu thực tế vs bảng Giả Lập v8.8 này: sai số tỉ số, cầu thủ nào nổ đúng khung P20–P80 hay lệch mạnh (tìm nguyên nhân chấn thương/phút/pace) để chỉnh lại trọng số cho trận sau.`);
+
+      const outText = lines.filter(x => x !== '').join('\n');
+      const okMsg = `📋 Đã copy Báo Cáo Dự Báo & Full Boxscore ${g.awayAbbr} @ ${g.homeAbbr} gửi Gemini chấm!`;
+      if (forceModal && b && b.openCopyModal) {
+        b.openCopyModal(outText, okMsg);
+      } else if (b && b.copyText) {
+        b.copyText(outText, okMsg);
+      }
     }
   };
 
