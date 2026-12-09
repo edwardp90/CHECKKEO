@@ -240,8 +240,8 @@
     /* ====== RUBY GLASS SUB-NAVIGATION PILLS ====== */
     .subnav-v8 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
       margin-bottom: 13px;
     }
     .subnav-btn {
@@ -999,6 +999,7 @@
     .subnav-btn:nth-child(1)::before { animation-delay: 0s; }
     .subnav-btn:nth-child(2)::before { animation-delay: -1.4s; }
     .subnav-btn:nth-child(3)::before { animation-delay: -2.8s; }
+    .subnav-btn:nth-child(4)::before { animation-delay: -2.1s; }
     .box::before { animation-duration: 4.1s; }
     .btn-scan::before { animation-duration: 3.0s; padding: 2.2px; }
 
@@ -1240,8 +1241,9 @@
   <!-- 3. CLEAN 3-VIEW SUB-NAVIGATION (ZERO CLUTTER!) -->
   <div class="subnav-v8">
     <button type="button" class="subnav-btn active" id="navBtn_scan" onclick="switchSubViewV8('scan')">🔍 Quét Vé</button>
-    <button type="button" class="subnav-btn" id="navBtn_intel" onclick="switchSubViewV8('intel')">🧠 Tin & 5 Hộc (<span id="intelMemCount">0</span>)</button>
+    <button type="button" class="subnav-btn" id="navBtn_intel" onclick="switchSubViewV8('intel')">🧠 5 Hộc (<span id="intelMemCount">0</span>)</button>
     <button type="button" class="subnav-btn" id="navBtn_slate" onclick="switchSubViewV8('slate')">📅 Lịch & Out</button>
+    <button type="button" class="subnav-btn" id="navBtn_sim" onclick="switchSubViewV8('sim')">🎮 Giả Lập</button>
   </div>
 
   <!-- SETTINGS DRAWER (HIDDEN BY DEFAULT) -->
@@ -1393,10 +1395,11 @@
         </div>
         <button type="button" class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)">🧠 Chấm lại AI</button>
       </div>
-      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px;">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:8px;">
         <button type="button" class="btn-copy-table" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.8 GỬI GEMINI</button>
         <button type="button" class="btn-sync" style="padding:10px 11px;font-size:12.5px;" title="Share iOS" onclick="copyForGemini(true)">📤</button>
       </div>
+      <button type="button" class="sim-btn-open-inline" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromHomework({ subTab: 'mc' })">🎮 MỞ GAMECAST ĐỘNG &amp; CHẠY 1,000 SIMS (AUTO-HOMEWORK)</button>
       <div class="table-scroll">
         <table class="master-table">
           <thead>
@@ -1417,7 +1420,8 @@
     <div id="legsContainer"></div>
 
     <div class="action-dock" id="actionDock" style="display:none;">
-      <div class="dock-heading">⚡ Xuất bảng & Copy sang Gambly</div>
+      <div class="dock-heading">⚡ Xuất bảng, Giả lập & Copy sang Gambly</div>
+      <button type="button" class="sim-btn-open-inline" style="margin-bottom:0;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromHomework({ subTab: 'live' })">🎮 CHẠY GAMECAST ĐỘNG 60FPS + 1,000 SIMS</button>
       <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
         <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.8 GỬI GEMINI</button>
         <button type="button" class="btn-sync" style="padding:10px 12px;" onclick="copyForGemini(true)">📤</button>
@@ -1530,6 +1534,13 @@
         <span class="src-chip" id="chip_Intel_Radar" onclick="switchSubViewV8('intel')" style="cursor:pointer;">5 Hộc: 0</span>
       </div>
     </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 4: GAMECAST SIMULATOR 60FPS & MONTE CARLO 1,000 SIMS -->
+  <!-- ========================================================= -->
+  <div class="v8-view" id="viewSimV8">
+    <div id="ckSimMountV88"></div>
   </div>
 
 </div>
@@ -1670,8 +1681,8 @@
   }
 
   function switchSubViewV8(viewName) {
-    activeSubViewV8 = ['scan', 'intel', 'slate'].includes(viewName) ? viewName : 'scan';
-    ['scan', 'intel', 'slate'].forEach(v => {
+    activeSubViewV8 = ['scan', 'intel', 'slate', 'sim'].includes(viewName) ? viewName : 'scan';
+    ['scan', 'intel', 'slate', 'sim'].forEach(v => {
       const btn = document.getElementById('navBtn_' + v);
       const pane = document.getElementById('view' + v.charAt(0).toUpperCase() + v.slice(1) + 'V8');
       if (btn) btn.classList.toggle('active', v === activeSubViewV8);
@@ -1682,6 +1693,8 @@
       if (!intelRadarStateV76.lastSyncTs) syncLiveIntelRadar({ fresh: false, manual: false });
     } else if (activeSubViewV8 === 'slate') {
       renderSlateDrawer();
+    } else if (activeSubViewV8 === 'sim' && window.CheckKeoSimulator) {
+      window.CheckKeoSimulator.onTabOpen();
     }
   }
 
@@ -1785,6 +1798,7 @@
     renderSlateDrawer();
     updateIntelBadgesV76();
     renderIntelRadarListV76();
+    if (window.CheckKeoSimulator) window.CheckKeoSimulator.syncFromCheckKeo({ force: true });
   }
 
   let currentLegs = [];
@@ -3683,6 +3697,7 @@
         ${roomAlertLine}
         ${goalieLine}
         ${hw.scriptRead ? `<div style="color:#fde68a;margin-top:3px;">📖 ${escapeHtml(hw.scriptRead)}</div>` : ''}
+        <button type="button" class="sim-slate-mini-btn" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromHomework({ subTab: 'live', gameKey: '${g.league}:${g.awayAbbr}@${g.homeAbbr}' })">🎮 Giả Lập Trận Này (60FPS + 1,000 Sims)</button>
       </div>`;
     }).join('');
   }
@@ -8381,6 +8396,7 @@
         aiStatusMeta = { state: 'warn', label: '⚡ Đã chốt bằng Engine v5.0.13 Script+Role+Coach (RV + On/Off + Totals + NHL Points)' };
         renderLegs();
         setCopyButtonsLockState(false);
+        if (window.CheckKeoSimulator) window.CheckKeoSimulator.syncFromCheckKeo({ force: true });
       }
     } finally {
       if (myToken === activeScanToken) {
@@ -11196,6 +11212,7 @@
         };
         saveActiveWorkspaceV8();
         renderLegs();
+        if (window.CheckKeoSimulator) window.CheckKeoSimulator.syncFromCheckKeo({ force: true });
         showToast(`✅ Đã chốt Master Homework ${activeSportV8} (${elapsed}s)!`);
       }
     } catch (err) {
@@ -12280,6 +12297,24 @@
     applyLivingMotionStateV85(wantMotion);
   });
 
+
+  // ====== v8.8 GAMECAST SIMULATOR AUTO-HOMEWORK BRIDGE ======
+  window.CheckKeoBridge = {
+    getActiveSport: () => activeSportV8,
+    getHubDB: () => hubDB,
+    getLegs: () => currentLegs,
+    getGamesHomework: () => currentGamesHomework,
+    getCushionProfile: () => getCushionProfileV71(),
+    getSportGames: (sp) => getSportGamesV8(sp),
+    ensureGameV37Ready: (g) => ensureGameV37Ready(g),
+    getAthleteSeasonProfileV37: (lg, nm, roster) => getAthleteSeasonProfileV37(lg, nm, roster),
+    copyText: (txt, msg) => copyText(txt, msg),
+    showToast: (msg) => showToast(msg),
+    switchSubView: (v) => switchSubViewV8(v),
+    escapeHtml: (s) => escapeHtml(s),
+    norm: (s) => norm(s)
+  };
 </script>
+<script src="./simulator.js?v=8.8"></script>
 </body>
 </html>

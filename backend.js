@@ -2751,6 +2751,44 @@ module.exports = async (req, res) => {
       return res.end(JSON.stringify(out));
     }
 
+    if (path.endsWith('/api/sim-roster')) {
+      const sp = String(parsedUrl.searchParams.get('sport') || 'NBA').toUpperCase();
+      const team = canonTeamAbbr(sp, parsedUrl.searchParams.get('team') || '');
+      const date = parsedUrl.searchParams.get('date') || getCstDateIso();
+      const slate = await buildUnifiedSlate(date, false);
+      const players = [];
+      const seen = new Set();
+      if (sp === 'NBA') {
+        Object.values(slate.nbaStarters || {})
+          .filter(s => s && canonTeamAbbr('NBA', s.team) === team)
+          .forEach(s => {
+            const k = norm(s.name);
+            if (!k || seen.has(k)) return;
+            seen.add(k);
+            players.push({ name: s.name, pos: s.pos || 'F', starter: true, avgs: {} });
+          });
+      } else if (sp === 'NHL') {
+        Object.values(slate.nhlLines || {})
+          .filter(s => s && canonTeamAbbr('NHL', s.team) === team && /^(L1|L2|D1)$/.test(s.line || ''))
+          .slice(0, 10)
+          .forEach(s => {
+            const k = norm(s.name);
+            if (!k || seen.has(k)) return;
+            seen.add(k);
+            players.push({
+              name: s.name,
+              pos: s.pos || 'F',
+              line: s.line,
+              pp1: !!(slate.nhlPP1 && slate.nhlPP1[k]),
+              starter: true,
+              avgs: {}
+            });
+          });
+      }
+      res.statusCode = 200;
+      return res.end(JSON.stringify({ ok: true, version: 'v8.8', sport: sp, team, players }));
+    }
+
     res.statusCode = 200;
     return res.end(JSON.stringify({ ok: true, version: 'v8.8', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
   } catch (err) {
