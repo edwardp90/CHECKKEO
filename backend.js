@@ -2755,22 +2755,57 @@ module.exports = async (req, res) => {
       const sp = String(parsedUrl.searchParams.get('sport') || 'NBA').toUpperCase();
       const team = canonTeamAbbr(sp, parsedUrl.searchParams.get('team') || '');
       const date = parsedUrl.searchParams.get('date') || getCstDateIso();
+      const simCacheKey = `sim_roster_v88:${sp}:${team}:${date}`;
+      const simHit = CACHE.get(simCacheKey);
+      if (simHit && Date.now() - simHit.ts < 10 * 60 * 1000) {
+        res.statusCode = 200;
+        return res.end(JSON.stringify(simHit.data));
+      }
+
       const slate = await buildUnifiedSlate(date, false);
       const players = [];
       const seen = new Set();
-      if (sp === 'NBA') {
-        Object.values(slate.nbaStarters || {})
-          .filter(s => s && canonTeamAbbr('NBA', s.team) === team)
-          .forEach(s => {
-            const k = norm(s.name);
-            if (!k || seen.has(k)) return;
-            seen.add(k);
-            players.push({ name: s.name, pos: s.pos || 'F', starter: true, avgs: {} });
-          });
-      } else if (sp === 'NHL') {
+
+      if (sp === 'NHL' && team) {
+        const lineByNorm = {};
         Object.values(slate.nhlLines || {})
-          .filter(s => s && canonTeamAbbr('NHL', s.team) === team && /^(L1|L2|D1)$/.test(s.line || ''))
-          .slice(0, 10)
+          .filter(s => s && canonTeamAbbr('NHL', s.team) === team)
+          .forEach(s => { lineByNorm[norm(s.name)] = s; });
+
+        try {
+          const clubStats = await safeFetch(`https://api-web.nhle.com/v1/club-stats/${encodeURIComponent(team)}/now`, { forceJson: true }, 4500);
+          const skaters = (clubStats && Array.isArray(clubStats.skaters)) ? clubStats.skaters : [];
+          skaters
+            .filter(sk => (sk.gamesPlayed || 0) >= 3)
+            .sort((a, b) => (b.avgTimeOnIcePerGame || 0) - (a.avgTimeOnIcePerGame || 0))
+            .slice(0, 12)
+            .forEach(sk => {
+              const nm = `${sk.firstName?.default || ''} ${sk.lastName?.default || ''}`.trim();
+              const k = norm(nm);
+              if (!k || seen.has(k)) return;
+              seen.add(k);
+              const gp = Math.max(1, sk.gamesPlayed || 1);
+              const lineRec = lineByNorm[k] || null;
+              const toiMin = +(((sk.avgTimeOnIcePerGame || 960) / 60)).toFixed(1);
+              const sogPg = +((sk.shots || 0) / gp).toFixed(2);
+              const gPg = +((sk.goals || 0) / gp).toFixed(2);
+              const aPg = +((sk.assists || 0) / gp).toFixed(2);
+              const ptsPg = +((sk.points || 0) / gp).toFixed(2);
+              const isPp1 = !!(slate.nhlPP1 && slate.nhlPP1[k]) || ((sk.powerPlayGoals || 0) + (sk.powerPlayPoints || 0)) >= 4;
+              players.push({
+                name: nm,
+                pos: String(sk.positionCode || (lineRec && lineRec.pos) || 'F').toUpperCase(),
+                line: (lineRec && lineRec.line) || (toiMin >= 18.5 ? 'L1' : (toiMin >= 15.5 ? 'L2' : 'L3')),
+                pp1: isPp1,
+                starter: toiMin >= 16.0 || !!(lineRec && /^(L1|L2|D1)$/.test(lineRec.line || '')),
+                avgs: { mpg: toiMin, sog: sogPg, goals: gPg, apg: aPg, ppg: ptsPg }
+              });
+            });
+        } catch (e) {}
+
+        // Fill any listed L1/L2/D1 players missing from clubStats
+        Object.values(lineByNorm)
+          .filter(s => /^(L1|L2|D1)$/.test(s.line || ''))
           .forEach(s => {
             const k = norm(s.name);
             if (!k || seen.has(k)) return;
@@ -2784,9 +2819,21 @@ module.exports = async (req, res) => {
               avgs: {}
             });
           });
+      } else if (sp === 'NBA' && team) {
+        Object.values(slate.nbaStarters || {})
+          .filter(s => s && canonTeamAbbr('NBA', s.team) === team)
+          .forEach(s => {
+            const k = norm(s.name);
+            if (!k || seen.has(k)) return;
+            seen.add(k);
+            players.push({ name: s.name, pos: s.pos || 'F', starter: true, confirmed: !!s.confirmed, avgs: {} });
+          });
       }
+
+      const payload = { ok: true, version: 'v8.8', sport: sp, team, players };
+      if (players.length) CACHE.set(simCacheKey, { ts: Date.now(), data: payload });
       res.statusCode = 200;
-      return res.end(JSON.stringify({ ok: true, version: 'v8.8', sport: sp, team, players }));
+      return res.end(JSON.stringify(payload));
     }
 
     res.statusCode = 200;
