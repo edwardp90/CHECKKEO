@@ -12982,7 +12982,7 @@
       const oppGuardThin = oppAlerts.some(a => a.tag === 'NBA_GUARD_THIN');
       const oppWingThin = oppAlerts.some(a => a.tag === 'NBA_WING_THIN');
 
-      // Step 1: Compute raw projected minutes & enforce NBA 240-Minute Conservation Law!
+      // Step 1: Compute raw projected minutes & enforce NBA 240-Minute Conservation Law (STARTER-PROTECTED!)
       actives.forEach(p => {
         p.tags = [];
         const gtdMult = p.status === 'GTD' ? 0.90 : 1.0;
@@ -12991,17 +12991,44 @@
         if (intelMod.badge) p.tags.push(intelMod.badge);
         const wMin = Math.max(8, p.baseMin || 18) / totW;
         const rawNewMin = (p.baseMin + vacMin * wMin * 0.45) * gtdMult * intelMod.minCap;
-        p.min = clamp(+rawNewMin.toFixed(1), 10, 37.5);
+        p.min = clamp(+rawNewMin.toFixed(1), 10, p.starter ? 38.5 : 31.5);
       });
 
-      // Cap total active rotation minutes realistically inside 240.0 NBA game minutes
-      const rotMinTarget = actives.length >= 9 ? 228.0 : (actives.length === 8 ? 218.0 : Math.min(206.0, actives.length * 30.0));
-      const sumRawMin = actives.reduce((s, p) => s + (p.min || 0), 0);
+      // Cap total active rotation minutes inside 240.0 NBA game minutes — trim Bench (slots 6-9) FIRST to protect Starters (32-36p)!
+      const rotMinTarget = actives.length >= 9 ? 232.0 : (actives.length === 8 ? 222.0 : Math.min(208.0, actives.length * 31.0));
+      let sumRawMin = actives.reduce((s, p) => s + (p.min || 0), 0);
       if (sumRawMin > rotMinTarget) {
-        const minNormScale = rotMinTarget / sumRawMin;
-        actives.forEach(p => {
-          p.min = clamp(+(p.min * minNormScale).toFixed(1), 8.0, 37.5);
-        });
+        let excess = sumRawMin - rotMinTarget;
+        const byRole = [...actives].sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || (b.min || 0) - (a.min || 0));
+        const starters = byRole.slice(0, Math.min(5, byRole.length));
+        const bench = byRole.slice(starters.length);
+
+        // 1A: Trim Bench first down to realistic role floors (6th man >= 17p, 7th >= 13p, 8th-9th >= 9p)
+        if (bench.length > 0 && excess > 0.1) {
+          const benchFloors = bench.map((p, idx) => idx === 0 ? Math.min(p.min, 17.0) : (idx === 1 ? Math.min(p.min, 13.0) : Math.min(p.min, 9.0)));
+          const slacks = bench.map((p, idx) => Math.max(0, p.min - benchFloors[idx]));
+          const totalBenchSlack = slacks.reduce((a, b) => a + b, 0);
+          if (totalBenchSlack > 0.1) {
+            const takeRatio = Math.min(1.0, excess / totalBenchSlack);
+            bench.forEach((p, idx) => {
+              const cut = slacks[idx] * takeRatio;
+              p.min = +(p.min - cut).toFixed(1);
+            });
+            excess = Math.max(0, excess - totalBenchSlack * takeRatio);
+          }
+        }
+
+        // 1B: Only if excess still remains after Bench hits floor, gently shave Starters (floor 29.0p)
+        if (excess > 0.2 && starters.length > 0) {
+          const stSlacks = starters.map(p => Math.max(0, p.min - 29.0));
+          const totStSlack = stSlacks.reduce((a, b) => a + b, 0);
+          if (totStSlack > 0.1) {
+            const stRatio = Math.min(1.0, excess / totStSlack);
+            starters.forEach((p, idx) => {
+              p.min = +(p.min - stSlacks[idx] * stRatio).toFixed(1);
+            });
+          }
+        }
       }
 
       // Step 2: Project per-minute stats + modest mismatch/vacuum (NO double-counting minScale + huge vac!)
@@ -13391,7 +13418,7 @@
         upsertCand(pName, { starter: true });
       });
 
-      // D. Fill remaining active roster spots from ESPN teamRoster (so we get REAL 6th/7th/8th/9th men, not dummy placeholders!)
+      // D. Scan full active ESPN roster (up to 16 players) so we NEVER miss real bench regulars (like Stewart / Pippen Jr.)!
       if (rosterMap) {
         const seenIds = new Set();
         const uniqueRoster = [];
@@ -13400,7 +13427,7 @@
           seenIds.add(r.athleteId);
           uniqueRoster.push(r);
         });
-        const maxCands = sport === 'NBA' ? 11 : (sport === 'NHL' ? 11 : 10);
+        const maxCands = sport === 'NBA' ? 16 : (sport === 'NHL' ? 15 : 13);
         for (const r of uniqueRoster) {
           if (candMap.size >= maxCands) break;
           const rk = normStr(r.name);
@@ -13411,17 +13438,19 @@
         }
       }
 
-      // E. Fetch REAL ESPN gamelog profiles in parallel for every active candidate that doesn't already have real stats!
-      const activeCands = [...candMap.values()].filter(c => c.status !== 'OUT').slice(0, 11);
+      // E. Fetch REAL ESPN gamelog profiles in parallel & filter strictly by L5 Active Rotation Recency!
+      const teamSched = (p37 && p37.teamSchedules && p37.teamSchedules[teamAbbr]) || null;
+      const last5Ids = (teamSched && Array.isArray(teamSched.last5List)) ? teamSched.last5List : [];
+      const activeCands = [...candMap.values()].filter(c => c.status !== 'OUT').slice(0, 16);
       const profResults = await Promise.all(activeCands.map(async (c) => {
         if (c.apiAvgs && (c.apiAvgs.sog > 0 || c.apiAvgs.ppg > 0)) {
-          return { cand: c, prof: { name: c.name, pos: c.pos, avgs: c.apiAvgs, logs: [] } };
+          return { cand: c, prof: { name: c.name, pos: c.pos, avgs: c.apiAvgs, logs: [], fromApiAvgs: true } };
         }
         if (b && b.getAthleteSeasonProfileV37 && !gameObj._isDemo) {
           try {
             const pr = await Promise.race([
               b.getAthleteSeasonProfileV37(sport, c.name, rosterMap),
-              new Promise(res => setTimeout(() => res(null), 3600))
+              new Promise(res => setTimeout(() => res(null), 3800))
             ]);
             return { cand: c, prof: pr };
           } catch (e) {}
@@ -13430,18 +13459,49 @@
       }));
 
       let collected = [];
+      const refDateMs = gameObj.gameDate ? new Date(gameObj.gameDate + 'T18:00:00Z').getTime() : Date.now();
       profResults.forEach(({ cand, prof }) => {
+        let playedInL5 = cand.starter ? 5 : 0;
+        let hasRecencyEvidence = false;
+        if (prof && !prof.fromApiAvgs) {
+          if (last5Ids.length >= 3 && prof.playedEvIds && prof.playedEvIds.size > 0) {
+            playedInL5 = last5Ids.filter(id => prof.playedEvIds.has(id)).length;
+            hasRecencyEvidence = true;
+          } else if (prof.logs && prof.logs.length > 0 && prof.logs[0].gameDate) {
+            const lastMs = new Date(prof.logs[0].gameDate).getTime();
+            if (!Number.isNaN(lastMs)) {
+              const daysAgo = (refDateMs - lastMs) / 86400000;
+              playedInL5 = daysAgo <= 11 ? Math.min(5, prof.logs.length) : (daysAgo <= 16 ? 1 : 0);
+              hasRecencyEvidence = true;
+            }
+          }
+        } else if (prof && prof.fromApiAvgs) {
+          playedInL5 = 4;
+        }
+
+        // Drop non-starters who have NOT appeared in the team's last 5 games (filters out Day-to-Day / DNP-CD / inactive roster names!)
+        if (!cand.starter && hasRecencyEvidence && playedInL5 === 0) return;
+
         const spObj = profileToSimPlayer(sport, cand.name, cand.pos, prof, {
           starter: cand.starter, line: cand.line, pp1: cand.pp1, status: cand.status
         });
-        // Skip deep garbage-time players (<9 MPG in NBA) unless they are confirmed starters
-        if (sport === 'NBA' && spObj.hasRealStats && !spObj.starter && spObj.baseMin < 9.5) return;
+        spObj.playedInL5 = playedInL5;
+
+        // Skip deep garbage-time players (<10.5 MPG in NBA) unless they are confirmed starters
+        if (sport === 'NBA' && spObj.hasRealStats && !spObj.starter && spObj.baseMin < 10.5) return;
+        // If no real logs at all for a non-starter when roster has plenty of real players, deprioritize strongly
         collected.push(spObj);
       });
 
-      // Keep top 9 active rotation players by minutes/usage
+      // Keep top 9 TRUE active rotation players: Starters -> Regular L5 Rotation (>=2/5 games) -> Real Stats -> Minutes/Usage
+      collected.sort((a, b) =>
+        (b.starter ? 1 : 0) - (a.starter ? 1 : 0) ||
+        ((b.playedInL5 || 0) >= 2 ? 1 : 0) - ((a.playedInL5 || 0) >= 2 ? 1 : 0) ||
+        (b.hasRealStats ? 1 : 0) - (a.hasRealStats ? 1 : 0) ||
+        (b.playedInL5 || 0) - (a.playedInL5 || 0) ||
+        (b.baseMin || 0) - (a.baseMin || 0)
+      );
       if (collected.length > 9) {
-        collected.sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || (b.baseMin || 0) - (a.baseMin || 0));
         collected = collected.slice(0, 9);
       }
 
@@ -13773,6 +13833,7 @@
             stats
           });
 
+          if (p.status === 'GTD') return; // Never auto-recommend GTD/Questionable players before tip-off!
           if (!p.hasRealStats && simState.realStatsCount >= 6) return;
           const evalCandidate = (metricKey, statKey, step = 1, fixedLine = null, minMean = 2.0) => {
             const st = stats[statKey];
@@ -13869,6 +13930,11 @@
         avgTotal: +(avgAway + avgHome).toFixed(1),
         blowoutPct: +(blowouts / effSims * 100).toFixed(1),
         modeLabel: cProf.label,
+        gtdPlayers: ['away', 'home'].flatMap(sd =>
+          simState.rosters[sd]
+            .filter(p => p.status === 'GTD')
+            .map(p => ({ name: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr }))
+        ),
         boxForecast,
         autoPicks,
         props: propSummary
@@ -14489,7 +14555,7 @@
             const st = r.stats;
             const tagsHtml = (r.tags || []).slice(0, 2).map(tg => `<span class="sim-badge-mini ${tg.includes('Limit') ? 'warn' : ''}">${esc(tg)}</span>`).join('');
             return `<tr>
-              <td><strong>${esc(r.name)}</strong>${tagsHtml}<span class="sim-p-sub">${esc(r.pos)}${r.starter ? ' · Starter' : ' · Bench'}${r.hasRealStats ? '' : ' · Ước tính'}</span></td>
+              <td><strong>${esc(r.name)}</strong>${r.status === 'GTD' ? '<span class="sim-badge-mini warn">⚠️ GTD</span>' : ''}${tagsHtml}<span class="sim-p-sub">${esc(r.pos)}${r.starter ? ' · Starter' : ' · Bench'}${r.hasRealStats ? '' : ' · Ước tính'}</span></td>
               <td>${st.min.mean}</td>
               <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','PTS',${st.pts.mean})"><strong style="color:#fef08a;">${st.pts.mean}</strong><span class="sim-p-sub">${st.pts.p20}–${st.pts.p80}</span></td>
               <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','REB',${st.reb.mean})"><strong>${st.reb.mean}</strong><span class="sim-p-sub">${st.reb.p20}–${st.reb.p80}</span></td>
@@ -14510,7 +14576,7 @@
             const st = r.stats;
             const badge = `${r.line || ''}${r.pp1 ? '·PP1' : ''}`;
             return `<tr>
-              <td><strong>${esc(r.name)}</strong><span class="sim-p-sub">${esc(r.pos)} ${esc(badge)}</span></td>
+              <td><strong>${esc(r.name)}</strong>${r.status === 'GTD' ? '<span class="sim-badge-mini warn">⚠️ GTD</span>' : ''}<span class="sim-p-sub">${esc(r.pos)} ${esc(badge)}</span></td>
               <td>${st.min.mean}p</td>
               <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','SOG',${st.sog.mean})"><strong style="color:#fef08a;">${st.sog.mean}</strong><span class="sim-p-sub">${st.sog.p20}–${st.sog.p80}</span></td>
               <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','GOALS',${st.goals.mean})">${st.goals.mean}</td>
@@ -14529,7 +14595,7 @@
           const st = r.stats;
           const tagsHtml = (r.tags || []).slice(0, 1).map(tg => `<span class="sim-badge-mini">${esc(tg)}</span>`).join('');
           return `<tr>
-            <td><strong>${esc(r.name)}</strong>${tagsHtml}<span class="sim-p-sub">${esc(r.pos)}</span></td>
+            <td><strong>${esc(r.name)}</strong>${r.status === 'GTD' ? '<span class="sim-badge-mini warn">⚠️ GTD</span>' : ''}${tagsHtml}<span class="sim-p-sub">${esc(r.pos)}</span></td>
             <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','PASS_YDS',${st.passYds.mean})">${st.passYds.mean > 0 ? `<strong style="color:#fef08a;">${st.passYds.mean}</strong><span class="sim-p-sub">${st.passYds.p20}–${st.passYds.p80}</span>` : '—'}</td>
             <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','RUSH_YDS',${st.rushYds.mean})">${st.rushYds.mean > 2 ? `<strong>${st.rushYds.mean}</strong><span class="sim-p-sub">${st.rushYds.p20}–${st.rushYds.p80}</span>` : '—'}</td>
             <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','REC_YDS',${st.recYds.mean})">${st.recYds.mean > 2 ? `<strong style="color:#4ade80;">${st.rec.mean} / ${st.recYds.mean}</strong><span class="sim-p-sub">${st.recYds.p20}–${st.recYds.p80}</span>` : '—'}</td>
@@ -14565,6 +14631,10 @@
       </div>
 
       ${simState.hwFactors.length ? `<div class="sim-hw-chips">${simState.hwFactors.map(f => `<span class="sim-hw-chip ${f.cls}">${esc(f.text)}</span>`).join('')}</div>` : ''}
+      ${(mc.gtdPlayers && mc.gtdPlayers.length) ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;margin-bottom:9px;background:rgba(245,158,11,0.22);border:1px solid #fde047;font-size:11px;color:#fef9c3;">
+        <span>⚠️ <strong>${mc.gtdPlayers.length} ca GTD đã bị loại khỏi Kèo Sáng:</strong> ${esc(mc.gtdPlayers.map(x => `${x.name} (${x.teamAbbr})`).join(', '))} — trước tip-off bấm chuyển <strong>GTD → OUT</strong> nếu nghỉ!</span>
+        <button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ Chỉnh GTD → OUT</button>
+      </div>` : ''}
 
       <div style="display:flex;gap:6px;margin-bottom:7px;flex-wrap:wrap;">
         <button type="button" class="sim-btn gold" style="flex:1;" onclick="window.CheckKeoSimulator.runMonteCarlo(3000)">🔒 Chốt Lại 3,000 Sims</button>
@@ -15021,7 +15091,8 @@
           const body = rows.map(r => {
             const s = r.stats;
             const tg = (r.tags && r.tags.length) ? ` [${r.tags.slice(0, 1).join('')}]` : '';
-            return `| ${r.name} (${r.pos}${r.starter ? '·S' : ''})${tg} | ${s.min.mean} | ${s.pts.mean} (${s.pts.p20}-${s.pts.p80}) | ${s.reb.mean} (${s.reb.p20}-${s.reb.p80}) | ${s.ast.mean} (${s.ast.p20}-${s.ast.p80}) | ${s.tpm.mean} | ${s.pra.mean} (${s.pra.p20}-${s.pra.p80}) |`;
+            const gtdTg = r.status === 'GTD' ? ' [⚠️ GTD]' : '';
+            return `| ${r.name} (${r.pos}${r.starter ? '·S' : ''})${gtdTg}${tg} | ${s.min.mean} | ${s.pts.mean} (${s.pts.p20}-${s.pts.p80}) | ${s.reb.mean} (${s.reb.p20}-${s.reb.p80}) | ${s.ast.mean} (${s.ast.p20}-${s.ast.p80}) | ${s.tpm.mean} | ${s.pra.mean} (${s.pra.p20}-${s.pra.p80}) |`;
           }).join('\n');
           return `${head}\n${body}`;
         }
