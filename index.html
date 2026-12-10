@@ -12489,7 +12489,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-p5-verified';
+  const SIM_ENGINE_TAG = 'v8.8-p6-dec3cal';
 
   function canonName(s) {
     const b = bridge();
@@ -13495,15 +13495,23 @@
       const totW = actives.reduce((s, p) => s + Math.max(8, p.baseMin || 18), 0) || 1;
       const totFga = actives.reduce((s, p) => s + Math.max(3, p.baseFga || 8), 0) || 1;
 
+      const isBigProfile = (p) => {
+        const r36 = ((p.baseReb || 0) / Math.max(10, p.baseMin || 18)) * 36;
+        const b36 = ((p.baseBlk || 0) / Math.max(10, p.baseMin || 18)) * 36;
+        return /^(C|PF)$/i.test(p.pos || '') || (p.baseReb || 0) >= 7.8 || (/^F$/i.test(p.pos || '') && (r36 >= 9.0 || (r36 >= 7.8 && b36 >= 0.85)));
+      };
       const oppBigWipeout = oppAlerts.some(a => a.tag === 'NBA_BIG_WIPEOUT');
       const oppCenterOut = !!context.oppCenterOut;
       const oppGuardThin = oppAlerts.some(a => a.tag === 'NBA_GUARD_THIN');
       const oppWingThin = oppAlerts.some(a => a.tag === 'NBA_WING_THIN');
-      const ownBigOut = outs.some(o => (/^(C|PF)$/i.test(o.pos || '') && ((o.baseMin || 0) >= 20.0 || (o.baseReb || 0) >= 6.0)) || (o.baseReb || 0) >= 6.8);
+      const activeCentersCount = actives.filter(p => /^C$/i.test(p.pos || '')).length;
+      const activeBigsCount = actives.filter(isBigProfile).length;
+      const ownBigOut = activeCentersCount <= 1 && activeBigsCount <= 2 && outs.some(o => (/^(C|PF)$/i.test(o.pos || '') && ((o.baseMin || 0) >= 22.0 || (o.baseReb || 0) >= 6.5)) || (o.baseReb || 0) >= 7.2);
 
-      // Step 1: Compute raw projected minutes & enforce NBA 240-Minute Conservation Law (TOP 7-8 ROTATION PROTECTED!)
+      // Step 1: Compute raw projected minutes & enforce NBA 48-Minute Center Cap + 240-Minute Conservation Law
       actives.forEach(p => {
         p.tags = [];
+        p._isBackupCProtected = false;
         const gtdMult = p.status === 'GTD' ? 0.90 : 1.0;
         const intelMod = checkIntelMod(p.name);
         p._intelMod = intelMod;
@@ -13513,20 +13521,47 @@
         p.min = clamp(+rawNewMin.toFixed(1), p.starter ? 14.0 : 5.5, p.starter ? 38.5 : 32.5);
       });
 
-      // Cap total active rotation minutes inside 240.0 NBA game minutes — trim Deep Bench (slots 8-10) FIRST, then 6th-7th man, then Starters!
+      // Step 1.0: NBA 48-Minute Center Position Cap (chặn lỗi 3 Center ngốn 70.6p ở UTA & bảo vệ C2 thực tế như Rob Williams / Thomas Bryant!)
+      const pureCenters = actives
+        .filter(p => /^C$/i.test(p.pos || ''))
+        .sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || ((b.playedInL5 || 0) >= 2 ? 1 : 0) - ((a.playedInL5 || 0) >= 2 ? 1 : 0) || (b.baseMin || 0) - (a.baseMin || 0));
+      if (pureCenters.length >= 2) {
+        const c1 = pureCenters[0];
+        const c2 = pureCenters[1];
+        if (!c2.starter && (c2.baseMin || 0) >= 13.0 && (c2.playedInL5 || 0) >= 2) {
+          c2._isBackupCProtected = true;
+          const c2Target = clamp(c2.baseMin, 13.5, Math.max(14.5, 48.0 - Math.min(34.5, c1.min)));
+          c2.min = Math.max(c2.min, +c2Target.toFixed(1));
+        }
+        // Cap 3rd-string Centers (C3+ like Mo Bamba / Micah Potter) to reserve minutes (<= 6.5p)
+        pureCenters.slice(2).forEach(cExtra => {
+          if (!cExtra.starter) cExtra.min = Math.min(cExtra.min, 6.5);
+        });
+        // Reconcile C1 + C2 within realistic 50.5-min Center pool (allows slight twin-tower overlap without inflating to 60+)
+        const sumC12 = c1.min + c2.min;
+        if (sumC12 > 50.5 && !c2.starter) {
+          const cExcess = sumC12 - 50.5;
+          const c1Cut = Math.min(cExcess * 0.55, Math.max(0, c1.min - 26.5));
+          c1.min = +(c1.min - c1Cut).toFixed(1);
+          const remC = cExcess - c1Cut;
+          if (remC > 0.1) c2.min = +Math.max(12.5, c2.min - remC).toFixed(1);
+        }
+      }
+
+      // Cap total active rotation minutes inside 240.0 NBA game minutes — trim Deep Bench (slots 8-10) FIRST, protect Backup C2, then Core Bench, then Starters!
       const rotMinTarget = actives.length >= 10 ? 237.5 : (actives.length === 9 ? 233.5 : (actives.length === 8 ? 224.0 : Math.min(210.0, actives.length * 31.5)));
       let sumRawMin = actives.reduce((s, p) => s + (p.min || 0), 0);
       if (sumRawMin > rotMinTarget) {
         let excess = sumRawMin - rotMinTarget;
-        const byRole = [...actives].sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || (b.min || 0) - (a.min || 0));
+        const byRole = [...actives].sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || (b._isBackupCProtected ? 1 : 0) - (a._isBackupCProtected ? 1 : 0) || (b.min || 0) - (a.min || 0));
         const starters = byRole.slice(0, Math.min(5, byRole.length));
         const bench = byRole.slice(starters.length);
-        const coreBench = bench.slice(0, 2);   // 6th & 7th man
+        const coreBench = bench.slice(0, 2);   // 6th & 7th man (includes protected Backup C2)
         const deepBench = bench.slice(2);      // 8th-10th man
 
         // 1A: Trim Deep Bench (slots 8-10) FIRST down to realistic floors (8th >= 9.5p, 9th >= 6.5p, 10th >= 5.0p)
         if (deepBench.length > 0 && excess > 0.1) {
-          const deepFloors = deepBench.map((p, idx) => idx === 0 ? Math.min(p.min, 9.5) : (idx === 1 ? Math.min(p.min, 6.5) : Math.min(p.min, 5.0)));
+          const deepFloors = deepBench.map((p, idx) => p._isBackupCProtected ? Math.min(p.min, 13.5) : (idx === 0 ? Math.min(p.min, 9.5) : (idx === 1 ? Math.min(p.min, 6.5) : Math.min(p.min, 5.0))));
           const deepSlacks = deepBench.map((p, idx) => Math.max(0, p.min - deepFloors[idx]));
           const totDeepSlack = deepSlacks.reduce((a, b) => a + b, 0);
           if (totDeepSlack > 0.1) {
@@ -13538,9 +13573,9 @@
           }
         }
 
-        // 1B: Only if excess remains, gently trim Core Bench (6th man >= 21.5p, 7th man >= 16.5p)
+        // 1B: Only if excess remains, gently trim Core Bench (6th man >= 20.5p, 7th man >= 15.0p)
         if (coreBench.length > 0 && excess > 0.1) {
-          const coreFloors = coreBench.map((p, idx) => idx === 0 ? Math.min(p.min, 21.5) : Math.min(p.min, 16.5));
+          const coreFloors = coreBench.map((p, idx) => p._isBackupCProtected ? Math.min(p.min, 14.5) : (idx === 0 ? Math.min(p.min, 20.5) : Math.min(p.min, 15.0)));
           const coreSlacks = coreBench.map((p, idx) => Math.max(0, p.min - coreFloors[idx]));
           const totCoreSlack = coreSlacks.reduce((a, b) => a + b, 0);
           if (totCoreSlack > 0.1) {
@@ -13552,9 +13587,9 @@
           }
         }
 
-        // 1C: Only if excess still remains after Bench hits floor, gently shave Starters (floor 29.0p)
+        // 1C: Only if excess still remains after Bench hits floor, gently shave Starters (floor 28.5p)
         if (excess > 0.2 && starters.length > 0) {
-          const stSlacks = starters.map(p => Math.max(0, p.min - 29.0));
+          const stSlacks = starters.map(p => Math.max(0, p.min - 28.5));
           const totStSlack = stSlacks.reduce((a, b) => a + b, 0);
           if (totStSlack > 0.1) {
             const stRatio = Math.min(1.0, excess / totStSlack);
@@ -13571,7 +13606,7 @@
         const intelMod = p._intelMod || { roleBoost: 1.0 };
         const wMin = Math.max(5, p.min || 16) / (actives.reduce((s, x) => s + Math.max(5, x.min || 16), 0) || 1);
         const wUsage = Math.max(3, p.baseFga || 8) / totFga;
-        const isBig = /^(C|PF)$/i.test(p.pos || '') || (p.baseReb || 0) >= 8.2;
+        const isBig = isBigProfile(p);
         const isGuardPos = /^(PG|SG|G)$/i.test(p.pos || '');
         const isPlaymaker = isGuardPos || (p.baseAst || 0) >= 4.8;
         const isWingPos = !isBig && !isGuardPos;
@@ -13904,7 +13939,7 @@
     simState.tuners.baseHomeTargetPts = simState.tuners.homeTargetPts;
     simState.tuners.rvDeltaAway = 0;
     simState.tuners.rvDeltaHome = 0;
-    simState.tuners.blowoutQ4 = sport === 'NHL'
+    simState.tuners.blowoutQ4 = (sport === 'NHL' || sport === 'NBA')
       ? true
       : (!!(p37 && p37.blowoutLevel === 'HIGH') || (gameObj.spreadAbs >= 8.5));
 
@@ -14929,16 +14964,18 @@
           const evalCandidate = (metricKey, statKey, step = 1, fixedLine = null, minMean = 2.0) => {
             const st = stats[statKey];
             if (!st || st.mean < minMean || !st.arr.length) return;
-            const targetMult = cProf.mode === 'safe' ? 0.80 : 0.87;
+            const targetMult = cProf.mode === 'safe' ? 0.80 : 0.88;
+            const rawTarget = st.mean * targetMult;
             let line = fixedLine !== null
               ? fixedLine
-              : (step === 5 ? (Math.floor((st.mean * targetMult) / 5) * 5 - 0.5) : (Math.floor(st.mean * targetMult) - 0.5));
+              : (step === 5 ? (Math.floor((rawTarget + 0.5) / 5) * 5 - 0.5) : (Math.floor(rawTarget - 0.45) + 0.5));
             if (line < 0.5) line = 0.5;
+            if (line >= st.mean) line = Math.max(0.5, line - step);
             const hits = st.arr.filter(v => v > line).length;
             const hitPct = +(hits / effSims * 100).toFixed(1);
             const cushPct = st.mean > 0 ? Math.round(((st.mean - line) / st.mean) * 100) : 0;
             const isNhlFixedSog = (sp === 'NHL' && metricKey === 'SOG' && fixedLine === 1.5);
-            const maxCushAllowed = isNhlFixedSog ? 85 : 32;
+            const maxCushAllowed = isNhlFixedSog ? 85 : (cProf.mode === 'safe' ? 30 : 23);
             const minCushReq = isNhlFixedSog ? 25 : (cProf.mode === 'safe' ? 16 : 9);
             if (hitPct >= 62 && cushPct >= minCushReq && cushPct <= maxCushAllowed) {
               autoPicksCandidates.push({
@@ -14952,15 +14989,20 @@
 
           const teamOutsNba = sp === 'NBA' ? simState.rosters[sd].filter(op => op.status === 'OUT') : [];
           const teamOutCount = teamOutsNba.length;
-          const teamHasBigOut = teamOutsNba.some(op => (/^(C|PF)$/i.test(op.pos || '') && ((op.baseMin || 0) >= 20.0 || (op.baseReb || 0) >= 6.0)) || (op.baseReb || 0) >= 6.8);
+          const teamHasBigOut = teamOutsNba.some(op => (/^(C|PF)$/i.test(op.pos || '') && ((op.baseMin || 0) >= 22.0 || (op.baseReb || 0) >= 6.5)) || (op.baseReb || 0) >= 7.2);
+          const hasMismatchTag = (p.tags || []).some(tg => /Mismatch/i.test(String(tg || '')));
           const evalUnderCandidate = (metricKey, statKey, step = 1, minMean = 4.0) => {
             const st = stats[statKey];
             if (!st || st.mean < minMean || !st.arr.length) return;
             const projMinMean = stats.min?.mean || p.min || 0;
-            // DEPLETED-TEAM LOW-MIN STARTER GUARD: Khi đội mất >=4 người, cấm tự sinh UNDER PRA/PTS cho Starter bị dự báo thiếu phút (<27.5p — tránh bẫy Trey Lyles 23.7p nhảy lên 36p thực tế; vẫn giữ nguyên UNDER hiệu suất cao 80% khi đã tính đủ 30p+ như Huerter/Robinson/Scoot/Camara)!
+            // DEPLETED-TEAM LOW-MIN STARTER GUARD: Khi đội mất >=4 người, cấm tự sinh UNDER PRA/PTS cho Starter bị dự báo thiếu phút (<27.5p — tránh bẫy Trey Lyles)!
             if (sp === 'NBA' && teamOutCount >= 4 && p.starter && projMinMean < 27.5 && (metricKey === 'PRA' || metricKey === 'PTS')) return;
-            // BIG-OUT UNDER-REB GUARD: Cấm tự sinh UNDER REB cho cầu thủ Frontcourt (PF/C/F) khi đội đang mất Big trụ cột (tránh bẫy Draymond Green khi Porzingis OUT)!
-            if (sp === 'NBA' && metricKey === 'REB' && teamHasBigOut && (p.bigOutRebRole || /^(C|PF|F)$/i.test(p.pos || '')) && (p.starter || projMinMean >= 22.0)) return;
+            // STARTING CENTER & BIG-OUT UNDER-REB GUARD: Cấm tự sinh UNDER REB cho Trung phong chính đánh >=28p (tránh bẫy Bam Adebayo 13 REB), Frontcourt khi đội mất Big trụ cột (Draymond Green), hoặc Starter đánh >=32p có Mismatch Wing (Camara 8 REB)!
+            if (sp === 'NBA' && metricKey === 'REB' && (
+              (/^C$/i.test(p.pos || '') && p.starter && projMinMean >= 28.0 && (p.baseReb || 0) >= 7.5) ||
+              (teamHasBigOut && (p.bigOutRebRole || /^(C|PF|F)$/i.test(p.pos || '')) && (p.starter || projMinMean >= 22.0)) ||
+              (hasMismatchTag && p.starter && projMinMean >= 32.0)
+            )) return;
             // PRIMARY PG UNDER-AST GUARD: Cấm tự sinh UNDER AST cho PG/Nhạc trưởng chính (đồng bộ ELITE_PLAYMAKER_DECOUPLED — tránh bẫy FVV & Trae Young)!
             if (sp === 'NBA' && metricKey === 'AST' && (
               (p.baseAst || 0) >= 5.5 ||
@@ -14969,9 +15011,10 @@
             const oppDefVal = sd === 'away' ? simState.tuners.homeDef : simState.tuners.awayDef;
             const envUnderTailwind = (simState.tuners.pace <= 0.98) || (oppDefVal >= 1.03) || (simState.tuners.blowoutQ4 && p.starter) || (simState.tuners.weatherPassMult <= 0.92);
             const underMult = cProf.mode === 'safe' ? 1.24 : 1.15;
+            const rawUnderTarget = st.mean * underMult;
             let line = step === 5
-              ? (Math.ceil((st.mean * underMult) / 5) * 5 - 0.5)
-              : (Math.ceil(st.mean * underMult) + 0.5);
+              ? (Math.ceil((rawUnderTarget - 0.5) / 5) * 5 - 0.5)
+              : (Math.ceil(rawUnderTarget - 0.5) + 0.5);
             if (line <= st.mean) line = step === 5 ? line + 5 : line + 1;
             const hits = st.arr.filter(v => v < line).length;
             const hitPct = +(hits / effSims * 100).toFixed(1);
