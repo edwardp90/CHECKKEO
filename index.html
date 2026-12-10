@@ -12487,7 +12487,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-dyn5';
+  const SIM_ENGINE_TAG = 'v8.8-dyn6';
 
   function canonName(s) {
     const b = bridge();
@@ -13292,12 +13292,20 @@
       const gAvg = blendRecentSeason(allLogs, g => g.goals, a.goals !== undefined ? a.goals : 0.28);
       const aAvg = blendRecentSeason(allLogs, g => g.ast, a.apg || 0.36);
       const ptsAvg = a.ppg || +(gAvg + aAvg).toFixed(2);
+      const posUp = String((prof && prof.pos) || pos || 'F').toUpperCase();
+      const isDef = posUp === 'D';
+      let lineLbl = '';
+      if (isDef) {
+        lineLbl = (extra.line && /^D[1-3]$/.test(extra.line)) ? extra.line : (toi >= 20.5 ? 'D1' : (toi >= 17.0 ? 'D2' : 'D3'));
+      } else {
+        lineLbl = (extra.line && /^L[1-4]$/.test(extra.line)) ? extra.line : (toi >= 18.0 ? 'L1' : (toi >= 15.0 ? 'L2' : 'L3'));
+      }
       return {
         name: (prof && prof.name) || rawName,
-        pos: String((prof && prof.pos) || pos || 'F').toUpperCase(),
-        line: extra.line || (toi >= 18.5 ? 'L1' : (toi >= 15.5 ? 'L2' : 'L3')),
+        pos: posUp,
+        line: lineLbl,
         pp1: !!extra.pp1,
-        starter: !!(extra.starter || extra.line === 'L1' || extra.line === 'L2' || toi >= 16.0),
+        starter: isDef ? !!(extra.pp1 || lineLbl === 'D1' || toi >= 20.5) : !!(extra.starter || lineLbl === 'L1' || lineLbl === 'L2' || toi >= 15.5),
         hasRealStats: hasRealLogs || (a.sog > 0),
         baseMin: +toi.toFixed(1), min: +toi.toFixed(1),
         baseSog: +sog.toFixed(2), sog: +sog.toFixed(2),
@@ -14012,7 +14020,7 @@
           seenIds.add(r.athleteId);
           uniqueRoster.push(r);
         });
-        const maxCands = sport === 'NBA' ? 16 : (sport === 'NHL' ? 15 : 13);
+        const maxCands = sport === 'NBA' ? 16 : (sport === 'NHL' ? 18 : 13);
         for (const r of uniqueRoster) {
           if (candMap.size >= maxCands) break;
           const rk = normStr(r.name);
@@ -14090,16 +14098,44 @@
         collected.push(spObj);
       });
 
-      // Keep top 9 TRUE active rotation players: Starters -> Regular L5 Rotation (>=2/5 games) -> Real Stats -> Minutes/Usage
-      collected.sort((a, b) =>
-        (b.starter ? 1 : 0) - (a.starter ? 1 : 0) ||
-        ((b.playedInL5 || 0) >= 2 ? 1 : 0) - ((a.playedInL5 || 0) >= 2 ? 1 : 0) ||
-        (b.hasRealStats ? 1 : 0) - (a.hasRealStats ? 1 : 0) ||
-        (b.playedInL5 || 0) - (a.playedInL5 || 0) ||
-        (b.baseMin || 0) - (a.baseMin || 0)
-      );
-      if (collected.length > 9) {
-        collected = collected.slice(0, 9);
+      // Keep top 9 TRUE active rotation players (NHL strictly enforces 6 Top Forwards + 3 Top Defensemen so D-men TOI never crowds out Line 2!)
+      if (sport === 'NHL') {
+        const fwds = collected.filter(p => String(p.pos || '').toUpperCase() !== 'D');
+        const defs = collected.filter(p => String(p.pos || '').toUpperCase() === 'D');
+        const nhlFwdScore = (p) =>
+          (p.line === 'L1' ? 6 : (p.line === 'L2' ? 3.5 : 0)) +
+          (p.pp1 ? 3.5 : 0) +
+          ((p.playedInL5 || 0) >= 2 ? 3 : 0) +
+          (p.hasRealStats ? 2 : 0) +
+          (p.baseSog || 0) * 1.6 +
+          (p.basePts || 0) * 4.5 +
+          (p.baseMin || 0) * 0.25;
+        const nhlDefScore = (p) =>
+          (p.pp1 ? 5.0 : 0) +
+          (p.line === 'D1' ? 3.0 : 0) +
+          ((p.playedInL5 || 0) >= 2 ? 3 : 0) +
+          (p.hasRealStats ? 2 : 0) +
+          (p.baseSog || 0) * 2.0 +
+          (p.basePts || 0) * 4.0 +
+          (p.baseMin || 0) * 0.22;
+        fwds.sort((a, b) => nhlFwdScore(b) - nhlFwdScore(a));
+        defs.sort((a, b) => nhlDefScore(b) - nhlDefScore(a));
+        const pickF = fwds.slice(0, 6);
+        const pickD = defs.slice(0, 3);
+        const remSlots = Math.max(0, 9 - (pickF.length + pickD.length));
+        const extras = remSlots > 0 ? [...fwds.slice(pickF.length), ...defs.slice(pickD.length)].slice(0, remSlots) : [];
+        collected = [...pickF, ...pickD, ...extras];
+      } else {
+        collected.sort((a, b) =>
+          (b.starter ? 1 : 0) - (a.starter ? 1 : 0) ||
+          ((b.playedInL5 || 0) >= 2 ? 1 : 0) - ((a.playedInL5 || 0) >= 2 ? 1 : 0) ||
+          (b.hasRealStats ? 1 : 0) - (a.hasRealStats ? 1 : 0) ||
+          (b.playedInL5 || 0) - (a.playedInL5 || 0) ||
+          (b.baseMin || 0) - (a.baseMin || 0)
+        );
+        if (collected.length > 9) {
+          collected = collected.slice(0, 9);
+        }
       }
 
       // Add key OUT players (deduped by canonicalPlayerKey & skipping Goalies in NHL skater table!)
@@ -14359,7 +14395,7 @@
         sm.actives.forEach(p => {
           const lSw = sm.lineSwings[p.line] || 1.0;
           const isD = String(p.pos || '').toUpperCase() === 'D';
-          const isL1 = (p.line === 'L1');
+          const isL1 = !isD && (p.line === 'L1');
           baseGoalsSum += (p.goals || 0.2) * sideDelta[sd];
 
           const baseSogLambda = Math.max(0.25, (p.sog || 2.0) * sideDelta[sd] * sm.shotVolSwing * Math.pow(lSw, 0.40));
@@ -14619,11 +14655,14 @@
             const hits = st.arr.filter(v => v > line).length;
             const hitPct = +(hits / effSims * 100).toFixed(1);
             const cushPct = st.mean > 0 ? Math.round(((st.mean - line) / st.mean) * 100) : 0;
-            if (hitPct >= 62 && cushPct >= (cProf.mode === 'safe' ? 16 : 9) && cushPct <= 32) {
+            const isNhlFixedSog = (sp === 'NHL' && metricKey === 'SOG' && fixedLine === 1.5);
+            const maxCushAllowed = isNhlFixedSog ? 85 : 32;
+            const minCushReq = isNhlFixedSog ? 25 : (cProf.mode === 'safe' ? 16 : 9);
+            if (hitPct >= 62 && cushPct >= minCushReq && cushPct <= maxCushAllowed) {
               autoPicksCandidates.push({
                 player: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
                 metric: metricKey, dir: 'OVER', line, mean: st.mean, p20: st.p20, p80: st.p80,
-                hitPct, cushPct, tags: p.tags || [], score: hitPct + (p.tags.length ? 3 : 0)
+                hitPct, cushPct, tags: p.tags || [], score: hitPct + (isNhlFixedSog ? 6 : 0) + (p.tags.length ? 3 : 0)
               });
             }
           };
@@ -14667,9 +14706,8 @@
             evalUnderCandidate('REB', 'reb', 1, 4.5);
             evalUnderCandidate('AST', 'ast', 1, 3.8);
             evalUnderCandidate('PRA', 'pra', 1, 15.0);
-          } else if (sp === 'NHL' && (stats.min?.mean || 0) >= 16.5 && !/^L[34]$/.test(p.line || '')) {
+          } else if (sp === 'NHL' && (stats.min?.mean || 0) >= 15.0 && !/^L[34]$/.test(p.line || '')) {
             evalCandidate('SOG', 'sog', 1, 1.5, 2.1);
-            if (p.pp1 || p.line === 'L1') evalCandidate('PTS', 'pts', 1, 0.5, 0.78);
           } else if (sp === 'NFL') {
             if (p.pos === 'QB') { evalCandidate('PASS_YDS', 'passYds', 5, null, 180); evalUnderCandidate('PASS_YDS', 'passYds', 5, 165); }
             if (p.pos === 'RB') { evalCandidate('RUSH_YDS', 'rushYds', 5, null, 48); evalCandidate('RUSH_REC_YDS', 'rushRecYds', 5, null, 60); evalUnderCandidate('RUSH_YDS', 'rushYds', 5, 38); }
@@ -15302,7 +15340,7 @@
         const muSog = (bf && bf.stats && bf.stats.sog && bf.stats.sog.mean > 0) ? bf.stats.sog.mean : Math.max(0.4, p.sog || 1.8);
         const curSog = (lv.box[activeSide][p.name] && lv.box[activeSide][p.name].sog) || 0;
         const isD = String(p.pos || '').toUpperCase() === 'D';
-        const isL1 = (p.line === 'L1');
+        const isL1 = !isD && (p.line === 'L1');
 
         let scriptMult = 1.0;
         if (lv.period === 3 && myLead >= 3 && isL1) scriptMult = 0.52;

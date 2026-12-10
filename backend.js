@@ -2841,7 +2841,7 @@ module.exports = async (req, res) => {
       const sp = String(parsedUrl.searchParams.get('sport') || 'NBA').toUpperCase();
       const team = canonTeamAbbr(sp, parsedUrl.searchParams.get('team') || '');
       const date = parsedUrl.searchParams.get('date') || getCstDateIso();
-      const simCacheKey = `sim_roster_v88_active:${sp}:${team}:${date}`;
+      const simCacheKey = `sim_roster_v88_bal:${sp}:${team}:${date}`;
       const simHit = CACHE.get(simCacheKey);
       if (!forceFresh && simHit && Date.now() - simHit.ts < 5 * 60 * 1000) {
         res.statusCode = 200;
@@ -2903,7 +2903,7 @@ module.exports = async (req, res) => {
           const hasVerifiedActiveRoster = activeSkaterIds.size >= 8;
           const clubStats = statsRes.status === 'fulfilled' ? statsRes.value : null;
           const skaters = (clubStats && Array.isArray(clubStats.skaters)) ? clubStats.skaters : [];
-          skaters
+          const validSkaters = skaters
             .filter(sk => {
               if (!sk || (sk.gamesPlayed || 0) < 1) return false;
               if (String(sk.positionCode || '').toUpperCase() === 'G') return false;
@@ -2917,31 +2917,63 @@ module.exports = async (req, res) => {
               }
               return true;
             })
-            .sort((a, b) => (b.avgTimeOnIcePerGame || 0) - (a.avgTimeOnIcePerGame || 0))
-            .slice(0, 14)
-            .forEach(sk => {
+            .map(sk => {
               const nm = `${sk.firstName?.default || ''} ${sk.lastName?.default || ''}`.trim();
               const k = norm(nm);
-              if (!k || seen.has(k)) return;
-              seen.add(k);
               const gp = Math.max(1, sk.gamesPlayed || 1);
               const lineRec = lineByNorm[k] || null;
+              const pos = String(sk.positionCode || (lineRec && lineRec.pos) || 'F').toUpperCase();
+              const isD = pos === 'D';
               const toiMin = +(((sk.avgTimeOnIcePerGame || 960) / 60)).toFixed(1);
               const sogPg = +((sk.shots || 0) / gp).toFixed(2);
               const gPg = +((sk.goals || 0) / gp).toFixed(2);
               const aPg = +((sk.assists || 0) / gp).toFixed(2);
               const ptsPg = +((sk.points || 0) / gp).toFixed(2);
               const isPp1 = !!(slate.nhlPP1 && slate.nhlPP1[k]) || ((sk.powerPlayGoals || 0) + (sk.powerPlayPoints || 0)) >= 4;
-              players.push({
-                name: nm,
-                pos: String(sk.positionCode || (lineRec && lineRec.pos) || 'F').toUpperCase(),
-                line: (lineRec && lineRec.line) || (toiMin >= 18.5 ? 'L1' : (toiMin >= 15.5 ? 'L2' : 'L3')),
-                pp1: isPp1,
-                starter: toiMin >= 16.0 || !!(lineRec && /^(L1|L2|D1)$/.test(lineRec.line || '')),
-                verifiedActiveRoster: hasVerifiedActiveRoster,
-                avgs: { mpg: toiMin, sog: sogPg, goals: gPg, apg: aPg, ppg: ptsPg }
-              });
+              const lineScore = lineRec ? (/^(L1|D1)$/.test(lineRec.line || '') ? 6 : (/^(L2|D2)$/.test(lineRec.line || '') ? 3 : 0)) : 0;
+              const rankScore = isD
+                ? (lineScore + (isPp1 ? 4.5 : 0) + sogPg * 2.4 + ptsPg * 5.0 + toiMin * 0.35)
+                : (lineScore + (isPp1 ? 4.0 : 0) + ptsPg * 6.0 + sogPg * 2.2 + toiMin * 0.40);
+              return { nm, k, pos, isD, lineRec, toiMin, sogPg, gPg, aPg, ptsPg, isPp1, rankScore };
             });
+
+          // Balanced NHL selection: Top 10 Forwards + Top 4 Defensemen so Defensemen TOI NEVER crowds out Line 2 Forwards!
+          const topForwards = validSkaters.filter(x => !x.isD).sort((a, b) => b.rankScore - a.rankScore).slice(0, 10);
+          const topDefense = validSkaters.filter(x => x.isD).sort((a, b) => b.rankScore - a.rankScore).slice(0, 4);
+
+          topForwards.forEach((x, idx) => {
+            if (!x.k || seen.has(x.k)) return;
+            seen.add(x.k);
+            const assignedLine = (x.lineRec && /^L[1-4]$/.test(x.lineRec.line || ''))
+              ? x.lineRec.line
+              : (idx < 3 ? 'L1' : (idx < 6 ? 'L2' : 'L3'));
+            players.push({
+              name: x.nm,
+              pos: x.pos,
+              line: assignedLine,
+              pp1: x.isPp1,
+              starter: /^L[12]$/.test(assignedLine) || x.isPp1,
+              verifiedActiveRoster: hasVerifiedActiveRoster,
+              avgs: { mpg: x.toiMin, sog: x.sogPg, goals: x.gPg, apg: x.aPg, ppg: x.ptsPg }
+            });
+          });
+
+          topDefense.forEach((x, idx) => {
+            if (!x.k || seen.has(x.k)) return;
+            seen.add(x.k);
+            const assignedLine = (x.lineRec && /^D[1-3]$/.test(x.lineRec.line || ''))
+              ? x.lineRec.line
+              : (idx < 2 ? 'D1' : 'D2');
+            players.push({
+              name: x.nm,
+              pos: 'D',
+              line: assignedLine,
+              pp1: x.isPp1,
+              starter: assignedLine === 'D1' || x.isPp1,
+              verifiedActiveRoster: hasVerifiedActiveRoster,
+              avgs: { mpg: x.toiMin, sog: x.sogPg, goals: x.gPg, apg: x.aPg, ppg: x.ptsPg }
+            });
+          });
 
           // Extract active goalies separately for the NHL Goalie Matchup Engine (NEVER mixed into skaters!)
           const rawGoalies = (clubStats && Array.isArray(clubStats.goalies)) ? clubStats.goalies : [];
