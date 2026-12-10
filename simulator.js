@@ -1,5 +1,6 @@
-// Check Kèo v8.8 — Dynamic 60FPS Gamecast Simulator & Monte Carlo 1,000 Sims Engine
-// Auto-bridged directly into Check Kèo v8.8 (Zero Copy-Paste · 3-Sport Isolated: NBA · NHL · NFL)
+// Check Kèo v8.8 — Homework-Driven Match Forecast, Full Projected Boxscore & 60FPS Live Gamecast Engine
+// Pulls 100% REAL ESPN/NHL Player Stats + Master Homework (RV, Room Mismatch, 5-Bucket Intel, Weather, QB/RB Habits)
+// Runs 1,000 Fat-Tail Monte Carlo Sims -> Projects Final Score & Every Player's Boxscore -> 1-Click Slip Builder -> Gambly .5
 (function () {
   'use strict';
 
@@ -35,40 +36,115 @@
   };
 
   const METRIC_LABELS = {
-    PTS: 'Points', REB: 'Rebounds', AST: 'Assists', '3PM': '3PM',
-    PRA: 'PRA', PR: 'P+R', PA: 'P+A', RA: 'R+A', DD: 'Double-Double',
-    SOG: 'Shots on Goal', GOALS: 'Goals', ANYTIME_GOAL: 'Anytime Goal',
-    PASS_YDS: 'Pass Yds', RUSH_YDS: 'Rush Yds', REC_YDS: 'Rec Yds',
-    RUSH_REC_YDS: 'Rush+Rec Yds', REC: 'Receptions', RUSH_ATT: 'Carries',
-    PASS_TD: 'Pass TDs', PASS_COMP: 'Completions', PASS_ATT: 'Pass Att',
-    TACKLES: 'Tackles', SACKS: 'Sacks', ANYTIME_TD: 'Anytime TD',
-    GAME_TOTAL: 'Game Total', TEAM_TOTAL: 'Team Total', TEAM: 'Spread/ML'
+    PTS: 'Points', REB: 'Rebounds', AST: 'Assists', '3PM': 'Three Pointers Made',
+    BLK: 'Blocks', STL: 'Steals', SB: 'Steals + Blocks',
+    PRA: 'Points + Rebounds + Assists', PR: 'Points + Rebounds', PA: 'Points + Assists', RA: 'Rebounds + Assists',
+    DD: 'Double-Double', SOG: 'Shots on Goal', GOALS: 'Goals', ANYTIME_GOAL: 'Anytime Goal',
+    PASS_YDS: 'Passing Yards', RUSH_YDS: 'Rushing Yards', REC_YDS: 'Receiving Yards',
+    RUSH_REC_YDS: 'Rushing + Receiving Yards', REC: 'Receptions', RUSH_ATT: 'Rushing Attempts',
+    PASS_TD: 'Passing Touchdowns', PASS_COMP: 'Completions', PASS_ATT: 'Pass Attempts',
+    TACKLES: 'Tackles + Assists', SACKS: 'Sacks', ANYTIME_TD: 'Anytime TD',
+    GAME_TOTAL: 'Game Total', TEAM_TOTAL: 'Team Total'
   };
 
-  function bridge() {
-    return window.CheckKeoBridge || null;
-  }
+  const SHORT_METRIC = {
+    PTS: 'PTS', REB: 'REB', AST: 'AST', '3PM': '3PM', BLK: 'BLK', STL: 'STL', SB: 'S+B',
+    PRA: 'PRA', PR: 'P+R', PA: 'P+A', RA: 'R+A',
+    SOG: 'SOG', GOALS: 'G', PASS_YDS: 'Pass Yds', RUSH_YDS: 'Rush Yds', REC_YDS: 'Rec Yds',
+    RUSH_REC_YDS: 'Rush+Rec', REC: 'Rec', RUSH_ATT: 'Carries', PASS_TD: 'Pass TD', TACKLES: 'Tackles',
+    GAME_TOTAL: 'Total', TEAM_TOTAL: 'Team Tot'
+  };
 
+  function bridge() { return window.CheckKeoBridge || null; }
   function esc(s) {
     const b = bridge();
     if (b && b.escapeHtml) return b.escapeHtml(s);
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-
   function normStr(s) {
     const b = bridge();
     if (b && b.norm) return b.norm(s);
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  const SIM_ENGINE_TAG = 'v8.8-p12-lotto4';
 
-  function clamp(v, lo, hi) {
-    return Math.max(lo, Math.min(hi, v));
+  function canonName(s) {
+    const b = bridge();
+    if (b && b.canonicalPlayerKey) return b.canonicalPlayerKey(s);
+    return normStr(s);
+  }
+
+  function canonTeam(sp, ab) {
+    const b = bridge();
+    if (b && b.canonTeamAbbr) return b.canonTeamAbbr(sp, ab);
+    return String(ab || '').toUpperCase().trim();
+  }
+
+  function isNhlGoalieObj(p, sport) {
+    if (sport !== 'NHL' || !p) return false;
+    const pos = String(p.pos || '').toUpperCase().trim();
+    if (pos === 'G' || pos === 'GOALIE') return true;
+    if (p.isGoalie) return true;
+    const st = p.stats || {};
+    if (p.hasRealStats && st.min && st.sog && st.min.mean === 0 && st.sog.mean === 0) return true;
+    return false;
+  }
+
+  function isNhlOffPp1D(p) {
+    if (!p || String(p.pos || '').toUpperCase() !== 'D') return false;
+    if (p.pp1) return true;
+    return p.line === 'D1' && (p.baseSog || 0) >= 2.4 && (p.basePts || 0) >= 0.65;
+  }
+
+  function sanitizeRosterSide(arr, sport) {
+    const seen = new Set();
+    const out = [];
+    for (const p of (arr || [])) {
+      if (!p || !p.name) continue;
+      if (isNhlGoalieObj(p, sport)) continue;
+      const ck = canonName(p.name) || normStr(p.name);
+      if (!ck || seen.has(ck)) continue;
+      seen.add(ck);
+      out.push({ ...p, tags: [...(p.tags || [])] });
+    }
+    return out;
+  }
+
+  // Normalized Z-Score (NBA/NFL) & Raw Deviation (NHL) Dynamic Mean-Reversion Multiplier
+  function dynReversionMult(actual, expected, mu, alpha, useZScore = true) {
+    const diff = actual - expected;
+    const scaled = useZScore ? (diff / Math.sqrt(Math.max(mu || 1, 1))) : diff;
+    return clamp(Math.exp(-alpha * scaled), 0.14, 3.6);
+  }
+
+  let activeRng = Math.random;
+
+  function hashSeedStr(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str || 'checkkeo');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function makeMulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
   }
 
   function randNorm(mean, sd) {
     let u = 0, v = 0;
-    while (u === 0) u = Math.random();
-    while (v === 0) v = Math.random();
+    while (u <= 1e-12) u = activeRng();
+    while (v <= 1e-12) v = activeRng();
     const z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
     return mean + z * sd;
   }
@@ -78,7 +154,7 @@
     if (lambda > 22) return Math.max(0, Math.round(randNorm(lambda, Math.sqrt(lambda))));
     const L = Math.exp(-lambda);
     let k = 0, p = 1;
-    do { k++; p *= Math.random(); } while (p > L);
+    do { k++; p *= activeRng(); } while (p > L);
     return k - 1;
   }
 
@@ -92,7 +168,7 @@
     if (!parts.length) return '?';
     let last = parts[parts.length - 1];
     if (/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(last) && parts.length >= 2) last = parts[parts.length - 2];
-    return last.slice(0, 9);
+    return last.slice(0, 10);
   }
 
   function initialsOf(full) {
@@ -101,7 +177,24 @@
     return String(full || 'P').slice(0, 2).toUpperCase();
   }
 
-  // ====== WEB AUDIO SFX (OPTIONAL · MUTED BY DEFAULT UNTIL USER TOGGLES) ======
+  function calcStd(vals, fallback) {
+    if (!vals || vals.length < 3) return fallback;
+    const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const v = vals.reduce((s, x) => s + (x - m) * (x - m), 0) / vals.length;
+    return Math.max(fallback * 0.65, Math.min(fallback * 1.65, Math.sqrt(v)));
+  }
+
+  function blendRecentSeason(logs, fn, fallback) {
+    if (!logs || !logs.length) return fallback;
+    const allVals = logs.map(fn).filter(v => typeof v === 'number' && !Number.isNaN(v));
+    if (!allVals.length) return fallback;
+    const sMean = allVals.reduce((a, b) => a + b, 0) / allVals.length;
+    const l5 = allVals.slice(0, 5);
+    const l5Mean = l5.reduce((a, b) => a + b, 0) / l5.length;
+    return +(0.55 * l5Mean + 0.45 * sMean).toFixed(2);
+  }
+
+  // ====== OPTIONAL WEB AUDIO SFX ======
   const sfx = {
     enabled: false,
     ctx: null,
@@ -117,8 +210,7 @@
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        osc.connect(gain); gain.connect(this.ctx.destination);
         if (type === 'score3' || type === 'goal' || type === 'td') {
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(523, now);
@@ -126,20 +218,20 @@
           gain.gain.setValueAtTime(0.08, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
           osc.start(now); osc.stop(now + 0.25);
-        } else if (type === 'score2' || type === 'first') {
+        } else if (type === 'score2') {
           osc.type = 'sine';
           osc.frequency.setValueAtTime(440, now);
           osc.frequency.exponentialRampToValueAtTime(620, now + 0.1);
           gain.gain.setValueAtTime(0.05, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
           osc.start(now); osc.stop(now + 0.15);
-        } else if (type === 'foul' || type === 'whistle') {
+        } else if (type === 'foul') {
           osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(920, now);
-          osc.frequency.setValueAtTime(760, now + 0.06);
-          gain.gain.setValueAtTime(0.035, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-          osc.start(now); osc.stop(now + 0.17);
+          osc.frequency.setValueAtTime(900, now);
+          osc.frequency.setValueAtTime(740, now + 0.06);
+          gain.gain.setValueAtTime(0.03, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.start(now); osc.stop(now + 0.16);
         }
       } catch (e) {}
     }
@@ -148,19 +240,31 @@
   // ====== SIMULATOR STATE ======
   const simState = {
     mounted: false,
-    subTab: 'live', // 'live' | 'mc' | 'hw'
+    subTab: 'mc', // Default straight to 'mc' (Dự Báo Trận Đấu & Full Boxscore -> Lên Kèo!)
     sport: 'NBA',
     selectedGameKey: '',
     gamesList: [],
     activeGame: null,
+    hwFactors: [],
     hwNotesText: '',
-    autoSourceTag: 'Đang chờ dữ liệu Check Kèo...',
+    autoSourceTag: 'Đang chờ lịch thi đấu Live...',
+    realStatsCount: 0,
     loadingRoster: false,
+    hydrateSeq: 0,
     tuners: {
       pace: 1.0,
+      basePace: 1.0,
       awayDef: 1.0,
+      baseAwayDef: 1.0,
       homeDef: 1.0,
-      blitzStar: 0, // 0..1
+      baseHomeDef: 1.0,
+      awayTargetPts: 112,
+      homeTargetPts: 112,
+      baseAwayTargetPts: 112,
+      baseHomeTargetPts: 112,
+      rvDeltaAway: 0,
+      rvDeltaHome: 0,
+      blitzStar: 0,
       blowoutQ4: true,
       tightRef: false,
       weatherPassMult: 1.0,
@@ -168,12 +272,12 @@
       weatherLabel: ''
     },
     rosters: { away: [], home: [] },
-    props: [],
+    props: [], // User's Slip Builder legs (from 1-click boxscore picks or Check Kèo scanned slip)
     mcResults: null,
     live: {
       running: false,
       finished: false,
-      speed: 2, // 1, 2, 5
+      speed: 2,
       period: 1,
       clockSec: 720,
       shotClock: 24,
@@ -190,7 +294,7 @@
       box: { away: {}, home: {} },
       shotChart: [],
       animActors: { away: [], home: [] },
-      ball: { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, sx: 0.5, sy: 0.5, t: 1, arc: 0, kind: 'pass' },
+      ball: { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5, tx: 0.5, ty: 0.5, t: 1, arc: 0, kind: 'pass' },
       popups: [],
       assistLine: null,
       lastTickMs: 0,
@@ -199,23 +303,431 @@
     }
   };
 
-  // ====== CSS INJECTION (MATCHING CHECK KÈO v8.8 RUBY-GOLD 24K THEME) ======
+  // Per-sport isolated Simulator workspaces (NBA / NHL / NFL never leak games, props, tuners, or rosters!)
+  const simWorkspacesBySport = { NBA: null, NHL: null, NFL: null };
+
+  function saveCurrentSimWorkspace() {
+    const sp = simState.sport;
+    if (!sp || !['NBA', 'NHL', 'NFL'].includes(sp) || !simState.activeGame) return;
+    if (simState.live.rafId) {
+      cancelAnimationFrame(simState.live.rafId);
+      simState.live.rafId = 0;
+    }
+    simState.live.running = false;
+    simWorkspacesBySport[sp] = {
+      subTab: simState.subTab,
+      selectedGameKey: simState.selectedGameKey,
+      gamesList: simState.gamesList,
+      activeGame: simState.activeGame,
+      hwFactors: simState.hwFactors,
+      hwNotesText: simState.hwNotesText,
+      autoSourceTag: simState.autoSourceTag,
+      realStatsCount: simState.realStatsCount,
+      tuners: { ...simState.tuners },
+      rosters: {
+        away: (simState.rosters.away || []).map(p => ({ ...p, tags: [...(p.tags || [])] })),
+        home: (simState.rosters.home || []).map(p => ({ ...p, tags: [...(p.tags || [])] }))
+      },
+      props: (simState.props || []).map(p => ({ ...p })),
+      mcResults: simState.mcResults,
+      liveSnap: captureLiveSnap()
+    };
+  }
+
+  function restoreSimWorkspace(sp) {
+    const ws = simWorkspacesBySport[sp];
+    if (!ws || !ws.activeGame) return false;
+    simState.sport = sp;
+    simState.subTab = ws.subTab || 'mc';
+    simState.selectedGameKey = ws.selectedGameKey || '';
+    simState.gamesList = ws.gamesList || [];
+    simState.activeGame = ws.activeGame;
+    simState.hwFactors = ws.hwFactors || [];
+    simState.hwNotesText = ws.hwNotesText || '';
+    simState.autoSourceTag = ws.autoSourceTag || '';
+    simState.realStatsCount = ws.realStatsCount || 0;
+    simState.tuners = { ...ws.tuners };
+    simState.rosters = {
+      away: (ws.rosters.away || []).map(p => ({ ...p, tags: [...(p.tags || [])] })),
+      home: (ws.rosters.home || []).map(p => ({ ...p, tags: [...(p.tags || [])] }))
+    };
+    simState.props = (ws.props || []).map(p => ({ ...p }));
+    simState.mcResults = ws.mcResults || null;
+    simState.loadingRoster = false;
+    if (ws.liveSnap) {
+      restoreLiveFromSnap(ws.liveSnap);
+    } else {
+      resetLiveGame();
+    }
+    return true;
+  }
+
+  // ====== PERMANENT BOX SCORE & SIMULATION SNAPSHOT STORAGE (localStorage — ZERO WIPE!) ======
+  const SIM_HISTORY_KEY = 'checkkeo_sim_history_v88';
+  const SIM_HISTORY_MAX = 30;
+  const SIM_LOTTO_BASKET_KEY = 'checkkeo_lotto_basket_v88';
+  let simHistoryOpen = false;
+  let simHistoryShowAllSports = false;
+  let lottoFilterCat = 'ALL';
+  let lottoP80Only = true;
+  let lottoOnePerGameLock = true;
+  let lottoBasketBySport = { NBA: [], NHL: [], NFL: [] };
+
+  function loadLottoBasket() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SIM_LOTTO_BASKET_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        ['NBA', 'NHL', 'NFL'].forEach(sp => {
+          if (Array.isArray(raw[sp])) lottoBasketBySport[sp] = raw[sp].filter(x => x && x.player && x.metric);
+        });
+      }
+    } catch (e) {}
+  }
+
+  function saveLottoBasket() {
+    try {
+      localStorage.setItem(SIM_LOTTO_BASKET_KEY, JSON.stringify(lottoBasketBySport));
+    } catch (e) {}
+  }
+
+  function probToFairOddStr(probFrac) {
+    const raw = Number(probFrac);
+    const p = clamp((Number.isFinite(raw) && raw > 0) ? raw : 0.01, 0.000001, 0.995);
+    const num = p >= 0.5 ? -Math.round((p / (1 - p)) * 100) : Math.round(((1 - p) / p) * 100);
+    return num > 0 ? `+${num}` : `${num}`;
+  }
+
+  function parseAmericanToImplied(rawOdd) {
+    const n = parseInt(String(rawOdd || '').replace(/[^\d+-]/g, ''), 10);
+    if (!Number.isFinite(n) || (n > -100 && n < 100)) return null;
+    return n > 0 ? (100 / (n + 100)) : ((-n) / (-n + 100));
+  }
+
+  loadLottoBasket();
+
+  function makeSimSnapId(gameObj, sp) {
+    if (!gameObj) return '';
+    const lg = String(sp || gameObj.league || simState.sport || 'NBA').toUpperCase();
+    const dt = String(gameObj.gameDate || (document.getElementById('slateDate')?.value) || '').trim();
+    return `${lg}:${gameObj.awayAbbr}@${gameObj.homeAbbr}:${dt}`;
+  }
+
+  function compactMcForStorage(mc) {
+    if (!mc) return null;
+    const stripSide = (rows) => (rows || []).map(r => {
+      const compactStats = {};
+      Object.entries(r.stats || {}).forEach(([k, v]) => {
+        if (!v) return;
+        compactStats[k] = { mean: v.mean, p20: v.p20, p50: v.p50, p80: v.p80, p1Plus: v.p1Plus ?? 0 };
+      });
+      return {
+        name: r.name, pos: r.pos, starter: !!r.starter, status: r.status,
+        line: r.line || '', pp1: !!r.pp1, tags: r.tags || [],
+        hasRealStats: !!r.hasRealStats, tpa: r.tpa || 0,
+        stats: compactStats
+      };
+    });
+    return {
+      engineTag: mc.engineTag || SIM_ENGINE_TAG,
+      jointSgp: mc.jointSgp || null,
+      nSims: mc.nSims,
+      seedLocked: !!mc.seedLocked,
+      seedCode: mc.seedCode || '',
+      awayWinPct: mc.awayWinPct,
+      homeWinPct: mc.homeWinPct,
+      avgAway: mc.avgAway,
+      avgHome: mc.avgHome,
+      avgSpreadHome: mc.avgSpreadHome,
+      avgTotal: mc.avgTotal,
+      blowoutPct: mc.blowoutPct,
+      modeLabel: mc.modeLabel || '',
+      gtdPlayers: mc.gtdPlayers || [],
+      boxForecast: {
+        away: stripSide(mc.boxForecast && mc.boxForecast.away),
+        home: stripSide(mc.boxForecast && mc.boxForecast.home)
+      },
+      autoPicks: mc.autoPicks || [],
+      lottoPicks: mc.lottoPicks || [],
+      props: mc.props || []
+    };
+  }
+
+  function captureLiveSnap() {
+    const lv = simState.live;
+    if (!lv) return null;
+    const hasActivity = lv.finished || lv.awayScore > 0 || lv.homeScore > 0 || (lv.pbp && lv.pbp.length > 1);
+    if (!hasActivity) return null;
+    const cloneBoxSide = (sideObj) => {
+      const out = {};
+      Object.entries(sideObj || {}).forEach(([k, v]) => { out[k] = { ...v }; });
+      return out;
+    };
+    return {
+      finished: !!lv.finished,
+      period: lv.period,
+      clockSec: lv.clockSec,
+      awayScore: lv.awayScore,
+      homeScore: lv.homeScore,
+      possSide: lv.possSide,
+      yardLine: lv.yardLine,
+      down: lv.down,
+      toGo: lv.toGo,
+      pbp: (lv.pbp || []).slice(0, 25),
+      box: { away: cloneBoxSide(lv.box && lv.box.away), home: cloneBoxSide(lv.box && lv.box.home) }
+    };
+  }
+
+  function restoreLiveFromSnap(snap) {
+    resetLiveGame();
+    if (!snap) return;
+    const lv = simState.live;
+    lv.finished = !!snap.finished;
+    lv.running = false;
+    lv.period = snap.period || 1;
+    lv.clockSec = typeof snap.clockSec === 'number' ? snap.clockSec : lv.clockSec;
+    lv.awayScore = snap.awayScore || 0;
+    lv.homeScore = snap.homeScore || 0;
+    lv.possSide = snap.possSide || 'away';
+    lv.yardLine = snap.yardLine || 25;
+    lv.down = snap.down || 1;
+    lv.toGo = snap.toGo || 10;
+    if (Array.isArray(snap.pbp) && snap.pbp.length) lv.pbp = snap.pbp.map(x => ({ ...x }));
+    if (snap.box) {
+      ['away', 'home'].forEach(sd => {
+        if (!snap.box[sd]) return;
+        lv.box[sd] = {};
+        Object.entries(snap.box[sd]).forEach(([k, v]) => { lv.box[sd][k] = { ...v }; });
+      });
+    }
+  }
+
+  function loadSimHistoryList() {
+    try {
+      const raw = localStorage.getItem(SIM_HISTORY_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(x => x && x.id && x.game) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeSimHistoryList(list) {
+    try {
+      const trimmed = (list || []).slice(0, SIM_HISTORY_MAX);
+      localStorage.setItem(SIM_HISTORY_KEY, JSON.stringify(trimmed));
+      return true;
+    } catch (e) {
+      // If quota tight, trim to 12 most recent snapshots and retry
+      try {
+        localStorage.setItem(SIM_HISTORY_KEY, JSON.stringify((list || []).slice(0, 12)));
+        return true;
+      } catch (e2) {
+        return false;
+      }
+    }
+  }
+
+  function buildCurrentSimSnapshot() {
+    const g = simState.activeGame;
+    if (!g || g._isDemo || !simState.mcResults) return null;
+    const sp = simState.sport;
+    const id = makeSimSnapId(g, sp);
+    let savedAtStr = '';
+    try {
+      savedAtStr = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit' }) + ' CST';
+    } catch (e) {
+      savedAtStr = new Date().toTimeString().slice(0, 5);
+    }
+    return {
+      id,
+      sport: sp,
+      gameKey: `${sp}:${g.awayAbbr}@${g.homeAbbr}`,
+      gameDate: g.gameDate || (document.getElementById('slateDate')?.value) || '',
+      savedAt: Date.now(),
+      savedAtStr,
+      game: {
+        league: sp,
+        awayAbbr: g.awayAbbr,
+        homeAbbr: g.homeAbbr,
+        awayName: g.awayName || g.awayAbbr,
+        homeName: g.homeName || g.homeAbbr,
+        awayRec: g.awayRec || '',
+        homeRec: g.homeRec || '',
+        timeStr: g.timeStr || '',
+        spreadDetails: g.spreadDetails || '',
+        totalNum: g.totalNum || 0,
+        gameDate: g.gameDate || (document.getElementById('slateDate')?.value) || ''
+      },
+      hwFactors: simState.hwFactors || [],
+      hwNotesText: simState.hwNotesText || '',
+      autoSourceTag: simState.autoSourceTag || '',
+      realStatsCount: simState.realStatsCount || 0,
+      tuners: { ...simState.tuners },
+      rosters: {
+        away: (simState.rosters.away || []).map(p => ({ ...p, tags: [...(p.tags || [])] })),
+        home: (simState.rosters.home || []).map(p => ({ ...p, tags: [...(p.tags || [])] }))
+      },
+      props: (simState.props || []).map(p => ({ ...p })),
+      mcResults: compactMcForStorage(simState.mcResults),
+      liveSnap: captureLiveSnap()
+    };
+  }
+
+  function saveSimSnapshotToStorage(notify = false) {
+    const snap = buildCurrentSimSnapshot();
+    if (!snap) return false;
+    const list = loadSimHistoryList().filter(x => x.id !== snap.id);
+    list.unshift(snap);
+    const ok = writeSimHistoryList(list);
+    saveCurrentSimWorkspace();
+    updateHistoryCountBadge();
+    if (simHistoryOpen) renderHistoryDrawer();
+    if (notify) {
+      const b = bridge();
+      if (b && b.showToast) {
+        b.showToast(ok ? `💾 Đã lưu Box Score ${snap.game.awayAbbr} @ ${snap.game.homeAbbr} (${snap.savedAtStr})!` : '⚠️ Bộ nhớ trình duyệt đầy, hãy xóa bớt lịch sử cũ.');
+      }
+    }
+    return ok;
+  }
+
+  function findSavedSimSnapshot(sp, gameKey, gameDate) {
+    const list = loadSimHistoryList();
+    if (!list.length) return null;
+    if (gameDate) {
+      const exact = list.find(x => x.sport === sp && x.gameKey === gameKey && x.gameDate === gameDate);
+      if (exact) return exact;
+    }
+    return list.find(x => x.sport === sp && x.gameKey === gameKey) || null;
+  }
+
+  function applySavedSimSnapshot(snap) {
+    if (!snap || !snap.game) return false;
+    simState.sport = snap.sport || simState.sport;
+    simState.selectedGameKey = snap.gameKey;
+    const liveMatch = (simState.gamesList || []).find(gm => `${gm.league}:${gm.awayAbbr}@${gm.homeAbbr}` === snap.gameKey);
+    simState.activeGame = liveMatch ? { ...liveMatch, gameDate: snap.gameDate || liveMatch.gameDate } : { ...snap.game };
+    simState.hwFactors = snap.hwFactors || [];
+    simState.hwNotesText = snap.hwNotesText || '';
+    simState.realStatsCount = snap.realStatsCount || 0;
+    simState.autoSourceTag = `💾 Đã khôi phục Box Score lưu lúc ${snap.savedAtStr || ''} (${snap.game.awayAbbr} @ ${snap.game.homeAbbr})`;
+    simState.tuners = { ...simState.tuners, ...(snap.tuners || {}) };
+    const snapSp = snap.sport || simState.sport;
+    simState.rosters = {
+      away: sanitizeRosterSide((snap.rosters && snap.rosters.away) || [], snapSp),
+      home: sanitizeRosterSide((snap.rosters && snap.rosters.home) || [], snapSp)
+    };
+    simState.props = (snap.props || []).map(p => ({ ...p }));
+    if (snap.mcResults && snapSp === 'NHL' && snap.mcResults.boxForecast) {
+      snap.mcResults.boxForecast.away = (snap.mcResults.boxForecast.away || []).filter(r => !isNhlGoalieObj(r, 'NHL'));
+      snap.mcResults.boxForecast.home = (snap.mcResults.boxForecast.home || []).filter(r => !isNhlGoalieObj(r, 'NHL'));
+    }
+    simState.mcResults = snap.mcResults || null;
+    simState.loadingRoster = false;
+    simState.mounted = true;
+    restoreLiveFromSnap(snap.liveSnap || null);
+    saveCurrentSimWorkspace();
+    return true;
+  }
+
+  function updateHistoryCountBadge() {
+    const list = loadSimHistoryList();
+    const spCnt = list.filter(x => x.sport === simState.sport).length;
+    const btn = document.getElementById('ckSimHistBtn');
+    if (btn) btn.textContent = `💾 Đã Lưu (${spCnt}/${list.length})`;
+  }
+
+  function renderHistoryDrawer() {
+    const box = document.getElementById('ckSimHistDrawer');
+    if (!box) return;
+    if (!simHistoryOpen) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    const allList = loadSimHistoryList();
+    const list = simHistoryShowAllSports ? allList : allList.filter(x => x.sport === simState.sport);
+
+    if (!list.length) {
+      box.innerHTML = `<div style="padding:9px;border-radius:11px;background:rgba(56,6,10,0.84);border:1px solid rgba(253,224,71,0.42);margin-bottom:9px;font-size:11.3px;color:#fde68a;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+          <strong>💾 Lịch Sử Box Score Đã Lưu (${simHistoryShowAllSports ? 'Tất cả môn' : simState.sport})</strong>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="sim-step-btn" onclick="window.CheckKeoSimulator.toggleHistoryScope()">${simHistoryShowAllSports ? 'Chỉ ' + esc(simState.sport) : 'Xem 3 môn (' + allList.length + ')'}</button>
+            <button type="button" class="sim-step-btn" onclick="window.CheckKeoSimulator.toggleHistoryDrawer()">✕</button>
+          </div>
+        </div>
+        Chưa có trận ${esc(simState.sport)} nào được lưu. Mỗi khi chạy Dự Báo 3,000 Sims hoặc Live 60FPS, Box Score sẽ tự động lưu tại đây để không bao giờ bị xóa!
+      </div>`;
+      return;
+    }
+
+    box.innerHTML = `<div style="padding:9px;border-radius:11px;background:rgba(56,6,10,0.88);border:1.2px solid rgba(254,240,138,0.6);margin-bottom:9px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px;">
+        <strong style="font-size:11.5px;color:#fef08a;">💾 LỊCH SỬ BOX SCORE ĐÃ LƯU (${list.length} trận · Tự lưu chống mất)</strong>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="sim-step-btn" onclick="window.CheckKeoSimulator.toggleHistoryScope()">${simHistoryShowAllSports ? 'Chỉ ' + esc(simState.sport) : '3 môn (' + allList.length + ')'}</button>
+          <button type="button" class="sim-step-btn" onclick="window.CheckKeoSimulator.clearSimHistory()">🧹 Xóa hết</button>
+          <button type="button" class="sim-step-btn" onclick="window.CheckKeoSimulator.toggleHistoryDrawer()">✕</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;max-height:220px;overflow-y:auto;">
+        ${list.map(sn => {
+          const mc = sn.mcResults || {};
+          const lv = sn.liveSnap;
+          const liveTxt = lv ? ` · 🏟️ Live: ${lv.awayScore}-${lv.homeScore}${lv.finished ? ' FINAL' : ''}` : '';
+          const legsTxt = (sn.props && sn.props.length) ? ` · 🎫 ${sn.props.length} chân` : '';
+          const isCur = sn.id === makeSimSnapId(simState.activeGame, simState.sport);
+          return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border-radius:9px;background:${isCur ? 'rgba(251,191,36,0.20)' : 'rgba(92,14,18,0.68)'};border:1px solid ${isCur ? '#fde047' : 'rgba(253,224,71,0.28)'};font-size:11px;">
+            <div style="min-width:0;flex:1;">
+              <strong style="color:#fff;">[${esc(sn.sport)}] ${esc(sn.game.awayAbbr)} ${mc.avgAway ?? '?'} - ${mc.avgHome ?? '?'} ${esc(sn.game.homeAbbr)}</strong>
+              <span style="color:#fde68a;font-size:10px;"> (${esc(sn.gameDate || '')} · ${esc(sn.savedAtStr || '')})</span>
+              <div style="color:#fef3c7;font-size:10.3px;">Tổng ${mc.avgTotal ?? '?'}${liveTxt}${legsTxt}</div>
+            </div>
+            <div style="display:flex;gap:4px;flex:0 0 auto;">
+              <button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.openSavedSnapshot('${esc(sn.id)}')">📂 Mở</button>
+              <button type="button" class="sim-step-btn" onclick="window.CheckKeoSimulator.copySavedSnapshot('${esc(sn.id)}')">📋</button>
+              <button type="button" class="del-btn" style="padding:2px 6px;font-size:10px;" onclick="window.CheckKeoSimulator.deleteSavedSnapshot('${esc(sn.id)}')">✕</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ====== STYLES (RUBY-GOLD 24K THEME) ======
   function injectStyles() {
     if (document.getElementById('ckSimStylesV88')) return;
     const style = document.createElement('style');
     style.id = 'ckSimStylesV88';
     style.textContent = `
       .sim-shell-v88 { display:flex; flex-direction:column; gap:10px; }
-      .sim-head-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+      .sim-head-row { display:flex; align-items:center; justify-content:space-between; gap:7px; flex-wrap:wrap; margin-bottom:8px; }
       .sim-game-select {
         flex:1; min-width:190px; background:#fffdf5; color:#3b0a08;
         border:1.5px solid rgba(254,240,138,0.85); border-radius:11px;
-        padding:8px 10px; font-size:12.5px; font-weight:800; font-family:inherit;
+        padding:8px 10px; font-size:12.4px; font-weight:800; font-family:inherit;
       }
-      .sim-subtabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px; }
+      .sim-subtabs { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-bottom:10px; }
       .sim-subtab {
-        padding:8px 6px; border-radius:11px; font-size:11.8px; font-weight:800;
+        padding:7.5px 3px; border-radius:11px; font-size:10.9px; font-weight:800; white-space:nowrap;
+        overflow:hidden; text-overflow:ellipsis;
         background:rgba(82,10,14,0.65); color:#fef3c7; border:1px solid rgba(253,224,71,0.38);
+      }
+      .sim-lotto-pills { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:9px; }
+      .sim-lotto-pill {
+        padding:4.5px 9px; border-radius:999px; font-size:10.8px; font-weight:800;
+        background:rgba(82,10,14,0.68); color:#fef3c7; border:1px solid rgba(253,224,71,0.36);
+      }
+      .sim-lotto-pill.active {
+        background:var(--gold-grad); color:var(--crimson-ink); border-color:#fef9c3;
+      }
+      .sim-lotto-card {
+        padding:8px 9px; border-radius:11px; background:rgba(68,10,14,0.84);
+        border:1px solid rgba(251,191,36,0.58); display:flex; flex-direction:column; gap:4px;
+      }
+      .sim-lotto-card.tier-hot { border-color:rgba(74,222,128,0.72); background:rgba(36,36,16,0.72); }
+      .sim-lotto-odd-input {
+        width:64px; background:#fffdf5; color:#3b0a08; border:1px solid rgba(253,224,71,0.78);
+        border-radius:7px; padding:2.5px 5px; font-size:11px; font-weight:800; font-family:inherit; text-align:center;
       }
       .sim-subtab.active {
         background:var(--gold-grad); color:var(--crimson-ink); border-color:#fef9c3;
@@ -224,33 +736,34 @@
       .sim-sync-banner {
         display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
         padding:7px 10px; border-radius:10px; margin-bottom:9px;
-        background:rgba(74,10,14,0.68); border:1px solid rgba(253,224,71,0.42);
+        background:rgba(74,10,14,0.72); border:1px solid rgba(253,224,71,0.45);
         font-size:11.2px; color:#fef3c7;
       }
+      .sim-hw-chips { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:9px; }
+      .sim-hw-chip {
+        font-size:10.3px; font-weight:800; padding:3px 8px; border-radius:999px;
+        background:rgba(92,14,18,0.78); color:#fef08a; border:1px solid rgba(253,224,71,0.42);
+      }
+      .sim-hw-chip.hot { background:rgba(22,163,74,0.28); color:#bbf7d0; border-color:#4ade80; }
+      .sim-hw-chip.warn { background:rgba(220,38,38,0.34); color:#fecaca; border-color:#f87171; }
       .sim-scoreboard {
         display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px;
-        padding:10px 12px; border-radius:14px; margin-bottom:8px;
-        background:linear-gradient(180deg, rgba(64,8,12,0.88), rgba(96,14,18,0.82));
-        border:1.3px solid rgba(254,240,138,0.58);
+        padding:10px 12px; border-radius:14px; margin-bottom:9px;
+        background:linear-gradient(180deg, rgba(64,8,12,0.90), rgba(96,14,18,0.84));
+        border:1.4px solid rgba(254,240,138,0.62);
       }
       .sim-sb-team { display:flex; align-items:center; gap:8px; }
       .sim-sb-team.home { justify-content:flex-end; text-align:right; }
       .sim-sb-badge {
-        width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center;
-        font-size:11px; font-weight:900; color:#fff; border:1.5px solid rgba(255,255,255,0.45);
+        width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+        font-size:11px; font-weight:900; color:#fff; border:1.5px solid rgba(255,255,255,0.48);
         text-shadow:0 1px 3px rgba(0,0,0,0.65); flex:0 0 auto;
       }
       .sim-sb-score { font-size:24px; font-weight:900; color:#fef08a; line-height:1; }
-      .sim-sb-abbr { font-size:11.5px; font-weight:800; color:#fff; }
-      .sim-sb-rec { font-size:10px; color:#fde68a; }
+      .sim-sb-rec { font-size:10.2px; color:#fde68a; margin-top:2px; }
       .sim-sb-center { text-align:center; padding:0 6px; }
-      .sim-sb-clock { font-size:14px; font-weight:900; color:#ffffff; letter-spacing:0.4px; }
-      .sim-sb-sub { font-size:10px; color:#fde68a; font-weight:700; margin-top:2px; }
-      .sim-run-pill {
-        display:inline-block; margin-top:3px; padding:1.5px 7px; border-radius:999px;
-        background:rgba(250,204,21,0.28); border:1px solid #fde047; color:#fef08a;
-        font-size:9.8px; font-weight:900;
-      }
+      .sim-sb-clock { font-size:13.5px; font-weight:900; color:#ffffff; letter-spacing:0.3px; }
+      .sim-sb-sub { font-size:10.2px; color:#fde68a; font-weight:700; margin-top:2px; }
       .sim-canvas-wrap {
         position:relative; width:100%; aspect-ratio:16/9.6; border-radius:14px; overflow:hidden;
         border:1.5px solid rgba(254,240,138,0.65); background:#1c120d;
@@ -263,55 +776,73 @@
       }
       .sim-ctrl-grp { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
       .sim-btn {
-        padding:7px 10px; border-radius:10px; font-size:11.8px; font-weight:800;
-        background:rgba(82,10,14,0.72); color:#fffbeb; border:1px solid rgba(253,224,71,0.42);
+        padding:7px 10px; border-radius:10px; font-size:11.6px; font-weight:800;
+        background:rgba(82,10,14,0.74); color:#fffbeb; border:1px solid rgba(253,224,71,0.42);
       }
       .sim-btn.gold { background:var(--gold-btn); color:var(--crimson-ink); border-color:#fef9c3; }
       .sim-btn.active { background:var(--gold-grad); color:var(--crimson-ink); border-color:#fef9c3; }
+      .sim-mini-pick-btn {
+        padding:3px 7px; border-radius:7px; font-size:10.4px; font-weight:900;
+        background:var(--gold-grad); color:var(--crimson-ink); border:1px solid #fef9c3;
+      }
+      .sim-step-btn {
+        padding:2px 6px; border-radius:6px; font-size:10.5px; font-weight:900;
+        background:rgba(255,255,255,0.16); color:#fef08a; border:1px solid rgba(253,224,71,0.45);
+      }
       .sim-grid-2 { display:grid; grid-template-columns:1fr; gap:10px; }
       @media (min-width: 560px) { .sim-grid-2 { grid-template-columns:1.15fr 0.85fr; } }
       .sim-panel-title {
         font-size:11px; font-weight:900; color:#fef08a; text-transform:uppercase;
-        letter-spacing:0.45px; margin:0 0 7px; display:flex; justify-content:space-between; align-items:center;
+        letter-spacing:0.45px; margin:0 0 6px; display:flex; justify-content:space-between; align-items:center; gap:6px;
       }
       .sim-pbp-list {
         max-height:175px; overflow-y:auto; display:flex; flex-direction:column; gap:4px;
         padding:6px; border-radius:11px; background:rgba(56,6,10,0.72); border:1px solid rgba(253,224,71,0.28);
       }
       .sim-pbp-row {
-        font-size:11.4px; line-height:1.35; padding:4px 6px; border-radius:7px;
+        font-size:11.3px; line-height:1.35; padding:4px 6px; border-radius:7px;
         background:rgba(92,14,18,0.52); color:#fffbeb; border-left:2.5px solid #fde047;
       }
       .sim-pbp-row.hot { border-left-color:#4ade80; background:rgba(22,101,52,0.34); }
       .sim-pbp-row.warn { border-left-color:#f87171; background:rgba(153,27,27,0.42); }
       .sim-prop-list { display:flex; flex-direction:column; gap:6px; }
       .sim-prop-card {
-        padding:8px 10px; border-radius:11px; background:rgba(68,10,14,0.78);
-        border:1px solid rgba(253,224,71,0.35); font-size:11.6px;
+        padding:8px 10px; border-radius:11px; background:rgba(68,10,14,0.80);
+        border:1px solid rgba(253,224,71,0.36); font-size:11.6px;
       }
-      .sim-prop-top { display:flex; justify-content:space-between; align-items:center; gap:6px; font-weight:800; color:#fff; }
+      .sim-prop-top { display:flex; justify-content:space-between; align-items:center; gap:6px; font-weight:800; color:#fff; flex-wrap:wrap; }
       .sim-bar-bg { height:6px; border-radius:999px; background:rgba(255,255,255,0.12); overflow:hidden; margin-top:5px; }
       .sim-bar-fill { height:100%; border-radius:999px; transition:width 0.2s ease; }
-      .sim-box-wrap { overflow-x:auto; border-radius:11px; border:1px solid rgba(253,224,71,0.34); background:rgba(56,6,10,0.78); }
-      .sim-table { width:100%; border-collapse:collapse; font-size:11.3px; min-width:390px; }
-      .sim-table th { background:#6b0f12; color:#fef08a; padding:6px 7px; text-align:left; font-size:10.2px; text-transform:uppercase; }
-      .sim-table td { padding:5.5px 7px; border-bottom:1px solid rgba(253,224,71,0.16); color:#fffbeb; white-space:nowrap; }
-      .sim-table tr.is-out td { opacity:0.48; text-decoration:line-through; }
-      .sim-kpi-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:10px; }
+      .sim-box-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:11px; border:1px solid rgba(253,224,71,0.38); background:rgba(52,6,10,0.84); margin-bottom:10px; }
+      .sim-table { width:100%; border-collapse:collapse; font-size:11.3px; min-width:440px; }
+      .sim-table th { background:#6b0f12; color:#fef08a; padding:6.5px 6px; text-align:left; font-size:10px; text-transform:uppercase; white-space:nowrap; }
+      .sim-table td { padding:6px 6px; border-bottom:1px solid rgba(253,224,71,0.16); color:#fffbeb; white-space:nowrap; vertical-align:middle; }
+      .sim-table td.sim-stat-tap { cursor:pointer; transition:background 0.12s; }
+      .sim-table td.sim-stat-tap:hover { background:rgba(251,191,36,0.22); }
+      .sim-p-sub { display:block; font-size:9.5px; color:#fde68a; font-weight:600; }
+      .sim-badge-mini { display:inline-block; padding:1px 5px; border-radius:5px; font-size:9px; font-weight:900; margin-left:3px; background:rgba(34,197,94,0.28); color:#bbf7d0; border:1px solid #4ade80; }
+      .sim-badge-mini.warn { background:rgba(245,158,11,0.28); color:#fef08a; border-color:#fde047; }
+      .sim-kpi-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:9px; }
       .sim-kpi {
-        padding:9px 7px; border-radius:13px; text-align:center;
-        background:rgba(74,10,14,0.78); border:1.2px solid rgba(253,224,71,0.48);
+        padding:8px 6px; border-radius:12px; text-align:center;
+        background:rgba(74,10,14,0.82); border:1.2px solid rgba(253,224,71,0.48);
       }
-      .sim-kpi strong { display:block; font-size:16px; color:#fef08a; line-height:1.15; }
-      .sim-kpi span { display:block; font-size:10px; color:#fef3c7; font-weight:700; margin-top:2px; }
-      .sim-hist { display:flex; align-items:flex-end; gap:2px; height:24px; margin-top:4px; }
+      .sim-kpi strong { display:block; font-size:14.5px; color:#fef08a; line-height:1.15; }
+      .sim-kpi span { display:block; font-size:9.8px; color:#fef3c7; font-weight:700; margin-top:2px; }
+      .sim-hist { display:flex; align-items:flex-end; gap:2px; height:22px; margin-top:4px; }
       .sim-hist-bar { flex:1; border-radius:2px 2px 0 0; min-height:2px; }
+      .sim-auto-grid { display:grid; grid-template-columns:1fr; gap:6px; margin-bottom:11px; }
+      @media (min-width: 520px) { .sim-auto-grid { grid-template-columns:1fr 1fr; } }
+      .sim-auto-card {
+        padding:8px 9px; border-radius:11px; background:rgba(68,10,14,0.82);
+        border:1px solid rgba(74,222,128,0.52); display:flex; flex-direction:column; gap:4px;
+      }
       .sim-roster-grid { display:grid; grid-template-columns:1fr; gap:8px; }
       @media (min-width: 540px) { .sim-roster-grid { grid-template-columns:1fr 1fr; } }
       .sim-roster-row {
         display:flex; align-items:center; justify-content:space-between; gap:6px;
-        padding:6px 8px; border-radius:9px; background:rgba(68,10,14,0.72);
-        border:1px solid rgba(253,224,71,0.26); font-size:11.5px; margin-bottom:5px;
+        padding:6px 8px; border-radius:9px; background:rgba(68,10,14,0.74);
+        border:1px solid rgba(253,224,71,0.28); font-size:11.4px; margin-bottom:5px;
       }
       .sim-status-pill {
         padding:2.5px 7px; border-radius:999px; font-size:10px; font-weight:900; cursor:pointer;
@@ -326,19 +857,17 @@
       }
       .sim-slider-row input[type="range"] { width:100%; accent-color:#fbbf24; }
       .sim-add-prop-row {
-        display:grid; grid-template-columns:1.2fr 0.7fr 0.7fr 0.8fr auto; gap:5px; margin-top:8px;
+        display:grid; grid-template-columns:1.25fr 0.75fr 0.65fr 0.75fr auto; gap:5px; margin-top:7px;
       }
-      @media (max-width: 500px) {
-        .sim-add-prop-row { grid-template-columns:1fr 1fr; }
-      }
+      @media (max-width: 500px) { .sim-add-prop-row { grid-template-columns:1fr 1fr; } }
       .sim-input {
-        background:#fffdf5; color:#3b0a08; border:1px solid rgba(253,224,71,0.7);
+        background:#fffdf5; color:#3b0a08; border:1px solid rgba(253,224,71,0.72);
         border-radius:8px; padding:6px 8px; font-size:11.8px; font-family:inherit; width:100%;
       }
       .sim-btn-open-inline {
         width:100%; margin-bottom:9px; padding:10px 12px; border-radius:12px;
         background:linear-gradient(135deg, #b45309, #f59e0b, #fef08a);
-        color:#450a0a; border:1.4px solid #fef9c3; font-size:12.8px; font-weight:900;
+        color:#450a0a; border:1.4px solid #fef9c3; font-size:12.6px; font-weight:900;
         box-shadow:0 5px 16px rgba(251,191,36,0.35);
       }
       .sim-slate-mini-btn {
@@ -349,11 +878,130 @@
     document.head.appendChild(style);
   }
 
-  // ====== ROSTER BUILDER FROM LIVE CHECK KÈO DATA (ZERO COPY-PASTE) ======
+  // ====== REAL PLAYER PROFILE BUILDER (55% CLEAN L5 + 45% SEASON + EMPIRICAL VARIANCE!) ======
+  function profileToSimPlayer(sport, rawName, pos, prof, extra = {}) {
+    const a = (prof && prof.avgs) || {};
+    const allLogs = (prof && Array.isArray(prof.logs)) ? prof.logs : [];
+    const hasRealLogs = allLogs.length >= 2 || (a.mpg > 0 && (a.ppg > 0 || a.sog > 0 || a.passYds > 0 || a.rushYds > 0 || a.recYds > 0));
+
+    if (sport === 'NBA') {
+      const cleanLogs = allLogs.filter(g => (g.min || 0) >= 12);
+      const useLogs = cleanLogs.length >= 3 ? cleanLogs : allLogs;
+      const mpg = blendRecentSeason(useLogs, g => g.min, a.mpg || extra.min || (extra.starter ? 28.5 : 8.5));
+      const ppg = blendRecentSeason(useLogs, g => g.pts, a.ppg || extra.pts || (extra.starter ? 13.5 : 3.4));
+      const rpg = blendRecentSeason(useLogs, g => g.reb, a.rpg || extra.reb || (/^(C|PF)$/i.test(pos) ? (extra.starter ? 6.8 : 2.6) : (extra.starter ? 3.8 : 1.5)));
+      const apg = blendRecentSeason(useLogs, g => g.ast, a.apg || extra.ast || (/^(PG|G)$/i.test(pos) ? (extra.starter ? 4.8 : 1.1) : (extra.starter ? 2.1 : 0.7)));
+      const defaultTpm = /^C$/i.test(pos || '') ? 0.15 : 1.0;
+      const tpm = blendRecentSeason(useLogs, g => g.tpm, extra.tpm !== undefined ? extra.tpm : defaultTpm);
+      const tpa = blendRecentSeason(useLogs, g => g.tpa, +(tpm * 2.75).toFixed(1));
+      const fga = blendRecentSeason(useLogs, g => g.fga, a.fga || +(ppg * 0.78).toFixed(1));
+      const fta = blendRecentSeason(useLogs, g => g.fta, +(ppg * 0.24).toFixed(1));
+      const blk = blendRecentSeason(useLogs, g => g.blk, a.bpg || extra.blk || (/^(C|PF)$/i.test(pos) ? 0.9 : 0.35));
+      const stl = blendRecentSeason(useLogs, g => g.stl, a.spg || extra.stl || (/^(PG|SG|G)$/i.test(pos) ? 1.0 : 0.65));
+      const pf = blendRecentSeason(useLogs, g => g.pf, a.pf || 2.3);
+
+      const ptsSd = calcStd(useLogs.slice(0, 12).map(g => g.pts), Math.max(3.2, Math.sqrt(Math.max(4, ppg)) * 1.45));
+      const rebSd = calcStd(useLogs.slice(0, 12).map(g => g.reb), Math.max(1.6, Math.sqrt(Math.max(2, rpg)) * 1.15));
+      const astSd = calcStd(useLogs.slice(0, 12).map(g => g.ast), Math.max(1.4, Math.sqrt(Math.max(1.5, apg)) * 1.15));
+
+      return {
+        name: (prof && prof.name) || rawName,
+        pos: String((prof && prof.pos) || pos || 'F').toUpperCase(),
+        starter: !!extra.starter,
+        hasRealStats: hasRealLogs,
+        baseMin: +mpg.toFixed(1), min: +mpg.toFixed(1),
+        basePts: +ppg.toFixed(1), pts: +ppg.toFixed(1),
+        baseReb: +rpg.toFixed(1), reb: +rpg.toFixed(1),
+        baseAst: +apg.toFixed(1), ast: +apg.toFixed(1),
+        baseTpm: +tpm.toFixed(2), tpm: +tpm.toFixed(2),
+        baseTpa: +tpa.toFixed(1), tpa: +tpa.toFixed(1),
+        baseFga: +fga.toFixed(1), fga: +fga.toFixed(1),
+        baseFta: +fta.toFixed(1), fta: +fta.toFixed(1),
+        baseBlk: +blk.toFixed(2), blk: +blk.toFixed(2),
+        baseStl: +stl.toFixed(2), stl: +stl.toFixed(2),
+        ptsSd: +ptsSd.toFixed(2), rebSd: +rebSd.toFixed(2), astSd: +astSd.toFixed(2),
+        pfRate: +pf.toFixed(1),
+        status: extra.status || 'ACTIVE',
+        initialStatus: extra.status || 'ACTIVE',
+        outWeight: extra.outWeight !== undefined ? extra.outWeight : (extra.status === 'OUT' ? 0.25 : 1.0),
+        tags: [],
+        isSynthetic: false
+      };
+    }
+
+    if (sport === 'NHL') {
+      const toi = blendRecentSeason(allLogs, g => g.min, a.mpg || extra.min || 17.5);
+      const sog = blendRecentSeason(allLogs, g => g.sog, a.sog || extra.sog || 2.2);
+      const gAvg = blendRecentSeason(allLogs, g => g.goals, a.goals !== undefined ? a.goals : 0.28);
+      const aAvg = blendRecentSeason(allLogs, g => g.ast, a.apg || 0.36);
+      const ptsAvg = a.ppg || +(gAvg + aAvg).toFixed(2);
+      const posUp = String((prof && prof.pos) || pos || 'F').toUpperCase();
+      const isDef = posUp === 'D';
+      let lineLbl = '';
+      if (isDef) {
+        lineLbl = (extra.line && /^D[1-3]$/.test(extra.line)) ? extra.line : (toi >= 20.5 ? 'D1' : (toi >= 17.0 ? 'D2' : 'D3'));
+      } else {
+        lineLbl = (extra.line && /^L[1-4]$/.test(extra.line)) ? extra.line : (toi >= 18.0 ? 'L1' : (toi >= 15.0 ? 'L2' : 'L3'));
+      }
+      return {
+        name: (prof && prof.name) || rawName,
+        pos: posUp,
+        line: lineLbl,
+        pp1: !!extra.pp1,
+        starter: isDef ? !!(extra.pp1 || lineLbl === 'D1' || toi >= 20.5) : !!(extra.starter || lineLbl === 'L1' || lineLbl === 'L2' || toi >= 15.5),
+        hasRealStats: hasRealLogs || (a.sog > 0),
+        baseMin: +toi.toFixed(1), min: +toi.toFixed(1),
+        baseSog: +sog.toFixed(2), sog: +sog.toFixed(2),
+        baseGoals: +gAvg.toFixed(2), goals: +gAvg.toFixed(2),
+        baseAst: +aAvg.toFixed(2), ast: +aAvg.toFixed(2),
+        basePts: +ptsAvg.toFixed(2), pts: +ptsAvg.toFixed(2),
+        status: extra.status || 'ACTIVE',
+        initialStatus: extra.status || 'ACTIVE',
+        outWeight: extra.outWeight !== undefined ? extra.outWeight : (extra.status === 'OUT' ? 0.25 : 1.0),
+        tags: [],
+        isSynthetic: false
+      };
+    }
+
+    // NFL
+    const pUp = String((prof && prof.pos) || pos || 'WR').toUpperCase();
+    const qbLogs = pUp === 'QB' ? allLogs.filter(g => (g.passAtt || 0) >= 8 || (g.passYds || 0) >= 50) : allLogs;
+    const uLogs = qbLogs.length >= 2 ? qbLogs : allLogs;
+    const passYds = blendRecentSeason(uLogs, g => g.passYds, a.passYds || (pUp === 'QB' ? 225 : 0));
+    const passTd = blendRecentSeason(uLogs, g => g.passTd, pUp === 'QB' ? 1.5 : 0);
+    const passAtt = blendRecentSeason(uLogs, g => g.passAtt, pUp === 'QB' ? 32 : 0);
+    const passComp = blendRecentSeason(uLogs, g => g.passComp, pUp === 'QB' ? 21 : 0);
+    const rushAtt = blendRecentSeason(uLogs, g => g.rushAtt, pUp === 'RB' ? 14 : (pUp === 'QB' ? 4 : 0));
+    const rushYds = blendRecentSeason(uLogs, g => g.rushYds, a.rushYds || (pUp === 'RB' ? 62 : (pUp === 'QB' ? 18 : 0)));
+    const rec = blendRecentSeason(uLogs, g => g.rec, (pUp === 'WR' || pUp === 'TE') ? 4.4 : (pUp === 'RB' ? 2.4 : 0));
+    const recYds = blendRecentSeason(uLogs, g => g.recYds, a.recYds || ((pUp === 'WR' || pUp === 'TE') ? 54 : (pUp === 'RB' ? 19 : 0)));
+    const td = blendRecentSeason(uLogs, g => g.anytimeTd, ['RB', 'WR', 'TE'].includes(pUp) ? 0.42 : 0.08);
+    const tackles = blendRecentSeason(uLogs, g => g.tackles, a.tackles || (['LB', 'DB', 'S', 'CB'].includes(pUp) ? 7.5 : 0));
+    return {
+      name: (prof && prof.name) || rawName,
+      pos: pUp,
+      starter: extra.starter !== false,
+      hasRealStats: hasRealLogs,
+      basePassYds: +passYds.toFixed(1), passYds: +passYds.toFixed(1),
+      basePassTd: +passTd.toFixed(2), passTd: +passTd.toFixed(2),
+      basePassAtt: +passAtt.toFixed(1), passAtt: +passAtt.toFixed(1),
+      basePassComp: +passComp.toFixed(1), passComp: +passComp.toFixed(1),
+      baseRushAtt: +rushAtt.toFixed(1), rushAtt: +rushAtt.toFixed(1),
+      baseRushYds: +rushYds.toFixed(1), rushYds: +rushYds.toFixed(1),
+      baseRec: +rec.toFixed(1), rec: +rec.toFixed(1),
+      baseRecYds: +recYds.toFixed(1), recYds: +recYds.toFixed(1),
+      baseTd: +td.toFixed(2), td: +td.toFixed(2),
+      baseTackles: +tackles.toFixed(1), tackles: +tackles.toFixed(1),
+      status: extra.status || 'ACTIVE',
+      outWeight: extra.outWeight !== undefined ? extra.outWeight : (extra.status === 'OUT' ? 0.25 : 1.0),
+      tags: [],
+      isSynthetic: false
+    };
+  }
+
   function buildFallbackRotation(sport, teamAbbr, targetTeamPts, knownPlayers = [], outNamesSet = new Set(), gtdNamesSet = new Set()) {
     const usedNorm = new Set();
     const list = [];
-
     const pushP = (p) => {
       const k = normStr(p.name);
       if (!k || usedNorm.has(k)) return;
@@ -362,59 +1010,44 @@
       const isGtd = !isOut && (gtdNamesSet.has(k) || p.status === 'GTD');
       list.push({ ...p, status: isOut ? 'OUT' : (isGtd ? 'GTD' : 'ACTIVE') });
     };
-
     knownPlayers.forEach(pushP);
 
     if (sport === 'NBA') {
       const templates = [
-        { pos: 'PG', min: 34, pts: 21.5, reb: 4.5, ast: 7.2, tpm: 2.3, fga: 16.5, pf: 2.1, starter: true },
-        { pos: 'SG', min: 32, pts: 18.2, reb: 4.2, ast: 3.8, tpm: 2.6, fga: 14.2, pf: 2.2, starter: true },
-        { pos: 'SF', min: 31, pts: 16.4, reb: 5.8, ast: 3.1, tpm: 1.9, fga: 12.8, pf: 2.3, starter: true },
-        { pos: 'PF', min: 30, pts: 15.2, reb: 7.4, ast: 2.6, tpm: 1.4, fga: 11.6, pf: 2.6, starter: true },
-        { pos: 'C',  min: 29, pts: 13.8, reb: 10.2, ast: 2.2, tpm: 0.4, fga: 9.8,  pf: 3.0, starter: true },
-        { pos: 'G',  min: 24, pts: 11.6, reb: 3.0, ast: 3.4, tpm: 1.7, fga: 9.5,  pf: 1.8, starter: false },
-        { pos: 'F',  min: 22, pts: 9.4,  reb: 4.8, ast: 1.6, tpm: 1.2, fga: 7.6,  pf: 2.0, starter: false },
-        { pos: 'C',  min: 18, pts: 7.2,  reb: 6.0, ast: 1.1, tpm: 0.2, fga: 5.5,  pf: 2.4, starter: false }
+        { pos: 'PG', min: 33, pts: 19.5, reb: 4.4, ast: 6.8, tpm: 2.2, tpa: 6.0, fga: 15.2, fta: 4.5, pf: 2.1, starter: true },
+        { pos: 'SG', min: 31, pts: 17.0, reb: 4.0, ast: 3.5, tpm: 2.4, tpa: 6.4, fga: 13.4, fta: 3.2, pf: 2.2, starter: true },
+        { pos: 'SF', min: 30, pts: 15.2, reb: 5.5, ast: 2.9, tpm: 1.8, tpa: 4.8, fga: 11.8, fta: 3.0, pf: 2.3, starter: true },
+        { pos: 'PF', min: 29, pts: 14.2, reb: 7.2, ast: 2.4, tpm: 1.3, tpa: 3.7, fga: 10.8, fta: 3.1, pf: 2.6, starter: true },
+        { pos: 'C',  min: 28, pts: 13.0, reb: 9.8, ast: 2.1, tpm: 0.4, tpa: 1.2, fga: 9.2,  fta: 3.4, pf: 3.0, starter: true },
+        { pos: 'G',  min: 22, pts: 10.6, reb: 2.8, ast: 3.1, tpm: 1.5, tpa: 4.2, fga: 8.6,  fta: 2.0, pf: 1.8, starter: false },
+        { pos: 'F',  min: 20, pts: 8.6,  reb: 4.5, ast: 1.5, tpm: 1.1, tpa: 3.1, fga: 7.0,  fta: 1.6, pf: 2.0, starter: false },
+        { pos: 'C',  min: 16, pts: 6.8,  reb: 5.4, ast: 1.0, tpm: 0.2, tpa: 0.6, fga: 5.2,  fta: 1.4, pf: 2.3, starter: false }
       ];
       let slotIdx = 0;
       while (list.filter(x => x.status !== 'OUT').length < 8 && slotIdx < templates.length) {
         const t = templates[slotIdx++];
         pushP({
           name: `${teamAbbr} ${t.pos}${slotIdx > 5 ? ' Bench' : ' Starter'}`,
-          pos: t.pos,
-          starter: t.starter,
-          baseMin: t.min, min: t.min,
-          basePts: t.pts, pts: t.pts,
-          baseReb: t.reb, reb: t.reb,
-          baseAst: t.ast, ast: t.ast,
-          baseTpm: t.tpm, tpm: t.tpm,
-          baseFga: t.fga, fga: t.fga,
-          pfRate: t.pf,
-          status: 'ACTIVE',
-          isSynthetic: true
-        });
-      }
-      // Scale team points slightly toward targetTeamPts (Check Kèo Zero-Bias Model)
-      const activeList = list.filter(x => x.status !== 'OUT');
-      const curSum = activeList.reduce((s, p) => s + (p.basePts || 0), 0);
-      if (targetTeamPts > 85 && curSum > 40) {
-        const ratio = clamp(targetTeamPts / curSum, 0.86, 1.16);
-        activeList.forEach(p => {
-          if (p.isSynthetic) {
-            p.basePts = +(p.basePts * ratio).toFixed(1);
-            p.pts = p.basePts;
-          }
+          pos: t.pos, starter: t.starter, hasRealStats: false,
+          baseMin: t.min, min: t.min, basePts: t.pts, pts: t.pts,
+          baseReb: t.reb, reb: t.reb, baseAst: t.ast, ast: t.ast,
+          baseTpm: t.tpm, tpm: t.tpm, baseTpa: t.tpa, tpa: t.tpa,
+          baseFga: t.fga, fga: t.fga, baseFta: t.fta, fta: t.fta,
+          baseBlk: t.pos === 'C' ? 1.1 : 0.4, blk: t.pos === 'C' ? 1.1 : 0.4,
+          baseStl: t.pos === 'PG' ? 1.1 : 0.7, stl: t.pos === 'PG' ? 1.1 : 0.7,
+          ptsSd: 5.0, rebSd: 2.4, astSd: 2.0, pfRate: t.pf,
+          status: 'ACTIVE', initialStatus: 'ACTIVE', tags: [], isSynthetic: true
         });
       }
     } else if (sport === 'NHL') {
       const templates = [
-        { pos: 'C',  min: 20.5, sog: 3.3, g: 0.44, a: 0.62, pp1: true,  line: 'L1', starter: true },
-        { pos: 'LW', min: 19.6, sog: 3.0, g: 0.38, a: 0.48, pp1: true,  line: 'L1', starter: true },
-        { pos: 'RW', min: 19.2, sog: 2.8, g: 0.34, a: 0.44, pp1: true,  line: 'L1', starter: true },
-        { pos: 'C',  min: 18.0, sog: 2.5, g: 0.28, a: 0.38, pp1: false, line: 'L2', starter: true },
-        { pos: 'W',  min: 17.4, sog: 2.3, g: 0.24, a: 0.32, pp1: true,  line: 'L2', starter: true },
-        { pos: 'D',  min: 23.2, sog: 2.4, g: 0.14, a: 0.46, pp1: true,  line: 'D1', starter: true },
-        { pos: 'D',  min: 20.8, sog: 1.7, g: 0.08, a: 0.26, pp1: false, line: 'D1', starter: false },
+        { pos: 'C',  min: 20.5, sog: 3.2, g: 0.42, a: 0.60, pp1: true,  line: 'L1', starter: true },
+        { pos: 'LW', min: 19.5, sog: 2.9, g: 0.36, a: 0.46, pp1: true,  line: 'L1', starter: true },
+        { pos: 'RW', min: 19.0, sog: 2.7, g: 0.32, a: 0.42, pp1: true,  line: 'L1', starter: true },
+        { pos: 'C',  min: 17.8, sog: 2.4, g: 0.26, a: 0.36, pp1: false, line: 'L2', starter: true },
+        { pos: 'W',  min: 17.2, sog: 2.2, g: 0.23, a: 0.30, pp1: true,  line: 'L2', starter: true },
+        { pos: 'D',  min: 23.0, sog: 2.3, g: 0.13, a: 0.44, pp1: true,  line: 'D1', starter: true },
+        { pos: 'D',  min: 20.5, sog: 1.6, g: 0.08, a: 0.24, pp1: false, line: 'D1', starter: false },
         { pos: 'F',  min: 14.0, sog: 1.4, g: 0.12, a: 0.18, pp1: false, line: 'L3', starter: false }
       ];
       let slotIdx = 0;
@@ -422,200 +1055,365 @@
         const t = templates[slotIdx++];
         pushP({
           name: `${teamAbbr} ${t.line} ${t.pos}`,
-          pos: t.pos, line: t.line, pp1: t.pp1, starter: t.starter,
-          baseMin: t.min, min: t.min,
-          baseSog: t.sog, sog: t.sog,
-          baseGoals: t.g, goals: t.g,
-          baseAst: t.a, ast: t.a,
+          pos: t.pos, line: t.line, pp1: t.pp1, starter: t.starter, hasRealStats: false,
+          baseMin: t.min, min: t.min, baseSog: t.sog, sog: t.sog,
+          baseGoals: t.g, goals: t.g, baseAst: t.a, ast: t.a,
           basePts: +(t.g + t.a).toFixed(2), pts: +(t.g + t.a).toFixed(2),
-          status: 'ACTIVE', isSynthetic: true
+          status: 'ACTIVE', tags: [], isSynthetic: true
         });
       }
     } else {
-      // NFL
       const templates = [
-        { pos: 'QB', passYds: 238, passTd: 1.6, passAtt: 33, passComp: 21.5, rushAtt: 4.0, rushYds: 18, rec: 0, recYds: 0, td: 0.15, tackles: 0, starter: true },
-        { pos: 'RB', passYds: 0, passTd: 0, passAtt: 0, passComp: 0, rushAtt: 16.5, rushYds: 74, rec: 3.1, recYds: 24, td: 0.65, tackles: 0, starter: true },
-        { pos: 'WR', passYds: 0, passTd: 0, passAtt: 0, passComp: 0, rushAtt: 0.4, rushYds: 3, rec: 5.8, recYds: 78, td: 0.55, tackles: 0, starter: true },
-        { pos: 'WR', passYds: 0, passTd: 0, passAtt: 0, passComp: 0, rushAtt: 0.2, rushYds: 1, rec: 4.1, recYds: 52, td: 0.35, tackles: 0, starter: true },
-        { pos: 'TE', passYds: 0, passTd: 0, passAtt: 0, passComp: 0, rushAtt: 0, rushYds: 0, rec: 4.2, recYds: 46, td: 0.38, tackles: 0, starter: true },
-        { pos: 'RB', passYds: 0, passTd: 0, passAtt: 0, passComp: 0, rushAtt: 6.2, rushYds: 28, rec: 1.5, recYds: 12, td: 0.22, tackles: 0, starter: false },
-        { pos: 'LB', passYds: 0, passTd: 0, passAtt: 0, passComp: 0, rushAtt: 0, rushYds: 0, rec: 0, recYds: 0, td: 0, tackles: 8.2, starter: true }
+        { pos: 'QB', passYds: 235, passTd: 1.6, passAtt: 33, passComp: 21.5, rushAtt: 4.0, rushYds: 18, rec: 0, recYds: 0, td: 0.15, tackles: 0, starter: true },
+        { pos: 'RB', passYds: 0, passTd: 0, passAtt: 0, passComp: 0, rushAtt: 16.5, rushYds: 72, rec: 3.0, recYds: 23, td: 0.62, tackles: 0, starter: true },
+        { pos: 'WR', passYds: 0, passTd: 0, passAtt: 0, passComp: 0, rushAtt: 0.4, rushYds: 3, rec: 5.6, recYds: 74, td: 0.52, tackles: 0, starter: true },
+        { pos: 'WR', passYds: 0, passTd: 0, passAtt: 0, passComp: 0, rushAtt: 0.2, rushYds: 1, rec: 4.0, recYds: 50, td: 0.34, tackles: 0, starter: true },
+        { pos: 'TE', passYds: 0, passTd: 0, passAtt: 0, passComp: 0, rushAtt: 0, rushYds: 0, rec: 4.1, recYds: 45, td: 0.36, tackles: 0, starter: true },
+        { pos: 'RB', passYds: 0, passTd: 0, passAtt: 0, passComp: 0, rushAtt: 6.0, rushYds: 26, rec: 1.4, recYds: 11, td: 0.20, tackles: 0, starter: false },
+        { pos: 'LB', passYds: 0, passTd: 0, passAtt: 0, passComp: 0, rushAtt: 0, rushYds: 0, rec: 0, recYds: 0, td: 0, tackles: 8.0, starter: true }
       ];
       let slotIdx = 0;
       while (list.filter(x => x.status !== 'OUT').length < 7 && slotIdx < templates.length) {
         const t = templates[slotIdx++];
         pushP({
           name: `${teamAbbr} ${t.pos}${slotIdx}`,
-          pos: t.pos, starter: t.starter,
-          basePassYds: t.passYds, passYds: t.passYds,
-          basePassTd: t.passTd, passTd: t.passTd,
-          basePassAtt: t.passAtt, passAtt: t.passAtt,
-          basePassComp: t.passComp, passComp: t.passComp,
-          baseRushAtt: t.rushAtt, rushAtt: t.rushAtt,
-          baseRushYds: t.rushYds, rushYds: t.rushYds,
-          baseRec: t.rec, rec: t.rec,
-          baseRecYds: t.recYds, recYds: t.recYds,
-          baseTd: t.td, td: t.td,
-          baseTackles: t.tackles, tackles: t.tackles,
-          status: 'ACTIVE', isSynthetic: true
+          pos: t.pos, starter: t.starter, hasRealStats: false,
+          basePassYds: t.passYds, passYds: t.passYds, basePassTd: t.passTd, passTd: t.passTd,
+          basePassAtt: t.passAtt, passAtt: t.passAtt, basePassComp: t.passComp, passComp: t.passComp,
+          baseRushAtt: t.rushAtt, rushAtt: t.rushAtt, baseRushYds: t.rushYds, rushYds: t.rushYds,
+          baseRec: t.rec, rec: t.rec, baseRecYds: t.recYds, recYds: t.recYds,
+          baseTd: t.td, td: t.td, baseTackles: t.tackles, tackles: t.tackles,
+          status: 'ACTIVE', tags: [], isSynthetic: true
         });
       }
     }
-
     return list;
   }
 
-  function rebalanceTeamUsage(teamArr, sport) {
+  // ====== HOMEWORK-DRIVEN ROLE & MISMATCH REBALANCER (OUT VACUUM + ROOM FUNNEL + 5-BUCKET INTEL) ======
+  function applyHomeworkAndRebalance(teamArr, sport, side, context = {}) {
     if (!teamArr || !teamArr.length) return;
     const outs = teamArr.filter(p => p.status === 'OUT');
     const actives = teamArr.filter(p => p.status !== 'OUT');
     if (!actives.length) return;
 
+    const oppAlerts = context.oppRoomAlerts || [];
+    const intelItems = context.intelItems || [];
+    const targetPts = context.targetPts || 0;
+    const paceEnv = (simState.tuners && simState.tuners.pace) || 1.0;
+
+    const checkIntelMod = (pName) => {
+      const pn = normStr(pName);
+      if (!pn || pn.length < 4) return { roleBoost: 1.0, minCap: 1.0, badge: '' };
+      let roleBoost = 1.0, minCap = 1.0, badge = '';
+      for (const it of intelItems) {
+        const hay = normStr(`${it.title || ''} ${it.summary || ''} ${(it.entities || []).join(' ')}`);
+        if (!hay.includes(pn)) continue;
+        if (/minutes\s*(?:limit|restriction|cap)|limited\s*minutes/i.test(`${it.title} ${it.summary}`)) {
+          minCap = 0.84;
+          badge = '⏱️ Min Limit';
+        } else if (it.signalQuality === 'REAL_SHIFT' && /\b(larger role|bigger role|more touches|get the ball|get him the ball|every-down|90%|will start|starting|bellcow|pp1|line 1|step up|featured)\b/i.test(`${it.title} ${it.summary}`)) {
+          roleBoost = 1.06;
+          badge = '🧠 5 Hộc Boost';
+        }
+      }
+      return { roleBoost, minCap, badge };
+    };
+
     if (sport === 'NBA') {
-      const vacMin = outs.reduce((s, p) => s + (p.baseMin || 0), 0);
-      const vacPts = outs.reduce((s, p) => s + (p.basePts || 0), 0);
-      const vacReb = outs.reduce((s, p) => s + (p.baseReb || 0), 0);
-      const vacAst = outs.reduce((s, p) => s + (p.baseAst || 0), 0);
-      const totW = actives.reduce((s, p) => s + (p.baseMin || 18), 0) || 1;
+      // Only redistribute RECENT/MANUAL OUT vacuum (weighted by outWeight so long-term OUTs are NOT double-counted!)
+      const vacMin = Math.min(42, outs.reduce((s, p) => s + (p.baseMin || 0) * (p.outWeight ?? 0.2), 0));
+      const vacPts = Math.min(26, outs.reduce((s, p) => s + (p.basePts || 0) * (p.outWeight ?? 0.2), 0));
+      const vacReb = Math.min(9.5, outs.reduce((s, p) => s + (p.baseReb || 0) * (p.outWeight ?? 0.2), 0));
+      const vacAst = Math.min(5.5, outs.reduce((s, p) => s + (p.baseAst || 0) * (p.outWeight ?? 0.2), 0));
+      const totW = actives.reduce((s, p) => s + Math.max(8, p.baseMin || 18), 0) || 1;
+      const totFga = actives.reduce((s, p) => s + Math.max(3, p.baseFga || 8), 0) || 1;
+
+      const isBigProfile = (p) => {
+        const bMin = p.baseMin || 0;
+        const bReb = p.baseReb || 0;
+        const r36 = (bReb / Math.max(10, bMin || 18)) * 36;
+        const b36 = ((p.baseBlk || 0) / Math.max(10, bMin || 18)) * 36;
+        return /^(C|PF)$/i.test(p.pos || '') || bReb >= 7.8 || (/^F$/i.test(p.pos || '') && bMin >= 16.0 && bReb >= 5.2 && (r36 >= 9.0 || (r36 >= 7.8 && b36 >= 0.85)));
+      };
+      const oppBigWipeout = oppAlerts.some(a => a.tag === 'NBA_BIG_WIPEOUT');
+      const oppCenterOut = !!context.oppCenterOut;
+      const oppGuardThin = oppAlerts.some(a => a.tag === 'NBA_GUARD_THIN');
+      const oppWingThin = oppAlerts.some(a => a.tag === 'NBA_WING_THIN');
+      const activeCentersCount = actives.filter(p => /^C$/i.test(p.pos || '')).length;
+      const activeBigsCount = actives.filter(isBigProfile).length;
+      const ownBigOut = activeCentersCount <= 1 && activeBigsCount <= 2 && outs.some(o => (/^(C|PF)$/i.test(o.pos || '') && ((o.baseMin || 0) >= 22.0 || (o.baseReb || 0) >= 6.5)) || (o.baseReb || 0) >= 7.2);
+
+      // Step 1: Compute raw projected minutes & enforce NBA 48-Minute Center Cap + 240-Minute Conservation Law
       actives.forEach(p => {
-        const gtdMult = p.status === 'GTD' ? 0.88 : 1.0;
-        const w = (p.baseMin || 18) / totW;
-        const isBig = /^(C|PF)$/i.test(p.pos || '') || (p.baseReb || 0) >= 8.0;
-        const isGuard = /^(PG|SG|G)$/i.test(p.pos || '') || (p.baseAst || 0) >= 4.5;
-        p.min = clamp(+((p.baseMin + vacMin * w * 0.52) * gtdMult).toFixed(1), 10, 39.5);
-        p.pts = +((p.basePts + vacPts * w * 0.58) * gtdMult).toFixed(1);
-        p.reb = +((p.baseReb + vacReb * (isBig ? w * 1.15 : w * 0.35)) * gtdMult).toFixed(1);
-        p.ast = +((p.baseAst + vacAst * (isGuard ? w * 1.10 : w * 0.30)) * gtdMult).toFixed(1);
-        p.tpm = +((p.baseTpm * (p.pts / Math.max(1, p.basePts))) * gtdMult).toFixed(2);
-        p.fga = +((p.baseFga * (p.pts / Math.max(1, p.basePts))) * gtdMult).toFixed(1);
+        p.tags = [];
+        p._isBackupCProtected = false;
+        const gtdMult = p.status === 'GTD' ? 0.90 : 1.0;
+        const intelMod = checkIntelMod(p.name);
+        p._intelMod = intelMod;
+        if (intelMod.badge) p.tags.push(intelMod.badge);
+        const wMin = Math.max(8, p.baseMin || 18) / totW;
+        const rawNewMin = (p.baseMin + vacMin * wMin * 0.45) * gtdMult * intelMod.minCap;
+        p.min = clamp(+rawNewMin.toFixed(1), p.starter ? 14.0 : 5.5, p.starter ? 38.5 : 32.5);
+      });
+
+      // Step 1.0: NBA 48-Minute Center Position Cap (chặn lỗi 3 Center ngốn 70.6p ở UTA & bảo vệ C2 thực tế như Rob Williams / Thomas Bryant!)
+      const pureCenters = actives
+        .filter(p => /^C$/i.test(p.pos || ''))
+        .sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || ((b.playedInL5 || 0) >= 2 ? 1 : 0) - ((a.playedInL5 || 0) >= 2 ? 1 : 0) || (b.baseMin || 0) - (a.baseMin || 0));
+      if (pureCenters.length >= 2) {
+        const c1 = pureCenters[0];
+        const c2 = pureCenters[1];
+        if (!c2.starter && (c2.baseMin || 0) >= 13.0 && (c2.playedInL5 || 0) >= 2) {
+          c2._isBackupCProtected = true;
+          const c2Target = clamp(c2.baseMin, 13.5, Math.max(14.5, 48.0 - Math.min(34.5, c1.min)));
+          c2.min = Math.max(c2.min, +c2Target.toFixed(1));
+        }
+        // Cap 3rd-string Centers (C3+ like Mo Bamba / Micah Potter) to reserve minutes (<= 6.5p)
+        pureCenters.slice(2).forEach(cExtra => {
+          if (!cExtra.starter) cExtra.min = Math.min(cExtra.min, 6.5);
+        });
+        // Reconcile C1 + C2 within realistic 50.5-min Center pool (allows slight twin-tower overlap without inflating to 60+)
+        const sumC12 = c1.min + c2.min;
+        if (sumC12 > 50.5 && !c2.starter) {
+          const cExcess = sumC12 - 50.5;
+          const c1Cut = Math.min(cExcess * 0.55, Math.max(0, c1.min - 26.5));
+          c1.min = +(c1.min - c1Cut).toFixed(1);
+          const remC = cExcess - c1Cut;
+          if (remC > 0.1) c2.min = +Math.max(12.5, c2.min - remC).toFixed(1);
+        }
+      }
+
+      // Cap total active rotation minutes inside 240.0 NBA game minutes — trim Deep Bench (slots 8-10) FIRST, protect Backup C2, then Core Bench, then Starters!
+      const rotMinTarget = actives.length >= 10 ? 237.5 : (actives.length === 9 ? 233.5 : (actives.length === 8 ? 224.0 : Math.min(210.0, actives.length * 31.5)));
+      let sumRawMin = actives.reduce((s, p) => s + (p.min || 0), 0);
+      if (sumRawMin > rotMinTarget) {
+        let excess = sumRawMin - rotMinTarget;
+        const byRole = [...actives].sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || (b._isBackupCProtected ? 1 : 0) - (a._isBackupCProtected ? 1 : 0) || (b.min || 0) - (a.min || 0));
+        const starters = byRole.slice(0, Math.min(5, byRole.length));
+        const bench = byRole.slice(starters.length);
+        const coreBench = bench.slice(0, 2);   // 6th & 7th man (includes protected Backup C2)
+        const deepBench = bench.slice(2);      // 8th-10th man
+
+        // 1A: Trim Deep Bench (slots 8-10) FIRST down to realistic floors (8th >= 9.5p, 9th >= 6.5p, 10th >= 5.0p)
+        if (deepBench.length > 0 && excess > 0.1) {
+          const deepFloors = deepBench.map((p, idx) => p._isBackupCProtected ? Math.min(p.min, 13.5) : (idx === 0 ? Math.min(p.min, 9.5) : (idx === 1 ? Math.min(p.min, 6.5) : Math.min(p.min, 5.0))));
+          const deepSlacks = deepBench.map((p, idx) => Math.max(0, p.min - deepFloors[idx]));
+          const totDeepSlack = deepSlacks.reduce((a, b) => a + b, 0);
+          if (totDeepSlack > 0.1) {
+            const deepRatio = Math.min(1.0, excess / totDeepSlack);
+            deepBench.forEach((p, idx) => {
+              p.min = +(p.min - deepSlacks[idx] * deepRatio).toFixed(1);
+            });
+            excess = Math.max(0, excess - totDeepSlack * deepRatio);
+          }
+        }
+
+        // 1B: Only if excess remains, gently trim Core Bench (6th man >= 20.5p, 7th man >= 15.0p)
+        if (coreBench.length > 0 && excess > 0.1) {
+          const coreFloors = coreBench.map((p, idx) => p._isBackupCProtected ? Math.min(p.min, 14.5) : (idx === 0 ? Math.min(p.min, 20.5) : Math.min(p.min, 15.0)));
+          const coreSlacks = coreBench.map((p, idx) => Math.max(0, p.min - coreFloors[idx]));
+          const totCoreSlack = coreSlacks.reduce((a, b) => a + b, 0);
+          if (totCoreSlack > 0.1) {
+            const coreRatio = Math.min(1.0, excess / totCoreSlack);
+            coreBench.forEach((p, idx) => {
+              p.min = +(p.min - coreSlacks[idx] * coreRatio).toFixed(1);
+            });
+            excess = Math.max(0, excess - totCoreSlack * coreRatio);
+          }
+        }
+
+        // 1C: Only if excess still remains after Bench hits floor, gently shave Starters (floor 28.5p)
+        if (excess > 0.2 && starters.length > 0) {
+          const stSlacks = starters.map(p => Math.max(0, p.min - 28.5));
+          const totStSlack = stSlacks.reduce((a, b) => a + b, 0);
+          if (totStSlack > 0.1) {
+            const stRatio = Math.min(1.0, excess / totStSlack);
+            starters.forEach((p, idx) => {
+              p.min = +(p.min - stSlacks[idx] * stRatio).toFixed(1);
+            });
+          }
+        }
+      }
+
+      // Step 2: Project per-minute stats + modest mismatch/vacuum (NO double-counting minScale + huge vac!)
+      actives.forEach(p => {
+        const gtdMult = p.status === 'GTD' ? 0.90 : 1.0;
+        const intelMod = p._intelMod || { roleBoost: 1.0 };
+        const wMin = Math.max(5, p.min || 16) / (actives.reduce((s, x) => s + Math.max(5, x.min || 16), 0) || 1);
+        const wUsage = Math.max(3, p.baseFga || 8) / totFga;
+        const isBig = isBigProfile(p);
+        const isGuardPos = /^(PG|SG|G)$/i.test(p.pos || '');
+        const isPlaymaker = isGuardPos || (p.baseAst || 0) >= 4.8;
+        const isWingPos = !isBig && !isGuardPos;
+
+        const minScale = clamp(p.min / Math.max(10, p.baseMin || 18), 0.55, 1.24);
+        let mmPts = 1.0, mmReb = 1.0, mmAst = 1.0;
+        const isSmallBallFrontcourt = ownBigOut && (isBig || (/^F$/i.test(p.pos || '') && p.starter && (p.baseReb || 0) >= 4.2));
+        p.bigOutRebRole = !!isSmallBallFrontcourt;
+        if (isSmallBallFrontcourt && vacReb < 1.8) {
+          mmReb *= 1.11;
+          if (p.starter) p.tags.push('🛡️ Gánh Board (Big OUT)');
+        }
+        if (oppBigWipeout && isBig) { mmPts *= 1.06; mmReb *= 1.07; p.tags.push('🔥 Mismatch Big'); }
+        else if (oppCenterOut && isBig) { mmPts *= 1.05; mmReb *= 1.06; p.tags.push('🔥 Mismatch C'); }
+        if (oppGuardThin && isGuardPos) { mmPts *= 1.04; mmAst *= 1.05; p.tags.push('🔥 Mismatch Guard'); }
+        if (oppWingThin && isWingPos) { mmPts *= 1.04; p.tags.push('🔥 Mismatch Wing'); }
+
+        const ptsVac = vacPts * wUsage * 0.30;
+        const rebVac = vacReb * (isBig ? wMin * 0.85 : wMin * 0.25);
+        const astVac = vacAst * (isPlaymaker ? wMin * 0.85 : wMin * 0.22);
+
+        p.pts = +(((p.basePts * minScale) + ptsVac) * gtdMult * intelMod.roleBoost * mmPts).toFixed(1);
+        p.reb = +(((p.baseReb * minScale) + rebVac) * gtdMult * mmReb).toFixed(1);
+        p.ast = +(((p.baseAst * minScale) + astVac) * gtdMult * intelMod.roleBoost * mmAst).toFixed(1);
+      });
+
+      // Step 3: HARD NBA TEAM CONSERVATION LAWS (PTS -> Model Target, REB -> ~45.2*pace*brickBoost, AST -> ~25.8*scoring)
+      const activePtsSum = actives.reduce((s, p) => s + (p.pts || 0), 0);
+      const rotPtsShare = actives.length >= 10 ? 0.97 : (actives.length === 9 ? 0.955 : (actives.length === 8 ? 0.915 : 0.87));
+      const effTargetPts = targetPts >= 88 ? targetPts : 112.0;
+      const rotPtsTarget = effTargetPts * rotPtsShare;
+      if (activePtsSum > 20) {
+        const ptsScale = clamp(rotPtsTarget / activePtsSum, 0.58, 1.25);
+        actives.forEach(p => { p.pts = +(p.pts * ptsScale).toFixed(1); });
+      }
+
+      const activeRebSum = actives.reduce((s, p) => s + (p.reb || 0), 0);
+      const defAvgEnv = (((simState.tuners && simState.tuners.awayDef) || 1.0) + ((simState.tuners && simState.tuners.homeDef) || 1.0)) / 2;
+      const brickBoost = 1 + Math.max(0, defAvgEnv - 1.0) * 0.25;
+      const teamRebTarget = 45.2 * (0.85 + 0.15 * paceEnv) * brickBoost;
+      const rotRebTarget = teamRebTarget * (actives.length >= 10 ? 0.97 : (actives.length === 9 ? 0.95 : 0.90));
+      if (activeRebSum > rotRebTarget * 1.04 || activeRebSum < rotRebTarget * 0.82) {
+        const rebScale = clamp(rotRebTarget / Math.max(10, activeRebSum), 0.58, 1.18);
+        actives.forEach(p => { p.reb = +(p.reb * rebScale).toFixed(1); });
+      }
+
+      const activeAstSum = actives.reduce((s, p) => s + (p.ast || 0), 0);
+      const teamAstTarget = 25.8 * clamp(effTargetPts / 113.8, 0.82, 1.18);
+      const rotAstTarget = teamAstTarget * (actives.length >= 10 ? 0.97 : (actives.length === 9 ? 0.95 : 0.90));
+      if (activeAstSum > rotAstTarget * 1.05 || activeAstSum < rotAstTarget * 0.80) {
+        const astScale = clamp(rotAstTarget / Math.max(6, activeAstSum), 0.58, 1.18);
+        actives.forEach(p => { p.ast = +(p.ast * astScale).toFixed(1); });
+      }
+
+      // Finalize 3PM / FGA / FTA / BLK / STL & Role Delta tags AFTER conservation scaling
+      actives.forEach(p => {
+        const ratio = clamp(p.pts / Math.max(1, p.basePts), 0.72, 1.26);
+        const mScale = clamp(p.min / Math.max(12, p.baseMin || 20), 0.72, 1.24);
+        p.tpm = +(p.baseTpm * Math.pow(ratio, 0.85)).toFixed(2);
+        p.tpa = +(p.baseTpa * Math.pow(ratio, 0.85)).toFixed(1);
+        p.fga = +(p.baseFga * ratio).toFixed(1);
+        p.fta = +(p.baseFta * ratio).toFixed(1);
+        p.blk = +((p.baseBlk || 0.4) * mScale).toFixed(2);
+        p.stl = +((p.baseStl || 0.6) * mScale).toFixed(2);
+        if (p.pts - p.basePts >= 2.0) p.tags.push(`🚀 +${(p.pts - p.basePts).toFixed(1)}đ Role`);
+        delete p._intelMod;
       });
     } else if (sport === 'NHL') {
-      const vacSog = outs.reduce((s, p) => s + (p.baseSog || 0), 0);
-      const vacPts = outs.reduce((s, p) => s + (p.basePts || 0), 0);
-      const totW = actives.reduce((s, p) => s + (p.baseMin || 15), 0) || 1;
-      actives.forEach(p => {
-        const gtdMult = p.status === 'GTD' ? 0.9 : 1.0;
+      const skatersOnly = actives.filter(p => String(p.pos || '').toUpperCase() !== 'G');
+      const vacSog = Math.min(6.0, outs.filter(p => String(p.pos || '').toUpperCase() !== 'G').reduce((s, p) => s + (p.baseSog || 0) * (p.outWeight ?? 0.2), 0));
+      const vacPts = Math.min(2.2, outs.filter(p => String(p.pos || '').toUpperCase() !== 'G').reduce((s, p) => s + (p.basePts || 0) * (p.outWeight ?? 0.2), 0));
+      const totW = skatersOnly.reduce((s, p) => s + (p.baseMin || 15), 0) || 1;
+      const oppThinD = oppAlerts.some(a => a.tag === 'NHL_DEFENSE_THIN_SOG');
+
+      skatersOnly.forEach(p => {
+        p.tags = [];
+        const gtdMult = p.status === 'GTD' ? 0.90 : 1.0;
+        const intelMod = checkIntelMod(p.name);
+        if (intelMod.badge) p.tags.push(intelMod.badge);
         const w = (p.baseMin || 15) / totW;
-        p.min = clamp(+((p.baseMin + (outs.length ? 1.2 * w * 5 : 0)) * gtdMult).toFixed(1), 9, 25.5);
-        p.sog = +((p.baseSog + vacSog * w * 0.45) * gtdMult).toFixed(2);
-        p.goals = +((p.baseGoals + vacPts * w * 0.16) * gtdMult).toFixed(2);
-        p.ast = +((p.baseAst + vacPts * w * 0.24) * gtdMult).toFixed(2);
+        const sogMm = (oppThinD && p.starter) ? 1.07 : 1.0;
+        if (oppThinD && p.starter) p.tags.push('🔥 Thủ Đối Thủ Mỏng');
+        const isStayHomeD = String(p.pos || '').toUpperCase() === 'D' && !isNhlOffPp1D(p);
+        const vacOffShare = isStayHomeD ? 0.25 : 1.0;
+        p.min = clamp(+((p.baseMin + (vacSog > 1 ? 0.9 * w * 5 : 0)) * gtdMult * intelMod.minCap).toFixed(1), 9, 25.5);
+        p.sog = +((p.baseSog + vacSog * w * 0.35 * (isStayHomeD ? 0.50 : 1.0)) * gtdMult * intelMod.roleBoost * sogMm).toFixed(2);
+        p.goals = +((p.baseGoals + vacPts * w * 0.14 * vacOffShare) * gtdMult * intelMod.roleBoost).toFixed(2);
+        p.ast = +((p.baseAst + vacPts * w * 0.20 * vacOffShare) * gtdMult * intelMod.roleBoost).toFixed(2);
         p.pts = +(p.goals + p.ast).toFixed(2);
       });
+
+      const activeGoalsSum = skatersOnly.reduce((s, p) => s + (p.goals || 0), 0);
+      if (targetPts >= 1.1 && activeGoalsSum > 0.5) {
+        const rotGoalsTarget = targetPts * (skatersOnly.length >= 10 ? 0.88 : 0.85);
+        const gScale = clamp(rotGoalsTarget / activeGoalsSum, 0.55, 1.52);
+        skatersOnly.forEach(p => {
+          const isStayHomeD = String(p.pos || '').toUpperCase() === 'D' && !isNhlOffPp1D(p);
+          const gExp = isStayHomeD ? 0.55 : 1.0;
+          const aExp = isStayHomeD ? 0.30 : 0.45;
+          p.goals = +(p.goals * Math.pow(gScale, gExp)).toFixed(2);
+          p.ast = +(p.ast * Math.pow(gScale, aExp)).toFixed(2);
+          p.pts = +(p.goals + p.ast).toFixed(2);
+        });
+      }
     } else {
-      const vacRush = outs.filter(o => o.pos === 'RB').reduce((s, p) => s + (p.baseRushYds || 0), 0);
-      const vacRec = outs.filter(o => o.pos === 'WR' || o.pos === 'TE').reduce((s, p) => s + (p.baseRecYds || 0), 0);
+      // NFL
+      const vacRush = Math.min(70, outs.filter(o => o.pos === 'RB').reduce((s, p) => s + (p.baseRushYds || 0) * (p.outWeight ?? 0.25), 0));
+      const vacRec = Math.min(85, outs.filter(o => o.pos === 'WR' || o.pos === 'TE').reduce((s, p) => s + (p.baseRecYds || 0) * (p.outWeight ?? 0.25), 0));
       const activeRbs = actives.filter(p => p.pos === 'RB');
       const activeCatchers = actives.filter(p => p.pos === 'WR' || p.pos === 'TE');
+      const oppRunFunnel = oppAlerts.some(a => a.tag === 'NFL_INTERIOR_RUN_FUNNEL');
+      const oppCheckdownFunnel = oppAlerts.some(a => a.tag === 'NFL_MIDDLE_CHECKDOWN_FUNNEL');
+      const myQbHabit = context.qbHabit || null;
+
       actives.forEach(p => {
+        p.tags = [];
         const gtdMult = p.status === 'GTD' ? 0.88 : 1.0;
-        p.passYds = +((p.basePassYds || 0) * gtdMult).toFixed(1);
-        p.passTd = +((p.basePassTd || 0) * gtdMult).toFixed(2);
+        const intelMod = checkIntelMod(p.name);
+        if (intelMod.badge) p.tags.push(intelMod.badge);
+
+        p.passYds = +((p.basePassYds || 0) * gtdMult * intelMod.roleBoost).toFixed(1);
+        p.passTd = +((p.basePassTd || 0) * gtdMult * intelMod.roleBoost).toFixed(2);
         p.passAtt = +((p.basePassAtt || 0) * gtdMult).toFixed(1);
         p.passComp = +((p.basePassComp || 0) * gtdMult).toFixed(1);
-        const rbBoost = (p.pos === 'RB' && activeRbs.length) ? (vacRush * 0.55 / activeRbs.length) : 0;
-        const recBoost = ((p.pos === 'WR' || p.pos === 'TE') && activeCatchers.length) ? (vacRec * 0.52 / activeCatchers.length) : 0;
-        p.rushYds = +(((p.baseRushYds || 0) + rbBoost) * gtdMult).toFixed(1);
-        p.rushAtt = +(((p.baseRushAtt || 0) + rbBoost / 4.4) * gtdMult).toFixed(1);
-        p.recYds = +(((p.baseRecYds || 0) + recBoost) * gtdMult).toFixed(1);
-        p.rec = +(((p.baseRec || 0) + recBoost / 11.5) * gtdMult).toFixed(1);
-        p.td = +(((p.baseTd || 0) + (rbBoost + recBoost) / 140) * gtdMult).toFixed(2);
+
+        let rushMm = 1.0, recMm = 1.0;
+        if (oppRunFunnel && p.pos === 'RB') { rushMm *= 1.09; p.tags.push('🔥 Run Funnel'); }
+        if (oppCheckdownFunnel && (p.pos === 'TE' || p.pos === 'RB')) { recMm *= 1.09; p.tags.push('🔥 Checkdown Funnel'); }
+        if (myQbHabit && myQbHabit.isRusher && p.pos === 'RB') { rushMm *= 0.93; p.tags.push('⚠️ QB Tự Chạy'); }
+
+        const rbBoost = (p.pos === 'RB' && activeRbs.length) ? (vacRush * 0.45 / activeRbs.length) : 0;
+        const recBoost = ((p.pos === 'WR' || p.pos === 'TE') && activeCatchers.length) ? (vacRec * 0.45 / activeCatchers.length) : 0;
+        p.rushYds = +(((p.baseRushYds || 0) + rbBoost) * gtdMult * intelMod.roleBoost * rushMm).toFixed(1);
+        p.rushAtt = +(((p.baseRushAtt || 0) + rbBoost / 4.4) * gtdMult * rushMm).toFixed(1);
+        p.recYds = +(((p.baseRecYds || 0) + recBoost) * gtdMult * intelMod.roleBoost * recMm).toFixed(1);
+        p.rec = +(((p.baseRec || 0) + recBoost / 11.2) * gtdMult * intelMod.roleBoost * recMm).toFixed(1);
+        p.td = +(((p.baseTd || 0) + (rbBoost + recBoost) / 150) * gtdMult * intelMod.roleBoost).toFixed(2);
         p.tackles = +((p.baseTackles || 0) * gtdMult).toFixed(1);
       });
     }
-  }
 
-  function profileToSimPlayer(sport, rawName, pos, prof, extra = {}) {
-    const a = (prof && prof.avgs) || {};
-    if (sport === 'NBA') {
-      const mpg = a.mpg || extra.min || (extra.starter ? 30.5 : 21.0);
-      const ppg = a.ppg || extra.pts || (extra.starter ? 14.5 : 9.2);
-      const rpg = a.rpg || extra.reb || (/^(C|PF)$/i.test(pos) ? 7.8 : 4.1);
-      const apg = a.apg || extra.ast || (/^(PG|G)$/i.test(pos) ? 5.6 : 2.5);
-      const tpm = (prof && prof.logs && prof.logs.length)
-        ? +(prof.logs.slice(0, 10).reduce((s, g) => s + (g.tpm || 0), 0) / Math.min(10, prof.logs.length)).toFixed(2)
-        : (extra.tpm || 1.4);
-      const fga = a.fga || +(ppg * 0.78).toFixed(1);
-      return {
-        name: (prof && prof.name) || rawName,
-        pos: String((prof && prof.pos) || pos || 'F').toUpperCase(),
-        starter: !!extra.starter,
-        baseMin: +mpg.toFixed(1), min: +mpg.toFixed(1),
-        basePts: +ppg.toFixed(1), pts: +ppg.toFixed(1),
-        baseReb: +rpg.toFixed(1), reb: +rpg.toFixed(1),
-        baseAst: +apg.toFixed(1), ast: +apg.toFixed(1),
-        baseTpm: +tpm, tpm: +tpm,
-        baseFga: +fga.toFixed(1), fga: +fga.toFixed(1),
-        pfRate: +(a.pf || 2.3).toFixed(1),
-        status: extra.status || 'ACTIVE',
-        isSynthetic: false
-      };
-    }
-    if (sport === 'NHL') {
-      const toi = a.mpg || extra.min || 17.5;
-      const sog = a.sog || extra.sog || 2.3;
-      const gAvg = (prof && prof.logs && prof.logs.length)
-        ? +(prof.logs.slice(0, 10).reduce((s, x) => s + (x.goals || 0), 0) / Math.min(10, prof.logs.length)).toFixed(2)
-        : 0.28;
-      const aAvg = a.apg || 0.36;
-      const ptsAvg = a.ppg || +(gAvg + aAvg).toFixed(2);
-      return {
-        name: (prof && prof.name) || rawName,
-        pos: String((prof && prof.pos) || pos || 'F').toUpperCase(),
-        line: extra.line || 'L2',
-        pp1: !!extra.pp1,
-        starter: !!(extra.starter || extra.line === 'L1' || extra.line === 'L2'),
-        baseMin: +toi.toFixed(1), min: +toi.toFixed(1),
-        baseSog: +sog.toFixed(2), sog: +sog.toFixed(2),
-        baseGoals: +gAvg, goals: +gAvg,
-        baseAst: +aAvg.toFixed(2), ast: +aAvg.toFixed(2),
-        basePts: +ptsAvg.toFixed(2), pts: +ptsAvg.toFixed(2),
-        status: extra.status || 'ACTIVE',
-        isSynthetic: false
-      };
-    }
-    // NFL
-    const lgs = (prof && prof.logs) || [];
-    const nL = Math.max(1, Math.min(8, lgs.length));
-    const avgL = (fn, fb) => lgs.length ? +(lgs.slice(0, nL).reduce((s, g) => s + (fn(g) || 0), 0) / nL).toFixed(1) : fb;
-    const pUp = String((prof && prof.pos) || pos || 'WR').toUpperCase();
-    return {
-      name: (prof && prof.name) || rawName,
-      pos: pUp,
-      starter: extra.starter !== false,
-      basePassYds: +(a.passYds || (pUp === 'QB' ? 225 : 0)).toFixed(1),
-      passYds: +(a.passYds || (pUp === 'QB' ? 225 : 0)).toFixed(1),
-      basePassTd: avgL(g => g.passTd, pUp === 'QB' ? 1.5 : 0),
-      passTd: avgL(g => g.passTd, pUp === 'QB' ? 1.5 : 0),
-      basePassAtt: avgL(g => g.passAtt, pUp === 'QB' ? 32 : 0),
-      passAtt: avgL(g => g.passAtt, pUp === 'QB' ? 32 : 0),
-      basePassComp: avgL(g => g.passComp, pUp === 'QB' ? 21 : 0),
-      passComp: avgL(g => g.passComp, pUp === 'QB' ? 21 : 0),
-      baseRushAtt: avgL(g => g.rushAtt, pUp === 'RB' ? 14 : (pUp === 'QB' ? 4 : 0)),
-      rushAtt: avgL(g => g.rushAtt, pUp === 'RB' ? 14 : (pUp === 'QB' ? 4 : 0)),
-      baseRushYds: +(a.rushYds || (pUp === 'RB' ? 62 : (pUp === 'QB' ? 18 : 0))).toFixed(1),
-      rushYds: +(a.rushYds || (pUp === 'RB' ? 62 : (pUp === 'QB' ? 18 : 0))).toFixed(1),
-      baseRec: avgL(g => g.rec, (pUp === 'WR' || pUp === 'TE') ? 4.4 : (pUp === 'RB' ? 2.4 : 0)),
-      rec: avgL(g => g.rec, (pUp === 'WR' || pUp === 'TE') ? 4.4 : (pUp === 'RB' ? 2.4 : 0)),
-      baseRecYds: +(a.recYds || ((pUp === 'WR' || pUp === 'TE') ? 54 : (pUp === 'RB' ? 19 : 0))).toFixed(1),
-      recYds: +(a.recYds || ((pUp === 'WR' || pUp === 'TE') ? 54 : (pUp === 'RB' ? 19 : 0))).toFixed(1),
-      baseTd: avgL(g => g.anytimeTd, ['RB', 'WR', 'TE'].includes(pUp) ? 0.42 : 0.08),
-      td: avgL(g => g.anytimeTd, ['RB', 'WR', 'TE'].includes(pUp) ? 0.42 : 0.08),
-      baseTackles: +(a.tackles || (['LB', 'DB', 'S', 'CB'].includes(pUp) ? 7.5 : 0)).toFixed(1),
-      tackles: +(a.tackles || (['LB', 'DB', 'S', 'CB'].includes(pUp) ? 7.5 : 0)).toFixed(1),
-      status: extra.status || 'ACTIVE',
-      isSynthetic: false
-    };
+    // Sort so starters & highest-impact active stars appear right at the top
+    teamArr.sort((a, b) => {
+      if ((a.status === 'OUT') !== (b.status === 'OUT')) return a.status === 'OUT' ? 1 : -1;
+      if (sport === 'NBA') return (b.pts + b.reb * 0.8 + b.ast * 1.1) - (a.pts + a.reb * 0.8 + a.ast * 1.1);
+      if (sport === 'NHL') return (b.sog * 1.4 + b.pts * 3) - (a.sog * 1.4 + a.pts * 3);
+      return ((b.passYds * 0.4) + b.rushYds + b.recYds + b.tackles * 4) - ((a.passYds * 0.4) + a.rushYds + a.recYds + a.tackles * 4);
+    });
   }
 
   async function fetchBackendSimRoster(sport, teamAbbr) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 3800) : null;
     try {
-      const res = await fetch(`/api/sim-roster?sport=${encodeURIComponent(sport)}&team=${encodeURIComponent(teamAbbr)}&_cb=${Date.now()}`, { cache: 'no-store' });
+      const res = await fetch(`/api/sim-roster?sport=${encodeURIComponent(sport)}&team=${encodeURIComponent(teamAbbr)}&fresh=1&_cb=${Date.now()}`, {
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined
+      });
       if (!res.ok) return null;
       const j = await res.json();
-      if (j && j.ok && Array.isArray(j.players) && j.players.length) return j.players;
-    } catch (e) {}
+      if (j && j.ok && (Array.isArray(j.players) || Array.isArray(j.goalies))) {
+        return {
+          players: Array.isArray(j.players) ? j.players : [],
+          goalies: Array.isArray(j.goalies) ? j.goalies : [],
+          verifiedActiveRoster: !!j.verifiedActiveRoster,
+          activeRosterNames: Array.isArray(j.activeRosterNames) ? j.activeRosterNames : []
+        };
+      }
+    } catch (e) {} finally {
+      if (t) clearTimeout(t);
+    }
     return null;
   }
 
@@ -645,8 +1443,8 @@
       awayName: 'San Antonio Spurs', homeName: 'Memphis Grizzlies',
       awayRec: '19-5', homeRec: '16-8', timeStr: '8:30 PM CST',
       spreadDetails: 'SAS -8.5', totalNum: 217.5, awayB2B: false, homeB2B: false,
-      homework: { awayOut: [{ name: 'Tobias Harris' }], awayQ: [], homeOut: [{ name: 'Ty Jerome' }, { name: 'Cameron Boozer' }], homeQ: [], scriptRead: 'Hai hàng thủ top đầu giải; MEM vắng Jerome & Boozer dồn bóng vào Cam Spencer & Zach Edey.' },
-      _v37Proj: { adjAway: 112.4, adjHome: 104.6, modelTotal: 217.0, modelSpreadHome: 7.8, blowoutLevel: 'MODERATE', predScoreStr: 'SAS 112 - 105 MEM' }
+      homework: { awayOut: [], awayQ: [], homeOut: [], homeQ: [], scriptRead: 'Demo NBA — đồng bộ Live để tải đúng trận hôm nay.' },
+      _v37Proj: { adjAway: 114.5, adjHome: 106.5, modelTotal: 221.0, modelSpreadHome: 8.0, blowoutLevel: 'MODERATE', predScoreStr: 'SAS 115 - 107 MEM' }
     };
   }
 
@@ -670,9 +1468,7 @@
           metric: l.metric || 'PTS',
           dir: l.dir,
           line: Number(l.lineVal),
-          origLight: l.status || 'yellow',
-          mathProj: l.mathProjNum,
-          raw: l.raw || ''
+          source: 'slip'
         });
       } else if (l.dir === 'GAME_TOTAL' && l.lineVal !== null) {
         out.push({
@@ -682,212 +1478,541 @@
           metric: 'GAME_TOTAL',
           dir: l.totalDir || 'OVER',
           line: Number(l.lineVal),
-          origLight: l.status || 'yellow',
-          raw: l.raw || ''
-        });
-      } else if (l.dir === 'TEAM_TOTAL' && l.lineVal !== null) {
-        out.push({
-          id: l.id || ('tt_' + Math.random().toString(36).slice(2, 8)),
-          player: l.teamAbbr || l.subject,
-          side: l.teamAbbr === gameObj.awayAbbr ? 'away' : 'home',
-          metric: 'TEAM_TOTAL',
-          dir: l.totalDir || 'OVER',
-          line: Number(l.lineVal),
-          origLight: l.status || 'yellow',
-          raw: l.raw || ''
+          source: 'slip'
         });
       }
     });
     return out;
   }
 
-  function autoGenerateDefaultProps(sport, rosters) {
-    const props = [];
-    const a1 = rosters.away.find(p => p.status === 'ACTIVE');
-    const a2 = rosters.away.filter(p => p.status === 'ACTIVE')[1];
-    const h1 = rosters.home.find(p => p.status === 'ACTIVE');
-    const h2 = rosters.home.filter(p => p.status === 'ACTIVE')[1];
-    const half = (v) => Math.max(0.5, Math.floor(v) - 0.5);
-
-    if (sport === 'NBA') {
-      if (a1) props.push({ id: 'dp1', player: a1.name, side: 'away', metric: 'PRA', dir: 'OVER', line: half((a1.pts + a1.reb + a1.ast) * 0.92), origLight: 'green' });
-      if (a2) props.push({ id: 'dp2', player: a2.name, side: 'away', metric: 'PTS', dir: 'OVER', line: half(a2.pts * 0.92), origLight: 'yellow' });
-      if (h1) props.push({ id: 'dp3', player: h1.name, side: 'home', metric: 'PRA', dir: 'OVER', line: half((h1.pts + h1.reb + h1.ast) * 0.92), origLight: 'green' });
-      if (h2) props.push({ id: 'dp4', player: h2.name, side: 'home', metric: 'REB', dir: 'OVER', line: half(h2.reb * 0.9), origLight: 'yellow' });
-    } else if (sport === 'NHL') {
-      [a1, a2, h1, h2].filter(Boolean).forEach((p, idx) => {
-        props.push({ id: 'dpn' + idx, player: p.name, side: idx < 2 ? 'away' : 'home', metric: 'SOG', dir: 'OVER', line: 1.5, origLight: 'green' });
-      });
-    } else {
-      const aQb = rosters.away.find(p => p.pos === 'QB' && p.status === 'ACTIVE') || a1;
-      const hQb = rosters.home.find(p => p.pos === 'QB' && p.status === 'ACTIVE') || h1;
-      const aWr = rosters.away.find(p => (p.pos === 'WR' || p.pos === 'TE') && p.status === 'ACTIVE');
-      const hRb = rosters.home.find(p => p.pos === 'RB' && p.status === 'ACTIVE');
-      if (aQb) props.push({ id: 'dpf1', player: aQb.name, side: 'away', metric: 'PASS_YDS', dir: 'OVER', line: Math.floor((aQb.passYds || 220) * 0.88 / 5) * 5 - 0.5, origLight: 'green' });
-      if (aWr) props.push({ id: 'dpf2', player: aWr.name, side: 'away', metric: 'REC_YDS', dir: 'OVER', line: Math.floor((aWr.recYds || 55) * 0.88 / 5) * 5 - 0.5, origLight: 'yellow' });
-      if (hQb) props.push({ id: 'dpf3', player: hQb.name, side: 'home', metric: 'PASS_YDS', dir: 'OVER', line: Math.floor((hQb.passYds || 220) * 0.88 / 5) * 5 - 0.5, origLight: 'green' });
-      if (hRb) props.push({ id: 'dpf4', player: hRb.name, side: 'home', metric: 'RUSH_YDS', dir: 'OVER', line: Math.floor((hRb.rushYds || 65) * 0.88 / 5) * 5 - 0.5, origLight: 'yellow' });
-    }
-    return props;
-  }
-
+  // ====== HYDRATE FULL REAL STATS + ALL HOMEWORK SIGNALS FOR BOTH TEAMS ======
   async function hydrateGameData(gameObj, legs = [], gamesHomework = []) {
+    const seq = ++simState.hydrateSeq;
     const b = bridge();
     const sport = gameObj.league || simState.sport;
-    simState.loadingRoster = true;
-    renderHeaderOnly();
+    const hwInit = gameObj.homework || {};
+    const p37Init = gameObj._v37Proj || null;
 
-    let p37 = gameObj._v37Proj || null;
+    // Instant non-blank first paint while real ESPN/NHL stats load in parallel (~1.2–2.2s)
+    try {
+      simState.loadingRoster = true;
+      const gKeyNow = `${sport}:${gameObj.awayAbbr}@${gameObj.homeAbbr}`;
+      if (!simState.rosters.away.length || !simState.rosters.home.length || simState.selectedGameKey !== gKeyNow) {
+        const initAway = buildFallbackRotation(sport, gameObj.awayAbbr, (p37Init && p37Init.adjAway) || 112, [], new Set((hwInit.awayOut || []).map(x => normStr(x.name))), new Set((hwInit.awayQ || []).map(x => normStr(x.name))));
+        const initHome = buildFallbackRotation(sport, gameObj.homeAbbr, (p37Init && p37Init.adjHome) || 112, [], new Set((hwInit.homeOut || []).map(x => normStr(x.name))), new Set((hwInit.homeQ || []).map(x => normStr(x.name))));
+        simState.rosters = { away: initAway, home: initHome };
+        simState.props = extractPropsFromLegs(legs, gameObj);
+        simState.autoSourceTag = `⏳ Đang kéo chỉ số thật ESPN/NHL & toàn bộ Homework cho ${gameObj.awayAbbr} @ ${gameObj.homeAbbr}...`;
+        resetLiveGame();
+        runMonteCarlo(300, true);
+      }
+      renderAll();
+    } catch (initErr) {}
+
+    // 1. Ensure full Zero-Bias Homework Model + Team Rosters + Injuries + Weather ready
+    let p37 = p37Init;
     if (b && b.ensureGameV37Ready && !gameObj._isDemo) {
-      try { p37 = await b.ensureGameV37Ready(gameObj); } catch (e) {}
+      try {
+        p37 = await Promise.race([
+          b.ensureGameV37Ready(gameObj),
+          new Promise(res => setTimeout(() => res(p37Init), 8000))
+        ]);
+      } catch (e) {}
     }
+    if (seq !== simState.hydrateSeq) return;
 
     const hw = gameObj.homework || {};
     const hub = (b && b.getHubDB) ? b.getHubDB() : {};
     const gk = `${sport}:${gameObj.awayAbbr}@${gameObj.homeAbbr}`;
     const aiHw = (gamesHomework || []).find(gh => gh && (gh.gameKey === gk || normStr(gh.matchup).includes(normStr(gameObj.awayAbbr))));
+    const roomAlerts = (b && b.getGameRoomAlerts) ? b.getGameRoomAlerts(gameObj) : (hw.positionalRoomAlerts || []);
+    const allIntel = (b && b.getIntelMemory) ? b.getIntelMemory() : [];
+    const gameIntel = allIntel.filter(it => {
+      if (!it || it.archived || String(it.sport || '').toUpperCase() !== sport) return false;
+      const hay = ` ${normStr(`${it.title || ''} ${it.summary || ''} ${(it.entities || []).join(' ')}`)} `;
+      return [gameObj.awayAbbr, gameObj.homeAbbr, gameObj.awayName, gameObj.homeName].filter(Boolean).some(tok => {
+        const nt = normStr(tok);
+        return nt.length <= 3 ? hay.includes(` ${nt} `) : hay.includes(nt);
+      });
+    });
 
-    // Auto-calibrate tuners from Check Kèo Homework & Zero-Bias Model
+    // v8.9 INDEPENDENT SIMULATOR ROSTER & GOALIE PRE-FETCH (tách lớp kiểm định khỏi cache Master Homework!)
+    let awayApiBundlePre = null;
+    let homeApiBundlePre = null;
+    if (hub.backendOnline && !gameObj._isDemo) {
+      try {
+        [awayApiBundlePre, homeApiBundlePre] = await Promise.all([
+          fetchBackendSimRoster(sport, gameObj.awayAbbr),
+          fetchBackendSimRoster(sport, gameObj.homeAbbr)
+        ]);
+      } catch (e) {}
+    }
+    if (seq !== simState.hydrateSeq) return;
+
+    // Calibrate Team-Level Homework Tuners (with Independent Market/League Sanity Guard!)
     const lgAvg = sport === 'NBA' ? 227.6 : (sport === 'NHL' ? 6.16 : 44.8);
-    const modTot = (p37 && p37.modelTotal) || gameObj.totalNum || lgAvg;
+    const mktTot = (gameObj.totalNum && gameObj.totalNum > 0) ? Number(gameObj.totalNum) : lgAvg;
+    const rawModTot = (p37 && p37.modelTotal && Number.isFinite(p37.modelTotal)) ? Number(p37.modelTotal) : mktTot;
+    const minTotBound = sport === 'NBA' ? 190 : (sport === 'NHL' ? 4.4 : 30);
+    const maxTotBound = sport === 'NBA' ? 265 : (sport === 'NHL' ? 8.2 : 64);
+    const modTot = clamp(rawModTot, minTotBound, maxTotBound);
     simState.tuners.pace = clamp(+(modTot / lgAvg).toFixed(2), 0.86, 1.15);
+    simState.tuners.basePace = simState.tuners.pace;
     const std = (hub.espnStandings && hub.espnStandings[sport] && hub.espnStandings[sport].data) || {};
     const aOppg = std[gameObj.awayAbbr]?.oppg || (lgAvg / 2);
     const hOppg = std[gameObj.homeAbbr]?.oppg || (lgAvg / 2);
     simState.tuners.awayDef = clamp(+((lgAvg / 2) / Math.max(1, aOppg)).toFixed(2), 0.88, 1.14);
+    simState.tuners.baseAwayDef = simState.tuners.awayDef;
     simState.tuners.homeDef = clamp(+((lgAvg / 2) / Math.max(1, hOppg)).toFixed(2), 0.88, 1.14);
-    simState.tuners.blowoutQ4 = !!(p37 && p37.blowoutLevel === 'HIGH') || (gameObj.spreadAbs >= 8.5);
+    simState.tuners.baseHomeDef = simState.tuners.homeDef;
+    const sideMin = sport === 'NBA' ? 88 : (sport === 'NHL' ? 1.65 : 10);
+    const sideMax = sport === 'NBA' ? 142 : (sport === 'NHL' ? 4.85 : 40);
+    const rawAwayTgt = (p37 && Number.isFinite(p37.adjAway) && p37.adjAway > 0) ? p37.adjAway : (modTot / 2);
+    const rawHomeTgt = (p37 && Number.isFinite(p37.adjHome) && p37.adjHome > 0) ? p37.adjHome : (modTot / 2);
+    simState.tuners.awayTargetPts = clamp(rawAwayTgt, sideMin, sideMax);
+    simState.tuners.homeTargetPts = clamp(rawHomeTgt, sideMin, sideMax);
+    simState.tuners.baseAwayTargetPts = simState.tuners.awayTargetPts;
+    simState.tuners.baseHomeTargetPts = simState.tuners.homeTargetPts;
+    simState.tuners.rvDeltaAway = 0;
+    simState.tuners.rvDeltaHome = 0;
+    simState.tuners.blowoutQ4 = (sport === 'NHL' || sport === 'NBA')
+      ? true
+      : (!!(p37 && p37.blowoutLevel === 'HIGH') || (gameObj.spreadAbs >= 8.5));
+
+    const reconcileNhlGoalieSlot = (hwGoalie, p37SvPct, apiBundle) => {
+      const slot = { name: (hwGoalie && hwGoalie.goalie) || '', svPct: p37SvPct || null, gaa: null };
+      const apiG = (apiBundle && Array.isArray(apiBundle.goalies)) ? apiBundle.goalies : [];
+      if (apiG.length) {
+        const matched = slot.name
+          ? apiG.find(gx => (canonName(gx.name) || normStr(gx.name)) === (canonName(slot.name) || normStr(slot.name)))
+          : null;
+        // Nếu thủ môn trong Homework đã bị trade khỏi đội (không có trên NHL.com /current) -> tự chuyển sang thủ môn active #1!
+        const picked = matched || ((apiBundle.verifiedActiveRoster && slot.name) ? apiG[0] : (slot.name ? null : apiG[0]));
+        if (picked) {
+          slot.name = picked.name;
+          if (picked.svPct) slot.svPct = picked.svPct;
+          if (picked.gaa) slot.gaa = picked.gaa;
+        }
+      }
+      return slot;
+    };
+    simState.tuners.awayGoalie = sport === 'NHL'
+      ? reconcileNhlGoalieSlot(hw.awayGoalie, p37 && p37.awayGoalieSvPct, awayApiBundlePre)
+      : { name: '', svPct: null, gaa: null };
+    simState.tuners.homeGoalie = sport === 'NHL'
+      ? reconcileNhlGoalieSlot(hw.homeGoalie, p37 && p37.homeGoalieSvPct, homeApiBundlePre)
+      : { name: '', svPct: null, gaa: null };
+    simState.tuners.awayGoalieInjury = roomAlerts.some(a => a.team === gameObj.awayAbbr && a.tag === 'NHL_GOALIE_INJURY');
+    simState.tuners.homeGoalieInjury = roomAlerts.some(a => a.team === gameObj.homeAbbr && a.tag === 'NHL_GOALIE_INJURY');
+    if (sport === 'NHL') {
+      const aHasRealSv = !!(simState.tuners.awayGoalie && simState.tuners.awayGoalie.svPct);
+      const hHasRealSv = !!(simState.tuners.homeGoalie && simState.tuners.homeGoalie.svPct);
+      const aSv = aHasRealSv ? simState.tuners.awayGoalie.svPct : 0.903;
+      const hSv = hHasRealSv ? simState.tuners.homeGoalie.svPct : 0.903;
+      const aPen = (!aHasRealSv && simState.tuners.awayGoalieInjury) ? -0.05 : 0;
+      const hPen = (!hHasRealSv && simState.tuners.homeGoalieInjury) ? -0.05 : 0;
+      simState.tuners.awayDef = clamp(+(simState.tuners.awayDef + (aSv - 0.903) * 2.2 + aPen).toFixed(2), 0.84, 1.16);
+      simState.tuners.homeDef = clamp(+(simState.tuners.homeDef + (hSv - 0.903) * 2.2 + hPen).toFixed(2), 0.84, 1.16);
+      simState.tuners.baseAwayDef = simState.tuners.awayDef;
+      simState.tuners.baseHomeDef = simState.tuners.homeDef;
+    }
+    simState.tuners.awayForm = (p37 && p37.teamSchedules && p37.teamSchedules[gameObj.awayAbbr]) || null;
+    simState.tuners.homeForm = (p37 && p37.teamSchedules && p37.teamSchedules[gameObj.homeAbbr]) || null;
     simState.tuners.blitzStar = (aiHw && /blitz|double[\s-]*team|kèm rát/i.test(`${aiHw.boxSchemeMatchup || ''} ${aiHw.boxCoachAndRotation || ''}`)) ? 0.5 : 0;
     simState.tuners.tightRef = false;
     simState.tuners.weatherPassMult = (p37 && p37.weather && p37.weather.passMult) ? p37.weather.passMult : 1.0;
     simState.tuners.weatherRushMult = (p37 && p37.weather && p37.weather.rushMult) ? p37.weather.rushMult : 1.0;
     simState.tuners.weatherLabel = (p37 && p37.weather && p37.weather.compactTag) ? p37.weather.compactTag : '';
 
-    // Build Homework summary strip
+    // Build visible Homework Factor Chips
+    const factors = [];
+    if (p37 && p37.predScoreStr) factors.push({ text: `🎯 Model: ${p37.predScoreStr} (Tot ${p37.modelTotal})`, cls: 'hot' });
+    if (gameObj.awayB2B) factors.push({ text: `⚡ ${gameObj.awayAbbr} Road B2B`, cls: 'warn' });
+    if (gameObj.homeB2B) factors.push({ text: `⚡ ${gameObj.homeAbbr} B2B`, cls: 'warn' });
+    const totOuts = (hw.awayOut || []).length + (hw.homeOut || []).length;
+    if (totOuts > 0) factors.push({ text: `🏥 ${totOuts} ca OUT (${gameObj.awayAbbr}:${(hw.awayOut || []).length} / ${gameObj.homeAbbr}:${(hw.homeOut || []).length})`, cls: 'warn' });
+    const seenAlertKeys = new Set();
+    roomAlerts.forEach(a => {
+      const ak = `${a.team || ''}:${a.tag || ''}`;
+      if (seenAlertKeys.has(ak) || seenAlertKeys.size >= 3) return;
+      seenAlertKeys.add(ak);
+      factors.push({ text: `🔥 ${a.team ? a.team + ' ' : ''}${a.tag}`, cls: 'hot' });
+    });
+    if (gameIntel.length) factors.push({ text: `🧠 ${gameIntel.length} tin 5 Hộc khớp trận`, cls: 'hot' });
+    if (simState.tuners.weatherLabel) factors.push({ text: `🌦️ ${simState.tuners.weatherLabel}`, cls: '' });
+    simState.hwFactors = factors;
+
     const hwLines = [];
     if (aiHw) {
       if (aiHw.boxEnvAndInjuries) hwLines.push(`🏥 ${aiHw.boxEnvAndInjuries}`);
       if (aiHw.boxGameScript) hwLines.push(`🎬 ${aiHw.boxGameScript}`);
-    } else {
-      if (hw.scriptRead) hwLines.push(`📖 ${hw.scriptRead}`);
-      if (p37 && p37.predScoreStr) hwLines.push(`🎯 Model Check Kèo: ${p37.predScoreStr} (Total ${p37.modelTotal} · Blowout ${p37.blowoutLevel})`);
+    } else if (hw.scriptRead) {
+      hwLines.push(`📖 ${hw.scriptRead}`);
     }
+    if (roomAlerts.length) hwLines.push(`🚨 ${roomAlerts.map(a => a.read).join(' · ')}`);
     simState.hwNotesText = hwLines.join(' | ');
 
-    // Build team rosters (from slip legs + starters/lines + backend /api/sim-roster + cached ESPN logs)
-    const buildSide = async (teamAbbr, outsArr, qArr, targetPts) => {
-      const outSet = new Set((outsArr || []).map(x => normStr(x.name)));
-      const gtdSet = new Set((qArr || []).map(x => normStr(x.name)));
-      const collected = [];
-      const seen = new Set();
-
-      const addPlayer = (pObj) => {
-        const k = normStr(pObj.name);
-        if (!k || seen.has(k)) return;
-        seen.add(k);
-        collected.push(pObj);
+    // 2. Fetch REAL stats for EVERY rotation player on both sides in parallel!
+    const buildRealSide = async (side, teamAbbr, oppAbbr, outsArr, qArr, targetPts, preApiBundle = null) => {
+      const rosterMap = (p37 && p37.teamRosters && p37.teamRosters[teamAbbr]) || null;
+      const apiBundle = preApiBundle || ((hub.backendOnline && !gameObj._isDemo) ? await fetchBackendSimRoster(sport, teamAbbr) : null);
+      const apiVerifiedRoster = !!(apiBundle && apiBundle.verifiedActiveRoster && Array.isArray(apiBundle.activeRosterNames) && apiBundle.activeRosterNames.length >= 8);
+      const apiActiveSet = new Set(
+        (apiBundle && Array.isArray(apiBundle.activeRosterNames) ? apiBundle.activeRosterNames : [])
+          .flatMap(nm => [normStr(nm), canonName(nm)])
+          .filter(Boolean)
+      );
+      const hasEspnActiveRoster = !!(rosterMap && Object.keys(rosterMap).length >= 10);
+      const isOnApiActiveRoster = (nm) => !apiVerifiedRoster || apiActiveSet.has(normStr(nm)) || apiActiveSet.has(canonName(nm));
+      const isOnEspnRoster = (nm) => !hasEspnActiveRoster || !!resolveRosterPlayerV37(nm, rosterMap);
+      // v8.9 DUAL-LAYER LIVE ACTIVE ROSTER FIREWALL: ưu tiên NHL.com /current hoặc ESPN live roster để chặn sạch cầu thủ đã trade!
+      const isOnLiveActiveRoster = (nm) => {
+        if (apiVerifiedRoster) return isOnApiActiveRoster(nm);
+        if (hasEspnActiveRoster) return isOnEspnRoster(nm);
+        return true;
       };
 
-      const findCachedProf = (pName) => {
-        const logsMap = hub.espnAthleteLogs || {};
-        const targetN = normStr(pName);
-        for (const entry of Object.values(logsMap)) {
-          if (entry && entry.profile && normStr(entry.profile.name) === targetN) return entry.profile;
+      const dedupeArrByCanon = (arr) => {
+        const sc = new Set();
+        return (arr || []).filter(x => {
+          if (!x || !x.name) return false;
+          if (!x._manual && !isOnLiveActiveRoster(x.name)) return false;
+          const ck = canonName(x.name) || normStr(x.name);
+          if (!ck || sc.has(ck)) return false;
+          sc.add(ck);
+          return true;
+        });
+      };
+      const cleanOutsArr = dedupeArrByCanon(outsArr);
+      const cleanQArr = dedupeArrByCanon(qArr);
+      const outSet = new Set(cleanOutsArr.flatMap(x => [normStr(x.name), canonName(x.name)]).filter(Boolean));
+      const gtdSet = new Set(cleanQArr.flatMap(x => [normStr(x.name), canonName(x.name)]).filter(Boolean));
+      const candMap = new Map(); // canonKey -> { name, pos, starter, line, pp1, apiAvgs, status }
+
+      const upsertCand = (name, info = {}) => {
+        const k = normStr(name);
+        const ck = canonName(name) || k;
+        if (!ck || ck.length < 3) return;
+        const isOutHit = outSet.has(k) || outSet.has(ck);
+        const isGtdHit = !isOutHit && (gtdSet.has(k) || gtdSet.has(ck));
+        const prev = candMap.get(ck);
+        if (!prev) {
+          candMap.set(ck, {
+            name,
+            team: info.team || teamAbbr,
+            pos: info.pos || '',
+            starter: !!info.starter,
+            confirmed: !!info.confirmed,
+            line: info.line || '',
+            pp1: !!info.pp1,
+            verifiedActiveRoster: !!info.verifiedActiveRoster,
+            newlyAcquired: !!info.newlyAcquired,
+            apiAvgs: info.apiAvgs || null,
+            status: isOutHit ? 'OUT' : (isGtdHit ? 'GTD' : (info.status || 'ACTIVE'))
+          });
+        } else {
+          if (info.starter) prev.starter = true;
+          if (info.confirmed) prev.confirmed = true;
+          if (info.verifiedActiveRoster) prev.verifiedActiveRoster = true;
+          if (info.newlyAcquired) prev.newlyAcquired = true;
+          if (info.team) prev.team = info.team;
+          if (info.pos && !prev.pos) prev.pos = info.pos;
+          if (info.line && !prev.line) prev.line = info.line;
+          if (info.pp1) prev.pp1 = true;
+          if (info.apiAvgs && Object.keys(info.apiAvgs).length) prev.apiAvgs = info.apiAvgs;
         }
-        return null;
       };
 
-      // 1. Players explicitly in user's audited slip legs (highest fidelity!)
-      const sideLegs = (legs || []).filter(l => l && l.teamAbbr === teamAbbr && l.dir !== 'TEAM' && l.dir !== 'GAME_TOTAL' && l.dir !== 'TEAM_TOTAL');
-      for (const l of sideLegs) {
-        const pName = (l.playersBrief && l.playersBrief[0] ? l.playersBrief[0].split(' (')[0] : l.subject);
-        let prof = findCachedProf(pName);
-        if (!prof && b && b.getAthleteSeasonProfileV37 && p37 && p37.teamRosters) {
-          try { prof = await b.getAthleteSeasonProfileV37(sport, pName, p37.teamRosters[teamAbbr]); } catch (e) {}
-        }
-        const posM = (l.playersBrief && l.playersBrief[0] || '').match(/·\s*([A-Z]{1,3})\)/);
-        const pos = posM ? posM[1] : '';
-        const simP = profileToSimPlayer(sport, pName, pos, prof, { starter: true });
-        // Anchor simulated stat gently to Check Kèo's Role-First projection if available
-        if (l.mathProjNum && !Number.isNaN(l.mathProjNum) && l.mathProjNum > 0) {
-          if (sport === 'NBA') {
-            if (l.metric === 'PTS') { simP.basePts = +l.mathProjNum.toFixed(1); simP.pts = simP.basePts; }
-            else if (l.metric === 'REB') { simP.baseReb = +l.mathProjNum.toFixed(1); simP.reb = simP.baseReb; }
-            else if (l.metric === 'AST') { simP.baseAst = +l.mathProjNum.toFixed(1); simP.ast = simP.baseAst; }
-            else if (l.metric === '3PM') { simP.baseTpm = +l.mathProjNum.toFixed(2); simP.tpm = simP.baseTpm; }
-          } else if (sport === 'NHL' && l.metric === 'SOG') {
-            simP.baseSog = +l.mathProjNum.toFixed(2); simP.sog = simP.baseSog;
-          } else if (sport === 'NFL') {
-            if (l.metric === 'PASS_YDS') simP.basePassYds = simP.passYds = +l.mathProjNum.toFixed(1);
-            if (l.metric === 'RUSH_YDS') simP.baseRushYds = simP.rushYds = +l.mathProjNum.toFixed(1);
-            if (l.metric === 'REC_YDS') simP.baseRecYds = simP.recYds = +l.mathProjNum.toFixed(1);
-            if (l.metric === 'REC') simP.baseRec = simP.rec = +l.mathProjNum.toFixed(1);
+      const isNhlGoalieCand = (nm, posStr) => {
+        if (sport !== 'NHL') return false;
+        if (String(posStr || '').toUpperCase() === 'G') return true;
+        const rHit = rosterMap ? resolveRosterPlayerV37(nm, rosterMap) : null;
+        if (rHit && String(rHit.pos || '').toUpperCase() === 'G') return true;
+        const listedG = side === 'away' ? (simState.tuners.awayGoalie?.name || hw.awayGoalie?.goalie) : (simState.tuners.homeGoalie?.name || hw.homeGoalie?.goalie);
+        if (listedG && normStr(listedG) === normStr(nm)) return true;
+        return false;
+      };
+
+      // A. Players & Goalies from backend /api/sim-roster (filtered against live NHL.com/ESPN active roster!)
+      if (apiBundle) {
+        const apiPlayers = Array.isArray(apiBundle) ? apiBundle : (Array.isArray(apiBundle.players) ? apiBundle.players : []);
+        const apiGoalies = Array.isArray(apiBundle.goalies) ? apiBundle.goalies : [];
+        if (sport === 'NHL' && apiGoalies.length) {
+          const gSlot = side === 'away' ? simState.tuners.awayGoalie : simState.tuners.homeGoalie;
+          const matchedG = (gSlot && gSlot.name)
+            ? (apiGoalies.find(gx => (canonName(gx.name) || normStr(gx.name)) === (canonName(gSlot.name) || normStr(gSlot.name))) || apiGoalies[0])
+            : apiGoalies[0];
+          if (matchedG && gSlot) {
+            if (!gSlot.name) gSlot.name = matchedG.name;
+            if (matchedG.svPct && !gSlot.svPct) gSlot.svPct = matchedG.svPct;
+            if (matchedG.gaa) gSlot.gaa = matchedG.gaa;
           }
         }
-        addPlayer(simP);
+        apiPlayers.forEach(rp => {
+          if (isNhlGoalieCand(rp.name, rp.pos)) return;
+          if (rp.team && canonTeam(sport, rp.team) !== canonTeam(sport, teamAbbr)) return;
+          // Double-layer trade guard: if backend didn't verify against live active roster, cross-check ESPN active roster!
+          if (!rp.verifiedActiveRoster && !isOnLiveActiveRoster(rp.name)) return;
+          upsertCand(rp.name, {
+            team: rp.team || teamAbbr,
+            pos: rp.pos, starter: !!rp.starter, confirmed: !!rp.confirmed, line: rp.line, pp1: !!rp.pp1,
+            verifiedActiveRoster: !!rp.verifiedActiveRoster,
+            newlyAcquired: !!rp.newlyAcquired,
+            apiAvgs: (rp.avgs && Object.keys(rp.avgs).length) ? rp.avgs : null
+          });
+        });
       }
 
-      // 2. Backend /api/sim-roster live team rotation (if backend online)
-      if (hub.backendOnline && !gameObj._isDemo) {
-        const apiRoster = await fetchBackendSimRoster(sport, teamAbbr);
-        if (apiRoster) {
-          apiRoster.forEach(rp => {
-            addPlayer(profileToSimPlayer(sport, rp.name, rp.pos, { name: rp.name, pos: rp.pos, avgs: rp.avgs || {}, logs: [] }, {
-              starter: !!rp.starter,
-              line: rp.line,
-              pp1: !!rp.pp1,
-              tpm: rp.avgs?.tpm
-            }));
-          });
+      // B. Verified Starters / Depth Chart / NHL Lines from hubDB (strictly skipping Goalies & traded players!)
+      if (sport === 'NBA' && hub.nbaStarters) {
+        Object.values(hub.nbaStarters).filter(s => s && canonTeam('NBA', s.team) === canonTeam('NBA', teamAbbr)).forEach(s => {
+          if (!isOnLiveActiveRoster(s.name)) return;
+          upsertCand(s.name, { team: teamAbbr, pos: s.pos || 'F', starter: true, confirmed: !!s.confirmed });
+        });
+      } else if (sport === 'NHL' && hub.nhlLines) {
+        Object.values(hub.nhlLines).filter(s => s && canonTeam('NHL', s.team) === canonTeam('NHL', teamAbbr) && /^(L1|L2|L3|D1|D2)$/.test(s.line || '') && !isNhlGoalieCand(s.name, s.pos)).slice(0, 14).forEach(s => {
+          if (!isOnLiveActiveRoster(s.name)) return;
+          const isPp1Hit = !!(hub.nhlPP1 && (hub.nhlPP1[normStr(s.name)] || hub.nhlPP1[canonName(s.name)]));
+          upsertCand(s.name, { team: teamAbbr, pos: s.pos || 'F', starter: /^(L1|L2|D1)$/.test(s.line || ''), line: s.line, pp1: isPp1Hit });
+        });
+      } else if (sport === 'NFL' && p37 && p37.teamDepthCharts && p37.teamDepthCharts[teamAbbr]) {
+        (p37.teamDepthCharts[teamAbbr].offStarters || []).slice(0, 7).forEach(s => {
+          if (!isOnLiveActiveRoster(s.name)) return;
+          upsertCand(s.name, { team: teamAbbr, pos: s.posGroup || s.slotPos, starter: true });
+        });
+      }
+
+      // C. Any players on user's scanned slip
+      (legs || []).filter(l => l && l.teamAbbr === teamAbbr && l.dir !== 'TEAM' && l.dir !== 'GAME_TOTAL' && l.dir !== 'TEAM_TOTAL').forEach(l => {
+        const pName = (l.playersBrief && l.playersBrief[0] ? l.playersBrief[0].split(' (')[0] : l.subject);
+        upsertCand(pName, { starter: true });
+      });
+
+      // D. Scan full active ESPN roster (up to 16 players) so we NEVER miss real bench regulars (like Stewart / Pippen Jr.)!
+      if (rosterMap) {
+        const seenIds = new Set();
+        const uniqueRoster = [];
+        Object.values(rosterMap).forEach(r => {
+          if (!r || !r.athleteId || seenIds.has(r.athleteId)) return;
+          seenIds.add(r.athleteId);
+          uniqueRoster.push(r);
+        });
+        const maxCands = sport === 'NBA' ? 22 : (sport === 'NHL' ? 22 : 15);
+        for (const r of uniqueRoster) {
+          if (candMap.size >= maxCands) break;
+          const rk = normStr(r.name);
+          const rck = canonName(r.name);
+          if (outSet.has(rk) || (rck && outSet.has(rck))) continue;
+          if (sport === 'NHL' && String(r.pos || '').toUpperCase() === 'G') continue;
+          if (sport === 'NFL' && !/^(QB|RB|WR|TE|LB|ILB|OLB|MLB|S|CB)$/i.test(String(r.pos || ''))) continue;
+          upsertCand(r.name, { pos: r.pos || '', starter: false });
         }
       }
 
-      // 3. Starters / Lines already synced in hubDB
-      if (sport === 'NBA' && hub.nbaStarters) {
-        Object.values(hub.nbaStarters).filter(s => s && s.team === teamAbbr).forEach(s => {
-          const prof = findCachedProf(s.name);
-          addPlayer(profileToSimPlayer('NBA', s.name, s.pos || 'F', prof, { starter: true }));
+      // E. Fetch REAL ESPN gamelog profiles in parallel & filter strictly by L5 Active Rotation Recency!
+      const teamSched = (p37 && p37.teamSchedules && p37.teamSchedules[teamAbbr]) || null;
+      const last5Ids = (teamSched && Array.isArray(teamSched.last5List)) ? teamSched.last5List : [];
+      const activeCands = [...candMap.values()].filter(c => c.status !== 'OUT').slice(0, sport === 'NHL' ? 20 : (sport === 'NBA' ? 22 : 16));
+      const profResults = await Promise.all(activeCands.map(async (c) => {
+        if (c.apiAvgs && (c.apiAvgs.sog > 0 || c.apiAvgs.ppg > 0)) {
+          return { cand: c, prof: { name: c.name, pos: c.pos, teamAbbr: c.team || teamAbbr, avgs: c.apiAvgs, logs: [], fromApiAvgs: true } };
+        }
+        if (b && b.getAthleteSeasonProfileV37 && !gameObj._isDemo) {
+          try {
+            const pr = await Promise.race([
+              b.getAthleteSeasonProfileV37(sport, c.name, rosterMap),
+              new Promise(res => setTimeout(() => res(null), 3800))
+            ]);
+            return { cand: c, prof: pr };
+          } catch (e) {}
+        }
+        return { cand: c, prof: null };
+      }));
+
+      let collected = [];
+      const refDateMs = gameObj.gameDate ? new Date(gameObj.gameDate + 'T18:00:00Z').getTime() : Date.now();
+      profResults.forEach(({ cand, prof }) => {
+        let playedInL5 = cand.starter ? 5 : 0;
+        let hasRecencyEvidence = false;
+        let recentPersonalGame = false;
+        let lastGameDaysAgo = null;
+        if (prof && !prof.fromApiAvgs) {
+          if (prof.logs && prof.logs.length > 0 && prof.logs[0].gameDate) {
+            const lastMs = new Date(prof.logs[0].gameDate).getTime();
+            if (!Number.isNaN(lastMs)) {
+              const daysAgo = (refDateMs - lastMs) / 86400000;
+              lastGameDaysAgo = daysAgo;
+              if (daysAgo <= 12) recentPersonalGame = true;
+              if (last5Ids.length >= 3 && prof.playedEvIds && prof.playedEvIds.size > 0) {
+                playedInL5 = last5Ids.filter(id => prof.playedEvIds.has(id)).length;
+                // v8.9.1 TRADE-SYNC: Cầu thủ vừa trade về đội mới chưa kịp có evId trùng lịch đội mới nhưng vẫn đá trong 12 ngày qua -> giữ lại!
+                if (playedInL5 === 0 && recentPersonalGame && (cand.verifiedActiveRoster || cand.newlyAcquired || isOnLiveActiveRoster(cand.name))) {
+                  playedInL5 = 3;
+                }
+                hasRecencyEvidence = true;
+              } else {
+                playedInL5 = daysAgo <= 11 ? Math.min(5, prof.logs.length) : (daysAgo <= 16 ? 1 : 0);
+                hasRecencyEvidence = true;
+              }
+            }
+          } else if (last5Ids.length >= 3 && prof.playedEvIds && prof.playedEvIds.size > 0) {
+            playedInL5 = last5Ids.filter(id => prof.playedEvIds.has(id)).length;
+            hasRecencyEvidence = true;
+          }
+        } else if (prof && prof.fromApiAvgs) {
+          playedInL5 = 4;
+        }
+
+        // Hard Goalie Firewall for NHL Skater table (Goalies belong in Goalie Matchup Engine, NEVER Skater SOG/PTS!)
+        if (sport === 'NHL') {
+          const pPosCheck = String((prof && prof.pos) || cand.pos || '').toUpperCase();
+          const hasGoalieLog = !!(prof && ((prof.avgs && prof.avgs.svPct != null) || (Array.isArray(prof.logs) && prof.logs.some(x => x.isGoalie))));
+          if (pPosCheck === 'G' || hasGoalieLog || isNhlGoalieCand(cand.name, pPosCheck)) return;
+        }
+
+        // Hard Traded-Player Firewall (applies to BOTH gamelog AND apiAvgs!): Reject anyone belonging to a DIFFERENT team!
+        if (!cand.verifiedActiveRoster && !isOnLiveActiveRoster(cand.name)) return;
+        if (prof && prof.teamAbbr && canonTeam(sport, prof.teamAbbr) !== canonTeam(sport, teamAbbr)) {
+          if (!cand.verifiedActiveRoster && !cand.newlyAcquired) return;
+        }
+
+        // v8.9.1 LONG-TERM ABSENCE FIREWALL (chặn lỗi Norman Powell nghỉ >12 ngày vẫn lọt Active Starter!):
+        if (hasRecencyEvidence && playedInL5 === 0 && !cand.newlyAcquired) {
+          if (sport === 'NBA' && lastGameDaysAgo !== null && lastGameDaysAgo > 12 && !cand.confirmed) return;
+          if (!cand.starter || (!cand.verifiedActiveRoster && !isOnLiveActiveRoster(cand.name))) return;
+        }
+
+        const spObj = profileToSimPlayer(sport, cand.name, cand.pos, prof, {
+          starter: cand.starter, line: cand.line, pp1: cand.pp1, status: cand.status
         });
-      } else if (sport === 'NHL' && hub.nhlLines) {
-        Object.values(hub.nhlLines).filter(s => s && s.team === teamAbbr && /^(L1|L2|D1)$/.test(s.line || '')).slice(0, 8).forEach(s => {
-          const prof = findCachedProf(s.name);
-          const isPP = !!(hub.nhlPP1 && hub.nhlPP1[normStr(s.name)]);
-          addPlayer(profileToSimPlayer('NHL', s.name, s.pos || 'F', prof, { starter: true, line: s.line, pp1: isPP }));
-        });
-      } else if (sport === 'NFL' && p37 && p37.teamDepthCharts && p37.teamDepthCharts[teamAbbr]) {
-        (p37.teamDepthCharts[teamAbbr].offStarters || []).slice(0, 6).forEach(s => {
-          const prof = findCachedProf(s.name);
-          addPlayer(profileToSimPlayer('NFL', s.name, s.posGroup || s.slotPos, prof, { starter: true }));
-        });
+        spObj.playedInL5 = playedInL5;
+        spObj.confirmed = !!cand.confirmed;
+        spObj.lowRecencyBench = !!(sport === 'NBA' && !cand.starter && !cand.newlyAcquired && hasRecencyEvidence && playedInL5 <= 1 && (lastGameDaysAgo === null || lastGameDaysAgo > 6));
+
+        // Skip deep garbage-time players (<10.5 MPG in NBA) unless they are confirmed starters
+        if (sport === 'NBA' && spObj.hasRealStats && !spObj.starter && spObj.baseMin < 10.5) return;
+        // If no real logs at all for a non-starter when roster has plenty of real players, deprioritize strongly
+        collected.push(spObj);
+      });
+
+      // Keep top 9 TRUE active rotation players (NHL strictly enforces 6 Top Forwards + 3 Top Defensemen so D-men TOI never crowds out Line 2!)
+      if (sport === 'NHL') {
+        const fwds = collected.filter(p => String(p.pos || '').toUpperCase() !== 'D');
+        const defs = collected.filter(p => String(p.pos || '').toUpperCase() === 'D');
+        const nhlFwdScore = (p) =>
+          (p.line === 'L1' ? 6 : (p.line === 'L2' ? 3.5 : 0)) +
+          (p.pp1 ? 3.5 : 0) +
+          ((p.playedInL5 || 0) >= 2 ? 3 : 0) +
+          (p.hasRealStats ? 2 : 0) +
+          (p.baseSog || 0) * 1.6 +
+          (p.basePts || 0) * 4.5 +
+          (p.baseMin || 0) * 0.25;
+        const nhlDefScore = (p) =>
+          (p.pp1 ? 5.0 : 0) +
+          (p.line === 'D1' ? 3.0 : 0) +
+          ((p.playedInL5 || 0) >= 2 ? 3 : 0) +
+          (p.hasRealStats ? 2 : 0) +
+          (p.baseSog || 0) * 2.0 +
+          (p.basePts || 0) * 4.0 +
+          (p.baseMin || 0) * 0.22;
+        fwds.sort((a, b) => nhlFwdScore(b) - nhlFwdScore(a));
+        defs.sort((a, b) => nhlDefScore(b) - nhlDefScore(a));
+        const pickF = fwds.slice(0, 7);
+        const pickD = defs.slice(0, 3);
+        const remSlots = Math.max(0, 10 - (pickF.length + pickD.length));
+        const extras = remSlots > 0 ? [...fwds.slice(pickF.length), ...defs.slice(pickD.length)].slice(0, remSlots) : [];
+        collected = [...pickF, ...pickD, ...extras];
+      } else {
+        if (sport === 'NBA') {
+          const realLoggedCount = collected.filter(p => p.hasRealStats).length;
+          if (realLoggedCount >= 7) {
+            collected = collected.filter(p => p.hasRealStats || p.starter);
+          }
+          const regularCount = collected.filter(p => !p.lowRecencyBench && (p.playedInL5 || 0) >= 2).length;
+          if (regularCount >= 8) {
+            collected = collected.filter(p => !(p.lowRecencyBench && !p.starter && (p.baseMin || 0) < 18));
+          }
+        }
+        collected.sort((a, b) =>
+          (b.starter ? 1 : 0) - (a.starter ? 1 : 0) ||
+          ((b.playedInL5 || 0) >= 2 ? 1 : 0) - ((a.playedInL5 || 0) >= 2 ? 1 : 0) ||
+          (a.lowRecencyBench ? 1 : 0) - (b.lowRecencyBench ? 1 : 0) ||
+          ((b.playedInL5 || 0) >= 3 ? 1 : 0) - ((a.playedInL5 || 0) >= 3 ? 1 : 0) ||
+          (b.hasRealStats ? 1 : 0) - (a.hasRealStats ? 1 : 0) ||
+          (b.baseMin || 0) - (a.baseMin || 0) ||
+          (b.playedInL5 || 0) - (a.playedInL5 || 0)
+        );
+        const maxRot = sport === 'NBA' ? 10 : 9;
+        if (collected.length > maxRot) {
+          collected = collected.slice(0, maxRot);
+        }
       }
 
-      // 4. Add key OUT / GTD players so user can toggle them on/off interactively!
+      // Add key OUT players (deduped by canonicalPlayerKey & skipping Goalies in NHL skater table!)
       const outProfs = (p37 && p37.outProfilesByTeam && p37.outProfilesByTeam[teamAbbr]) || [];
-      (outsArr || []).slice(0, 4).forEach(o => {
-        const op = outProfs.find(x => normStr(x.name) === normStr(o.name));
-        addPlayer(profileToSimPlayer(sport, o.name, o.pos || (op && op.pos) || 'F', op ? { name: op.name, pos: op.pos, avgs: op } : null, { status: 'OUT', starter: true }));
-      });
-      (qArr || []).slice(0, 3).forEach(q => {
-        const prof = findCachedProf(q.name);
-        addPlayer(profileToSimPlayer(sport, q.name, q.pos || 'F', prof, { status: 'GTD', starter: true }));
+      cleanOutsArr.slice(0, 12).forEach(o => {
+        const oCanon = canonName(o.name) || normStr(o.name);
+        const op = outProfs.find(x => (canonName(x.name) || normStr(x.name)) === oCanon);
+        const oPos = String(o.pos || (op && op.pos) || '').toUpperCase();
+        if (sport === 'NHL' && (oPos === 'G' || isNhlGoalieCand(o.name, oPos))) return;
+        const outW = op ? (op.isLongTermOut ? 0.0 : clamp(op.playedRatio || 0, 0, 0.85)) : 0.15;
+        if (!collected.some(x => (canonName(x.name) || normStr(x.name)) === oCanon)) {
+          collected.push(profileToSimPlayer(sport, o.name, oPos || 'F', op ? { name: op.name, pos: oPos, avgs: op, logs: [] } : null, {
+            status: 'OUT', outWeight: outW, starter: true,
+            min: (op && op.mpg) || 18, pts: (op && op.ppg) || 8, reb: (op && op.rpg) || 3, ast: (op && op.apg) || 1.8
+          }));
+        }
       });
 
       const full = buildFallbackRotation(sport, teamAbbr, targetPts, collected, outSet, gtdSet);
-      rebalanceTeamUsage(full, sport);
+      const oppRoomAlerts = roomAlerts.filter(a => a.team === oppAbbr);
+      const oppOutRaw = side === 'away' ? (hw.homeOut || []) : (hw.awayOut || []);
+      const oppOutProfs = (p37 && p37.outProfilesByTeam && p37.outProfilesByTeam[oppAbbr]) || [];
+      const oppHasStartingCenterOut = sport === 'NBA' && oppOutRaw.some(o => {
+        if (!o || !o.name) return false;
+        const oc = canonName(o.name) || normStr(o.name);
+        const op = oppOutProfs.find(x => (canonName(x.name) || normStr(x.name)) === oc);
+        const oPos = String((op && op.pos) || o.pos || '').toUpperCase();
+        if (oPos !== 'C') return false;
+        return op ? ((op.mpg || 0) >= 20 || (op.rpg || 0) >= 6.5) : true;
+      });
+      applyHomeworkAndRebalance(full, sport, side, {
+        oppRoomAlerts,
+        oppCenterOut: oppHasStartingCenterOut,
+        intelItems: gameIntel,
+        targetPts,
+        qbHabit: p37 && p37.teamQbHabitMap ? p37.teamQbHabitMap[teamAbbr] : null
+      });
       return full;
     };
 
     const [awayRoster, homeRoster] = await Promise.all([
-      buildSide(gameObj.awayAbbr, hw.awayOut, hw.awayQ, (p37 && p37.adjAway) || 112),
-      buildSide(gameObj.homeAbbr, hw.homeOut, hw.homeQ, (p37 && p37.adjHome) || 112)
+      buildRealSide('away', gameObj.awayAbbr, gameObj.homeAbbr, hw.awayOut, hw.awayQ, simState.tuners.awayTargetPts, awayApiBundlePre),
+      buildRealSide('home', gameObj.homeAbbr, gameObj.awayAbbr, hw.homeOut, hw.homeQ, simState.tuners.homeTargetPts, homeApiBundlePre)
     ]);
+    if (seq !== simState.hydrateSeq) return;
 
+    awayRoster.forEach(p => { p.initialStatus = p.status; });
+    homeRoster.forEach(p => { p.initialStatus = p.status; });
+    if (sport === 'NHL') {
+      const aG = simState.tuners.awayGoalie;
+      const hG = simState.tuners.homeGoalie;
+      if ((aG && (aG.name || aG.svPct)) || (hG && (hG.name || hG.svPct))) {
+        const fmtG = (ab, go) => `${ab}: ${go?.name ? shortLastName(go.name) : '?'}${go?.svPct ? ` (.${String(Math.round(go.svPct * 1000)).padStart(3, '0')})` : ''}`;
+        simState.hwFactors.push({ text: `🥅 ${fmtG(gameObj.awayAbbr, aG)} vs ${fmtG(gameObj.homeAbbr, hG)}`, cls: 'hot' });
+      }
+      const aF = simState.tuners.awayForm;
+      const hF = simState.tuners.homeForm;
+      if (aF?.l5Gf != null && hF?.l5Gf != null) {
+        simState.hwFactors.push({ text: `📈 L5 GF: ${gameObj.awayAbbr} ${aF.l5Gf} (${aF.l5Wins}-${aF.l5Count - aF.l5Wins}) vs ${gameObj.homeAbbr} ${hF.l5Gf} (${hF.l5Wins}-${hF.l5Count - hF.l5Wins})`, cls: '' });
+      }
+    }
     simState.rosters = { away: awayRoster, home: homeRoster };
+    simState.realStatsCount = [...awayRoster, ...homeRoster].filter(p => p.hasRealStats && p.status !== 'OUT').length;
 
-    // Auto-populate props from Check Kèo legs (or smart defaults if no slip scanned yet)
+    // Keep user's slip legs if any exist for this game
     const slipProps = extractPropsFromLegs(legs, gameObj);
     if (slipProps.length > 0) {
-      // Resolve side='auto' by matching roster
       slipProps.forEach(pr => {
         if (pr.side === 'auto') {
           if (awayRoster.some(p => normStr(p.name) === normStr(pr.player))) pr.side = 'away';
@@ -896,34 +2021,35 @@
         }
       });
       simState.props = slipProps;
-      simState.autoSourceTag = `✅ Auto-Homework: Nạp thẳng ${slipProps.length} kèo từ vé ${sport} (${gameObj.awayAbbr} @ ${gameObj.homeAbbr})`;
-    } else {
-      simState.props = autoGenerateDefaultProps(sport, simState.rosters);
-      simState.autoSourceTag = `📡 Auto-Slate Live: ${gameObj.awayAbbr} @ ${gameObj.homeAbbr} (${(hw.awayOut || []).length + (hw.homeOut || []).length} ca OUT tự động áp dụng)`;
+    } else if (!simState.props.some(p => p.source === 'builder' && p.gameKey === gk)) {
+      simState.props = [];
     }
 
+    simState.autoSourceTag = `✅ Đã nạp ${simState.realStatsCount} cầu thủ chỉ số thật ESPN/NHL + Homework (${gameObj.awayAbbr} @ ${gameObj.homeAbbr})`;
     simState.loadingRoster = false;
+    runMonteCarlo(3000, true);
     resetLiveGame();
-    runMonteCarlo(1000, true);
     renderAll();
   }
 
-  // ====== SINGLE-GAME SIMULATION MODEL (USED BY BOTH MONTE CARLO 1,000 SIMS & LIVE PLAY-BY-PLAY) ======
+  // ====== SINGLE-GAME SIMULATION MODEL (FAT-TAIL SUPERSTAR VARIANCE + FULL BOXSCORE) ======
   function getPropStatValue(box, side, playerName, metric, awayScore, homeScore) {
     if (metric === 'GAME_TOTAL') return awayScore + homeScore;
     if (metric === 'TEAM_TOTAL') return side === 'away' ? awayScore : homeScore;
-    const targetSide = side === 'away' || side === 'home' ? side : null;
     const findIn = (sd) => {
       const m = box[sd] || {};
       const key = Object.keys(m).find(k => normStr(k) === normStr(playerName));
       return key ? m[key] : null;
     };
-    const st = (targetSide ? findIn(targetSide) : null) || findIn('away') || findIn('home');
+    const st = ((side === 'away' || side === 'home') ? findIn(side) : null) || findIn('away') || findIn('home');
     if (!st) return 0;
     if (metric === 'PTS') return st.pts || 0;
     if (metric === 'REB') return st.reb || 0;
     if (metric === 'AST') return st.ast || 0;
     if (metric === '3PM') return st.tpm || 0;
+    if (metric === 'BLK') return st.blk || 0;
+    if (metric === 'STL') return st.stl || 0;
+    if (metric === 'SB') return (st.stl || 0) + (st.blk || 0);
     if (metric === 'PRA') return (st.pts || 0) + (st.reb || 0) + (st.ast || 0);
     if (metric === 'PR') return (st.pts || 0) + (st.reb || 0);
     if (metric === 'PA') return (st.pts || 0) + (st.ast || 0);
@@ -952,102 +2078,383 @@
     let awayScore = 0, homeScore = 0;
     let isBlowout = false;
 
+    // Delta multipliers relative to baseline Homework (so default settings = 1.00, zero double-counting!)
+    const paceDelta = t.pace / Math.max(0.75, t.basePace || 1.0);
+    const awayDefDelta = (t.baseAwayDef || 1.0) / Math.max(0.75, t.awayDef || 1.0);
+    const homeDefDelta = (t.baseHomeDef || 1.0) / Math.max(0.75, t.homeDef || 1.0);
+    const sideDelta = {
+      away: Math.pow(paceDelta * homeDefDelta, 0.85),
+      home: Math.pow(paceDelta * awayDefDelta, 0.85)
+    };
+
     if (sp === 'NBA') {
-      const envPace = t.pace;
-      const sideMult = {
-        away: envPace / Math.max(0.8, t.homeDef),
-        home: envPace / Math.max(0.8, t.awayDef)
-      };
-      // Pre-roll game-level team variance & blowout check
-      const rawA = simState.rosters.away.filter(p => p.status !== 'OUT').reduce((s, p) => s + (p.pts || 0), 0) * sideMult.away;
-      const rawH = simState.rosters.home.filter(p => p.status !== 'OUT').reduce((s, p) => s + (p.pts || 0), 0) * sideMult.home;
-      const gameSwing = randNorm(0, 9.8);
-      const estMargin = (rawA - rawH) + gameSwing;
+      const sumA = simState.rosters.away.filter(p => p.status !== 'OUT').reduce((s, p) => s + (p.pts || 0), 0) * sideDelta.away;
+      const sumH = simState.rosters.home.filter(p => p.status !== 'OUT').reduce((s, p) => s + (p.pts || 0), 0) * sideDelta.home;
+      const gameSwing = randNorm(0, 10.5);
+      const estMargin = (sumA - sumH) + gameSwing;
       isBlowout = Math.abs(estMargin) >= 17;
-      const blowoutMult = (isBlowout && t.blowoutQ4) ? 0.86 : 1.0;
+      const blowoutMult = (isBlowout && t.blowoutQ4) ? 0.88 : 1.0;
 
       ['away', 'home'].forEach(sd => {
-        const teamPerf = clamp(randNorm(1.0 + (sd === 'away' ? gameSwing : -gameSwing) / 240, 0.065), 0.78, 1.24);
+        const teamPerf = clamp(randNorm(1.0 + (sd === 'away' ? gameSwing : -gameSwing) / 235, 0.068), 0.78, 1.25);
+        const teamShootingSwing = clamp(randNorm(1.0, 0.055), 0.84, 1.18);
         const actives = simState.rosters[sd].filter(p => p.status !== 'OUT');
         const starIdx = actives.reduce((best, p, i) => (p.pts > (actives[best]?.pts || 0) ? i : best), 0);
+        const targetPtsSide = (sd === 'away' ? t.awayTargetPts : t.homeTargetPts) * sideDelta[sd];
+        const sideSumBase = actives.reduce((s, p) => s + (p.pts || 0) * sideDelta[sd], 0);
+        const expectedRotTeamPts = Math.max(40, sideSumBase * teamPerf * teamShootingSwing);
 
-        actives.forEach((p, idx) => {
-          const isStar = idx === starIdx;
-          const foulProb = (t.tightRef ? 1.35 : 1.0) * ((p.pfRate || 2.3) / 16);
-          const foulTrouble = Math.random() < foulProb ? 0.84 : 1.0;
-          const minMult = (p.starter ? blowoutMult : (isBlowout && t.blowoutQ4 ? 1.18 : 1.0)) * foulTrouble;
-          const blitzPtsMult = (isStar && t.blitzStar > 0) ? (1 - 0.14 * t.blitzStar) : 1.0;
-          const blitzAstMult = (isStar && t.blitzStar > 0) ? (1 + 0.16 * t.blitzStar) : 1.0;
+        // Pass 1: Draw minutes + raw individual scoring (with realistic foul-trouble & fat-tail hot/cold hands)
+        const draws = actives.map((p, idx) => {
+          const isStar = idx === starIdx || (p.pts >= 20.5 || p.fga >= 15.0);
+          const foulProb = (t.tightRef ? 1.45 : 1.0) * ((p.pfRate || 2.3) / 18.0);
+          const foulRoll = activeRng();
+          const foulTrouble = foulRoll < (foulProb * 0.35) ? 0.78 : (foulRoll < foulProb ? 0.90 : 1.0);
+          const minMult = (p.starter ? blowoutMult : (isBlowout && t.blowoutQ4 ? 1.14 : 1.0)) * foulTrouble;
+          const blitzPtsMult = (idx === starIdx && t.blitzStar > 0) ? (1 - 0.12 * t.blitzStar) : 1.0;
+          const blitzAstMult = (idx === starIdx && t.blitzStar > 0) ? (1 + 0.14 * t.blitzStar) : 1.0;
 
-          const min = clamp(randNorm((p.min || 24) * minMult, 2.8), 6, 43);
-          const minRatio = min / Math.max(12, p.min || 24);
-          const ptsMean = Math.max(0.5, (p.pts || 8) * minRatio * sideMult[sd] * teamPerf * blitzPtsMult);
-          const rebMean = Math.max(0.4, (p.reb || 3) * minRatio * envPace * (2 - teamPerf * 0.45));
-          const astMean = Math.max(0.3, (p.ast || 2) * minRatio * sideMult[sd] * teamPerf * blitzAstMult);
-          const tpmMean = Math.max(0.1, (p.tpm || 1) * minRatio * sideMult[sd] * teamPerf * blitzPtsMult);
+          const min = clamp(randNorm((p.min || 24) * minMult, 2.6), 6, 40.5);
+          const minRatio = min / Math.max(10, p.min || 24);
+          const hotRoll = activeRng();
+          const tailProb = isStar ? 0.15 : 0.10;
+          const hotHandMult = hotRoll < tailProb ? 1.16 : (hotRoll > (1 - tailProb) ? 0.84 : 1.0);
 
-          const pts = Math.max(0, Math.round(randNorm(ptsMean, Math.max(2.2, Math.sqrt(ptsMean) * 1.15))));
-          const reb = Math.max(0, randPoisson(rebMean));
-          const ast = Math.max(0, randPoisson(astMean));
-          const tpm = Math.min(Math.floor(pts / 3), randPoisson(tpmMean));
-          box[sd][p.name] = { min: +min.toFixed(1), pts, reb, ast, tpm };
+          const ptsMean = Math.max(0.5, (p.pts || 8) * minRatio * sideDelta[sd] * teamPerf * teamShootingSwing * blitzPtsMult * hotHandMult);
+          const rawPts = Math.max(0, randNorm(ptsMean, p.ptsSd || Math.max(2.5, Math.sqrt(ptsMean) * 1.2)));
+          return { p, min, minRatio, blitzPtsMult, blitzAstMult, hotHandMult, rawPts, expPts: (p.pts || 8) * sideDelta[sd] };
+        });
+
+        // Pass 2: NBA Usage Cannibalization + Teammate Shooting -> Assist Correlation + BLK/STL
+        const rawTeamPtsSum = Math.max(25, draws.reduce((s, d) => s + d.rawPts, 0));
+        const usagePull = clamp(Math.pow(expectedRotTeamPts / rawTeamPtsSum, 0.50), 0.82, 1.20);
+        const finalPtsArr = draws.map(d => Math.max(0, Math.round(d.rawPts * usagePull)));
+        const finalTeamPtsSum = finalPtsArr.reduce((a, b) => a + b, 0);
+
+        draws.forEach((d, idx) => {
+          const p = d.p;
+          const pts = finalPtsArr[idx];
+          // Teammates' realized scoring drives Assist correlation (cold team shooting hurts multiple AST props together!)
+          const otherRealPts = Math.max(15, finalTeamPtsSum - pts);
+          const otherExpPts = Math.max(15, sideSumBase - d.expPts);
+          const teammateMakeFactor = clamp(Math.pow(otherRealPts / otherExpPts, 0.65), 0.72, 1.30);
+
+          const rebMean = Math.max(0.2, (p.reb ?? 3) * d.minRatio * paceDelta * (1.14 - teamPerf * 0.14));
+          const astMean = Math.max(0.1, (p.ast ?? 2) * d.minRatio * sideDelta[sd] * teammateMakeFactor * d.blitzAstMult);
+          const isNonThreeShooter = (p.tpm ?? 0) <= 0.02 || (p.hasRealStats && (p.baseTpa ?? 0) < 0.35);
+          const tpmMean = isNonThreeShooter
+            ? 0
+            : Math.max(0.02, (p.tpm ?? 0) * d.minRatio * sideDelta[sd] * teamPerf * teamShootingSwing * d.blitzPtsMult * Math.pow(d.hotHandMult, 0.75) * Math.pow(usagePull, 0.5));
+          const blkMean = (p.blk ?? 0) <= 0.01 ? 0 : Math.max(0.01, (p.blk ?? 0) * d.minRatio * paceDelta);
+          const stlMean = (p.stl ?? 0) <= 0.01 ? 0 : Math.max(0.01, (p.stl ?? 0) * d.minRatio * paceDelta);
+
+          const reb = Math.max(0, Math.round(randNorm(rebMean, p.rebSd || Math.max(1.4, Math.sqrt(rebMean) * 1.05))));
+          const ast = Math.max(0, Math.round(randNorm(astMean, p.astSd || Math.max(1.2, Math.sqrt(astMean) * 1.02))));
+          const tpm = tpmMean > 0 ? Math.min(Math.floor(pts / 3), randPoisson(tpmMean)) : 0;
+          const blk = blkMean > 0 ? randPoisson(blkMean) : 0;
+          const stl = stlMean > 0 ? randPoisson(stlMean) : 0;
+          box[sd][p.name] = { min: +d.min.toFixed(1), pts, reb, ast, tpm, blk, stl };
           if (sd === 'away') awayScore += pts; else homeScore += pts;
         });
+
+        const remBase = clamp(targetPtsSide - sideSumBase, 1.5, 14.0);
+        const benchExtra = Math.max(0, Math.round(randNorm(remBase * teamPerf, Math.max(1.8, remBase * 0.35))));
+        if (sd === 'away') awayScore += benchExtra; else homeScore += benchExtra;
       });
       if (awayScore === homeScore) {
-        if (Math.random() < 0.5) awayScore += 3; else homeScore += 3;
+        if (activeRng() < 0.5) awayScore += 3; else homeScore += 3;
       }
     } else if (sp === 'NHL') {
-      const sideMult = {
-        away: t.pace / Math.max(0.8, t.homeDef),
-        home: t.pace / Math.max(0.8, t.awayDef)
+      // NHL 2-Stage Real Period + Fat-Tail Blowout Engine v8.9: Correlated Game Dominance + True P1/P2 -> P3 Score Coupling + Uncompressed Goalie Meltdown
+      const hasRealAwaySv = !!(t.awayGoalie && t.awayGoalie.svPct);
+      const hasRealHomeSv = !!(t.homeGoalie && t.homeGoalie.svPct);
+      const awayGoalieSv = hasRealAwaySv ? t.awayGoalie.svPct : (t.awayGoalieInjury ? 0.892 : 0.903);
+      const homeGoalieSv = hasRealHomeSv ? t.homeGoalie.svPct : (t.homeGoalieInjury ? 0.892 : 0.903);
+      const svGapHome = homeGoalieSv - awayGoalieSv;
+
+      const calcGoalieFinish = (oppSv, hasRealSv, oppInjFlag, oppDefVal) => {
+        const diff = 0.903 - oppSv;
+        const slope = oppSv >= 0.908 ? 5.4 : 4.0;
+        const eliteDefSynergy = (oppSv >= 0.908 && oppDefVal >= 1.06) ? (1.0 - Math.min(0.08, (oppDefVal - 1.04) * 0.55)) : 1.0;
+        const injMult = (!hasRealSv && oppInjFlag) ? 1.07 : 1.0;
+        return clamp((1.0 + diff * slope) * eliteDefSynergy * injMult, 0.70, 1.26);
       };
+      const awayFinishVsHomeG = calcGoalieFinish(homeGoalieSv, hasRealHomeSv, !!t.homeGoalieInjury, t.homeDef || 1.0);
+      const homeFinishVsAwayG = calcGoalieFinish(awayGoalieSv, hasRealAwaySv, !!t.awayGoalieInjury, t.awayDef || 1.0);
+      const goalGap = (t.homeTargetPts || 3.1) - (t.awayTargetPts || 3.1);
+      const meltdownOn = t.blowoutQ4 !== false;
+
+      // Correlated game-level dominance swing (+ favors home, - favors away) so real 4-1 / 5-1 / 5-2 blowouts emerge naturally!
+      const gameDomSwing = meltdownOn ? clamp(randNorm(0, 0.125), -0.40, 0.40) : 0;
+
+      const sideMeta = {};
       ['away', 'home'].forEach(sd => {
-        const teamPerf = clamp(randNorm(1.0, 0.16), 0.65, 1.45);
-        simState.rosters[sd].filter(p => p.status !== 'OUT').forEach(p => {
-          const sog = randPoisson(Math.max(0.3, (p.sog || 2.0) * sideMult[sd] * teamPerf));
-          const gLam = Math.max(0.04, (p.goals || 0.25) * sideMult[sd] * teamPerf);
-          const goals = Math.min(sog, randPoisson(gLam));
-          const ast = randPoisson(Math.max(0.05, (p.ast || 0.32) * sideMult[sd] * teamPerf));
-          const pts = goals + ast;
-          box[sd][p.name] = { min: p.min || 17, sog, goals, ast, pts };
-          if (sd === 'away') awayScore += goals; else homeScore += goals;
-        });
+        const oppGoalieFinish = sd === 'away' ? awayFinishVsHomeG : homeFinishVsAwayG;
+        const oppGoalieInj = sd === 'away' ? !!t.homeGoalieInjury : !!t.awayGoalieInjury;
+        const oppHasRealSv = sd === 'away' ? hasRealHomeSv : hasRealAwaySv;
+        const oppDefVal = sd === 'away' ? (t.homeDef || 1.0) : (t.awayDef || 1.0);
+        const oppSv = sd === 'away' ? homeGoalieSv : awayGoalieSv;
+        const myAdv = sd === 'away' ? -goalGap : goalGap;
+        const domDir = sd === 'away' ? -gameDomSwing : gameDomSwing;
+
+        let finishingSwing = clamp(randNorm(0.95 + domDir * 0.34, 0.21), 0.46, 1.76);
+        let goalieMeltdown = false;
+        let goalieSteal = false;
+        if (meltdownOn) {
+          const weakGoalieBoost = ((!oppHasRealSv && oppGoalieInj) ? 0.08 : 0) + (oppSv < 0.898 ? (0.898 - oppSv) * 2.6 : 0);
+          const eliteDefBonus = (oppDefVal >= 1.06 && oppSv >= 0.908) ? Math.min(0.08, (oppDefVal - 1.04) * 0.60) : 0;
+          const eliteGoalieBoost = (oppSv >= 0.908 ? (oppSv - 0.905) * 6.2 : 0) + eliteDefBonus;
+          const meltdownProb = clamp(0.09 + Math.max(0, myAdv) * 0.085 + Math.max(0, domDir) * 0.14 + weakGoalieBoost, 0.05, 0.30);
+          const hotGoalieStealProb = clamp(0.10 + Math.max(0, -myAdv) * 0.055 + Math.max(0, -domDir) * 0.10 + eliteGoalieBoost, 0.07, 0.34);
+          const tailRoll = activeRng();
+          if (tailRoll < meltdownProb) {
+            finishingSwing *= (1.26 + activeRng() * 0.34);
+            goalieMeltdown = true;
+          } else if (tailRoll > (1 - hotGoalieStealProb)) {
+            finishingSwing *= (oppSv >= 0.910 ? (0.36 + activeRng() * 0.24) : (0.52 + activeRng() * 0.18));
+            goalieSteal = true;
+          }
+        }
+        const shotVolSwing = clamp(randNorm(1.0 + domDir * 0.22, 0.12), 0.72, 1.34);
+        const lineSwings = {
+          L1: clamp(randNorm(1.0, 0.15), 0.70, 1.38),
+          L2: clamp(randNorm(1.0, 0.15), 0.70, 1.38),
+          L3: clamp(randNorm(1.0, 0.12), 0.74, 1.28),
+          D1: clamp(randNorm(1.0, 0.12), 0.76, 1.28),
+          D2: clamp(randNorm(1.0, 0.12), 0.76, 1.28)
+        };
+        const actives = simState.rosters[sd].filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, 'NHL'));
+        const targetGoalsSide = (sd === 'away' ? t.awayTargetPts : t.homeTargetPts) * sideDelta[sd];
+        sideMeta[sd] = {
+          oppGoalieFinish, finishingSwing, goalieMeltdown, goalieSteal, shotVolSwing, lineSwings, actives, targetGoalsSide,
+          p12Goals: 0, baseGoalsSum: 0, goalScorers: [], p12PlayerState: {}
+        };
       });
-      // Add occasional 4th-line goal so team scores sit naturally near 2.8-3.3
-      awayScore += randPoisson(0.55 * t.pace);
-      homeScore += randPoisson(0.60 * t.pace);
-      if (awayScore === homeScore) { if (Math.random() < 0.5) awayScore += 1; else homeScore += 1; }
-      isBlowout = Math.abs(awayScore - homeScore) >= 4;
+
+      // Helper: Allocate 0/1/2 assists physically per goal (Line-Chemistry Affinity + Non-PP1 D Discount + Depth Retention)
+      const allocateNhlAssistsForGoal = (sd, scorerMeta, candWeights, depthSinkW) => {
+        const rA = activeRng();
+        const nAst = rA < 0.08 ? 0 : (rA < 0.30 ? 1 : 2);
+        if (nAst === 0) return;
+        const picked = new Set();
+        if (scorerMeta && scorerMeta.name) picked.add(scorerMeta.name);
+        const effWeight = (cw) => {
+          let w = cw.w;
+          if (scorerMeta) {
+            if (!scorerMeta.isD && !cw.isD && scorerMeta.line && cw.line === scorerMeta.line) w *= 1.38;
+            if (scorerMeta.pp1 && cw.pp1) w *= 1.18;
+            if (!scorerMeta.isD && cw.isD && !cw.pp1) w *= 0.78;
+          } else if (cw.isD && !cw.pp1) {
+            w *= 0.85;
+          }
+          return w;
+        };
+        for (let aSlot = 0; aSlot < nAst; aSlot++) {
+          let totW = depthSinkW;
+          for (let ci = 0; ci < candWeights.length; ci++) {
+            const cw = candWeights[ci];
+            if (!picked.has(cw.name)) totW += effWeight(cw);
+          }
+          if (totW <= 0) break;
+          let rollW = activeRng() * totW;
+          if (rollW < depthSinkW) continue;
+          rollW -= depthSinkW;
+          for (let ci = 0; ci < candWeights.length; ci++) {
+            const cw = candWeights[ci];
+            if (picked.has(cw.name)) continue;
+            rollW -= effWeight(cw);
+            if (rollW <= 0) {
+              picked.add(cw.name);
+              const row = box[sd][cw.name];
+              if (row) { row.ast += 1; row.pts += 1; }
+              break;
+            }
+          }
+        }
+      };
+
+      // Stage 1: Simulate ACTUAL Period 1 + Period 2 (67%) shots & goals onto the live scoreboard!
+      ['away', 'home'].forEach(sd => {
+        const sm = sideMeta[sd];
+        let baseGoalsSum = 0;
+        sm.actives.forEach(p => {
+          const lSw = sm.lineSwings[p.line] || 1.0;
+          const isD = String(p.pos || '').toUpperCase() === 'D';
+          baseGoalsSum += (p.goals || 0.2) * sideDelta[sd];
+
+          const baseSogLambda = Math.max(0.25, (p.sog || 2.0) * sideDelta[sd] * sm.shotVolSwing * Math.pow(lSw, 0.40));
+          const sog12 = randPoisson(Math.max(0.14, baseSogLambda * 0.67));
+          const rawShPct = (p.goals || 0.20) / Math.max(0.8, p.sog || 2.0);
+          const shLo = sm.goalieSteal ? 0.012 : (isD ? 0.02 : 0.03);
+          const shHi = isD ? (sm.goalieMeltdown ? 0.15 : 0.105) : (sm.goalieMeltdown ? 0.32 : 0.225);
+          const effShPct = clamp(rawShPct * sm.finishingSwing * sm.oppGoalieFinish * Math.pow(lSw, 0.5), shLo, shHi);
+
+          let goals12 = 0;
+          for (let sIdx = 0; sIdx < sog12; sIdx++) {
+            if (activeRng() < effShPct) goals12 += 1;
+          }
+          const hasPp1Role = !!(p.pp1 || isNhlOffPp1D(p));
+          const scMeta = { name: p.name, isD, pp1: hasPp1Role, line: p.line || '' };
+          for (let gIdx = 0; gIdx < goals12; gIdx++) sm.goalScorers.push(scMeta);
+          sm.p12PlayerState[p.name] = { baseSogLambda, sog12, goals12, rawShPct, shLo, shHi, lSw, isD, hasPp1Role, scMeta };
+          sm.p12Goals += goals12;
+        });
+        sm.baseGoalsSum = baseGoalsSum;
+        const remGoals = clamp(sm.targetGoalsSide - baseGoalsSum, 0.08, 1.85);
+        const bGoals12 = randPoisson(Math.max(0.03, remGoals * 0.67 * sm.finishingSwing * sm.oppGoalieFinish));
+        for (let bIdx = 0; bIdx < bGoals12; bIdx++) sm.goalScorers.push(null);
+        sm.p12Goals += bGoals12;
+        if (sd === 'away') awayScore += sm.p12Goals; else homeScore += sm.p12Goals;
+      });
+
+      const p12DiffHome = sideMeta.home.p12Goals - sideMeta.away.p12Goals;
+      const sideAssistMeta = {};
+
+      // Stage 2: Simulate Period 3 (33%) conditioned on the REAL P1+P2 score state + Goalie Rattle + Assists!
+      ['away', 'home'].forEach(sd => {
+        const sm = sideMeta[sd];
+        const myP12Lead = sd === 'home' ? p12DiffHome : -p12DiffHome;
+        // If opposing goalie already gave up 3+ goals in P1+P2, allow realistic rattle / backup pull variance in P3!
+        const rattleMult = (meltdownOn && sm.p12Goals >= 3) ? 1.09 : 1.0;
+        const candWeights = [];
+
+        sm.actives.forEach(p => {
+          const st = sm.p12PlayerState[p.name];
+          const isD = st.isD;
+          const isL1 = !isD && (p.line === 'L1');
+          let p3SogMult = 1.0;
+          let blowoutToiMult = 1.0;
+          if (myP12Lead >= 3) {
+            p3SogMult = isL1 ? 0.68 : (isD ? 0.90 : 0.84);
+            blowoutToiMult = isL1 ? 0.84 : (isD ? 0.95 : 0.90);
+          } else if (myP12Lead <= -3) {
+            p3SogMult = isD ? 1.16 : (isL1 ? 0.92 : 1.02);
+            blowoutToiMult = isD ? 0.97 : (isL1 ? 0.91 : 0.94);
+          } else if (myP12Lead <= -1) {
+            p3SogMult = 1.08;
+          }
+
+          const simToi = clamp(randNorm((p.min || 17) * blowoutToiMult, 1.35), 8.5, 28.5);
+          const sog3 = randPoisson(Math.max(0.06, st.baseSogLambda * 0.33 * p3SogMult));
+          const effShPct3 = clamp(st.rawShPct * sm.finishingSwing * sm.oppGoalieFinish * Math.pow(st.lSw, 0.5) * rattleMult, st.shLo, st.shHi);
+
+          let goals3 = 0;
+          for (let sIdx = 0; sIdx < sog3; sIdx++) {
+            if (activeRng() < effShPct3) goals3 += 1;
+          }
+          for (let gIdx = 0; gIdx < goals3; gIdx++) sm.goalScorers.push(st.scMeta);
+
+          const totalGoals = st.goals12 + goals3;
+          const totalSog = Math.max(totalGoals, st.sog12 + sog3);
+          box[sd][p.name] = { min: +simToi.toFixed(1), sog: totalSog, goals: totalGoals, ast: 0, pts: totalGoals };
+
+          const roleAstMult = isD
+            ? (st.hasPp1Role ? 1.06 : (p.line === 'D2' || p.line === 'D3' ? 0.50 : 0.66))
+            : (st.hasPp1Role ? 1.16 : ((p.line === 'L1' || p.line === 'L2') ? 1.04 : 0.88));
+          const astW = Math.max(0.02, (p.ast || 0.15) * blowoutToiMult * st.lSw * roleAstMult);
+          candWeights.push({ name: p.name, w: astW, isD, pp1: st.hasPp1Role, line: p.line || '' });
+          if (sd === 'away') awayScore += goals3; else homeScore += goals3;
+        });
+
+        const remGoals = clamp(sm.targetGoalsSide - sm.baseGoalsSum, 0.08, 1.85);
+        const bGoals3 = randPoisson(Math.max(0.02, remGoals * 0.33 * sm.finishingSwing * sm.oppGoalieFinish * rattleMult));
+        for (let bIdx = 0; bIdx < bGoals3; bIdx++) sm.goalScorers.push(null);
+        if (sd === 'away') awayScore += bGoals3; else homeScore += bGoals3;
+
+        const sumCandW = candWeights.reduce((s, x) => s + x.w, 0) || 1;
+        const depthSinkTop9 = sumCandW * (sm.actives.length >= 10 ? 0.13 : 0.15);
+        const depthSinkBench = sumCandW * 1.15;
+        sideAssistMeta[sd] = { candWeights, depthSinkTop9 };
+
+        for (let gIdx = 0; gIdx < sm.goalScorers.length; gIdx++) {
+          const scMeta = sm.goalScorers[gIdx];
+          allocateNhlAssistsForGoal(sd, scMeta, candWeights, scMeta ? depthSinkTop9 : depthSinkBench);
+        }
+      });
+
+      const preEnDiff = awayScore - homeScore;
+      if (meltdownOn && (Math.abs(preEnDiff) === 1 || Math.abs(preEnDiff) === 2)) {
+        const enProb = Math.abs(preEnDiff) === 2 ? 0.35 : 0.24;
+        if (activeRng() < enProb) {
+          const enSide = preEnDiff > 0 ? 'away' : 'home';
+          if (enSide === 'away') awayScore += 1; else homeScore += 1;
+          const enAct = sideMeta[enSide].actives;
+          if (enAct && enAct.length) {
+            const enScorer = weightedPick(enAct, p => (String(p.pos || '').toUpperCase() === 'D' ? 0.25 : 1.0) * ((p.goals || 0.2) + 0.15), activeRng);
+            if (enScorer && box[enSide][enScorer.name]) {
+              box[enSide][enScorer.name].goals += 1;
+              box[enSide][enScorer.name].sog += 1;
+              box[enSide][enScorer.name].pts += 1;
+              const am = sideAssistMeta[enSide];
+              if (am) {
+                const enMeta = { name: enScorer.name, isD: String(enScorer.pos || '').toUpperCase() === 'D', pp1: !!(enScorer.pp1 || isNhlOffPp1D(enScorer)), line: enScorer.line || '' };
+                allocateNhlAssistsForGoal(enSide, enMeta, am.candWeights, am.depthSinkTop9);
+              }
+            }
+          }
+        }
+      }
+      if (awayScore === homeScore) {
+        const otHomeProb = clamp(0.5 + goalGap * 0.08 + svGapHome * 1.4, 0.30, 0.70);
+        if (activeRng() < otHomeProb) homeScore += 1; else awayScore += 1;
+      }
+      isBlowout = Math.abs(awayScore - homeScore) >= 3;
     } else {
-      // NFL
+      // NFL with true QB -> WR/TE/RB Passing Correlation!
       const wxPass = t.weatherPassMult || 1.0;
       const wxRush = t.weatherRushMult || 1.0;
-      const sideMult = {
-        away: t.pace / Math.max(0.82, t.homeDef),
-        home: t.pace / Math.max(0.82, t.awayDef)
-      };
       ['away', 'home'].forEach(sd => {
         const teamPerf = clamp(randNorm(1.0, 0.14), 0.68, 1.38);
+        const targetPtsSide = (sd === 'away' ? t.awayTargetPts : t.homeTargetPts) * sideDelta[sd];
+        const actives = simState.rosters[sd].filter(p => p.status !== 'OUT');
+
+        // Pass 1: Simulate QB first so receiving corps correlates directly to QB's passing output!
+        let qbSimPassYds = 0, qbBasePassYds = 220, qbPassFactor = 1.0;
+        const qb = actives.find(p => p.pos === 'QB');
+        if (qb) {
+          qbBasePassYds = Math.max(120, (qb.passYds || 225) * sideDelta[sd] * wxPass);
+          qbSimPassYds = Math.max(60, Math.round(randNorm(qbBasePassYds * teamPerf, 44)));
+          qbPassFactor = clamp(qbSimPassYds / qbBasePassYds, 0.58, 1.48);
+        }
+
         let teamTds = 0;
-        simState.rosters[sd].filter(p => p.status !== 'OUT').forEach(p => {
-          const passYds = p.pos === 'QB' ? Math.max(60, Math.round(randNorm((p.passYds || 225) * sideMult[sd] * wxPass * teamPerf, 46))) : 0;
-          const passAtt = p.pos === 'QB' ? Math.max(14, Math.round(randNorm((p.passAtt || 32) * t.pace * wxPass, 5.5))) : 0;
-          const passComp = p.pos === 'QB' ? clamp(Math.round(passAtt * clamp(randNorm(0.65, 0.06), 0.45, 0.82)), 6, passAtt) : 0;
-          const passTd = p.pos === 'QB' ? randPoisson(Math.max(0.3, (p.passTd || 1.5) * sideMult[sd] * wxPass * teamPerf)) : 0;
+        const rawRecMap = {};
+        let rawRecYdsSum = 0;
+
+        actives.forEach(p => {
+          const passYds = (p === qb) ? qbSimPassYds : 0;
+          const passAtt = (p === qb) ? Math.max(14, Math.round(randNorm((p.passAtt || 32) * paceDelta * wxPass * Math.pow(qbPassFactor, 0.35), 4.8))) : 0;
+          const passComp = (p === qb) ? clamp(Math.round(passAtt * clamp(randNorm(0.65 * Math.pow(qbPassFactor, 0.18), 0.055), 0.45, 0.84)), 6, passAtt) : 0;
+          const passTd = (p === qb) ? randPoisson(Math.max(0.3, (p.passTd || 1.5) * sideDelta[sd] * wxPass * Math.pow(qbPassFactor, 0.75))) : 0;
           const rushAtt = (p.rushAtt || 0) > 0 ? Math.max(0, Math.round(randNorm((p.rushAtt || 0) * wxRush * teamPerf, Math.max(1.5, (p.rushAtt || 1) * 0.25)))) : 0;
-          const rushYds = (p.rushYds || 0) > 0 ? Math.max(0, Math.round(randNorm((p.rushYds || 0) * sideMult[sd] * wxRush * teamPerf, Math.max(10, (p.rushYds || 10) * 0.38)))) : 0;
-          const rec = (p.rec || 0) > 0 ? randPoisson(Math.max(0.2, (p.rec || 0) * sideMult[sd] * wxPass * teamPerf)) : 0;
+          const rushYds = (p.rushYds || 0) > 0 ? Math.max(0, Math.round(randNorm((p.rushYds || 0) * sideDelta[sd] * wxRush * teamPerf, Math.max(10, (p.rushYds || 10) * 0.36)))) : 0;
+          const recCorr = Math.pow(qbPassFactor, 0.72);
+          const rec = (p.rec || 0) > 0 ? randPoisson(Math.max(0.2, (p.rec || 0) * sideDelta[sd] * wxPass * recCorr)) : 0;
           const ypr = (p.rec || 0) > 0 ? ((p.recYds || 20) / Math.max(1, p.rec)) : 11;
-          const recYds = rec > 0 ? Math.max(0, Math.round(randNorm(rec * ypr * wxPass, Math.max(8, rec * 3.8)))) : 0;
-          const td = randPoisson(Math.max(0.02, (p.td || 0) * sideMult[sd] * teamPerf));
-          const tackles = (p.tackles || 0) > 0 ? randPoisson(Math.max(1, (p.tackles || 0) * t.pace)) : 0;
-          box[sd][p.name] = { passYds, passAtt, passComp, passTd, rushAtt, rushYds, rec, recYds, td, tackles };
+          const recYdsRaw = rec > 0 ? Math.max(0, randNorm(rec * ypr * wxPass * Math.pow(qbPassFactor, 0.28), Math.max(7, rec * 3.4))) : 0;
+          rawRecMap[p.name] = recYdsRaw;
+          rawRecYdsSum += recYdsRaw;
+          const td = randPoisson(Math.max(0.02, (p.td || 0) * sideDelta[sd] * (p.pos === 'RB' ? teamPerf : Math.pow(qbPassFactor, 0.65))));
+          const tackles = (p.tackles || 0) > 0 ? randPoisson(Math.max(1, (p.tackles || 0) * paceDelta)) : 0;
+          box[sd][p.name] = { passYds, passAtt, passComp, passTd, rushAtt, rushYds, rec, recYds: Math.round(recYdsRaw), td, tackles };
           teamTds += td;
         });
+
+        // Softly reconcile team receiving yards toward QB's simulated passing yards (prevents QB 160 vs WRs 250!)
+        if (qb && qbSimPassYds > 0 && rawRecYdsSum > 25) {
+          const targetRecSum = qbSimPassYds * 0.88;
+          const recPull = clamp(Math.pow(targetRecSum / rawRecYdsSum, 0.60), 0.70, 1.32);
+          actives.forEach(p => {
+            if (box[sd][p.name] && rawRecMap[p.name] > 0) {
+              box[sd][p.name].recYds = Math.max(0, Math.round(rawRecMap[p.name] * recPull));
+            }
+          });
+        }
+
         const fgs = randPoisson(1.7);
-        const pts = Math.max(3, Math.min(48, Math.round(Math.max(1, teamTds) * 7 + fgs * 3)));
-        if (sd === 'away') awayScore = pts; else homeScore = pts;
+        const rawPts = Math.round(teamTds * 7 + fgs * 3);
+        const blendedPts = Math.max(3, Math.min(48, Math.round(0.45 * rawPts + 0.55 * randNorm(targetPtsSide * teamPerf, 4.5))));
+        if (sd === 'away') awayScore = blendedPts; else homeScore = blendedPts;
       });
       isBlowout = Math.abs(awayScore - homeScore) >= 17;
     }
@@ -1055,145 +2462,747 @@
     return { awayScore, homeScore, isBlowout, box };
   }
 
-  function runMonteCarlo(nSims = 1000, silent = false) {
+  function buildDeterministicSeedKey(salt = 0) {
+    const g = simState.activeGame || {};
+    const t = simState.tuners;
+    const statusSig = ['away', 'home'].map(sd =>
+      (simState.rosters[sd] || []).map(p => `${normStr(p.name)}:${p.status}`).join(',')
+    ).join('|');
+    return `${SIM_VERSION}|${simState.sport}|${g.awayAbbr}@${g.homeAbbr}|${g.gameDate || ''}|p=${t.pace}|ad=${t.awayDef}|hd=${t.homeDef}|bz=${t.blitzStar}|bq=${t.blowoutQ4 ? 1 : 0}|tr=${t.tightRef ? 1 : 0}|${statusSig}|s=${salt}`;
+  }
+
+  function runMonteCarlo(nSims = 3000, silent = false, seedSalt = 0) {
     if (!simState.activeGame) return;
-    let awayWins = 0, homeWins = 0, sumA = 0, sumH = 0, blowouts = 0;
-    const propBuckets = simState.props.map(() => []);
+    const effSims = Math.max(1000, Number(nSims) || 3000);
+    const sp = simState.sport;
+    const seedKey = buildDeterministicSeedKey(seedSalt);
+    const seedNum = hashSeedStr(seedKey);
+    const prevRng = activeRng;
+    activeRng = makeMulberry32(seedNum);
 
-    for (let i = 0; i < nSims; i++) {
-      const res = simulateOneFullGameFast();
-      sumA += res.awayScore;
-      sumH += res.homeScore;
-      if (res.awayScore > res.homeScore) awayWins++; else homeWins++;
-      if (res.isBlowout) blowouts++;
-      simState.props.forEach((pr, idx) => {
-        propBuckets[idx].push(getPropStatValue(res.box, pr.side, pr.player, pr.metric, res.awayScore, res.homeScore));
-      });
-    }
+    try {
+      let awayWins = 0, homeWins = 0, sumA = 0, sumH = 0, blowouts = 0;
 
-    const b = bridge();
-    const cProf = (b && b.getCushionProfile) ? b.getCushionProfile() : { mode: 'mainline', lane1Floor: 10, label: 'Mainline 10%' };
+      const playerDist = { away: {}, home: {} };
+      const statKeys = sp === 'NBA'
+        ? ['min', 'pts', 'reb', 'ast', 'tpm', 'blk', 'stl', 'sb', 'pra', 'pr', 'pa', 'ra']
+        : (sp === 'NHL' ? ['min', 'sog', 'goals', 'ast', 'pts'] : ['passYds', 'passTd', 'rushAtt', 'rushYds', 'rec', 'recYds', 'rushRecYds', 'td', 'tackles']);
 
-    const propSummary = simState.props.map((pr, idx) => {
-      const vals = propBuckets[idx];
-      const sorted = [...vals].sort((a, b) => a - b);
-      const mean = vals.reduce((s, v) => s + v, 0) / nSims;
-      const p20 = sorted[Math.floor(nSims * 0.20)];
-      const p50 = sorted[Math.floor(nSims * 0.50)];
-      const p80 = sorted[Math.floor(nSims * 0.80)];
-      const hits = vals.filter(v => pr.dir === 'UNDER' ? v < pr.line : v > pr.line).length;
-      const hitPct = Math.round((hits / nSims) * 1000) / 10;
-      const cushPct = pr.dir === 'UNDER'
-        ? (pr.line > 0 ? ((pr.line - mean) / pr.line) * 100 : 0)
-        : (mean > 0 ? ((mean - pr.line) / mean) * 100 : -50);
-
-      // 8-bin mini histogram
-      const mn = sorted[0], mx = Math.max(mn + 1, sorted[sorted.length - 1]);
-      const bins = Array(8).fill(0);
-      vals.forEach(v => {
-        const bi = Math.min(7, Math.floor(((v - mn) / (mx - mn + 0.0001)) * 8));
-        bins[bi]++;
-      });
-      const maxBin = Math.max(...bins, 1);
-      const hist = bins.map((cnt, bi) => {
-        const binMid = mn + ((bi + 0.5) / 8) * (mx - mn);
-        const isHit = pr.dir === 'UNDER' ? binMid < pr.line : binMid > pr.line;
-        return { pct: Math.round((cnt / maxBin) * 100), isHit };
+      ['away', 'home'].forEach(sd => {
+        simState.rosters[sd].filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, sp)).forEach(p => {
+          const obj = {};
+          statKeys.forEach(k => { obj[k] = []; });
+          playerDist[sd][p.name] = obj;
+        });
       });
 
-      const greenHitReq = cProf.mode === 'safe' ? 66 : 58;
-      const greenCushReq = cProf.mode === 'safe' ? 16 : 9;
-      let verdict = 'yellow';
-      if (hitPct >= greenHitReq && cushPct >= greenCushReq) verdict = 'green';
-      else if (hitPct < 46 || cushPct < -4) verdict = 'red';
+      const propBuckets = simState.props.map(() => []);
+      const totScoresArr = [];
+      const repCandidates = [];
+      const repStride = Math.max(1, Math.floor(effSims / 260));
+      let jointSlipHits = 0;
 
-      return {
-        ...pr,
-        mean: +mean.toFixed(1),
-        p20, p50, p80,
-        hitPct,
-        cushPct: Math.round(cushPct),
-        hist,
-        verdict
+      for (let i = 0; i < effSims; i++) {
+        const res = simulateOneFullGameFast();
+        sumA += res.awayScore;
+        sumH += res.homeScore;
+        totScoresArr.push(res.awayScore + res.homeScore);
+        if (i % repStride === 0) {
+          repCandidates.push({ awayScore: res.awayScore, homeScore: res.homeScore, total: res.awayScore + res.homeScore, box: res.box });
+        }
+        if (res.awayScore > res.homeScore) awayWins++; else homeWins++;
+        if (res.isBlowout) blowouts++;
+
+        ['away', 'home'].forEach(sd => {
+          const sideBox = res.box[sd] || {};
+          Object.entries(playerDist[sd]).forEach(([pName, buckets]) => {
+            const st = sideBox[pName];
+            if (!st) return;
+            if (sp === 'NBA') {
+              buckets.min.push(st.min || 0);
+              buckets.pts.push(st.pts || 0);
+              buckets.reb.push(st.reb || 0);
+              buckets.ast.push(st.ast || 0);
+              buckets.tpm.push(st.tpm || 0);
+              buckets.blk.push(st.blk || 0);
+              buckets.stl.push(st.stl || 0);
+              buckets.sb.push((st.stl || 0) + (st.blk || 0));
+              buckets.pra.push((st.pts || 0) + (st.reb || 0) + (st.ast || 0));
+              buckets.pr.push((st.pts || 0) + (st.reb || 0));
+              buckets.pa.push((st.pts || 0) + (st.ast || 0));
+              buckets.ra.push((st.reb || 0) + (st.ast || 0));
+            } else if (sp === 'NHL') {
+              buckets.min.push(st.min || 0);
+              buckets.sog.push(st.sog || 0);
+              buckets.goals.push(st.goals || 0);
+              buckets.ast.push(st.ast || 0);
+              buckets.pts.push(st.pts || 0);
+            } else {
+              buckets.passYds.push(st.passYds || 0);
+              buckets.passTd.push(st.passTd || 0);
+              buckets.rushAtt.push(st.rushAtt || 0);
+              buckets.rushYds.push(st.rushYds || 0);
+              buckets.rec.push(st.rec || 0);
+              buckets.recYds.push(st.recYds || 0);
+              buckets.rushRecYds.push((st.rushYds || 0) + (st.recYds || 0));
+              buckets.td.push(st.td || 0);
+              buckets.tackles.push(st.tackles || 0);
+            }
+          });
+        });
+
+        let allPropsHit = simState.props.length > 0;
+        simState.props.forEach((pr, idx) => {
+          const val = getPropStatValue(res.box, pr.side, pr.player, pr.metric, res.awayScore, res.homeScore);
+          propBuckets[idx].push(val);
+          if (allPropsHit) {
+            const legHit = pr.dir === 'UNDER' ? (val < pr.line) : (val > pr.line);
+            if (!legHit) allPropsHit = false;
+          }
+        });
+        if (allPropsHit) jointSlipHits++;
+      }
+
+      const summarizeArr = (arr) => {
+        if (!arr || !arr.length) return { mean: 0, p20: 0, p50: 0, p80: 0, p1Plus: 0, arr: [] };
+        const sorted = [...arr].sort((a, b) => a - b);
+        const mean = +(arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1);
+        const p1Plus = Math.round((arr.filter(v => v >= 1).length / arr.length) * 100);
+        return {
+          mean,
+          p20: sorted[Math.floor(arr.length * 0.20)],
+          p50: sorted[Math.floor(arr.length * 0.50)],
+          p80: sorted[Math.floor(arr.length * 0.80)],
+          p1Plus,
+          arr
+        };
       };
-    });
 
-    simState.mcResults = {
-      nSims,
-      awayWinPct: +(awayWins / nSims * 100).toFixed(1),
-      homeWinPct: +(homeWins / nSims * 100).toFixed(1),
-      avgAway: +(sumA / nSims).toFixed(1),
-      avgHome: +(sumH / nSims).toFixed(1),
-      avgTotal: +((sumA + sumH) / nSims).toFixed(1),
-      blowoutPct: +(blowouts / nSims * 100).toFixed(1),
-      modeLabel: cProf.label,
-      props: propSummary
-    };
+      const boxForecast = { away: [], home: [] };
+      const autoPicksCandidates = [];
+      const lottoCandidates = [];
+      const b = bridge();
+      const cProf = (b && b.getCushionProfile) ? b.getCushionProfile() : { mode: 'mainline', lane1Floor: 10, label: 'Mainline 10%' };
 
-    if (!silent) {
-      renderMcTab();
-      if (b && b.showToast) b.showToast(`📊 Đã chạy xong ${nSims.toLocaleString()} trận Monte Carlo!`);
+      ['away', 'home'].forEach(sd => {
+        simState.rosters[sd].filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, sp)).forEach(p => {
+          const d = playerDist[sd][p.name] || {};
+          const stats = {};
+          statKeys.forEach(k => { stats[k] = summarizeArr(d[k]); });
+          boxForecast[sd].push({
+            name: p.name, pos: p.pos, starter: p.starter, status: p.status,
+            line: p.line || '', pp1: !!p.pp1, tags: p.tags || [],
+            hasRealStats: !!p.hasRealStats, tpa: p.tpa || 0,
+            stats
+          });
+
+          if (p.status === 'GTD') return; // Never auto-recommend GTD/Questionable players before tip-off!
+          if (!p.hasRealStats && simState.realStatsCount >= 6) return;
+          const evalCandidate = (metricKey, statKey, step = 1, fixedLine = null, minMean = 2.0) => {
+            const st = stats[statKey];
+            if (!st || st.mean < minMean || !st.arr.length) return;
+            const targetMult = cProf.mode === 'safe' ? 0.80 : 0.88;
+            const rawTarget = st.mean * targetMult;
+            let line = fixedLine !== null
+              ? fixedLine
+              : (step === 5 ? (Math.floor((rawTarget + 0.5) / 5) * 5 - 0.5) : (Math.floor(rawTarget - 0.45) + 0.5));
+            if (line < 0.5) line = 0.5;
+            if (line >= st.mean) line = Math.max(0.5, line - step);
+            const hits = st.arr.filter(v => v > line).length;
+            const hitPct = +(hits / effSims * 100).toFixed(1);
+            const cushPct = st.mean > 0 ? Math.round(((st.mean - line) / st.mean) * 100) : 0;
+            const isNhlFixedSog = (sp === 'NHL' && metricKey === 'SOG' && fixedLine === 1.5);
+            const maxCushAllowed = isNhlFixedSog ? 85 : (cProf.mode === 'safe' ? 30 : 23);
+            const minCushReq = isNhlFixedSog ? 25 : (cProf.mode === 'safe' ? 16 : 9);
+            if (hitPct >= 62 && cushPct >= minCushReq && cushPct <= maxCushAllowed) {
+              autoPicksCandidates.push({
+                player: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
+                playerLine: p.line || '', playerPos: p.pos || '',
+                metric: metricKey, dir: 'OVER', line, mean: st.mean, p20: st.p20, p80: st.p80,
+                hitPct, cushPct, tags: p.tags || [], score: hitPct + (isNhlFixedSog ? 6 : 0) + (p.tags.length ? 3 : 0)
+              });
+            }
+          };
+
+          const teamOutsNba = sp === 'NBA' ? simState.rosters[sd].filter(op => op.status === 'OUT') : [];
+          const teamOutCount = teamOutsNba.length;
+          const teamHasBigOut = teamOutsNba.some(op => (/^(C|PF)$/i.test(op.pos || '') && ((op.baseMin || 0) >= 22.0 || (op.baseReb || 0) >= 6.5)) || (op.baseReb || 0) >= 7.2);
+          const hasMismatchTag = (p.tags || []).some(tg => /Mismatch/i.test(String(tg || '')));
+          const simBlowoutPctNow = (blowouts / effSims) * 100;
+          const simSpreadAbsNow = Math.abs((sumA - sumH) / effSims);
+          const evalUnderCandidate = (metricKey, statKey, step = 1, minMean = 4.0) => {
+            const st = stats[statKey];
+            if (!st || st.mean < minMean || !st.arr.length) return;
+            const projMinMean = stats.min?.mean || p.min || 0;
+            // MISMATCH UNDER-SCORING GUARD: Cấm tự sinh UNDER PTS/PRA cho cầu thủ đang có nhãn 🔥 Mismatch (tránh bẫy Klay Thompson 7/16 3PT = 31 PRA)!
+            if (sp === 'NBA' && hasMismatchTag && (metricKey === 'PTS' || metricKey === 'PRA')) return;
+            // DEPLETED-TEAM STARTER GUARD: Khi đội mất >=4 người, cấm tự sinh UNDER PRA/PTS cho Starter thiếu phút (<27.5p — Trey Lyles) hoặc Trung phong xuất phát đánh >=28p (tránh bẫy Rudy Gobert 15 FGA / 28 PRA)!
+            if (sp === 'NBA' && teamOutCount >= 4 && p.starter && (metricKey === 'PRA' || metricKey === 'PTS') && (
+              projMinMean < 27.5 ||
+              (projMinMean >= 28.0 && (/^C$/i.test(p.pos || '') || (p.baseReb || 0) >= 8.0))
+            )) return;
+            // HIGH-REB & MISMATCH UNDER-REB GUARD: Cấm tự sinh UNDER REB cho mọi cầu thủ đánh >=28p có baseReb >= 7.0 (chặn cả C/F như Bam, Okongwu lẫn G·S như Dyson Daniels), Frontcourt khi đội mất Big trụ cột, hoặc cầu thủ có nhãn 🔥 Mismatch đánh >=26p (chặn cả Champagnie)!
+            if (sp === 'NBA' && metricKey === 'REB' && (
+              (projMinMean >= 28.0 && (p.baseReb || 0) >= 7.0) ||
+              (teamHasBigOut && (p.bigOutRebRole || /^(C|PF|F)$/i.test(p.pos || '')) && (p.starter || projMinMean >= 22.0)) ||
+              (hasMismatchTag && projMinMean >= 26.0)
+            )) return;
+            // PRIMARY PG UNDER-AST GUARD: Cấm tự sinh UNDER AST cho PG/Nhạc trưởng chính (đồng bộ ELITE_PLAYMAKER_DECOUPLED — tránh bẫy FVV & Trae Young)!
+            if (sp === 'NBA' && metricKey === 'AST' && (
+              (p.baseAst || 0) >= 5.5 ||
+              (p.starter && /^(PG|G)$/i.test(p.pos || '') && ((p.baseAst || 0) >= 4.8 || (st.mean || 0) >= 4.8))
+            )) return;
+            const oppDefVal = sd === 'away' ? simState.tuners.homeDef : simState.tuners.awayDef;
+            const realBlowoutTailwind = !!(simState.tuners.blowoutQ4 && p.starter && (simSpreadAbsNow >= 8.5 || simBlowoutPctNow >= 22.0));
+            const defUnderTailwind = (metricKey !== 'REB') && (oppDefVal >= 1.03);
+            const paceUnderTailwind = (metricKey === 'REB')
+              ? (simState.tuners.pace <= 0.94 && oppDefVal < 1.03)
+              : (simState.tuners.pace <= 0.98);
+            const envUnderTailwind = paceUnderTailwind || defUnderTailwind || realBlowoutTailwind || (simState.tuners.weatherPassMult <= 0.92);
+            const underMult = cProf.mode === 'safe' ? 1.24 : 1.15;
+            const rawUnderTarget = st.mean * underMult;
+            let line = step === 5
+              ? (Math.ceil((rawUnderTarget - 0.5) / 5) * 5 - 0.5)
+              : (Math.ceil(rawUnderTarget - 0.5) + 0.5);
+            if (line <= st.mean) line = step === 5 ? line + 5 : line + 1;
+            const hits = st.arr.filter(v => v < line).length;
+            const hitPct = +(hits / effSims * 100).toFixed(1);
+            const cushPct = line > 0 ? Math.round(((line - st.mean) / line) * 100) : 0;
+            if (hitPct >= (envUnderTailwind ? 65 : 70) && cushPct >= 10 && cushPct <= 27) {
+              autoPicksCandidates.push({
+                player: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
+                metric: metricKey, dir: 'UNDER', line, mean: st.mean, p20: st.p20, p80: st.p80,
+                hitPct, cushPct, tags: p.tags || [], score: hitPct + (envUnderTailwind ? 3.5 : 0)
+              });
+            }
+          };
+
+          if (sp === 'NBA' && (stats.min?.mean || 0) >= 22.0) {
+            if ((stats.min?.mean || 0) >= 24.0) {
+              evalCandidate('PTS', 'pts', 1, null, 12.5);
+              evalCandidate('REB', 'reb', 1, null, 5.5);
+              evalCandidate('AST', 'ast', 1, null, 4.5);
+              if ((p.tpa || 0) >= 5.5) evalCandidate('3PM', 'tpm', 1, null, 2.0);
+              if ((stats.blk?.mean || 0) >= 2.0) evalCandidate('BLK', 'blk', 1, 1.5, 2.0);
+              if ((stats.stl?.mean || 0) >= 2.0) evalCandidate('STL', 'stl', 1, 1.5, 2.0);
+              evalCandidate('PRA', 'pra', 1, null, 18.0);
+              evalCandidate('PR', 'pr', 1, null, 14.0);
+              evalCandidate('PA', 'pa', 1, null, 14.0);
+            }
+            // UNDER Hunter for NBA (strongest on tight/slow/defensive games or non-primary stat categories)
+            evalUnderCandidate('PTS', 'pts', 1, 9.5);
+            evalUnderCandidate('REB', 'reb', 1, 4.5);
+            evalUnderCandidate('AST', 'ast', 1, 3.8);
+            evalUnderCandidate('PRA', 'pra', 1, 15.0);
+          } else if (sp === 'NHL' && (stats.min?.mean || 0) >= 15.0 && !/^L[34]$/.test(p.line || '')) {
+            const isNonPp1Def = String(p.pos || '').toUpperCase() === 'D' && !isNhlOffPp1D(p);
+            if (!isNonPp1Def) {
+              evalCandidate('SOG', 'sog', 1, 1.5, 2.1);
+            }
+          } else if (sp === 'NFL') {
+            if (p.pos === 'QB') { evalCandidate('PASS_YDS', 'passYds', 5, null, 180); evalUnderCandidate('PASS_YDS', 'passYds', 5, 165); }
+            if (p.pos === 'RB') { evalCandidate('RUSH_YDS', 'rushYds', 5, null, 48); evalCandidate('RUSH_REC_YDS', 'rushRecYds', 5, null, 60); evalUnderCandidate('RUSH_YDS', 'rushYds', 5, 38); }
+            if (p.pos === 'WR' || p.pos === 'TE') { evalCandidate('REC_YDS', 'recYds', 5, null, 38); evalCandidate('REC', 'rec', 1, null, 3.8); evalUnderCandidate('REC_YDS', 'recYds', 5, 32); }
+          }
+
+          // ====== 🎰 LOTTO LONGSHOT HUNTER v2 (P80 > LINE CEILING PRIORITY + ROLE/PF GUARD) ======
+          const evalLotto = (cat, metricKey, statKey, line, minProb, maxProb, bonusScore = 0, noteTag = '') => {
+            const st = stats[statKey];
+            if (!st || !st.arr || !st.arr.length) return;
+            const hits = st.arr.filter(v => v > line).length;
+            const prob = hits / effSims;
+            const hitPct = +(prob * 100).toFixed(1);
+            if (hitPct < minProb || hitPct > maxProb) return;
+            const fairOdd = probToFairOddStr(prob);
+            const hasMm = (p.tags || []).some(tg => /Mismatch|Gánh Board|5 Hộc/i.test(String(tg || '')));
+            const milestoneInt = Math.ceil(line);
+            const p80Over = (sp === 'NBA' && metricKey === '3PM')
+              ? (st.p80 > line && (st.mean || 0) >= (line - 0.55))
+              : (st.p80 > line);
+            const p80Gap = +(st.p80 - line).toFixed(1);
+            const isDiscreteSmall = ['GOALS', 'PTS', 'ANYTIME_TD', 'PASS_TD', 'BLK', 'STL'].includes(metricKey) && line <= 2.5;
+
+            let roleBonus = 0;
+            let warnTag = '';
+            let finalNote = noteTag || ((p.tags || []).slice(0, 1).join(''));
+
+            if (sp === 'NBA') {
+              if (metricKey === 'AST') {
+                const isPrimaryCreator = p.starter && ((p.baseAst || 0) >= 5.0 || (st.mean || 0) >= 5.2);
+                if (isPrimaryCreator) {
+                  roleBonus += 9;
+                  finalNote = `🎯 Nhạc trưởng ${Math.ceil(line)}+ AST`;
+                } else {
+                  roleBonus -= 9;
+                  warnTag = p.starter ? '⚠️ Chia bóng AST' : '⚠️ Dự bị AST';
+                }
+                if ((p.pfRate || 0) >= 3.2) {
+                  roleBonus -= 7;
+                  warnTag = `⚠️ Hay lỗi (${p.pfRate} PF)`;
+                }
+              }
+              if (simBlowoutPctNow >= 26.0 && p.starter && !warnTag) {
+                roleBonus -= 5;
+                warnTag = `⚠️ Blowout ${Math.round(simBlowoutPctNow)}%`;
+              }
+              if (metricKey === '3PM') {
+                const rawBaseTpa = p.baseTpa || 0;
+                if (rawBaseTpa >= 7.5) roleBonus += 6;
+                if (!p.starter && (p.baseMin || 0) < 26.0 && !warnTag) {
+                  roleBonus -= 6;
+                  warnTag = `⚠️ Dự bị (${p.baseMin || 0}p gốc)`;
+                }
+              }
+            }
+
+            const p80Score = p80Over ? (14 + (p80Gap >= 1.5 ? 5 : 0)) : (isDiscreteSmall ? 2 : -8);
+            const score = hitPct * 0.68 + p80Score + (hasMm ? 8 : 0) + (p.starter ? 4 : 0) + roleBonus + bonusScore;
+            lottoCandidates.push({
+              cat,
+              player: p.name,
+              pos: p.pos || '',
+              starter: !!p.starter,
+              side: sd,
+              teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
+              gameKey: simState.selectedGameKey,
+              matchup: `${simState.activeGame.awayAbbr} @ ${simState.activeGame.homeAbbr}`,
+              metric: metricKey,
+              dir: 'OVER',
+              line,
+              milestoneLabel: `${milestoneInt}+ ${SHORT_METRIC[metricKey] || metricKey}`,
+              mean: st.mean,
+              p20: st.p20,
+              p80: st.p80,
+              p80Over,
+              hitPct,
+              fairOdd,
+              noteTag: finalNote,
+              warnTag,
+              score
+            });
+          };
+
+          if (sp === 'NBA' && (stats.min?.mean || 0) >= 22.0) {
+            const isGuardOrWing = /^(PG|SG|G|SF|F)$/i.test(p.pos || '');
+            // 1. Guard/Wing 6+ REB & Wing/Big 8+/10+ REB Loto (exact archetype of Maxey/Curry 6+ REB!)
+            if (isGuardOrWing && (stats.reb?.mean || 0) >= 2.6 && (stats.reb?.mean || 0) <= 5.6) {
+              evalLotto('REB', 'REB', 'reb', 5.5, 14.0, 44.0, 12, 'Guard/Wing 6+ REB');
+            }
+            if ((stats.reb?.mean || 0) >= 5.2 && (stats.reb?.mean || 0) < 8.0) {
+              evalLotto('REB', 'REB', 'reb', 7.5, 14.0, 40.0, 5, '8+ REB Trần');
+            }
+            if ((stats.reb?.mean || 0) >= 7.5 && (stats.reb?.mean || 0) < 10.5) {
+              evalLotto('REB', 'REB', 'reb', 9.5, 15.0, 40.0, 5, '10+ REB Nổ');
+            }
+            // 2. AST & 3PM Booms (v8.8-p12: Starter >=28p for 4+/5+ 3PM; true baseTpa >=6.5; AST blowout guard >=26%)
+            if (p.starter && (p.baseMin || 0) >= 26.5 && (stats.min?.mean || 0) >= 26.5) {
+              const astMinProb = simBlowoutPctNow >= 25.0 ? 26.0 : 24.0;
+              [5.5, 7.5, 9.5].forEach(ln => {
+                const maxAstGap = ln >= 9.5 ? 2.2 : 1.8;
+                if ((stats.ast?.mean || 0) >= (ln - maxAstGap) && (stats.ast?.mean || 0) < (ln + 0.2)) {
+                  evalLotto('AST3', 'AST', 'ast', ln, astMinProb, 42.0, 6, `${Math.ceil(ln)}+ AST Trần`);
+                }
+              });
+            }
+            const realBaseTpa = p.baseTpa || 0;
+            const realBaseMin = p.baseMin || 0;
+            const simMinMeanNow = stats.min?.mean || 0;
+            const has3pmRole = (p.starter || realBaseMin >= 25.0) && simMinMeanNow >= 25.0;
+            if (has3pmRole && realBaseTpa >= 6.5) {
+              [
+                { ln: 2.5, reqTpa: 6.5, minMean: 1.85, minP: 24.0, needStarter28: false },
+                { ln: 3.5, reqTpa: 7.5, minMean: 2.65, minP: 22.0, needStarter28: true },
+                { ln: 4.5, reqTpa: 8.5, minMean: 3.60, minP: 20.0, needStarter28: true }
+              ].forEach(cfg => {
+                if (cfg.needStarter28 && (!p.starter || realBaseMin < 28.0 || simMinMeanNow < 27.5)) return;
+                if (realBaseTpa >= cfg.reqTpa && (stats.tpm?.mean || 0) >= cfg.minMean && (stats.tpm?.mean || 0) < (cfg.ln + 0.2)) {
+                  evalLotto('AST3', '3PM', 'tpm', cfg.ln, cfg.minP, 42.0, 7, `${Math.ceil(cfg.ln)}+ 3PM (${realBaseTpa} 3PA gốc)`);
+                }
+              });
+            }
+            // 3. PTS & PRA Booms
+            [24.5, 29.5, 34.5].forEach(ln => {
+              if ((stats.pts?.mean || 0) >= (ln - 8.5) && (stats.pts?.mean || 0) < (ln - 1.0)) {
+                evalLotto('PTS', 'PTS', 'pts', ln, 14.0, 38.0, 5, `Nổ ${Math.ceil(ln)}+ PTS`);
+              }
+            });
+            [34.5, 39.5, 44.5].forEach(ln => {
+              if ((stats.pra?.mean || 0) >= (ln - 9.0) && (stats.pra?.mean || 0) < (ln - 1.5)) {
+                evalLotto('PTS', 'PRA', 'pra', ln, 14.0, 38.0, 4, `Trần ${Math.ceil(ln)}+ PRA`);
+              }
+            });
+            // 4. BLK & STL Booms
+            [1.5, 2.5].forEach(ln => {
+              if ((stats.blk?.mean || 0) >= (ln - 0.9)) evalLotto('DEF', 'BLK', 'blk', ln, 14.0, 40.0, 4, `${Math.ceil(ln)}+ BLK`);
+              if ((stats.stl?.mean || 0) >= (ln - 0.9)) evalLotto('DEF', 'STL', 'stl', ln, 14.0, 40.0, 4, `${Math.ceil(ln)}+ STL`);
+            });
+          } else if (sp === 'NHL' && (stats.min?.mean || 0) >= 14.5) {
+            evalLotto('GOAL', 'GOALS', 'goals', 0.5, 16.0, 52.0, 10, `${p.line || ''}${p.pp1 ? '·PP1' : ''} Anytime Goal`);
+            evalLotto('PTS2', 'PTS', 'pts', 1.5, 12.0, 42.0, 7, '2+ Points');
+            evalLotto('SOG4', 'SOG', 'sog', 3.5, 14.0, 42.0, 4, '4+ SOG Longshot');
+          } else if (sp === 'NFL') {
+            if (['RB', 'WR', 'TE', 'QB'].includes(p.pos)) {
+              evalLotto('TD', 'ANYTIME_TD', 'td', 0.5, 18.0, 62.0, 12, '🔥 Anytime TD Hunter');
+              evalLotto('TD', 'ANYTIME_TD', 'td', 1.5, 8.0, 32.0, 6, '2+ TDs Bom Tấn');
+            }
+            if (p.pos === 'QB') {
+              [274.5, 299.5].forEach(ln => evalLotto('YDS', 'PASS_YDS', 'passYds', ln, 14.0, 40.0, 5, `${Math.ceil(ln)}+ Pass Yds`));
+              evalLotto('PTD', 'PASS_TD', 'passTd', 2.5, 14.0, 42.0, 7, '3+ Pass TD');
+            }
+            if (p.pos === 'RB') {
+              [74.5, 99.5].forEach(ln => evalLotto('YDS', 'RUSH_YDS', 'rushYds', ln, 14.0, 40.0, 6, `${Math.ceil(ln)}+ Rush Yds`));
+            }
+            if (p.pos === 'WR' || p.pos === 'TE') {
+              [74.5, 99.5].forEach(ln => evalLotto('YDS', 'REC_YDS', 'recYds', ln, 14.0, 40.0, 6, `${Math.ceil(ln)}+ Rec Yds`));
+            }
+          }
+        });
+      });
+
+      lottoCandidates.sort((a, b) => b.score - a.score || b.hitPct - a.hitPct);
+      const lottoPicks = [];
+      const seenLottoKey = new Set();
+      for (const lc of lottoCandidates) {
+        const lk = `${normStr(lc.player)}:${lc.metric}`;
+        if (seenLottoKey.has(lk)) continue;
+        seenLottoKey.add(lk);
+        lottoPicks.push(lc);
+        if (lottoPicks.length >= 18) break;
+      }
+
+      const overCands = autoPicksCandidates.filter(c => c.dir === 'OVER').sort((a, b) => b.score - a.score || b.hitPct - a.hitPct);
+      const underCands = autoPicksCandidates.filter(c => c.dir === 'UNDER').sort((a, b) => b.score - a.score || b.hitPct - a.hitPct);
+      const seenAutoP = new Set();
+      const autoPicks = [];
+      for (const c of overCands) {
+        const k = normStr(c.player);
+        if (seenAutoP.has(k)) continue;
+        seenAutoP.add(k);
+        autoPicks.push(c);
+        if (autoPicks.length >= 6) break;
+      }
+      let underCount = 0;
+      for (const c of underCands) {
+        const k = normStr(c.player);
+        if (seenAutoP.has(k)) continue;
+        seenAutoP.add(k);
+        autoPicks.push(c);
+        underCount++;
+        if (underCount >= 3 || autoPicks.length >= 9) break;
+      }
+      if (sp === 'NHL') {
+        const lineCounts = {};
+        autoPicks.forEach(pk => {
+          if (pk.dir === 'OVER' && String(pk.playerPos || '').toUpperCase() !== 'D' && /^L[12]$/.test(pk.playerLine || '')) {
+            const lk = `${pk.teamAbbr}:${pk.playerLine}`;
+            lineCounts[lk] = (lineCounts[lk] || 0) + 1;
+          }
+        });
+        autoPicks.forEach(pk => {
+          if (pk.dir === 'OVER' && String(pk.playerPos || '').toUpperCase() !== 'D' && /^L[12]$/.test(pk.playerLine || '')) {
+            const cnt = lineCounts[`${pk.teamAbbr}:${pk.playerLine}`] || 0;
+            if (cnt >= 3) pk.lineStackTag = `⚠️ Cùng ${pk.playerLine} (${cnt} người)`;
+            else if (cnt === 2) pk.lineStackTag = `Cùng ${pk.playerLine}`;
+          }
+        });
+      }
+
+      const propSummary = simState.props.map((pr, idx) => {
+        const vals = propBuckets[idx];
+        const sorted = [...vals].sort((a, b) => a - b);
+        const mean = vals.reduce((s, v) => s + v, 0) / effSims;
+        const p20 = sorted[Math.floor(effSims * 0.20)];
+        const p50 = sorted[Math.floor(effSims * 0.50)];
+        const p80 = sorted[Math.floor(effSims * 0.80)];
+        const hits = vals.filter(v => pr.dir === 'UNDER' ? v < pr.line : v > pr.line).length;
+        const hitPct = Math.round((hits / effSims) * 1000) / 10;
+        const cushPct = pr.dir === 'UNDER'
+          ? (pr.line > 0 ? ((pr.line - mean) / pr.line) * 100 : 0)
+          : (mean > 0 ? ((mean - pr.line) / mean) * 100 : -50);
+
+        const mn = sorted[0], mx = Math.max(mn + 1, sorted[sorted.length - 1]);
+        const bins = Array(8).fill(0);
+        vals.forEach(v => { bins[Math.min(7, Math.floor(((v - mn) / (mx - mn + 0.0001)) * 8))]++; });
+        const maxBin = Math.max(...bins, 1);
+        const hist = bins.map((cnt, bi) => {
+          const binMid = mn + ((bi + 0.5) / 8) * (mx - mn);
+          return { pct: Math.round((cnt / maxBin) * 100), isHit: pr.dir === 'UNDER' ? binMid < pr.line : binMid > pr.line };
+        });
+
+        const greenHitReq = cProf.mode === 'safe' ? 66 : 58;
+        const greenCushReq = cProf.mode === 'safe' ? 16 : 9;
+        let verdict = 'yellow';
+        if (hitPct >= greenHitReq && cushPct >= greenCushReq) verdict = 'green';
+        else if (hitPct < 46 || cushPct < -4) verdict = 'red';
+
+        return { ...pr, mean: +mean.toFixed(1), p20, p50, p80, hitPct, cushPct: Math.round(cushPct), hist, verdict };
+      });
+
+      let jointSgp = null;
+      if (propSummary.length >= 2) {
+        const jointHitPct = +((jointSlipHits / effSims) * 100).toFixed(1);
+        const indepProb = propSummary.reduce((acc, p) => acc * clamp((p.hitPct || 0) / 100, 0.001, 0.999), 1.0);
+        const indepHitPct = +(indepProb * 100).toFixed(1);
+        const corrDelta = +(jointHitPct - indepHitPct).toFixed(1);
+        const jProb = clamp(jointHitPct / 100, 0.001, 0.995);
+        const fairOddsNum = jProb >= 0.5 ? -Math.round((jProb / (1 - jProb)) * 100) : Math.round(((1 - jProb) / jProb) * 100);
+        const fairOddsStr = fairOddsNum > 0 ? `+${fairOddsNum}` : `${fairOddsNum}`;
+        jointSgp = { legCount: propSummary.length, jointHitPct, indepHitPct, corrDelta, fairOddsStr };
+      }
+
+      const avgAway = +(sumA / effSims).toFixed(1);
+      const avgHome = +(sumH / effSims).toFixed(1);
+      const avgSpreadHome = +(avgAway - avgHome).toFixed(1);
+      const sortedTots = [...totScoresArr].sort((a, b) => a - b);
+      const p35Tot = sortedTots[Math.floor(sortedTots.length * 0.35)] ?? (avgAway + avgHome);
+      const p65Tot = sortedTots[Math.floor(sortedTots.length * 0.65)] ?? (avgAway + avgHome);
+
+      // Median-Seed Anchoring: Pick 1 Representative Run inside P35-P65 total band with >=75% players in P20-P80
+      const primaryMetricKey = sp === 'NBA' ? 'pts' : (sp === 'NHL' ? 'sog' : 'recYds');
+      let bestRep = null;
+      let bestRepScore = -1e9;
+      for (const cand of repCandidates) {
+        const inTotBand = (cand.total >= p35Tot && cand.total <= p65Tot);
+        let inBandCnt = 0, totalPlayersCnt = 0;
+        ['away', 'home'].forEach(sd => {
+          (boxForecast[sd] || []).forEach(bf => {
+            const cRow = cand.box[sd] && cand.box[sd][bf.name];
+            if (!cRow) return;
+            const mKey = (sp === 'NFL' && bf.pos === 'QB') ? 'passYds' : ((sp === 'NFL' && bf.pos === 'RB') ? 'rushYds' : primaryMetricKey);
+            const st = bf.stats && bf.stats[mKey];
+            if (!st) return;
+            totalPlayersCnt++;
+            const val = cRow[mKey] ?? 0;
+            if (val >= st.p20 && val <= st.p80) inBandCnt++;
+          });
+        });
+        const pctInBand = totalPlayersCnt > 0 ? (inBandCnt / totalPlayersCnt) : 0.75;
+        const spreadErr = Math.abs((cand.awayScore - cand.homeScore) - avgSpreadHome);
+        const totErr = Math.abs(cand.total - (avgAway + avgHome));
+        const scoreRep = (inTotBand ? 40 : 0) + (pctInBand * 60) - (spreadErr * (sp === 'NHL' ? 6 : 1.1)) - (totErr * (sp === 'NHL' ? 4 : 0.6));
+        if (scoreRep > bestRepScore) {
+          bestRepScore = scoreRep;
+          bestRep = { awayScore: cand.awayScore, homeScore: cand.homeScore, pctInBand: Math.round(pctInBand * 100), box: cand.box };
+        }
+      }
+
+      simState.mcResults = {
+        engineTag: SIM_ENGINE_TAG,
+        representativeRun: bestRep,
+        jointSgp,
+        nSims: effSims,
+        seedLocked: seedSalt === 0,
+        seedCode: seedNum.toString(36).toUpperCase().slice(0, 6),
+        awayWinPct: +(awayWins / effSims * 100).toFixed(1),
+        homeWinPct: +(homeWins / effSims * 100).toFixed(1),
+        avgAway,
+        avgHome,
+        avgSpreadHome: +(avgAway - avgHome).toFixed(1),
+        avgTotal: +(avgAway + avgHome).toFixed(1),
+        blowoutPct: +(blowouts / effSims * 100).toFixed(1),
+        modeLabel: cProf.label,
+        gtdPlayers: ['away', 'home'].flatMap(sd =>
+          simState.rosters[sd]
+            .filter(p => p.status === 'GTD')
+            .map(p => ({ name: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr }))
+        ),
+        boxForecast,
+        autoPicks,
+        lottoPicks,
+        props: propSummary
+      };
+
+      if (effSims >= 1000 && simState.activeGame && !simState.activeGame._isDemo) {
+        saveSimSnapshotToStorage(false);
+      }
+      if (!silent) {
+        if (simState.subTab === 'lotto') renderLottoTab();
+        else renderMcTab();
+        if (b && b.showToast) b.showToast(`🔒 Đã chốt & lưu Box Score ${effSims.toLocaleString()} Sims (Seed #${simState.mcResults.seedCode})!`);
+      }
+    } finally {
+      activeRng = prevRng;
     }
   }
 
   // ====== LIVE 60FPS ANIMATED GAMECAST ENGINE ======
   function initActors() {
-    const sp = simState.sport;
     const mkSide = (side) => {
       const actives = simState.rosters[side].filter(p => p.status !== 'OUT').slice(0, 5);
       const isA = side === 'away';
       return actives.map((p, i) => {
         const bx = isA ? 0.24 + (i % 3) * 0.08 : 0.76 - (i % 3) * 0.08;
         const by = 0.20 + i * 0.15;
-        return {
-          name: p.name, label: initialsOf(p.name), short: shortLastName(p.name),
-          x: bx, y: by, tx: bx, ty: by, hasBall: false, glow: 0
-        };
+        return { name: p.name, label: initialsOf(p.name), short: shortLastName(p.name), x: bx, y: by, tx: bx, ty: by };
       });
     };
     simState.live.animActors = { away: mkSide('away'), home: mkSide('home') };
     simState.live.ball = { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5, tx: 0.5, ty: 0.5, t: 1, arc: 0, kind: 'pass' };
     simState.live.popups = [];
     simState.live.assistLine = null;
-    if (sp === 'NFL') {
-      simState.live.yardLine = 25;
-      simState.live.down = 1;
-      simState.live.toGo = 10;
-    }
+    if (simState.sport === 'NFL') { simState.live.yardLine = 25; simState.live.down = 1; simState.live.toGo = 10; }
+  }
+
+  function getSimTargetRow(sd, playerName) {
+    const bf = simState.mcResults && simState.mcResults.boxForecast && simState.mcResults.boxForecast[sd];
+    if (!bf) return null;
+    return bf.find(r => r.name === playerName) || null;
   }
 
   function resetLiveGame() {
     const lv = simState.live;
     if (lv.rafId) { cancelAnimationFrame(lv.rafId); lv.rafId = 0; }
-    lv.running = false;
-    lv.finished = false;
-    lv.period = 1;
-    lv.clockSec = simState.sport === 'NBA' ? 720 : (simState.sport === 'NHL' ? 1200 : 900);
-    lv.shotClock = 24;
-    lv.possSide = 'away';
-    lv.awayScore = 0;
-    lv.homeScore = 0;
-    lv.awayRun = 0;
-    lv.homeRun = 0;
-    lv.lastScorerSide = '';
-    lv.pbp = [];
-    lv.shotChart = [];
-    lv.box = { away: {}, home: {} };
+    const sp = simState.sport;
+    lv.running = false; lv.finished = false; lv.period = 1;
+    lv.clockSec = sp === 'NBA' ? 720 : (sp === 'NHL' ? 1200 : 900);
+    lv.shotClock = 24; lv.possSide = 'away';
+    lv.awayScore = 0; lv.homeScore = 0; lv.awayRun = 0; lv.homeRun = 0; lv.lastScorerSide = '';
+    lv.pbp = []; lv.shotChart = []; lv.box = { away: {}, home: {} };
+
+    // Deterministic Representative Seed synced to 3,000 Sims (Median-Seed Anchoring!)
+    const seedStr = buildDeterministicSeedKey(77) + '|live60';
+    lv.rng = makeMulberry32(hashSeedStr(seedStr));
+    const lrng = () => (lv.rng ? lv.rng() : Math.random());
+    const lNorm = (mean, sd) => {
+      let u = 0, v = 0;
+      while (u <= 1e-12) u = lrng();
+      while (v <= 1e-12) v = lrng();
+      return mean + Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) * sd;
+    };
 
     ['away', 'home'].forEach(sd => {
       simState.rosters[sd].forEach(p => {
+        if (isNhlGoalieObj(p, sp)) return;
         lv.box[sd][p.name] = {
           name: p.name, pos: p.pos, status: p.status,
-          min: 0, pts: 0, reb: 0, ast: 0, tpm: 0, pf: 0,
+          min: 0, fga: 0, tpa: 0, pts: 0, reb: 0, ast: 0, tpm: 0, blk: 0, stl: 0, pf: 0,
+          foulBenchedPeriod: 0,
           sog: 0, goals: 0,
           passYds: 0, passTd: 0, passAtt: 0, passComp: 0,
-          rushAtt: 0, rushYds: 0, rec: 0, recYds: 0, td: 0, tackles: 0
+          rushAtt: 0, rushYds: 0, rec: 0, targets: 0, recYds: 0, td: 0, tackles: 0
         };
       });
     });
 
+    // Initialize Sport-Specific 4-Layer Control Budgets & Share Tables
+    lv.nhlState = {
+      budget: { away: 26, home: 26 },
+      periodCap: { away: [9, 9, 8], home: [9, 9, 8] },
+      shotsTaken: { away: 0, home: 0 },
+      periodShots: { away: [0, 0, 0], home: [0, 0, 0] },
+      goalRateScale: { away: 1.0, home: 1.0 },
+      targetGoals: { away: 3.0, home: 3.0 },
+      meltdown: { away: false, home: false }
+    };
+    lv.nbaState = {
+      topStarNames: { away: new Set(), home: new Set() },
+      primaryHandler: { away: '', home: '' }
+    };
+    lv.nflState = {
+      away: { nRun: 0, nPass: 0, nScramble: 0, basePassRate: 0.56, carryShare: {}, targetShare: {}, rzCarryShare: {}, rzTargetShare: {}, qbScrambleRate: 0.07 },
+      home: { nRun: 0, nPass: 0, nScramble: 0, basePassRate: 0.56, carryShare: {}, targetShare: {}, rzCarryShare: {}, rzTargetShare: {}, qbScrambleRate: 0.07 }
+    };
+
+    if (sp === 'NHL') {
+      const mc = simState.mcResults;
+      const rep = mc && mc.representativeRun;
+      const t = simState.tuners;
+      ['away', 'home'].forEach(sd => {
+        const oppSd = sd === 'away' ? 'home' : 'away';
+        const sk = simState.rosters[sd].filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, 'NHL'));
+        let muTeam = 0, rawWeightedShNum = 0;
+        sk.forEach(p => {
+          const bf = getSimTargetRow(sd, p.name);
+          const simSog = (bf && bf.stats && bf.stats.sog && bf.stats.sog.mean > 0) ? bf.stats.sog.mean : (p.sog || 2.0);
+          const simG = (bf && bf.stats && bf.stats.goals && bf.stats.goals.mean >= 0) ? bf.stats.goals.mean : (p.goals || 0.22);
+          muTeam += simSog;
+          rawWeightedShNum += Math.max(0.05, simG);
+        });
+        const rawBudget = Math.round(lNorm(muTeam, Math.max(1.2, 0.12 * muTeam)));
+        const lockedBudget = Math.round(clamp(rawBudget, 0.80 * muTeam, 1.25 * muTeam));
+        const p1 = Math.round(lockedBudget * 0.33);
+        const p2 = Math.round(lockedBudget * 0.34);
+        const p3 = Math.max(2, lockedBudget - p1 - p2);
+        lv.nhlState.budget[sd] = lockedBudget;
+        lv.nhlState.periodCap[sd] = [p1, p2, p3];
+
+        // Anchor Live 60FPS expected goal conversion directly to 3,000-Sim avgAway / avgHome!
+        const targetG = (mc && mc.avgAway > 0 && mc.avgHome > 0)
+          ? (sd === 'away' ? mc.avgAway : mc.avgHome)
+          : (sd === 'away' ? (t.awayTargetPts || 3.0) : (t.homeTargetPts || 3.0));
+        const oppTargetG = (mc && mc.avgAway > 0 && mc.avgHome > 0)
+          ? (oppSd === 'away' ? mc.avgAway : mc.avgHome)
+          : (oppSd === 'away' ? (t.awayTargetPts || 3.0) : (t.homeTargetPts || 3.0));
+        lv.nhlState.targetGoals[sd] = targetG;
+
+        const oppGoalieSv = sd === 'away'
+          ? ((t.homeGoalie && t.homeGoalie.svPct) || (t.homeGoalieInjury ? 0.892 : 0.903))
+          : ((t.awayGoalie && t.awayGoalie.svPct) || (t.awayGoalieInjury ? 0.892 : 0.903));
+        const oppGoalieInj = sd === 'away' ? !!t.homeGoalieInjury : !!t.awayGoalieInjury;
+        const goalieMod = clamp((1.0 + (0.903 - oppGoalieSv) * 4.6) * (oppGoalieInj ? 1.09 : 1.0), 0.74, 1.32);
+        const baseExpGoalsFromSkaters = Math.max(0.55, rawWeightedShNum * (lockedBudget / Math.max(12, muTeam)) * goalieMod);
+        lv.nhlState.goalRateScale[sd] = clamp(targetG / baseExpGoalsFromSkaters, 0.65, 2.35);
+
+        // Sync Meltdown flag with 3,000-Sim Spread / Representative Run / Goalie Injury risk
+        const oppGoalsRep = rep ? (sd === 'away' ? rep.homeScore : rep.awayScore) : oppTargetG;
+        const myGoalieInj = sd === 'away' ? !!t.awayGoalieInjury : !!t.homeGoalieInjury;
+        lv.nhlState.meltdown[sd] = !!(t.blowoutQ4 !== false && (
+          oppGoalsRep >= 5 ||
+          oppTargetG >= 4.2 ||
+          (oppTargetG - targetG) >= 1.8 ||
+          (myGoalieInj && lrng() < 0.30)
+        ));
+      });
+    } else if (sp === 'NBA') {
+      ['away', 'home'].forEach(sd => {
+        const act = simState.rosters[sd].filter(p => p.status !== 'OUT');
+        const byUsage = [...act].sort((a, b) => ((b.fga || 8) + 0.44 * (b.fta || 2)) - ((a.fga || 8) + 0.44 * (a.fta || 2)));
+        byUsage.slice(0, 2).forEach(p => lv.nbaState.topStarNames[sd].add(p.name));
+        const handler = [...act].sort((a, b) => (b.ast || 0) - (a.ast || 0))[0];
+        if (handler) lv.nbaState.primaryHandler[sd] = handler.name;
+      });
+    } else if (sp === 'NFL') {
+      ['away', 'home'].forEach(sd => {
+        const st = lv.nflState[sd];
+        const act = simState.rosters[sd].filter(p => p.status !== 'OUT');
+        const qb = act.find(p => p.pos === 'QB');
+        const rbs = act.filter(p => p.pos === 'RB');
+        const catchers = act.filter(p => p.pos === 'WR' || p.pos === 'TE' || p.pos === 'RB');
+
+        const totRbCar = rbs.reduce((s, p) => s + Math.max(0.5, p.rushAtt || 4), 0) || 1;
+        const totRec = catchers.reduce((s, p) => s + Math.max(0.5, p.rec || 1.5), 0) || 1;
+        const qbPassAtt = qb ? Math.max(20, qb.passAtt || 32) : 32;
+        const teamBasePass = clamp(qbPassAtt / Math.max(45, qbPassAtt + totRbCar), 0.44, 0.68);
+        st.basePassRate = clamp(teamBasePass * ((simState.tuners.weatherPassMult || 1.0) / Math.max(0.8, simState.tuners.weatherRushMult || 1.0)), 0.36, 0.72);
+        st.qbScrambleRate = qb ? clamp(((qb.rushAtt || 3.5) / Math.max(22, qbPassAtt)) * 0.85, 0.04, 0.12) : 0.05;
+
+        rbs.forEach(p => {
+          st.carryShare[p.name] = Math.max(0.5, p.rushAtt || 4) / totRbCar;
+        });
+        const totRzRb = rbs.reduce((s, p) => s + Math.max(0.4, (p.td || 0.2) * 10 + (p.rushAtt || 4) * 0.4), 0) || 1;
+        rbs.forEach(p => {
+          st.rzCarryShare[p.name] = Math.max(0.4, (p.td || 0.2) * 10 + (p.rushAtt || 4) * 0.4) / totRzRb;
+        });
+
+        catchers.forEach(p => {
+          st.targetShare[p.name] = Math.max(0.5, p.rec || 1.5) / totRec;
+        });
+        const totRzTgt = catchers.reduce((s, p) => {
+          const rzBoost = p.pos === 'TE' ? 1.45 : (p.pos === 'WR' ? 1.15 : 0.75);
+          return s + Math.max(0.3, ((p.td || 0.25) * 12 + (p.rec || 2) * 0.4) * rzBoost);
+        }, 0) || 1;
+        catchers.forEach(p => {
+          const rzBoost = p.pos === 'TE' ? 1.45 : (p.pos === 'WR' ? 1.15 : 0.75);
+          st.rzTargetShare[p.name] = Math.max(0.3, ((p.td || 0.25) * 12 + (p.rec || 2) * 0.4) * rzBoost) / totRzTgt;
+        });
+      });
+    }
+
     initActors();
-    lv.pbp.unshift({ text: `🏟️ Sẵn sàng tip-off: ${simState.activeGame ? `${simState.activeGame.awayAbbr} @ ${simState.activeGame.homeAbbr}` : ''} — Bấm ▶ Chạy Live để xem sân động 60 FPS!`, cls: '' });
+    const repNote = (simState.mcResults && simState.mcResults.representativeRun)
+      ? ` (Hồi quy động Z-Score · Đồng bộ Seed #${simState.mcResults.seedCode})`
+      : '';
+    lv.pbp.unshift({ text: `🏟️ Sẵn sàng tip-off: ${simState.activeGame ? `${simState.activeGame.awayAbbr} @ ${simState.activeGame.homeAbbr}` : ''}${repNote} — Bấm ▶ Chạy Live!`, cls: '' });
     drawCanvasFrame();
   }
 
@@ -1202,11 +3211,12 @@
     return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   }
 
-  function weightedPick(arr, weightFn) {
+  function weightedPick(arr, weightFn, rngFn = Math.random) {
     if (!arr.length) return null;
-    const weights = arr.map(x => Math.max(0.05, weightFn(x)));
+    const weights = arr.map(x => Math.max(0.01, weightFn(x)));
     const tot = weights.reduce((a, b) => a + b, 0);
-    let r = Math.random() * tot;
+    if (tot <= 0) return arr[0];
+    let r = rngFn() * tot;
     for (let i = 0; i < arr.length; i++) {
       r -= weights[i];
       if (r <= 0) return arr[i];
@@ -1225,45 +3235,97 @@
     if (!g || lv.finished) return;
     const sp = simState.sport;
     const t = simState.tuners;
+    const lrng = () => (lv.rng ? lv.rng() : Math.random());
+    const lNorm = (mean, sd) => {
+      let u = 0, v = 0;
+      while (u <= 1e-12) u = lrng();
+      while (v <= 1e-12) v = lrng();
+      return mean + Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) * sd;
+    };
 
     const offSide = lv.possSide;
     const defSide = offSide === 'away' ? 'home' : 'away';
     const offAbbr = offSide === 'away' ? g.awayAbbr : g.homeAbbr;
     const defAbbr = defSide === 'away' ? g.awayAbbr : g.homeAbbr;
-    const offRoster = simState.rosters[offSide].filter(p => p.status !== 'OUT');
-    const defRoster = simState.rosters[defSide].filter(p => p.status !== 'OUT');
+    const offRoster = simState.rosters[offSide].filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, sp));
+    const defRoster = simState.rosters[defSide].filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, sp));
     if (!offRoster.length || !defRoster.length) { lv.finished = true; return; }
 
     const margin = Math.abs(lv.awayScore - lv.homeScore);
-    const blowoutBenchActive = (sp === 'NBA' && lv.period >= 4 && margin >= 17 && t.blowoutQ4);
 
+    // =========================================================================
+    // 1. TAB NBA — ROTATION/FGA SEPARATION + PERSONAL-MINUTE Z-SCORE REVERSION
+    //    + CROSS-LINKED AST/REB + FOUL TROUBLE + GARBAGE TIME + CLUTCH TIME
+    // =========================================================================
     if (sp === 'NBA') {
-      const elapsed = Math.round(clamp(randNorm(14.5 / t.pace, 3.2), 7, 23));
+      const elapsed = Math.round(clamp(lNorm(14.6 / Math.max(0.82, t.pace), 2.8), 8, 22));
       lv.clockSec = Math.max(0, lv.clockSec - elapsed);
       lv.shotClock = Math.max(2, 24 - Math.min(20, elapsed));
 
-      // Credit minutes proportionally to active lineup
-      const minDelta = elapsed / 60;
-      const creditMin = (sd, rList) => {
-        const pool = blowoutBenchActive ? rList.slice(-5) : rList.slice(0, 5);
-        pool.forEach(p => {
-          const bRow = lv.box[sd][p.name];
-          if (bRow) bRow.min = +(bRow.min + minDelta * ((p.min || 28) / 33)).toFixed(1);
-        });
-      };
-      creditMin('away', simState.rosters.away.filter(p => p.status !== 'OUT'));
-      creditMin('home', simState.rosters.home.filter(p => p.status !== 'OUT'));
+      const isGarbageTime = !!(t.blowoutQ4 && (
+        (lv.period === 3 && lv.clockSec <= 180 && margin >= 18) ||
+        (lv.period === 4 && lv.clockSec <= 360 && margin >= 15)
+      ));
+      const isClutchTime = (lv.period >= 4 && lv.clockSec <= 300 && margin <= 5);
 
-      const playPool = blowoutBenchActive ? offRoster.slice(-5) : offRoster;
-      const shooter = weightedPick(playPool, p => (p.pts || 8) * (p.min || 20));
+      const pickOnCourtFive = (sd, fullAct) => {
+        if (isGarbageTime && fullAct.length > 5) {
+          return fullAct.slice(-5);
+        }
+        const eligible = fullAct.filter(p => {
+          const r = lv.box[sd][p.name];
+          if (!r) return true;
+          if (r.pf >= 6) return false;
+          if (r.foulBenchedPeriod && r.foulBenchedPeriod === lv.period) return false;
+          return true;
+        });
+        const pool = eligible.length >= 5 ? eligible : fullAct;
+        const totalElapMin = ((Math.min(lv.period, 4) - 1) * 12) + ((720 - lv.clockSec) / 60);
+        const gameProgress = clamp(totalElapMin / 48, 0.02, 1.0);
+        const ranked = [...pool].sort((a, b) => {
+          const ra = lv.box[sd][a.name], rb = lv.box[sd][b.name];
+          const ta = Math.max(10, a.min || 24), tb = Math.max(10, b.min || 24);
+          const defA = (ta * gameProgress) - (ra ? ra.min : 0) + (isClutchTime && a.starter ? 6.0 : 0);
+          const defB = (tb * gameProgress) - (rb ? rb.min : 0) + (isClutchTime && b.starter ? 6.0 : 0);
+          return defB - defA;
+        });
+        return ranked.slice(0, Math.min(5, ranked.length));
+      };
+
+      const awayOnCourt = pickOnCourtFive('away', simState.rosters.away.filter(p => p.status !== 'OUT'));
+      const homeOnCourt = pickOnCourtFive('home', simState.rosters.home.filter(p => p.status !== 'OUT'));
+      const minDelta = elapsed / 60;
+      awayOnCourt.forEach(p => { const r = lv.box.away[p.name]; if (r) r.min = +(r.min + minDelta).toFixed(2); });
+      homeOnCourt.forEach(p => { const r = lv.box.home[p.name]; if (r) r.min = +(r.min + minDelta).toFixed(2); });
+
+      const playPool = offSide === 'away' ? awayOnCourt : homeOnCourt;
+      const defPool = defSide === 'away' ? awayOnCourt : homeOnCourt;
+      const topStars = lv.nbaState.topStarNames[offSide] || new Set();
+      const primaryHandler = lv.nbaState.primaryHandler[offSide] || '';
+
+      // Layer 1 & 2: Per-Minute FGA Rate x Personal-Minute Z-Score Dynamic Mean-Reversion!
+      const shooter = weightedPick(playPool, p => {
+        if (isGarbageTime && p.starter && offRoster.length > 5) return 0.001;
+        const r = lv.box[offSide][p.name] || { min: 0, fga: 0 };
+        const muMin = Math.max(10, p.min || 24);
+        const muFga = Math.max(2.5, p.fga || (p.pts || 10) * 0.78);
+        const baseRate = muFga / muMin;
+        const expFgaSoFar = (r.min / muMin) * muFga;
+        const isStar = topStars.has(p.name) || muFga >= 15.0;
+        let alpha = isStar ? 0.38 : (muFga <= 10.0 ? 0.60 : 0.48);
+        let clutchBoost = 1.0;
+        if (isClutchTime && isStar) alpha = 0.15;
+        if (isClutchTime && p.name === primaryHandler) clutchBoost = 1.20;
+        const revMult = dynReversionMult(r.fga || 0, expFgaSoFar, muFga, alpha, true);
+        return Math.max(0.02, baseRate * revMult * clutchBoost);
+      }, lrng);
+
       const shooterRow = lv.box[offSide][shooter.name];
       const defFactor = offSide === 'away' ? t.homeDef : t.awayDef;
 
-      // Move 10 actors into half-court offensive/defensive alignment
       const attackRight = (offSide === 'away');
       const hoopX = attackRight ? 0.905 : 0.095;
       const hoopY = 0.50;
-
       const offActors = lv.animActors[offSide];
       const defActors = lv.animActors[defSide];
       const offSpots = attackRight
@@ -1271,9 +3333,8 @@
         : [[0.38, 0.50], [0.29, 0.16], [0.29, 0.84], [0.17, 0.24], [0.16, 0.66]];
       offActors.forEach((a, i) => {
         const spPt = offSpots[i % offSpots.length];
-        a.tx = clamp(spPt[0] + (Math.random() - 0.5) * 0.06, 0.08, 0.92);
-        a.ty = clamp(spPt[1] + (Math.random() - 0.5) * 0.08, 0.12, 0.88);
-        a.hasBall = false;
+        a.tx = clamp(spPt[0] + (lrng() - 0.5) * 0.06, 0.08, 0.92);
+        a.ty = clamp(spPt[1] + (lrng() - 0.5) * 0.08, 0.12, 0.88);
       });
       defActors.forEach((d, i) => {
         const oa = offActors[i % offActors.length];
@@ -1282,35 +3343,63 @@
       });
 
       const shooterActor = offActors.find(a => a.name === shooter.name) || offActors[0];
-      const passerPool = playPool.filter(p => p.name !== shooter.name);
-      const passer = weightedPick(passerPool, p => (p.ast || 1.5) * 1.4);
+
+      // Layer 3: Cross-Linked AST Selection with Personal-Minute Z-Score Reversion (alpha = 0.50)
+      const passerCandidates = playPool.filter(p => p.name !== shooter.name);
+      const passer = weightedPick(passerCandidates, p => {
+        const r = lv.box[offSide][p.name] || { min: 0, ast: 0 };
+        const muMin = Math.max(10, p.min || 24);
+        const muAst = Math.max(0.4, p.ast || 1.5);
+        const baseAstRate = muAst / muMin;
+        const expAst = (r.min / muMin) * muAst;
+        const revAst = dynReversionMult(r.ast || 0, expAst, muAst, 0.50, true);
+        return Math.max(0.01, baseAstRate * revAst);
+      }, lrng);
       const passerActor = offActors.find(a => passer && a.name === passer.name) || offActors[1] || shooterActor;
 
-      const roll = Math.random();
+      const roll = lrng();
       const tovProb = 0.115 * defFactor;
-      const foulProb = (t.tightRef ? 0.15 : 0.105);
-      const tpaShare = clamp((shooter.tpm || 1.2) / Math.max(3, (shooter.fga || 10) * 0.42), 0.10, 0.56);
+      const foulProb = (t.tightRef ? 0.145 : 0.102) * clamp((shooter.fta || 3) / 3.5, 0.72, 1.55);
+
+      // 3PA Share with Z-Score Reversion (alpha = 0.35) + Non-3PT Center Zero Guard
+      const isNonThreeLive = (shooter.tpm ?? 0) <= 0.02 || (shooter.hasRealStats && (shooter.baseTpa ?? shooter.tpa ?? 0) < 0.35);
+      const muMinSh = Math.max(10, shooter.min || 24);
+      const mu3pa = isNonThreeLive ? 0 : Math.max(0.4, shooter.tpa ?? ((shooter.tpm ?? 0) * 2.7));
+      const base3paShare = isNonThreeLive ? 0 : clamp(mu3pa / Math.max(3, shooter.fga || 10), 0.04, 0.64);
+      const exp3paSoFar = ((shooterRow.min || 0) / muMinSh) * mu3pa;
+      const tpaShare = isNonThreeLive ? 0 : clamp(base3paShare * dynReversionMult(shooterRow.tpa || 0, exp3paSoFar, mu3pa, 0.35, true), 0.03, 0.72);
 
       if (roll < tovProb) {
-        const stealer = weightedPick(defRoster, p => p.min || 20);
+        const stealer = weightedPick(defPool, p => (p.stl || 0.7) / Math.max(10, p.min || 24), lrng);
+        if (stealer && lv.box[defSide][stealer.name]) lv.box[defSide][stealer.name].stl += 1;
         addPopup(shooterActor.tx, shooterActor.ty - 0.05, 'STEAL!', '#f87171');
         lv.ball = { x: shooterActor.tx, y: shooterActor.ty, sx: shooterActor.tx, sy: shooterActor.ty, tx: defActors[0].tx, ty: defActors[0].ty, t: 0, arc: 0.04, kind: 'pass' };
-        lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 🔥 ${stealer.name} (${defAbbr}) cướp bóng từ ${shooter.name}!`, cls: 'warn' });
+        lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 🔥 ${stealer ? stealer.name : defAbbr} (${defAbbr}) cướp bóng từ ${shooter.name}!`, cls: 'warn' });
         lv.possSide = defSide;
       } else if (roll < tovProb + foulProb) {
-        const fouler = weightedPick(defRoster, p => (p.pfRate || 2.3) * 1.3);
-        if (lv.box[defSide][fouler.name]) lv.box[defSide][fouler.name].pf += 1;
-        const fts = (Math.random() < 0.80 ? 1 : 0) + (Math.random() < 0.80 ? 1 : 0);
+        const fouler = weightedPick(defPool, p => (p.pfRate || 2.3) / Math.max(10, p.min || 24), lrng);
+        if (fouler && lv.box[defSide][fouler.name]) {
+          const fRow = lv.box[defSide][fouler.name];
+          fRow.pf += 1;
+          if ((lv.period === 1 && fRow.pf >= 2) || (lv.period === 2 && fRow.pf >= 3)) {
+            fRow.foulBenchedPeriod = lv.period;
+          }
+        }
+        const fts = (lrng() < 0.81 ? 1 : 0) + (lrng() < 0.81 ? 1 : 0);
         shooterRow.pts += fts;
         if (offSide === 'away') lv.awayScore += fts; else lv.homeScore += fts;
         addPopup(hoopX, hoopY - 0.08, `FOUL +${fts} FT`, '#fde047');
         sfx.play('foul');
-        lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 📣 Lỗi của ${fouler.name} (${lv.box[defSide][fouler.name]?.pf || 1} PF) — ${shooter.name} ném phạt +${fts}đ`, cls: '' });
+        const pfNum = fouler ? (lv.box[defSide][fouler.name]?.pf || 1) : 1;
+        const ftNote = ((lv.period === 1 && pfNum >= 2) || (lv.period === 2 && pfNum >= 3)) ? ' · Ra nghỉ tránh Foul Trouble' : '';
+        lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 📣 Lỗi ${fouler ? fouler.name : ''} (${pfNum} PF${ftNote}) — ${shooter.name} +${fts} FT`, cls: '' });
         lv.possSide = defSide;
       } else {
-        const is3P = Math.random() < tpaShare;
-        const makeProb = (is3P ? 0.368 : 0.525) / Math.pow(defFactor, 0.65);
-        const made = Math.random() < makeProb;
+        const is3P = lrng() < tpaShare;
+        shooterRow.fga = (shooterRow.fga || 0) + 1;
+        if (is3P) shooterRow.tpa = (shooterRow.tpa || 0) + 1;
+        const makeProb = (is3P ? 0.370 : 0.530) / Math.pow(defFactor, 0.65);
+        const made = lrng() < makeProb;
         lv.ball = { x: shooterActor.tx, y: shooterActor.ty, sx: shooterActor.tx, sy: shooterActor.ty, tx: hoopX, ty: hoopY, t: 0, arc: is3P ? 0.18 : 0.11, kind: 'shot' };
         lv.shotChart.push({ x: shooterActor.tx, y: shooterActor.ty, made, is3P, side: offSide });
         if (lv.shotChart.length > 48) lv.shotChart.shift();
@@ -1322,29 +3411,41 @@
           if (offSide === 'away') {
             lv.awayScore += ptsAdd;
             lv.awayRun = lv.lastScorerSide === 'away' ? lv.awayRun + ptsAdd : ptsAdd;
-            lv.homeRun = 0;
-            lv.lastScorerSide = 'away';
+            lv.homeRun = 0; lv.lastScorerSide = 'away';
           } else {
             lv.homeScore += ptsAdd;
             lv.homeRun = lv.lastScorerSide === 'home' ? lv.homeRun + ptsAdd : ptsAdd;
-            lv.awayRun = 0;
-            lv.lastScorerSide = 'home';
+            lv.awayRun = 0; lv.lastScorerSide = 'home';
           }
           let astTxt = '';
-          if (passer && Math.random() < (is3P ? 0.78 : 0.56)) {
+          const posAssistProb = is3P ? 0.80 : (/^(C|PF)$/i.test(shooter.pos || '') ? 0.68 : 0.48);
+          if (passer && lrng() < posAssistProb) {
             lv.box[offSide][passer.name].ast += 1;
             astTxt = ` (AST: ${passer.name})`;
             lv.assistLine = { x1: passerActor.tx, y1: passerActor.ty, x2: shooterActor.tx, y2: shooterActor.ty, life: 1.0 };
           }
           addPopup(hoopX, hoopY - 0.08, is3P ? 'SWISH! +3' : 'BUCKET +2', is3P ? '#4ade80' : '#fef08a');
           sfx.play(is3P ? 'score3' : 'score2');
-          lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 🏀 ${shooter.name} (${offAbbr}) ${is3P ? 'ném 3 điểm cháy lưới!' : 'ghi 2 điểm'}${astTxt} · ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: is3P ? 'hot' : '' });
+          lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 🏀 ${shooter.name} (${offAbbr}) ${is3P ? 'ném 3 điểm!' : 'ghi 2đ'}${astTxt} · ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: is3P ? 'hot' : '' });
           lv.possSide = defSide;
         } else {
-          const offReb = Math.random() < 0.24;
+          if (!is3P && lrng() < 0.13) {
+            const blocker = weightedPick(defPool, p => (p.blk || 0.35) / Math.max(10, p.min || 24), lrng);
+            if (blocker && lv.box[defSide][blocker.name]) lv.box[defSide][blocker.name].blk += 1;
+            addPopup(hoopX, hoopY - 0.06, 'BLOCK! ✋', '#38bdf8');
+          }
+          const offReb = lrng() < 0.24;
           const rebSide = offReb ? offSide : defSide;
-          const rebPool = rebSide === offSide ? playPool : defRoster;
-          const rebounder = weightedPick(rebPool, p => (p.reb || 3) * 1.4);
+          const rebPool = offReb ? playPool : defPool;
+          const rebounder = weightedPick(rebPool, p => {
+            const r = lv.box[rebSide][p.name] || { min: 0, reb: 0 };
+            const muMin = Math.max(10, p.min || 24);
+            const muReb = Math.max(1.0, p.reb || 3.0);
+            const baseRebRate = muReb / muMin;
+            const expReb = (r.min / muMin) * muReb;
+            const revReb = dynReversionMult(r.reb || 0, expReb, muReb, 0.50, true);
+            return Math.max(0.01, baseRebRate * revReb);
+          }, lrng);
           if (rebounder && lv.box[rebSide][rebounder.name]) lv.box[rebSide][rebounder.name].reb += 1;
           addPopup(hoopX, hoopY + 0.08, offReb ? 'OREB!' : 'REB!', '#7dd3fc');
           lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] ${shooter.name} ném hụt — ${rebounder ? rebounder.name : ''} (${rebSide === 'away' ? g.awayAbbr : g.homeAbbr}) bắt ${offReb ? 'OREB' : 'REB'}`, cls: '' });
@@ -1354,165 +3455,308 @@
 
       if (lv.clockSec <= 0) {
         if (lv.period < 4) {
-          lv.period += 1;
-          lv.clockSec = 720;
+          lv.period += 1; lv.clockSec = 720;
           lv.pbp.unshift({ text: `🔔 Bắt đầu Hiệp ${lv.period} — ${g.awayAbbr} ${lv.awayScore} - ${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
         } else if (lv.awayScore === lv.homeScore) {
-          lv.period += 1;
-          lv.clockSec = 300;
-          lv.pbp.unshift({ text: `🔥 HÒA! Bước vào Hiệp Phụ OT (${lv.awayScore}-${lv.homeScore})`, cls: 'hot' });
+          lv.period += 1; lv.clockSec = 300;
+          lv.pbp.unshift({ text: `🔥 HÒA! Bước vào OT (${lv.awayScore}-${lv.homeScore})`, cls: 'hot' });
         } else {
-          lv.finished = true;
-          lv.running = false;
+          lv.finished = true; lv.running = false;
           lv.pbp.unshift({ text: `🏁 HẾT GIỜ! ${g.awayAbbr} ${lv.awayScore} - ${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
+          saveSimSnapshotToStorage(false);
         }
       }
-    } else if (sp === 'NHL') {
-      const elapsed = Math.round(clamp(randNorm(48 / t.pace, 14), 18, 95));
-      lv.clockSec = Math.max(0, lv.clockSec - elapsed);
-      const shooter = weightedPick(offRoster, p => (p.sog || 1.8) * 1.3);
-      const sRow = lv.box[offSide][shooter.name];
-      sRow.min = +(sRow.min + elapsed / 140).toFixed(1);
 
-      const attackRight = offSide === 'away';
+    // =========================================================================
+    // 2. TAB NHL — 4-LAYER SHOT BUDGET LOCK + ZERO TOI^2 BIAS + DYNAMIC
+    //    MEAN-REVERSION (alpha = 0.45) + P3 BLOWOUT DECAY + CAPPED SH% BY POS
+    // =========================================================================
+    } else if (sp === 'NHL') {
+      const nSt = lv.nhlState;
+      const pIdx = Math.min(2, Math.max(0, lv.period - 1));
+      const awaySk = simState.rosters.away.filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, 'NHL'));
+      const homeSk = simState.rosters.home.filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, 'NHL'));
+
+      const getEffectivePeriodCap = (sd) => {
+        const baseCap = nSt.periodCap[sd][pIdx] || 8;
+        if (lv.period !== 3) return baseCap;
+        const lead = sd === 'away' ? (lv.awayScore - lv.homeScore) : (lv.homeScore - lv.awayScore);
+        if (lead >= 3) return Math.max(3, Math.round(baseCap * 0.70));
+        if (lead <= -2) return Math.round(baseCap * 1.14);
+        return baseCap;
+      };
+
+      const awayRem = Math.max(0, getEffectivePeriodCap('away') - nSt.periodShots.away[pIdx]);
+      const homeRem = Math.max(0, getEffectivePeriodCap('home') - nSt.periodShots.home[pIdx]);
+      let activeSide = offSide;
+      if (awayRem === 0 && homeRem > 0) activeSide = 'home';
+      else if (homeRem === 0 && awayRem > 0) activeSide = 'away';
+      else if (awayRem > 0 && homeRem > 0) {
+        activeSide = lrng() < (awayRem / (awayRem + homeRem)) ? 'away' : 'home';
+      }
+      const actDefSide = activeSide === 'away' ? 'home' : 'away';
+      const actOffAbbr = activeSide === 'away' ? g.awayAbbr : g.homeAbbr;
+      const skatersOff = activeSide === 'away' ? awaySk : homeSk;
+
+      const totRemThisPeriod = Math.max(1, awayRem + homeRem);
+      const targetStepSec = lv.clockSec / Math.max(1, totRemThisPeriod);
+      const elapsed = Math.min(lv.clockSec, Math.max(12, Math.round(lNorm(targetStepSec, targetStepSec * 0.18))));
+      lv.clockSec = Math.max(0, lv.clockSec - elapsed);
+
+      const elapsedTotalSec = ((Math.min(lv.period, 3) - 1) * 1200) + (1200 - lv.clockSec);
+      const progressP = clamp(elapsedTotalSec / 3600, 0.03, 1.0);
+      const myLead = activeSide === 'away' ? (lv.awayScore - lv.homeScore) : (lv.homeScore - lv.awayScore);
+
+      // Layer 2 & 3: Zero TOI^2 Bias + Dynamic Mean-Reversion (alpha = 0.45) + P3 Game Script Role Shift
+      const shooter = weightedPick(skatersOff, p => {
+        const bf = getSimTargetRow(activeSide, p.name);
+        const muSog = (bf && bf.stats && bf.stats.sog && bf.stats.sog.mean > 0) ? bf.stats.sog.mean : Math.max(0.4, p.sog || 1.8);
+        const curSog = (lv.box[activeSide][p.name] && lv.box[activeSide][p.name].sog) || 0;
+        const isD = String(p.pos || '').toUpperCase() === 'D';
+        const isL1 = !isD && (p.line === 'L1');
+
+        let scriptMult = 1.0;
+        if (lv.period === 3 && myLead >= 3 && isL1) scriptMult = 0.52;
+        else if (lv.period === 3 && myLead <= -2 && isD) scriptMult = 1.30;
+
+        const revMult = dynReversionMult(curSog, progressP * muSog, muSog, 0.45, false);
+        return Math.max(0.02, muSog * scriptMult * revMult);
+      }, lrng);
+
+      const sRow = lv.box[activeSide][shooter.name];
+      nSt.shotsTaken[activeSide] += 1;
+      nSt.periodShots[activeSide][pIdx] += 1;
+
+      const toiStep = elapsed / 60;
+      const creditToi = (sd, list) => {
+        list.forEach(p => {
+          const r = lv.box[sd][p.name];
+          if (r) r.min = +(r.min + toiStep * ((p.min || 17) / 60)).toFixed(1);
+        });
+      };
+      creditToi('away', awaySk);
+      creditToi('home', homeSk);
+
+      const attackRight = activeSide === 'away';
       const netX = attackRight ? 0.90 : 0.10;
-      const offActors = lv.animActors[offSide];
-      const defActors = lv.animActors[defSide];
-      offActors.forEach((a, i) => {
-        a.tx = attackRight ? 0.62 + (i % 3) * 0.09 : 0.38 - (i % 3) * 0.09;
-        a.ty = 0.22 + i * 0.14;
-      });
-      defActors.forEach((d, i) => {
-        d.tx = attackRight ? 0.76 + (i % 2) * 0.07 : 0.24 - (i % 2) * 0.07;
-        d.ty = 0.25 + i * 0.12;
-      });
+      const offActors = lv.animActors[activeSide];
+      const defActors = lv.animActors[actDefSide];
+      offActors.forEach((a, i) => { a.tx = attackRight ? 0.62 + (i % 3) * 0.09 : 0.38 - (i % 3) * 0.09; a.ty = 0.22 + i * 0.14; });
+      defActors.forEach((d, i) => { d.tx = attackRight ? 0.76 + (i % 2) * 0.07 : 0.24 - (i % 2) * 0.07; d.ty = 0.25 + i * 0.12; });
       const act = offActors.find(a => a.name === shooter.name) || offActors[0];
       lv.ball = { x: act.tx, y: act.ty, sx: act.tx, sy: act.ty, tx: netX, ty: 0.5, t: 0, arc: 0.02, kind: 'shot' };
 
       sRow.sog += 1;
-      const defFactor = offSide === 'away' ? t.homeDef : t.awayDef;
-      const goalProb = clamp(0.098 / defFactor, 0.05, 0.18);
-      if (Math.random() < goalProb) {
-        sRow.goals += 1;
-        sRow.pts += 1;
-        if (offSide === 'away') lv.awayScore += 1; else lv.homeScore += 1;
-        const helper = weightedPick(offRoster.filter(p => p.name !== shooter.name), p => (p.ast || 0.3) + 0.1);
+
+      // Layer 4: Bayesian Capped Shooting % by Position (Forwards 3-18%, Defensemen 2-9%; Meltdown/EN aware)
+      const isDShooter = String(shooter.pos || '').toUpperCase() === 'D';
+      const oppGoalieSv = activeSide === 'away'
+        ? ((t.homeGoalie && t.homeGoalie.svPct) || (t.homeGoalieInjury ? 0.892 : 0.903))
+        : ((t.awayGoalie && t.awayGoalie.svPct) || (t.awayGoalieInjury ? 0.892 : 0.903));
+      const oppGoalieInj = activeSide === 'away' ? !!t.homeGoalieInjury : !!t.awayGoalieInjury;
+      const goalieMod = clamp((1.0 + (0.903 - oppGoalieSv) * 4.6) * (oppGoalieInj ? 1.09 : 1.0), 0.74, 1.32);
+      const isOppMeltdown = !!nSt.meltdown[actDefSide];
+      const isEmptyNetSpot = (lv.period === 3 && lv.clockSec <= 135 && (myLead === 1 || myLead === 2));
+
+      const bfShooter = getSimTargetRow(activeSide, shooter.name);
+      const muG = (bfShooter && bfShooter.stats && bfShooter.stats.goals) ? bfShooter.stats.goals.mean : (shooter.goals || 0.20);
+      const muS = (bfShooter && bfShooter.stats && bfShooter.stats.sog && bfShooter.stats.sog.mean > 0) ? bfShooter.stats.sog.mean : (shooter.sog || 2.0);
+      const rawPlayerSh = Math.max(0.03, muG / Math.max(0.9, muS));
+      const sideGoalScale = (nSt.goalRateScale && nSt.goalRateScale[activeSide]) || 1.0;
+      const myTargetG = (nSt.targetGoals && nSt.targetGoals[activeSide]) || 3.0;
+      const myCurGoals = activeSide === 'away' ? lv.awayScore : lv.homeScore;
+      // Gentle Dynamic Goal-Pace Reversion so Live 60FPS stays aligned with 3,000-Sim team goal expectation (no 0-2 collapse on a 1.6-5.0 game!)
+      const goalPaceRev = clamp(Math.exp(-0.28 * (myCurGoals - progressP * myTargetG)), 0.55, 1.85);
+      const shLo = isDShooter ? 0.025 : 0.04;
+      const shHi = isEmptyNetSpot ? 0.34 : (isDShooter ? (isOppMeltdown ? 0.16 : 0.11) : ((isOppMeltdown || sideGoalScale > 1.25) ? 0.29 : 0.22));
+      const repeatGoalBrake = (isDShooter && sRow.goals >= 1) ? 0.45 : (sRow.goals >= 2 ? 0.62 : 1.0);
+      const goalProb = clamp(rawPlayerSh * goalieMod * sideGoalScale * goalPaceRev * (isOppMeltdown ? 1.22 : 1.0) * (isEmptyNetSpot ? 1.85 : 1.0) * repeatGoalBrake, shLo, shHi);
+
+      if (lrng() < goalProb) {
+        sRow.goals += 1; sRow.pts += 1;
+        if (activeSide === 'away') lv.awayScore += 1; else lv.homeScore += 1;
+        const helper = weightedPick(skatersOff.filter(p => p.name !== shooter.name), p => {
+          const r = lv.box[activeSide][p.name] || { ast: 0 };
+          const isDHelper = String(p.pos || '').toUpperCase() === 'D';
+          const roleMult = isDHelper ? (isNhlOffPp1D(p) ? 1.05 : (p.line === 'D2' ? 0.50 : 0.65)) : ((!isDShooter && p.line === shooter.line) ? 1.35 : 1.05);
+          const muA = Math.max(0.08, (p.ast || 0.20) * roleMult);
+          return muA * dynReversionMult(r.ast, progressP * muA, muA, 0.40, false);
+        }, lrng);
         let aTxt = '';
-        if (helper && Math.random() < 0.85) {
-          lv.box[offSide][helper.name].ast += 1;
-          lv.box[offSide][helper.name].pts += 1;
-          aTxt = ` (A: ${helper.name})`;
-        }
-        addPopup(netX, 0.42, 'GOAL! 🚨', '#4ade80');
+        if (helper && lrng() < 0.85) { lv.box[activeSide][helper.name].ast += 1; lv.box[activeSide][helper.name].pts += 1; aTxt = ` (A: ${helper.name})`; }
+        addPopup(netX, 0.42, isEmptyNetSpot ? 'EMPTY NET! 🚨' : 'GOAL! 🚨', '#4ade80');
         sfx.play('goal');
-        lv.pbp.unshift({ text: `[P${lv.period} ${fmtClock(lv.clockSec)}] 🚨 GOAL! ${shooter.name} (${offAbbr}) ghi bàn${aTxt} · ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
+        lv.pbp.unshift({ text: `[P${lv.period} ${fmtClock(lv.clockSec)}] 🚨 ${isEmptyNetSpot ? 'EN GOAL! ' : 'GOAL! '}${shooter.name} (${actOffAbbr}) ghi bàn${aTxt} · ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
       } else {
         addPopup(netX, 0.46, 'SOG / SAVE', '#7dd3fc');
-        lv.pbp.unshift({ text: `[P${lv.period} ${fmtClock(lv.clockSec)}] 🏒 ${shooter.name} (${offAbbr}) dứt điểm trúng đích (${sRow.sog} SOG) — Thủ môn ${defAbbr} cản phá`, cls: '' });
+        lv.pbp.unshift({ text: `[P${lv.period} ${fmtClock(lv.clockSec)}] 🏒 ${shooter.name} (${actOffAbbr}) sút trúng đích (${sRow.sog} SOG)`, cls: '' });
       }
-      lv.possSide = Math.random() < 0.62 ? defSide : offSide;
 
-      if (lv.clockSec <= 0) {
+      const nextAwayRem = Math.max(0, getEffectivePeriodCap('away') - nSt.periodShots.away[pIdx]);
+      const nextHomeRem = Math.max(0, getEffectivePeriodCap('home') - nSt.periodShots.home[pIdx]);
+      lv.possSide = (nextAwayRem + nextHomeRem > 0)
+        ? (lrng() < (nextAwayRem / (nextAwayRem + nextHomeRem)) ? 'away' : 'home')
+        : actDefSide;
+
+      if (lv.clockSec <= 0 || (lv.period <= 3 && nextAwayRem === 0 && nextHomeRem === 0)) {
+        lv.clockSec = 0;
         if (lv.period < 3) {
-          lv.period += 1;
-          lv.clockSec = 1200;
-          lv.pbp.unshift({ text: `🔔 Bắt đầu Hiệp ${lv.period} — ${g.awayAbbr} ${lv.awayScore} - ${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
+          lv.period += 1; lv.clockSec = 1200;
+          lv.pbp.unshift({ text: `🔔 Hiệp ${lv.period} — ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
         } else if (lv.awayScore === lv.homeScore) {
-          lv.period += 1;
-          lv.clockSec = 300;
-          lv.pbp.unshift({ text: `🔥 HÒA! Bước vào Overtime (${lv.awayScore}-${lv.homeScore})`, cls: 'hot' });
+          lv.period += 1; lv.clockSec = 300;
+          nSt.periodCap.away[2] += 3; nSt.periodCap.home[2] += 3;
+          lv.pbp.unshift({ text: `🔥 Overtime (${lv.awayScore}-${lv.homeScore})`, cls: 'hot' });
         } else {
           lv.finished = true; lv.running = false;
-          lv.pbp.unshift({ text: `🏁 HẾT GIỜ NHL! ${g.awayAbbr} ${lv.awayScore} - ${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
+          lv.pbp.unshift({ text: `🏁 HẾT GIỜ NHL! ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
+          saveSimSnapshotToStorage(false);
         }
       }
+
+    // =========================================================================
+    // 3. TAB NFL — 2-LAYER RUN/PASS GAME SCRIPT + SHARE-BASED Z-SCORE REVERSION
+    //    + SEPARATED QB SCRAMBLE + RED ZONE SHARE & TD CAP
+    // =========================================================================
     } else {
-      // NFL
-      const elapsed = Math.round(clamp(randNorm(38 / t.pace, 10), 16, 60));
+      const st = lv.nflState[offSide];
+      const elapsed = Math.round(clamp(lNorm(37 / Math.max(0.85, t.pace), 8.5), 16, 56));
       lv.clockSec = Math.max(0, lv.clockSec - elapsed);
+
       const qb = offRoster.find(p => p.pos === 'QB') || offRoster[0];
       const rbs = offRoster.filter(p => p.pos === 'RB');
       const catchers = offRoster.filter(p => p.pos === 'WR' || p.pos === 'TE' || p.pos === 'RB');
-      const lbs = defRoster.filter(p => p.pos === 'LB' || p.pos === 'DB');
-      const isPass = Math.random() < clamp(0.57 * (t.weatherPassMult / Math.max(0.8, t.weatherRushMult)), 0.38, 0.72);
+      const lbs = defRoster.filter(p => p.pos === 'LB' || p.pos === 'DB' || p.pos === 'S' || p.pos === 'CB');
+
+      const offScore = offSide === 'away' ? lv.awayScore : lv.homeScore;
+      const oppScore = offSide === 'away' ? lv.homeScore : lv.awayScore;
+      const scoreDeficit = oppScore - offScore;
+      const betaQ = lv.period === 4 ? 0.020 : (lv.period === 3 ? 0.014 : 0.007);
+      const downPassAdj = (lv.down === 3 && lv.toGo >= 6) ? 0.14 : ((lv.down === 3 && lv.toGo <= 2) ? -0.14 : 0);
+
+      // Layer 1: Dynamic Run / Pass Play-Calling Engine
+      const pPass = clamp(st.basePassRate + betaQ * scoreDeficit + downPassAdj, 0.28, 0.82);
+      const isPassCall = lrng() < pPass;
+      const isRedZone = lv.yardLine >= 80;
       const losX = 0.12 + (lv.yardLine / 100) * 0.76;
 
-      let gained = 0;
-      let playDesc = '';
-      if (isPass && qb) {
+      let gained = 0, playDesc = '', isPassPlayResult = false;
+      let playActor = null;
+
+      if (isPassCall && qb) {
         const qbRow = lv.box[offSide][qb.name];
-        qbRow.passAtt += 1;
-        const target = weightedPick(catchers, p => (p.rec || 2) + 0.5) || offRoster[0];
-        const compProb = clamp(0.64 * t.weatherPassMult, 0.44, 0.76);
-        if (Math.random() < compProb) {
-          gained = Math.max(1, Math.min(100 - lv.yardLine, Math.round(randNorm(11.5 * t.weatherPassMult, 7))));
-          qbRow.passComp += 1;
-          qbRow.passYds += gained;
-          const tRow = lv.box[offSide][target.name];
-          tRow.rec += 1;
-          tRow.recYds += gained;
-          const tackler = lbs.length ? weightedPick(lbs, p => p.tackles || 5) : null;
+        const totalPassCalls = Math.max(1, st.nPass + st.nScramble);
+        const expScrambles = st.qbScrambleRate * totalPassCalls;
+        const scrMult = dynReversionMult(st.nScramble, expScrambles, Math.max(1.5, qb.rushAtt || 3.5), 0.50, true);
+        const isQbScramble = lrng() < clamp(st.qbScrambleRate * scrMult, 0.02, 0.18);
+
+        if (isQbScramble) {
+          st.nScramble += 1;
+          gained = Math.max(-1, Math.min(100 - lv.yardLine, Math.round(lNorm(6.2, 4.2))));
+          qbRow.rushAtt += 1; qbRow.rushYds += gained;
+          playActor = qb;
+          const tackler = lbs.length ? weightedPick(lbs, p => p.tackles || 5, lrng) : null;
           if (tackler && lv.box[defSide][tackler.name]) lv.box[defSide][tackler.name].tackles += 1;
-          lv.ball = { x: losX, y: 0.5, sx: losX, sy: 0.5, tx: Math.min(0.92, losX + gained * 0.0076), ty: 0.25 + Math.random() * 0.5, t: 0, arc: 0.16, kind: 'shot' };
-          playDesc = `🏈 ${qb.name} chuyền trúng ${target.name} +${gained} yds (${offAbbr})`;
-          addPopup(lv.ball.tx, lv.ball.ty - 0.06, `+${gained} YDS`, '#fef08a');
+          lv.ball = { x: losX, y: 0.5, sx: losX, sy: 0.5, tx: clamp(losX + gained * 0.0076, 0.12, 0.92), ty: 0.35 + lrng() * 0.3, t: 0, arc: 0.02, kind: 'pass' };
+          playDesc = `⚡ QB Scramble: ${qb.name} (${offAbbr}) tự chạy +${gained} yds`;
+          addPopup(lv.ball.tx, 0.42, `SCRAMBLE +${gained}`, '#fbbf24');
         } else {
-          lv.ball = { x: losX, y: 0.5, sx: losX, sy: 0.5, tx: Math.min(0.90, losX + 0.12), ty: 0.2 + Math.random() * 0.6, t: 0, arc: 0.15, kind: 'shot' };
-          playDesc = `${qb.name} ném không trúng ${target.name} (Incomplete)`;
-          addPopup(losX + 0.08, 0.44, 'INCOMP', '#fca5a5');
+          // Layer 2: Pass Bucket — Share-Based Z-Score Dynamic Mean-Reversion (WR1/TE1 alpha=0.42 · Phụ alpha=0.55)
+          st.nPass += 1;
+          isPassPlayResult = true;
+          qbRow.passAtt += 1;
+          const shareMap = isRedZone ? st.rzTargetShare : st.targetShare;
+          const target = weightedPick(catchers, p => {
+            const sh = shareMap[p.name] || (1 / Math.max(1, catchers.length));
+            const muTgt = Math.max(1.5, (p.rec || 2.5) * 1.45);
+            const actualTgt = (lv.box[offSide][p.name] && lv.box[offSide][p.name].targets) || 0;
+            const expTgt = (st.targetShare[p.name] || sh) * st.nPass;
+            const isPrimary = (p.pos === 'WR' || p.pos === 'TE') && (st.targetShare[p.name] || 0) >= 0.22;
+            const alpha = isPrimary ? 0.42 : 0.55;
+            const revT = isRedZone ? 1.0 : dynReversionMult(actualTgt, expTgt, muTgt, alpha, true);
+            return Math.max(0.01, sh * revT);
+          }, lrng) || offRoster[0];
+
+          const tRow = lv.box[offSide][target.name];
+          if (tRow) tRow.targets = (tRow.targets || 0) + 1;
+          playActor = target;
+
+          if (lrng() < clamp(0.64 * (t.weatherPassMult || 1.0), 0.44, 0.76)) {
+            const avgYpr = target.rec > 0 ? clamp((target.recYds || 40) / Math.max(1, target.rec), 6.5, 16.5) : 11.0;
+            gained = Math.max(1, Math.min(100 - lv.yardLine, Math.round(lNorm(avgYpr * (t.weatherPassMult || 1.0), 6.2))));
+            qbRow.passComp += 1; qbRow.passYds += gained;
+            if (tRow) { tRow.rec += 1; tRow.recYds += gained; }
+            const tackler = lbs.length ? weightedPick(lbs, p => p.tackles || 5, lrng) : null;
+            if (tackler && lv.box[defSide][tackler.name]) lv.box[defSide][tackler.name].tackles += 1;
+            lv.ball = { x: losX, y: 0.5, sx: losX, sy: 0.5, tx: Math.min(0.92, losX + gained * 0.0076), ty: 0.25 + lrng() * 0.5, t: 0, arc: 0.16, kind: 'shot' };
+            playDesc = `🏈 ${qb.name} → ${target.name} +${gained} yds (${offAbbr})${isRedZone ? ' [RZ]' : ''}`;
+            addPopup(lv.ball.tx, lv.ball.ty - 0.06, `+${gained} YDS`, '#fef08a');
+          } else {
+            lv.ball = { x: losX, y: 0.5, sx: losX, sy: 0.5, tx: Math.min(0.90, losX + 0.12), ty: 0.2 + lrng() * 0.6, t: 0, arc: 0.15, kind: 'shot' };
+            playDesc = `${qb.name} ném trượt ${target.name}`;
+            addPopup(losX + 0.08, 0.44, 'INCOMP', '#fca5a5');
+          }
         }
       } else {
-        const runner = (rbs.length ? weightedPick(rbs, p => (p.rushAtt || 6) + 1) : qb) || offRoster[0];
-        gained = Math.max(-2, Math.min(100 - lv.yardLine, Math.round(randNorm(4.6 * t.weatherRushMult, 3.6))));
+        // Layer 2: Run Bucket (RB Carry) — Share-Based Z-Score Dynamic Mean-Reversion (alpha = 0.60)
+        st.nRun += 1;
+        const shareMap = isRedZone ? st.rzCarryShare : st.carryShare;
+        const runner = (rbs.length ? weightedPick(rbs, p => {
+          const sh = shareMap[p.name] || (1 / rbs.length);
+          const muCar = Math.max(2.0, p.rushAtt || 8);
+          const actualCar = (lv.box[offSide][p.name] && lv.box[offSide][p.name].rushAtt) || 0;
+          const expCar = (st.carryShare[p.name] || sh) * st.nRun;
+          const revC = isRedZone ? 1.0 : dynReversionMult(actualCar, expCar, muCar, 0.60, true);
+          return Math.max(0.01, sh * revC);
+        }, lrng) : qb) || offRoster[0];
+
+        const ypc = runner.rushAtt > 0 ? clamp((runner.rushYds || 40) / Math.max(1, runner.rushAtt), 3.3, 5.6) : 4.4;
+        gained = Math.max(-2, Math.min(100 - lv.yardLine, Math.round(lNorm(ypc * (t.weatherRushMult || 1.0), 3.3))));
         const rRow = lv.box[offSide][runner.name];
-        rRow.rushAtt += 1;
-        rRow.rushYds += gained;
-        const tackler = lbs.length ? weightedPick(lbs, p => p.tackles || 5) : null;
+        rRow.rushAtt += 1; rRow.rushYds += gained;
+        playActor = runner;
+        const tackler = lbs.length ? weightedPick(lbs, p => p.tackles || 5, lrng) : null;
         if (tackler && lv.box[defSide][tackler.name]) lv.box[defSide][tackler.name].tackles += 1;
-        lv.ball = { x: losX, y: 0.5, sx: losX, sy: 0.5, tx: clamp(losX + gained * 0.0076, 0.12, 0.92), ty: 0.42 + Math.random() * 0.16, t: 0, arc: 0.02, kind: 'pass' };
-        playDesc = `🏃 ${runner.name} (${offAbbr}) đột phá +${gained} yds`;
+        lv.ball = { x: losX, y: 0.5, sx: losX, sy: 0.5, tx: clamp(losX + gained * 0.0076, 0.12, 0.92), ty: 0.42 + lrng() * 0.16, t: 0, arc: 0.02, kind: 'pass' };
+        playDesc = `🏃 ${runner.name} (${offAbbr}) chạy +${gained} yds${isRedZone ? ' [RZ]' : ''}`;
         addPopup(lv.ball.tx, 0.44, `RUSH ${gained >= 0 ? '+' : ''}${gained}`, '#7dd3fc');
       }
 
       lv.yardLine = clamp(lv.yardLine + gained, 1, 100);
       if (lv.yardLine >= 100) {
         if (offSide === 'away') lv.awayScore += 7; else lv.homeScore += 7;
-        if (isPass && qb) lv.box[offSide][qb.name].passTd += 1;
-        const scorer = isPass ? (weightedPick(catchers, p => p.td || 0.3) || offRoster[0]) : (rbs[0] || offRoster[0]);
+        if (isPassPlayResult && qb) lv.box[offSide][qb.name].passTd += 1;
+        let scorer = playActor || (isPassPlayResult ? catchers[0] : rbs[0]) || offRoster[0];
+        if (scorer && lv.box[offSide][scorer.name] && lv.box[offSide][scorer.name].td >= 2 && lrng() < 0.55) {
+          const altPool = (isPassPlayResult ? catchers : rbs).filter(p => p.name !== scorer.name);
+          if (altPool.length) scorer = weightedPick(altPool, p => (p.td || 0.2) + 0.1, lrng) || scorer;
+        }
         if (scorer && lv.box[offSide][scorer.name]) lv.box[offSide][scorer.name].td += 1;
         addPopup(0.88, 0.45, 'TOUCHDOWN +7! 🔥', '#4ade80');
         sfx.play('td');
-        lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 🔥 TOUCHDOWN ${offAbbr}! ${playDesc} · ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
+        lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 🔥 TD ${offAbbr}! ${playDesc} · ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
         lv.possSide = defSide; lv.yardLine = 25; lv.down = 1; lv.toGo = 10;
       } else {
         lv.toGo -= gained;
-        if (lv.toGo <= 0) {
-          lv.down = 1; lv.toGo = Math.min(10, 100 - lv.yardLine);
-          lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] ✅ 1ST DOWN! ${playDesc}`, cls: '' });
-        } else {
+        if (lv.toGo <= 0) { lv.down = 1; lv.toGo = Math.min(10, 100 - lv.yardLine); lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] ✅ 1ST DOWN! ${playDesc}`, cls: '' }); }
+        else {
           lv.down += 1;
           lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] ${playDesc} (${lv.down}&${lv.toGo})`, cls: '' });
           if (lv.down > 4) {
-            if (lv.yardLine >= 64 && Math.random() < 0.78) {
+            if (lv.yardLine >= 64 && lrng() < 0.78) {
               if (offSide === 'away') lv.awayScore += 3; else lv.homeScore += 3;
               addPopup(0.84, 0.50, 'FG GOOD +3!', '#fef08a');
-              lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 🎯 FIELD GOAL +3 cho ${offAbbr}! · ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
+              lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 🎯 FG +3 ${offAbbr}! · ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
             } else {
-              lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 👟 ${offAbbr} đá Punt chuyển quyền kiểm soát bóng cho ${defAbbr}`, cls: '' });
+              lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 👟 ${offAbbr} Punt chuyển quyền bóng cho ${defAbbr}`, cls: '' });
             }
             lv.possSide = defSide; lv.yardLine = 25; lv.down = 1; lv.toGo = 10;
           }
         }
       }
-
       if (lv.clockSec <= 0) {
-        if (lv.period < 4) {
-          lv.period += 1; lv.clockSec = 900;
-          lv.pbp.unshift({ text: `🔔 Sang Hiệp ${lv.period} — ${g.awayAbbr} ${lv.awayScore} - ${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
-        } else {
-          lv.finished = true; lv.running = false;
-          lv.pbp.unshift({ text: `🏁 HẾT GIỜ NFL! ${g.awayAbbr} ${lv.awayScore} - ${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
-        }
+        if (lv.period < 4) { lv.period += 1; lv.clockSec = 900; lv.pbp.unshift({ text: `🔔 Sang Q${lv.period} — ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' }); }
+        else { lv.finished = true; lv.running = false; lv.pbp.unshift({ text: `🏁 HẾT GIỜ NFL! ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' }); saveSimSnapshotToStorage(false); }
       }
     }
 
@@ -1520,20 +3764,18 @@
     updateLiveDomFast();
   }
 
-  // ====== 60FPS HTML5 CANVAS RENDERER (NBA / NHL / NFL) ======
+  // ====== 60FPS CANVAS RENDERER ======
   function drawCanvasFrame() {
     const cv = document.getElementById('ckSimCanvasV88');
     if (!cv) return;
     const ctx = cv.getContext('2d');
     if (!ctx) return;
-
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = cv.getBoundingClientRect();
     const w = Math.max(300, Math.round(rect.width || 560));
     const h = Math.max(180, Math.round(rect.height || 330));
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-      cv.width = Math.round(w * dpr);
-      cv.height = Math.round(h * dpr);
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -1543,52 +3785,32 @@
     const cHome = teamColor(sp, g.homeAbbr, '#fbbf24');
     const lv = simState.live;
 
-    // 1. Draw Sport Field / Court / Rink
     if (sp === 'NBA') {
       const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, '#c28b52');
-      grad.addColorStop(0.5, '#d49d63');
-      grad.addColorStop(1, '#b67d44');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      // Subtle wood planks
-      ctx.strokeStyle = 'rgba(92,48,16,0.12)';
-      ctx.lineWidth = 1;
-      for (let y = 0; y < h; y += 14) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
-      // Paint areas
+      grad.addColorStop(0, '#c28b52'); grad.addColorStop(0.5, '#d49d63'); grad.addColorStop(1, '#b67d44');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(92,48,16,0.12)'; ctx.lineWidth = 1;
+      for (let y = 0; y < h; y += 14) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
       ctx.fillStyle = 'rgba(127,29,29,0.58)';
       ctx.fillRect(w * 0.04, h * 0.34, w * 0.16, h * 0.32);
       ctx.fillRect(w * 0.80, h * 0.34, w * 0.16, h * 0.32);
-
-      // Court lines
-      ctx.strokeStyle = 'rgba(255,250,235,0.88)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255,250,235,0.88)'; ctx.lineWidth = 2;
       ctx.strokeRect(w * 0.04, h * 0.05, w * 0.92, h * 0.90);
       ctx.beginPath(); ctx.moveTo(w * 0.5, h * 0.05); ctx.lineTo(w * 0.5, h * 0.95); ctx.stroke();
       ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, h * 0.15, 0, Math.PI * 2); ctx.stroke();
-      // 3-pt arcs
       ctx.beginPath(); ctx.arc(w * 0.095, h * 0.5, h * 0.37, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
       ctx.beginPath(); ctx.arc(w * 0.905, h * 0.5, h * 0.37, Math.PI * 0.58, Math.PI * 1.42); ctx.stroke();
-      // Hoops
       ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(w * 0.095, h * 0.5, 6, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.arc(w * 0.905, h * 0.5, 6, 0, Math.PI * 2); ctx.stroke();
-
-      // Shot Chart Dots
       lv.shotChart.forEach(s => {
-        ctx.beginPath();
-        ctx.arc(s.x * w, s.y * h, 3.2, 0, Math.PI * 2);
-        ctx.fillStyle = s.made ? 'rgba(74,222,128,0.82)' : 'rgba(248,113,113,0.58)';
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(s.x * w, s.y * h, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = s.made ? 'rgba(74,222,128,0.82)' : 'rgba(248,113,113,0.58)'; ctx.fill();
       });
     } else if (sp === 'NHL') {
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, '#dbeafe'); grad.addColorStop(0.5, '#eff6ff'); grad.addColorStop(1, '#cbd5e1');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
       ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(w * 0.5, 0); ctx.lineTo(w * 0.5, h); ctx.stroke();
       ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3;
@@ -1598,14 +3820,11 @@
       [[0.22, 0.28], [0.22, 0.72], [0.78, 0.28], [0.78, 0.72], [0.5, 0.5]].forEach(([cx, cy]) => {
         ctx.beginPath(); ctx.arc(w * cx, h * cy, h * 0.13, 0, Math.PI * 2); ctx.stroke();
       });
-      // Goal creases
       ctx.fillStyle = 'rgba(56,189,248,0.45)';
       ctx.beginPath(); ctx.arc(w * 0.09, h * 0.5, 16, -Math.PI / 2, Math.PI / 2); ctx.fill();
       ctx.beginPath(); ctx.arc(w * 0.91, h * 0.5, 16, Math.PI / 2, -Math.PI / 2); ctx.fill();
     } else {
-      // NFL field
-      ctx.fillStyle = '#15803d';
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#15803d'; ctx.fillRect(0, 0, w, h);
       for (let i = 0; i < 10; i++) {
         ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)';
         ctx.fillRect(w * (0.12 + i * 0.076), 0, w * 0.076, h);
@@ -1613,82 +3832,50 @@
       ctx.fillStyle = cAway; ctx.globalAlpha = 0.65; ctx.fillRect(0, 0, w * 0.12, h);
       ctx.fillStyle = cHome; ctx.fillRect(w * 0.88, 0, w * 0.12, h); ctx.globalAlpha = 1;
       ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.5;
-      for (let i = 0; i <= 10; i++) {
-        const x = w * (0.12 + i * 0.076);
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      }
-      // Line of Scrimmage (blue) & 1st Down (yellow)
+      for (let i = 0; i <= 10; i++) { const x = w * (0.12 + i * 0.076); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
       const losX = w * (0.12 + (lv.yardLine / 100) * 0.76);
       const fdX = w * (0.12 + (Math.min(100, lv.yardLine + lv.toGo) / 100) * 0.76);
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(losX, 0); ctx.lineTo(losX, h); ctx.stroke();
-      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(fdX, 0); ctx.lineTo(fdX, h); ctx.stroke();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(losX, 0); ctx.lineTo(losX, h); ctx.stroke();
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(fdX, 0); ctx.lineTo(fdX, h); ctx.stroke();
     }
 
-    // Center watermark
     ctx.fillStyle = sp === 'NHL' ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.16)';
-    ctx.font = '900 18px system-ui, sans-serif';
-    ctx.textAlign = 'center';
+    ctx.font = '900 18px system-ui, sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(`${g.awayAbbr} @ ${g.homeAbbr}`, w * 0.5, h * 0.52);
 
-    // 2. Assist dashed yellow line
     if (lv.assistLine && lv.assistLine.life > 0) {
       ctx.save();
       ctx.strokeStyle = `rgba(254,240,138,${lv.assistLine.life.toFixed(2)})`;
-      ctx.lineWidth = 2.2;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      ctx.moveTo(lv.assistLine.x1 * w, lv.assistLine.y1 * h);
-      ctx.lineTo(lv.assistLine.x2 * w, lv.assistLine.y2 * h);
-      ctx.stroke();
+      ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(lv.assistLine.x1 * w, lv.assistLine.y1 * h); ctx.lineTo(lv.assistLine.x2 * w, lv.assistLine.y2 * h); ctx.stroke();
       ctx.restore();
     }
 
-    // 3. Animated Players (NBA & NHL 5v5)
     if (sp !== 'NFL') {
       const drawActor = (a, col) => {
         const px = a.x * w, py = a.y * h;
-        ctx.beginPath();
-        ctx.arc(px, py, 10.5, 0, Math.PI * 2);
-        ctx.fillStyle = col;
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 8.5px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(a.label, px, py);
+        ctx.beginPath(); ctx.arc(px, py, 10.5, 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 8.5px system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(a.label, px, py);
       };
       lv.animActors.away.forEach(a => drawActor(a, cAway));
       lv.animActors.home.forEach(a => drawActor(a, cHome));
     }
 
-    // 4. Ball / Puck parabolic animation
     const bObj = lv.ball;
     const bt = clamp(bObj.t, 0, 1);
     const bx = (bObj.sx + (bObj.tx - bObj.sx) * bt) * w;
     const by = (bObj.sy + (bObj.ty - bObj.sy) * bt - Math.sin(bt * Math.PI) * bObj.arc) * h;
-    ctx.beginPath();
-    ctx.arc(bx, by, sp === 'NHL' ? 4.5 : 6.2, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(bx, by, sp === 'NHL' ? 4.5 : 6.2, 0, Math.PI * 2);
     ctx.fillStyle = sp === 'NHL' ? '#0f172a' : (sp === 'NFL' ? '#92400e' : '#f97316');
-    ctx.fill();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
 
-    // 5. Floating Action Popups
     lv.popups.forEach(pp => {
-      ctx.save();
-      ctx.globalAlpha = clamp(pp.life, 0, 1);
-      ctx.font = '900 13px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(0,0,0,0.65)';
-      ctx.fillText(pp.text, pp.x * w + 1, pp.y * h + 1);
-      ctx.fillStyle = pp.color;
-      ctx.fillText(pp.text, pp.x * w, pp.y * h);
+      ctx.save(); ctx.globalAlpha = clamp(pp.life, 0, 1);
+      ctx.font = '900 13px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillText(pp.text, pp.x * w + 1, pp.y * h + 1);
+      ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x * w, pp.y * h);
       ctx.restore();
     });
   }
@@ -1699,13 +3886,9 @@
     const dt = lv.lastTickMs ? Math.min(80, nowMs - lv.lastTickMs) : 16;
     lv.lastTickMs = nowMs;
 
-    // Smoothly interpolate actor positions & ball
     const lerp = Math.min(1, dt * 0.009 * Math.max(1, lv.speed * 0.6));
     ['away', 'home'].forEach(sd => {
-      lv.animActors[sd].forEach(a => {
-        a.x += (a.tx - a.x) * lerp;
-        a.y += (a.ty - a.y) * lerp;
-      });
+      lv.animActors[sd].forEach(a => { a.x += (a.tx - a.x) * lerp; a.y += (a.ty - a.y) * lerp; });
     });
     lv.ball.t = Math.min(1, lv.ball.t + dt * 0.0028 * Math.max(1, lv.speed * 0.7));
     if (lv.assistLine) lv.assistLine.life = Math.max(0, lv.assistLine.life - dt * 0.0014);
@@ -1714,11 +3897,7 @@
 
     const playInterval = lv.speed === 5 ? 160 : (lv.speed === 2 ? 480 : 950);
     lv.playAccumMs += dt;
-    if (lv.playAccumMs >= playInterval) {
-      lv.playAccumMs = 0;
-      stepOneLivePlay();
-    }
-
+    if (lv.playAccumMs >= playInterval) { lv.playAccumMs = 0; stepOneLivePlay(); }
     drawCanvasFrame();
     if (lv.running) lv.rafId = requestAnimationFrame(liveRafLoop);
   }
@@ -1730,12 +3909,11 @@
     const btn = document.getElementById('ckSimPlayBtn');
     if (btn) btn.textContent = lv.running ? '⏸ Tạm Dừng' : '▶ Chạy Live';
     if (lv.running) {
-      lv.lastTickMs = performance.now();
-      lv.playAccumMs = 999;
+      lv.lastTickMs = performance.now(); lv.playAccumMs = 999;
       lv.rafId = requestAnimationFrame(liveRafLoop);
-    } else if (lv.rafId) {
-      cancelAnimationFrame(lv.rafId);
-      lv.rafId = 0;
+    } else {
+      if (lv.rafId) { cancelAnimationFrame(lv.rafId); lv.rafId = 0; }
+      saveSimSnapshotToStorage(false);
     }
   }
 
@@ -1745,21 +3923,19 @@
     lv.running = false;
     if (lv.rafId) { cancelAnimationFrame(lv.rafId); lv.rafId = 0; }
     let guard = 0;
-    while (!lv.finished && guard < 450) {
-      stepOneLivePlay();
-      guard++;
-    }
+    while (!lv.finished && guard < 450) { stepOneLivePlay(); guard++; }
     drawCanvasFrame();
     updateLiveDomFast();
+    saveSimSnapshotToStorage(false);
     const btn = document.getElementById('ckSimPlayBtn');
     if (btn) btn.textContent = '▶ Chạy Trận Mới';
+    const b = bridge();
+    if (b && b.showToast) b.showToast('💾 Đã mô phỏng hết trận & tự động lưu Live Box Score!');
   }
 
   function setLiveSpeed(spVal) {
     simState.live.speed = spVal;
-    document.querySelectorAll('.sim-speed-btn').forEach(b => {
-      b.classList.toggle('active', Number(b.dataset.sp) === spVal);
-    });
+    document.querySelectorAll('.sim-speed-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.sp) === spVal));
   }
 
   // ====== DOM RENDERERS ======
@@ -1767,9 +3943,9 @@
     const el = document.getElementById('ckSimSyncBanner');
     if (el) {
       el.innerHTML = simState.loadingRoster
-        ? `<span>⏳ Đang kéo Roster & Homework Live cho trận đã chọn...</span>`
+        ? `<span>⏳ Đang kéo chỉ số thật ESPN/NHL & nạp toàn bộ Homework...</span>`
         : `<span>${esc(simState.autoSourceTag)}</span>
-           <button type="button" class="sim-btn" style="padding:4px 9px;font-size:10.8px;" onclick="window.CheckKeoSimulator.syncFromCheckKeo({ force: true, manual: true })">🔄 Đồng bộ lại</button>`;
+           <button type="button" class="sim-btn" style="padding:4px 9px;font-size:10.6px;" onclick="window.CheckKeoSimulator.syncFromCheckKeo({ force: true, manual: true })">🔄 Đồng bộ lại</button>`;
     }
   }
 
@@ -1795,27 +3971,26 @@
     }
 
     const pbpEl = document.getElementById('ckSimPbp');
-    if (pbpEl) {
-      pbpEl.innerHTML = lv.pbp.slice(0, 18).map(row => `<div class="sim-pbp-row ${row.cls || ''}">${esc(row.text)}</div>`).join('');
-    }
+    if (pbpEl) pbpEl.innerHTML = lv.pbp.slice(0, 18).map(row => `<div class="sim-pbp-row ${row.cls || ''}">${esc(row.text)}</div>`).join('');
 
     const propEl = document.getElementById('ckSimLiveProps');
     if (propEl) {
-      propEl.innerHTML = simState.props.map(pr => {
+      const trackList = simState.props.length ? simState.props : ((simState.mcResults && simState.mcResults.autoPicks) || []).slice(0, 4);
+      propEl.innerHTML = trackList.map(pr => {
         const cur = getPropStatValue(lv.box, pr.side, pr.player, pr.metric, lv.awayScore, lv.homeScore);
         const pct = pr.line > 0 ? clamp(Math.round((cur / pr.line) * 100), 0, 100) : 0;
-        const isHit = pr.dir === 'UNDER' ? (lv.finished ? cur < pr.line : cur < pr.line) : (cur > pr.line);
+        const isHit = pr.dir === 'UNDER' ? cur < pr.line : cur > pr.line;
         const isBust = pr.dir === 'UNDER' && cur > pr.line;
         const barColor = isBust ? '#f87171' : (isHit && pr.dir === 'OVER' ? '#4ade80' : '#fbbf24');
         const badge = isBust ? '🔴 GÃY' : (isHit && (pr.dir === 'OVER' || lv.finished) ? '🟢 NỔ' : '⏳ LIVE');
         return `<div class="sim-prop-card">
           <div class="sim-prop-top">
-            <span>${esc(pr.player)} · ${pr.dir} ${pr.line} ${esc(METRIC_LABELS[pr.metric] || pr.metric)}</span>
+            <span>${esc(pr.player)} · ${pr.dir} ${pr.line} ${esc(SHORT_METRIC[pr.metric] || pr.metric)}</span>
             <span style="color:${barColor};">${cur} / ${pr.line} · ${badge}</span>
           </div>
           <div class="sim-bar-bg"><div class="sim-bar-fill" style="width:${pct}%;background:${barColor};"></div></div>
         </div>`;
-      }).join('') || '<div style="font-size:11.5px;color:#fde68a;">Chưa có kèo theo dõi.</div>';
+      }).join('') || '<div style="font-size:11.4px;color:#fde68a;">Chọn kèo bên tab Dự Báo để theo dõi Live tại đây.</div>';
     }
 
     const boxEl = document.getElementById('ckSimBoxScore');
@@ -1823,96 +3998,394 @@
       const renderSideBox = (sd, abbr) => {
         const rows = Object.values(lv.box[sd] || {}).filter(r => r.status !== 'OUT');
         if (simState.sport === 'NBA') {
-          return `<div style="margin-bottom:8px;"><div class="sim-panel-title"><span>${esc(abbr)} Live Box Score</span></div>
-            <div class="sim-box-wrap"><table class="sim-table"><thead><tr><th>Cầu thủ</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>3PM</th><th>PRA</th><th>PF</th></tr></thead><tbody>
-            ${rows.map(r => `<tr><td><strong>${esc(r.name)}</strong></td><td>${r.min.toFixed(0)}</td><td><strong>${r.pts}</strong></td><td>${r.reb}</td><td>${r.ast}</td><td>${r.tpm}</td><td style="color:#fef08a;font-weight:800;">${r.pts + r.reb + r.ast}</td><td>${r.pf}</td></tr>`).join('')}
-            </tbody></table></div></div>`;
+          return `<div class="sim-panel-title"><span>${esc(abbr)} Live Box Score</span></div>
+            <div class="sim-box-wrap"><table class="sim-table"><thead><tr><th>Cầu thủ</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>3PM</th><th>BLK</th><th>STL</th><th>PRA</th><th>PF</th></tr></thead><tbody>
+            ${rows.map(r => `<tr><td><strong>${esc(r.name)}</strong></td><td>${r.min.toFixed(0)}</td><td><strong>${r.pts}</strong></td><td>${r.reb}</td><td>${r.ast}</td><td>${r.tpm}</td><td style="color:#7dd3fc;">${r.blk || 0}</td><td style="color:#86efac;">${r.stl || 0}</td><td style="color:#fef08a;font-weight:800;">${r.pts + r.reb + r.ast}</td><td>${r.pf}</td></tr>`).join('')}
+            </tbody></table></div>`;
         }
         if (simState.sport === 'NHL') {
-          return `<div style="margin-bottom:8px;"><div class="sim-panel-title"><span>${esc(abbr)} Live Box Score</span></div>
+          return `<div class="sim-panel-title"><span>${esc(abbr)} Live Box Score</span></div>
             <div class="sim-box-wrap"><table class="sim-table"><thead><tr><th>Cầu thủ</th><th>TOI</th><th>SOG</th><th>G</th><th>A</th><th>PTS</th></tr></thead><tbody>
             ${rows.map(r => `<tr><td><strong>${esc(r.name)}</strong></td><td>${r.min.toFixed(1)}</td><td style="color:#fef08a;font-weight:800;">${r.sog}</td><td>${r.goals}</td><td>${r.ast}</td><td><strong>${r.pts}</strong></td></tr>`).join('')}
-            </tbody></table></div></div>`;
+            </tbody></table></div>`;
         }
-        return `<div style="margin-bottom:8px;"><div class="sim-panel-title"><span>${esc(abbr)} Live Box Score</span></div>
+        return `<div class="sim-panel-title"><span>${esc(abbr)} Live Box Score</span></div>
           <div class="sim-box-wrap"><table class="sim-table"><thead><tr><th>Cầu thủ</th><th>POS</th><th>PASS</th><th>RUSH</th><th>REC</th><th>TD</th><th>TCK</th></tr></thead><tbody>
           ${rows.map(r => `<tr><td><strong>${esc(r.name)}</strong></td><td>${esc(r.pos)}</td><td>${r.passYds} (${r.passComp}/${r.passAtt})</td><td>${r.rushYds} (${r.rushAtt})</td><td>${r.recYds} (${r.rec})</td><td style="color:#4ade80;font-weight:800;">${r.td + r.passTd}</td><td>${r.tackles}</td></tr>`).join('')}
-          </tbody></table></div></div>`;
+          </tbody></table></div>`;
       };
       boxEl.innerHTML = renderSideBox('away', g.awayAbbr) + renderSideBox('home', g.homeAbbr);
     }
   }
 
+  // ====== MAIN FORECAST TAB: SCORE + FULL PROJECTED BOXSCORE + TOP AUTO PICKS + SLIP BUILDER ======
   function renderMcTab() {
     const host = document.getElementById('ckSimMcPane');
     if (!host || !simState.activeGame) return;
     const mc = simState.mcResults;
     const g = simState.activeGame;
+    const sp = simState.sport;
     if (!mc) {
-      host.innerHTML = `<button type="button" class="btn-scan" onclick="window.CheckKeoSimulator.runMonteCarlo(1000)">🎲 CHẠY MONTE CARLO 1,000 TRẬN</button>`;
+      host.innerHTML = `<button type="button" class="btn-scan" onclick="window.CheckKeoSimulator.runMonteCarlo(3000)">🎲 CHẠY DỰ BÁO 1,000 TRẬN TỪ HOMEWORK</button>`;
       return;
     }
 
-    const greens = mc.props.filter(p => p.verdict === 'green');
+    const cAway = teamColor(sp, g.awayAbbr, '#38bdf8');
+    const cHome = teamColor(sp, g.homeAbbr, '#fbbf24');
+    const spHomeTxt = mc.avgSpreadHome <= 0 ? `${g.homeAbbr} ${mc.avgSpreadHome.toFixed(1)}` : `${g.awayAbbr} -${mc.avgSpreadHome.toFixed(1)}`;
     const allPlayers = [...simState.rosters.away, ...simState.rosters.home].filter(p => p.status !== 'OUT');
-    const metricOpts = simState.sport === 'NBA'
-      ? ['PTS', 'REB', 'AST', '3PM', 'PRA', 'PR', 'PA', 'RA']
-      : (simState.sport === 'NHL' ? ['SOG', 'PTS', 'AST', 'GOALS'] : ['PASS_YDS', 'RUSH_YDS', 'REC_YDS', 'RUSH_REC_YDS', 'REC', 'RUSH_ATT', 'PASS_TD', 'TACKLES']);
+    const metricOpts = sp === 'NBA'
+      ? ['PTS', 'REB', 'AST', '3PM', 'BLK', 'STL', 'SB', 'PRA', 'PR', 'PA', 'RA']
+      : (sp === 'NHL' ? ['SOG', 'PTS', 'AST', 'GOALS'] : ['PASS_YDS', 'RUSH_YDS', 'REC_YDS', 'RUSH_REC_YDS', 'REC', 'RUSH_ATT', 'PASS_TD', 'TACKLES']);
+
+    const renderProjectedBoxTable = (sd, abbr) => {
+      const rows = (mc.boxForecast && mc.boxForecast[sd]) || [];
+      if (!rows.length) return '';
+      const qEnc = (s) => esc(s).replace(/'/g, '&#39;');
+      if (sp === 'NBA') {
+        return `<div class="sim-panel-title">
+          <span>🏀 Dự Báo Chỉ Số ${esc(abbr)} (TB · Sàn P20–Trần P80)</span>
+          <span style="font-size:9.8px;color:#fde68a;text-transform:none;">Chạm ô số để đưa vào Vé</span>
+        </div>
+        <div class="sim-box-wrap"><table class="sim-table">
+          <thead><tr><th>Cầu thủ</th><th>MIN</th><th>PTS (P20–P80)</th><th>REB</th><th>AST</th><th>3PM</th><th>BLK</th><th>STL</th><th>PRA</th></tr></thead>
+          <tbody>${rows.map(r => {
+            const st = r.stats;
+            const tagsHtml = (r.tags || []).slice(0, 2).map(tg => `<span class="sim-badge-mini ${tg.includes('Limit') ? 'warn' : ''}">${esc(tg)}</span>`).join('');
+            return `<tr>
+              <td><strong>${esc(r.name)}</strong>${r.status === 'GTD' ? '<span class="sim-badge-mini warn">⚠️ GTD</span>' : ''}${tagsHtml}<span class="sim-p-sub">${esc(r.pos)}${r.starter ? ' · Starter' : ' · Bench'}${r.hasRealStats ? '' : ' · Ước tính'}</span></td>
+              <td>${st.min.mean}</td>
+              <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','PTS',${st.pts.mean})"><strong style="color:#fef08a;">${st.pts.mean}</strong><span class="sim-p-sub">${st.pts.p20}–${st.pts.p80}</span></td>
+              <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','REB',${st.reb.mean})"><strong>${st.reb.mean}</strong><span class="sim-p-sub">${st.reb.p20}–${st.reb.p80}</span></td>
+              <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','AST',${st.ast.mean})"><strong>${st.ast.mean}</strong><span class="sim-p-sub">${st.ast.p20}–${st.ast.p80}</span></td>
+              <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','3PM',${st.tpm.mean})">${st.tpm.mean}</td>
+              <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','BLK',${st.blk ? st.blk.mean : 0})"><strong style="color:#7dd3fc;">${st.blk ? st.blk.mean : 0}</strong></td>
+              <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','STL',${st.stl ? st.stl.mean : 0})"><strong style="color:#86efac;">${st.stl ? st.stl.mean : 0}</strong></td>
+              <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','PRA',${st.pra.mean})"><strong style="color:#4ade80;">${st.pra.mean}</strong><span class="sim-p-sub">${st.pra.p20}–${st.pra.p80}</span></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>`;
+      }
+      if (sp === 'NHL') {
+        return `<div class="sim-panel-title">
+          <span>🏒 Dự Báo Chỉ Số ${esc(abbr)} (Chạm ô số để thêm vào Vé)</span>
+        </div>
+        <div class="sim-box-wrap"><table class="sim-table">
+          <thead><tr><th>Cầu thủ</th><th>TOI</th><th>SOG (P20–P80)</th><th>G</th><th>A</th><th>PTS</th></tr></thead>
+          <tbody>${rows.map(r => {
+            const st = r.stats;
+            const badge = `${r.line || ''}${r.pp1 ? '·PP1' : ''}`;
+            return `<tr>
+              <td><strong>${esc(r.name)}</strong>${r.status === 'GTD' ? '<span class="sim-badge-mini warn">⚠️ GTD</span>' : ''}<span class="sim-p-sub">${esc(r.pos)} ${esc(badge)}</span></td>
+              <td>${st.min.mean}p</td>
+              <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','SOG',${st.sog.mean})"><strong style="color:#fef08a;">${st.sog.mean}</strong><span class="sim-p-sub">${st.sog.p20}–${st.sog.p80}</span></td>
+              <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','GOALS',${st.goals.mean})"><strong>${st.goals.mean}</strong><span class="sim-p-sub">${st.goals.p1Plus ?? Math.round((1 - Math.exp(-(st.goals.mean || 0))) * 100)}% 1+G</span></td>
+              <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','AST',${st.ast.mean})">${st.ast.mean}</td>
+              <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','PTS',${st.pts.mean})"><strong style="color:#4ade80;">${st.pts.mean}</strong><span class="sim-p-sub">${st.pts.p1Plus ?? Math.round((1 - Math.exp(-(st.pts.mean || 0))) * 100)}% 1+P</span></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>`;
+      }
+      return `<div class="sim-panel-title">
+        <span>🏈 Dự Báo Chỉ Số ${esc(abbr)} (Chạm ô số để thêm vào Vé)</span>
+      </div>
+      <div class="sim-box-wrap"><table class="sim-table">
+        <thead><tr><th>Cầu thủ</th><th>PASS YDS</th><th>RUSH YDS</th><th>REC / YDS</th><th>TD</th><th>TCK</th></tr></thead>
+        <tbody>${rows.map(r => {
+          const st = r.stats;
+          const tagsHtml = (r.tags || []).slice(0, 1).map(tg => `<span class="sim-badge-mini">${esc(tg)}</span>`).join('');
+          return `<tr>
+            <td><strong>${esc(r.name)}</strong>${r.status === 'GTD' ? '<span class="sim-badge-mini warn">⚠️ GTD</span>' : ''}${tagsHtml}<span class="sim-p-sub">${esc(r.pos)}</span></td>
+            <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','PASS_YDS',${st.passYds.mean})">${st.passYds.mean > 0 ? `<strong style="color:#fef08a;">${st.passYds.mean}</strong><span class="sim-p-sub">${st.passYds.p20}–${st.passYds.p80}</span>` : '—'}</td>
+            <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','RUSH_YDS',${st.rushYds.mean})">${st.rushYds.mean > 2 ? `<strong>${st.rushYds.mean}</strong><span class="sim-p-sub">${st.rushYds.p20}–${st.rushYds.p80}</span>` : '—'}</td>
+            <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','REC_YDS',${st.recYds.mean})">${st.recYds.mean > 2 ? `<strong style="color:#4ade80;">${st.rec.mean} / ${st.recYds.mean}</strong><span class="sim-p-sub">${st.recYds.p20}–${st.recYds.p80}</span>` : '—'}</td>
+            <td>${st.td.mean > 0.05 ? st.td.mean : '—'}</td>
+            <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','TACKLES',${st.tackles.mean})">${st.tackles.mean > 1 ? st.tackles.mean : '—'}</td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>`;
+    };
 
     host.innerHTML = `
-      <div class="sim-kpi-3">
-        <div class="sim-kpi"><strong>${g.awayAbbr} ${mc.avgAway} - ${mc.avgHome} ${g.homeAbbr}</strong><span>Tỉ số TB (${mc.nSims} trận)</span></div>
-        <div class="sim-kpi"><strong>${mc.awayWinPct}% / ${mc.homeWinPct}%</strong><span>Tỷ lệ thắng ${g.awayAbbr} / ${g.homeAbbr}</span></div>
-        <div class="sim-kpi"><strong>Tot ${mc.avgTotal} · ${mc.blowoutPct}%</strong><span>Tổng TB · Rủi ro Blowout</span></div>
+      <!-- 1. PREDICTED SCOREBOARD FROM 1,000 SIMS -->
+      <div class="sim-scoreboard">
+        <div class="sim-sb-team">
+          <div class="sim-sb-badge" style="background:${cAway};">${esc(g.awayAbbr)}</div>
+          <div>
+            <div class="sim-sb-score">${mc.avgAway}</div>
+            <div class="sim-sb-rec">Thắng ${mc.awayWinPct}%</div>
+          </div>
+        </div>
+        <div class="sim-sb-center">
+          <div class="sim-sb-clock">🔒 DỰ BÁO CHUẨN 3,000 SIMS</div>
+          <div class="sim-sb-sub">${esc(spHomeTxt)} · Tổng ${mc.avgTotal}</div>
+          <div class="sim-sb-sub" style="color:#fca5a5;">${sp === 'NHL' ? 'Blowout 3+ bàn (P1–P3)' : 'Blowout Q4'}: ${mc.blowoutPct}%</div>
+        </div>
+        <div class="sim-sb-team home">
+          <div>
+            <div class="sim-sb-score">${mc.avgHome}</div>
+            <div class="sim-sb-rec">Thắng ${mc.homeWinPct}%</div>
+          </div>
+          <div class="sim-sb-badge" style="background:${cHome};">${esc(g.homeAbbr)}</div>
+        </div>
       </div>
 
-      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
-        <button type="button" class="sim-btn gold" style="flex:1;" onclick="window.CheckKeoSimulator.runMonteCarlo(1000)">🎲 Chạy lại 1,000 Trận</button>
-        <button type="button" class="sim-btn" onclick="window.CheckKeoSimulator.copyGamblyGreen()">⚡ Copy ${greens.length} Kèo 🟢 Gambly</button>
+      ${simState.hwFactors.length ? `<div class="sim-hw-chips">${simState.hwFactors.map(f => `<span class="sim-hw-chip ${f.cls}">${esc(f.text)}</span>`).join('')}</div>` : ''}
+      ${(mc.gtdPlayers && mc.gtdPlayers.length) ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;margin-bottom:9px;background:rgba(245,158,11,0.22);border:1px solid #fde047;font-size:11px;color:#fef9c3;">
+        <span>⚠️ <strong>${mc.gtdPlayers.length} ca GTD đã bị loại khỏi Kèo Sáng:</strong> ${esc(mc.gtdPlayers.map(x => `${x.name} (${x.teamAbbr})`).join(', '))} — trước tip-off bấm chuyển <strong>GTD → OUT</strong> nếu nghỉ!</span>
+        <button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ Chỉnh GTD → OUT</button>
+      </div>` : ''}
+
+      <div style="display:flex;gap:6px;margin-bottom:7px;flex-wrap:wrap;">
+        <button type="button" class="sim-btn gold" style="flex:1;" onclick="window.CheckKeoSimulator.runMonteCarlo(3000)">🔒 Chốt Lại 3,000 Sims</button>
+        <button type="button" class="sim-btn" onclick="window.CheckKeoSimulator.saveNow()">💾 Lưu</button>
+        <button type="button" class="sim-btn" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ OUT/Pace</button>
+        <button type="button" class="sim-btn" onclick="window.CheckKeoSimulator.switchSubTab('live')">🏟️ Live</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px;">
+        <button type="button" class="btn-copy-table" style="padding:9px 11px;font-size:12.2px;" onclick="window.CheckKeoSimulator.copySimReportForGemini('mc', false)">📋 COPY DỰ BÁO &amp; CHỈ SỐ GỬI GEMINI CHẤM</button>
+        <button type="button" class="sim-btn" style="padding:9px 11px;font-size:12.5px;" title="Share iOS" onclick="window.CheckKeoSimulator.copySimReportForGemini('mc', true)">📤</button>
       </div>
 
-      <div class="sim-panel-title">
-        <span>📊 Stress-Test Lưỡng Viện (${esc(mc.modeLabel)})</span>
-        <span>${greens.length} 🟢 / ${mc.props.length} chân</span>
-      </div>
+      <!-- 2. FULL PROJECTED BOXSCORE FOR EVERY PLAYER ON BOTH TEAMS -->
+      ${renderProjectedBoxTable('away', g.awayAbbr)}
+      ${renderProjectedBoxTable('home', g.homeAbbr)}
 
-      <div class="sim-prop-list">
-        ${mc.props.map((pr, idx) => {
-          const icon = pr.verdict === 'green' ? '🟢 GIỮ' : (pr.verdict === 'red' ? '🔴 CẮT' : '🟡 CHỈNH');
-          const borderC = pr.verdict === 'green' ? '#4ade80' : (pr.verdict === 'red' ? '#f87171' : '#fde047');
-          return `<div class="sim-prop-card" style="border-left:3.5px solid ${borderC};">
-            <div class="sim-prop-top">
-              <span>${esc(pr.player)} · <strong>${pr.dir} ${pr.line} ${esc(METRIC_LABELS[pr.metric] || pr.metric)}</strong></span>
-              <span style="display:flex;align-items:center;gap:5px;">
-                <span style="color:${borderC};">${icon}</span>
-                <button type="button" class="del-btn" style="padding:1px 6px;font-size:10px;" onclick="window.CheckKeoSimulator.removeProp(${idx})">✕</button>
-              </span>
-            </div>
-            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:11.2px;color:#fef3c7;">
-              <span>Sim TB: <strong style="color:#fef08a;">${pr.mean}</strong> (Sàn-Trần P20–P80: ${pr.p20}–${pr.p80})</span>
-              <span>Hit-Rate: <strong style="color:${borderC};">${pr.hitPct}%</strong> · Đệm: <strong>${pr.cushPct >= 0 ? '+' : ''}${pr.cushPct}%</strong></span>
-            </div>
-            <div class="sim-hist">${pr.hist.map(h => `<div class="sim-hist-bar" style="height:${Math.max(12, h.pct)}%;background:${h.isHit ? '#4ade80' : 'rgba(248,113,113,0.55)'};"></div>`).join('')}</div>
-          </div>`;
-        }).join('')}
-      </div>
+      <!-- 3. AUTO-GENERATED HIGH-EDGE PICKS FROM 1,000 SIMS -->
+      ${mc.autoPicks && mc.autoPicks.length ? `
+        <div class="sim-panel-title" style="margin-top:4px;">
+          <span>🎯 Kèo Sáng Tự Sinh OVER &amp; UNDER (${esc(mc.modeLabel)})</span>
+          <span style="font-size:9.8px;color:#bbf7d0;">Chạm + Chọn để lên vé</span>
+        </div>
+        <div class="sim-auto-grid">
+          ${mc.autoPicks.map((pk, i) => {
+            const isU = pk.dir === 'UNDER';
+            return `<div class="sim-auto-card" style="border-color:${isU ? 'rgba(56,189,248,0.62)' : 'rgba(74,222,128,0.52)'};">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong style="font-size:11.6px;color:#fff;">${esc(pk.player)} <span style="color:#fde68a;font-size:10px;">(${esc(pk.teamAbbr)})</span>${pk.lineStackTag ? `<span class="sim-badge-mini warn">${esc(pk.lineStackTag)}</span>` : ''}</strong>
+                <button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.addAutoPick(${i})">+ Chọn</button>
+              </div>
+              <div style="font-size:11.5px;font-weight:800;color:${isU ? '#7dd3fc' : '#fef08a'};">${isU ? '🔽' : '🔼'} ${pk.dir} ${pk.line} ${esc(SHORT_METRIC[pk.metric] || pk.metric)}</div>
+              <div style="font-size:10.5px;color:#fef3c7;">Sim TB: <strong>${pk.mean}</strong> (${pk.p20}–${pk.p80}) · Ăn <strong style="color:#4ade80;">${pk.hitPct}%</strong> · Đệm +${pk.cushPct}%</div>
+            </div>`;
+          }).join('')}
+        </div>
+      ` : ''}
 
-      <div style="margin-top:11px;padding-top:10px;border-top:1px dashed rgba(253,224,71,0.38);">
-        <div class="sim-panel-title"><span>➕ Thêm nhanh 1 chân để Stress-Test 1,000 Sims</span></div>
+      <!-- 4. INTERACTIVE SLIP BUILDER -> 1-CLICK GAMBLY .5 -->
+      <div style="padding:10px;border-radius:13px;background:rgba(56,6,10,0.82);border:1.3px solid rgba(254,240,138,0.58);">
+        <div class="sim-panel-title">
+          <span>🎫 Vé Đang Lên Từ Giả Lập (${mc.props.length} chân)</span>
+          ${mc.props.length ? `<button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.copyGamblySlip()">⚡ Copy Gambly .5</button>` : ''}
+        </div>
+        ${mc.jointSgp ? `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 9px;border-radius:10px;margin-bottom:8px;background:rgba(251,191,36,0.16);border:1px solid #fde047;font-size:11px;color:#fffbeb;">
+          <span>🔗 <strong>Ăn GỘP cả xiên (${mc.jointSgp.legCount} chân):</strong> <strong style="color:#4ade80;font-size:12.5px;">${mc.jointSgp.jointHitPct}%</strong> (Fair Odd ~<strong>${mc.jointSgp.fairOddsStr}</strong>)</span>
+          <span style="color:${mc.jointSgp.corrDelta >= 0 ? '#86efac' : '#fca5a5'};font-weight:800;">Độc lập: ${mc.jointSgp.indepHitPct}% · Tương quan: ${mc.jointSgp.corrDelta >= 0 ? '+' : ''}${mc.jointSgp.corrDelta}% (${mc.jointSgp.corrDelta >= 0.5 ? 'Thuận chiều' : (mc.jointSgp.corrDelta <= -0.5 ? 'Nghịch chiều' : 'Trung tính')})</span>
+        </div>` : ''}
+
+        ${mc.props.length ? `
+          <div class="sim-prop-list">
+            ${mc.props.map((pr, idx) => {
+              const icon = pr.verdict === 'green' ? '🟢' : (pr.verdict === 'red' ? '🔴' : '🟡');
+              const borderC = pr.verdict === 'green' ? '#4ade80' : (pr.verdict === 'red' ? '#f87171' : '#fde047');
+              const stepSz = (sp === 'NFL' && /YDS/.test(pr.metric)) ? 5 : 1;
+              return `<div class="sim-prop-card" style="border-left:3.5px solid ${borderC};">
+                <div class="sim-prop-top">
+                  <span>${icon} ${esc(pr.player)} · <strong style="color:#fef08a;">${pr.dir} ${pr.line} ${esc(SHORT_METRIC[pr.metric] || pr.metric)}</strong></span>
+                  <span style="display:flex;align-items:center;gap:4px;">
+                    <button type="button" class="sim-step-btn" onclick="window.CheckKeoSimulator.nudgePropLine(${idx}, -${stepSz})">-${stepSz}</button>
+                    <button type="button" class="sim-step-btn" onclick="window.CheckKeoSimulator.nudgePropLine(${idx}, ${stepSz})">+${stepSz}</button>
+                    <button type="button" class="del-btn" style="padding:1px 6px;font-size:10px;" onclick="window.CheckKeoSimulator.removeProp(${idx})">✕</button>
+                  </span>
+                </div>
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:11px;color:#fef3c7;">
+                  <span>Dự phóng: <strong>${pr.mean}</strong> (P20–P80: ${pr.p20}–${pr.p80})</span>
+                  <span>Hit-Rate: <strong style="color:${borderC};">${pr.hitPct}%</strong> · Đệm: <strong>${pr.cushPct >= 0 ? '+' : ''}${pr.cushPct}%</strong></span>
+                </div>
+                <div class="sim-hist">${pr.hist.map(h => `<div class="sim-hist-bar" style="height:${Math.max(12, h.pct)}%;background:${h.isHit ? '#4ade80' : 'rgba(248,113,113,0.55)'};"></div>`).join('')}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        ` : `<div style="font-size:11.4px;color:#fde68a;margin-bottom:6px;">Chạm vào bất kỳ ô chỉ số nào ở Bảng Dự Báo trên hoặc bấm <strong>+ Chọn</strong> ở mục Kèo Sáng để gom chân lên vé.</div>`}
+
         <div class="sim-add-prop-row">
           <select id="ckSimAddPlayer" class="sim-input">
             ${allPlayers.map(p => `<option value="${esc(p.name)}">${esc(p.name)} (${esc(p.pos)})</option>`).join('')}
           </select>
           <select id="ckSimAddMetric" class="sim-input">
-            ${metricOpts.map(m => `<option value="${m}">${esc(METRIC_LABELS[m] || m)}</option>`).join('')}
+            ${metricOpts.map(m => `<option value="${m}">${esc(SHORT_METRIC[m] || m)}</option>`).join('')}
           </select>
           <select id="ckSimAddDir" class="sim-input">
             <option value="OVER">Over</option>
             <option value="UNDER">Under</option>
           </select>
-          <input id="ckSimAddLine" type="number" step="0.5" value="${simState.sport === 'NHL' ? '1.5' : (simState.sport === 'NFL' ? '45.5' : '15.5')}" class="sim-input" />
-          <button type="button" class="sim-btn gold" onclick="window.CheckKeoSimulator.addCustomProp()">+ Test</button>
+          <input id="ckSimAddLine" type="number" step="0.5" value="${sp === 'NHL' ? '1.5' : (sp === 'NFL' ? '45.5' : '15.5')}" class="sim-input" />
+          <button type="button" class="sim-btn gold" onclick="window.CheckKeoSimulator.addCustomProp()">+ Thêm</button>
         </div>
+      </div>
+    `;
+  }
+
+  function renderLottoTab() {
+    const host = document.getElementById('ckSimLottoPane');
+    if (!host || !simState.activeGame) return;
+    const mc = simState.mcResults;
+    const g = simState.activeGame;
+    const sp = simState.sport;
+    if (!mc) {
+      host.innerHTML = `<button type="button" class="btn-scan" onclick="window.CheckKeoSimulator.runMonteCarlo(3000)">🎰 CHẠY 3,000 SIMS ĐỂ QUÉT KÈO LOTO</button>`;
+      return;
+    }
+
+    const cats = sp === 'NBA'
+      ? [
+          { k: 'ALL', lbl: 'Tất cả' },
+          { k: 'REB', lbl: '🏀 6+ REB' },
+          { k: 'AST3', lbl: '🎯 AST / 3PM' },
+          { k: 'PTS', lbl: '🔥 PTS / PRA' },
+          { k: 'DEF', lbl: '✋ BLK / STL' }
+        ]
+      : (sp === 'NHL'
+        ? [
+            { k: 'ALL', lbl: 'Tất cả' },
+            { k: 'GOAL', lbl: '🚨 1+ Goal' },
+            { k: 'PTS2', lbl: '⭐ 2+ Points' },
+            { k: 'SOG4', lbl: '🏒 4+ SOG' }
+          ]
+        : [
+            { k: 'ALL', lbl: 'Tất cả' },
+            { k: 'TD', lbl: '🔥 Anytime TD' },
+            { k: 'YDS', lbl: '🚀 75+/100+ Yds' },
+            { k: 'PTD', lbl: '🏈 3+ Pass TD' }
+          ]);
+
+    if (!cats.some(c => c.k === lottoFilterCat)) lottoFilterCat = 'ALL';
+    const allLotto = Array.isArray(mc.lottoPicks) ? mc.lottoPicks : [];
+    const catList = lottoFilterCat === 'ALL' ? allLotto : allLotto.filter(x => x.cat === lottoFilterCat);
+    const p80QualifiedCount = catList.filter(x => (x.p80Over !== undefined ? x.p80Over : (x.p80 > x.line))).length;
+    const filtered = lottoP80Only
+      ? catList.filter(x => (x.p80Over !== undefined ? x.p80Over : (x.p80 > x.line)))
+      : catList;
+
+    const basket = lottoBasketBySport[sp] || [];
+    const gameCounts = {};
+    basket.forEach(item => {
+      const gk = item.gameKey || item.matchup || '';
+      if (gk) gameCounts[gk] = (gameCounts[gk] || 0) + 1;
+    });
+    const dupGameMatchups = [...new Set(
+      basket
+        .filter(it => (gameCounts[it.gameKey || it.matchup || ''] || 0) >= 2)
+        .map(it => it.matchup || it.gameKey)
+    )];
+    const curGameInBasket = basket.find(x => (x.gameKey && x.gameKey === simState.selectedGameKey) || (x.matchup === `${g.awayAbbr} @ ${g.homeAbbr}`));
+
+    let combProb = 1.0;
+    let combBookDec = 1.0;
+    let allHaveBookOdd = basket.length > 0;
+    basket.forEach(item => {
+      const p = clamp((Number(item.hitPct) || 15) / 100, 0.01, 0.95);
+      combProb *= p;
+      const imp = parseAmericanToImplied(item.bookOdd);
+      if (imp) combBookDec *= (1 / imp);
+      else allHaveBookOdd = false;
+    });
+    const combPctStr = basket.length ? (combProb * 100 >= 1 ? (combProb * 100).toFixed(2) : (combProb * 100).toFixed(3)) : '0';
+    const combFairOdd = basket.length ? probToFairOddStr(combProb) : '—';
+    const oneInN = basket.length && combProb > 0 ? Math.round(1 / combProb) : 0;
+    const combBookAm = (allHaveBookOdd && combBookDec > 1.01)
+      ? (combBookDec >= 2 ? `+${Math.round((combBookDec - 1) * 100)}` : `${-Math.round(100 / (combBookDec - 1))}`)
+      : '';
+    const combEvPct = (allHaveBookOdd && combBookDec > 1.01) ? Math.round((combProb * combBookDec - 1) * 100) : null;
+
+    host.innerHTML = `
+      <div style="padding:8px 10px;border-radius:11px;background:rgba(74,10,14,0.78);border:1px solid rgba(254,240,138,0.52);margin-bottom:9px;font-size:11.2px;color:#fef3c7;line-height:1.42;">
+        🎰 <strong style="color:#fef08a;">SĂN VÉ LOTO ĐA TRẬN (${esc(sp)} · Ưu tiên Trần P80 &gt; Line):</strong> Lọc chân nổ trần từ 3,000 Sims (3PM khóa <strong>3PA gốc ≥ 6.5 &amp; ≥25p</strong> · AST khóa <strong>Starter ≥26.5p &amp; ≥24%</strong> · lọc PF). Gom <strong>1 chân/trận</strong> vào Giỏ Loto!
+      </div>
+
+      <div class="sim-lotto-pills">
+        ${cats.map(c => `<button type="button" class="sim-lotto-pill ${lottoFilterCat === c.k ? 'active' : ''}" onclick="window.CheckKeoSimulator.setLottoFilter('${c.k}')">${c.lbl}</button>`).join('')}
+        <button type="button" class="sim-lotto-pill ${lottoP80Only ? 'active' : ''}" style="${lottoP80Only ? '' : 'border-color:rgba(74,222,128,0.55);color:#bbf7d0;'}" onclick="window.CheckKeoSimulator.toggleLottoP80Only()">${lottoP80Only ? `🔥 Chỉ P80 > Line (${p80QualifiedCount})` : `🔓 Hiện tất cả (${catList.length})`}</button>
+        <button type="button" class="sim-lotto-pill ${lottoOnePerGameLock ? 'active' : ''}" onclick="window.CheckKeoSimulator.toggleLottoOnePerGameLock()">${lottoOnePerGameLock ? '🔒 1 chân/trận' : '🔓 Cho trùng trận'}</button>
+      </div>
+
+      ${curGameInBasket ? `<div style="padding:6px 9px;border-radius:9px;margin-bottom:8px;background:rgba(245,158,11,0.20);border:1px solid #fde047;font-size:10.8px;color:#fef9c3;">
+        ℹ️ Trận <strong>${esc(g.awayAbbr)} @ ${esc(g.homeAbbr)}</strong> đã có <strong>${esc(curGameInBasket.player)}</strong> trong Giỏ Loto — chuyển sang trận khác ở thanh trên để giữ chuẩn <strong>1 chân/trận</strong>!
+      </div>` : ''}
+
+      ${filtered.length ? `
+        <div class="sim-auto-grid">
+          ${filtered.map(lk => {
+            const origIdx = allLotto.indexOf(lk);
+            const inBasket = basket.some(x => normStr(x.player) === normStr(lk.player) && x.metric === lk.metric && x.line === lk.line);
+            const p80Clears = (lk.p80Over !== undefined ? lk.p80Over : (lk.p80 > lk.line));
+            const isHot = p80Clears && lk.hitPct >= 22 && !lk.warnTag;
+            return `<div class="sim-lotto-card ${isHot ? 'tier-hot' : ''}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;">
+                <strong style="font-size:11.6px;color:#fff;">${esc(lk.player)} <span style="color:#fde68a;font-size:10px;">(${esc(lk.teamAbbr)}·${esc(lk.pos)})</span></strong>
+                <button type="button" class="sim-mini-pick-btn" style="${inBasket ? 'background:rgba(74,222,128,0.3);color:#bbf7d0;border-color:#4ade80;' : ''}" onclick="window.CheckKeoSimulator.toggleLottoBasketPick(${origIdx})">${inBasket ? '✓ Trong Giỏ' : '+ Giỏ Loto'}</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span style="font-size:11.6px;font-weight:900;color:#fef08a;">🎰 Over ${lk.line} ${esc(SHORT_METRIC[lk.metric] || lk.metric)} <span style="font-size:10px;color:#fde68a;">(${esc(lk.milestoneLabel)})</span></span>
+                <span style="font-size:10.5px;font-weight:900;color:#4ade80;">Fair ${esc(lk.fairOdd)}</span>
+              </div>
+              <div style="font-size:10.4px;color:#fef3c7;">Sim TB: <strong>${lk.mean}</strong> (${lk.p20}–<strong>${lk.p80}</strong>) · Sim: <strong style="color:${isHot ? '#4ade80' : '#fef08a'};">${lk.hitPct}%</strong>${lk.noteTag ? ` · ${esc(lk.noteTag)}` : ''}</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:1px;">
+                ${p80Clears ? '<span class="sim-badge-mini" style="margin-left:0;">🔥 P80 vượt mốc</span>' : '<span class="sim-badge-mini warn" style="margin-left:0;">⚠️ P80 sát/chạm mốc</span>'}
+                ${lk.warnTag ? `<span class="sim-badge-mini warn" style="margin-left:0;">${esc(lk.warnTag)}</span>` : ''}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      ` : `<div style="padding:12px;border-radius:11px;background:rgba(68,10,14,0.7);border:1px solid rgba(253,224,71,0.3);font-size:11.5px;color:#fde68a;margin-bottom:10px;text-align:center;">
+        ${lottoP80Only && catList.length > 0
+          ? `Không có kèo nào có trần <strong>P80 &gt; Line</strong> trong mục này ở trận ${esc(g.awayAbbr)} @ ${esc(g.homeAbbr)} (${catList.length} kèo P80 chạm/dưới mốc). <button type="button" class="sim-mini-pick-btn" style="margin-left:4px;" onclick="window.CheckKeoSimulator.toggleLottoP80Only()">Mở xem tất cả</button>`
+          : `Không có kèo Loto khớp bộ lọc ở trận ${esc(g.awayAbbr)} @ ${esc(g.homeAbbr)} — đổi bộ lọc hoặc chọn trận khác ở thanh trên.`}
+      </div>`}
+
+      <!-- CROSS-GAME LOTTO BASKET -->
+      <div style="padding:10px;border-radius:13px;background:rgba(56,6,10,0.88);border:1.4px solid rgba(254,240,138,0.68);">
+        <div class="sim-panel-title">
+          <span>🧺 GIỎ VÉ LOTO ĐA TRẬN ${esc(sp)} (${basket.length} chân)</span>
+          <div style="display:flex;gap:4px;">
+            ${basket.length ? `<button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.copyLottoGambly()">⚡ Copy Gambly .5</button>` : ''}
+            ${basket.length ? `<button type="button" class="sim-step-btn" onclick="window.CheckKeoSimulator.copyLottoReportGemini()">📋 Gửi Gemini</button>` : ''}
+            ${basket.length ? `<button type="button" class="sim-step-btn" onclick="window.CheckKeoSimulator.clearLottoBasket()">🧹</button>` : ''}
+          </div>
+        </div>
+
+        ${dupGameMatchups.length ? `<div style="padding:7px 9px;border-radius:10px;margin-bottom:8px;background:rgba(220,38,38,0.34);border:1px solid #f87171;font-size:11px;color:#fecaca;line-height:1.4;">
+          ⚠️ <strong>CẢNH BÁO TRÙNG TRẬN (${esc(dupGameMatchups.join(', '))}):</strong> Đang chọn 2+ chân Loto trong cùng 1 trận — nếu trận chậm nhịp hoặc blowout sẽ dễ gãy chéo cả cụm! Nên giữ mỗi trận tối đa 1 chân.
+        </div>` : ''}
+
+        ${basket.length ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 9px;border-radius:10px;margin-bottom:8px;background:rgba(251,191,36,0.16);border:1px solid #fde047;font-size:11px;color:#fffbeb;">
+            <span>🎯 <strong>Xác suất gộp Sim:</strong> <strong style="color:#4ade80;">${combPctStr}%</strong> (1 ăn ${oneInN.toLocaleString()} · Fair <strong>${esc(combFairOdd)}</strong>)</span>
+            ${combEvPct !== null ? `<span style="font-weight:900;color:${combEvPct >= 0 ? '#4ade80' : '#fca5a5'};">Odd Sàn ${esc(combBookAm)} · ${combEvPct >= 0 ? `+EV +${combEvPct}% 🔥` : `EV ${combEvPct}%`}</span>` : `<span style="color:#fde68a;font-size:10.3px;">Nhập Odd sàn (+560...) từng chân để tính +EV%</span>`}
+          </div>
+          <div class="sim-prop-list">
+            ${basket.map((it, idx) => {
+              const imp = parseAmericanToImplied(it.bookOdd);
+              const simP = clamp((Number(it.hitPct) || 15) / 100, 0.005, 0.99);
+              const edgePct = imp ? Math.round(((simP / imp) - 1) * 100) : null;
+              const isDupGame = (gameCounts[it.gameKey || it.matchup || ''] || 0) >= 2;
+              const isP80Clear = (it.p80 !== undefined && it.p80 > it.line);
+              return `<div class="sim-prop-card" style="border-left:3.5px solid ${isDupGame ? '#f87171' : (edgePct !== null ? (edgePct >= 0 ? '#4ade80' : '#f87171') : '#fbbf24')};">
+                <div class="sim-prop-top">
+                  <span>🎰 ${esc(it.player)} <span style="color:#fde68a;font-size:10px;">(${esc(it.matchup)})</span>${isDupGame ? '<span class="sim-badge-mini warn">⚠️ Trùng trận</span>' : ''} · <strong style="color:#fef08a;">Over ${it.line} ${esc(SHORT_METRIC[it.metric] || it.metric)}</strong></span>
+                  <span style="display:flex;align-items:center;gap:4px;">
+                    <input class="sim-lotto-odd-input" placeholder="+500" value="${esc(it.bookOdd || '')}" onchange="window.CheckKeoSimulator.setLottoBookOdd(${idx}, this.value)" title="Nhập Odd nhà cái để so với Fair Odd Sim" />
+                    <button type="button" class="del-btn" style="padding:2px 6px;font-size:10px;" onclick="window.CheckKeoSimulator.removeLottoBasketItem(${idx})">✕</button>
+                  </span>
+                </div>
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:10.6px;color:#fef3c7;">
+                  <span>Sim TB: <strong>${it.mean}</strong> (${it.p20}–${it.p80}${isP80Clear ? ' 🔥' : ''}) · Sim <strong>${it.hitPct}%</strong> (Fair ${esc(it.fairOdd)})</span>
+                  ${edgePct !== null ? `<span style="font-weight:900;color:${edgePct >= 0 ? '#4ade80' : '#fca5a5'};">${edgePct >= 0 ? `✅ +EV +${edgePct}%` : `⚠️ Đuối giá ${edgePct}%`}</span>` : `<span style="color:#fde68a;">Chờ nhập Odd sàn</span>`}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        ` : `<div style="font-size:11.3px;color:#fde68a;">Giỏ Loto ${esc(sp)} đang trống — bấm <strong>+ Giỏ Loto</strong> ở các thẻ bên trên (chuyển lần lượt từng trận để gom 1 chân/trận!).</div>`}
       </div>
     `;
   }
@@ -1926,14 +4399,14 @@
     const renderTeamRoster = (sd, abbr) => {
       const list = simState.rosters[sd] || [];
       return `<div>
-        <div class="sim-panel-title"><span>${esc(abbr)} (${list.filter(x => x.status !== 'OUT').length} Active)</span><span style="font-size:9.8px;color:#fde68a;">Chạm để đổi trạng thái</span></div>
+        <div class="sim-panel-title"><span>${esc(abbr)} (${list.filter(x => x.status !== 'OUT').length} Active)</span><span style="font-size:9.6px;color:#fde68a;">Chạm để đổi OUT/GTD</span></div>
         ${list.map((p, idx) => {
           const statSnap = simState.sport === 'NBA'
             ? `${p.min}p · ${p.pts}/${p.reb}/${p.ast}`
             : (simState.sport === 'NHL' ? `${p.min}p · ${p.sog} SOG · ${p.pts} PTS` : (p.pos === 'QB' ? `${p.passYds}pY` : `${p.rushYds}ru/${p.recYds}re`));
           return `<div class="sim-roster-row">
             <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-              <strong>${esc(p.name)}</strong> <span style="color:#fde68a;font-size:10.3px;">(${esc(p.pos)} · ${statSnap})</span>
+              <strong>${esc(p.name)}</strong> <span style="color:#fde68a;font-size:10.2px;">(${esc(p.pos)} · ${statSnap})</span>
             </div>
             <button type="button" class="sim-status-pill sim-st-${p.status}" onclick="window.CheckKeoSimulator.cycleStatus('${sd}', ${idx})">${p.status}</button>
           </div>`;
@@ -1942,21 +4415,20 @@
     };
 
     host.innerHTML = `
-      ${simState.hwNotesText ? `<div style="padding:9px 10px;border-radius:11px;background:rgba(74,10,14,0.75);border:1px solid rgba(253,224,71,0.45);font-size:11.6px;color:#fffbeb;margin-bottom:10px;line-height:1.45;">${esc(simState.hwNotesText)}</div>` : ''}
-
-      <div class="sim-panel-title"><span>🎛️ Tham Số Kịch Bản (Tự động nạp từ Homework Check Kèo)</span></div>
-      <div style="padding:10px;border-radius:12px;background:rgba(64,8,12,0.72);border:1px solid rgba(253,224,71,0.34);margin-bottom:10px;">
+      ${simState.hwNotesText ? `<div style="padding:9px 10px;border-radius:11px;background:rgba(74,10,14,0.75);border:1px solid rgba(253,224,71,0.45);font-size:11.5px;color:#fffbeb;margin-bottom:10px;line-height:1.45;">${esc(simState.hwNotesText)}</div>` : ''}
+      ${(Math.abs(t.rvDeltaAway || 0) >= 0.05 || Math.abs(t.rvDeltaHome || 0) >= 0.05) ? `<div style="padding:7px 10px;border-radius:10px;margin-bottom:9px;background:rgba(245,158,11,0.22);border:1px solid #fde047;font-size:11.2px;color:#fef9c3;">📉 <strong>RV Chỉnh Tay đã cập nhật mục tiêu điểm đội:</strong> ${esc(g.awayAbbr)} ${t.awayTargetPts.toFixed(1)} (${(t.rvDeltaAway || 0) >= 0 ? '+' : ''}${(t.rvDeltaAway || 0).toFixed(1)}) · ${esc(g.homeAbbr)} ${t.homeTargetPts.toFixed(1)} (${(t.rvDeltaHome || 0) >= 0 ? '+' : ''}${(t.rvDeltaHome || 0).toFixed(1)})</div>` : ''}
+      <div class="sim-panel-title"><span>🎛️ Tham Số Kịch Bản (Tự nạp từ Homework · Kéo để tái dự báo)</span></div>
+      <div style="padding:10px;border-radius:12px;background:rgba(64,8,12,0.74);border:1px solid rgba(253,224,71,0.36);margin-bottom:10px;">
         <div class="sim-slider-row"><span>⚡ Nhịp độ (Pace)</span><input type="range" min="0.86" max="1.15" step="0.01" value="${t.pace}" oninput="window.CheckKeoSimulator.setTuner('pace', this.value, this.nextElementSibling)" /><strong>${Math.round(t.pace * 100)}%</strong></div>
         <div class="sim-slider-row"><span>🛡️ Thủ ${esc(g.awayAbbr)}</span><input type="range" min="0.86" max="1.15" step="0.01" value="${t.awayDef}" oninput="window.CheckKeoSimulator.setTuner('awayDef', this.value, this.nextElementSibling)" /><strong>${Math.round(t.awayDef * 100)}%</strong></div>
         <div class="sim-slider-row"><span>🛡️ Thủ ${esc(g.homeAbbr)}</span><input type="range" min="0.86" max="1.15" step="0.01" value="${t.homeDef}" oninput="window.CheckKeoSimulator.setTuner('homeDef', this.value, this.nextElementSibling)" /><strong>${Math.round(t.homeDef * 100)}%</strong></div>
         ${simState.sport === 'NBA' ? `<div class="sim-slider-row"><span>🎯 Blitz Ngôi Sao</span><input type="range" min="0" max="1" step="0.1" value="${t.blitzStar}" oninput="window.CheckKeoSimulator.setTuner('blitzStar', this.value, this.nextElementSibling)" /><strong>${Math.round(t.blitzStar * 100)}%</strong></div>` : ''}
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:11.6px;color:#fef3c7;">
-          <label style="cursor:pointer;"><input type="checkbox" ${t.blowoutQ4 ? 'checked' : ''} onchange="window.CheckKeoSimulator.setTuner('blowoutQ4', this.checked)" /> Luật rút trụ cột Q4 (Blowout)</label>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:11.5px;color:#fef3c7;">
+          <label style="cursor:pointer;"><input type="checkbox" ${t.blowoutQ4 ? 'checked' : ''} onchange="window.CheckKeoSimulator.setTuner('blowoutQ4', this.checked)" /> ${simState.sport === 'NHL' ? 'Vỡ trận sớm P1–P2 & Empty-Net P3 (NHL)' : 'Rút trụ cột Q4 khi Blowout'}</label>
           <label style="cursor:pointer;"><input type="checkbox" ${t.tightRef ? 'checked' : ''} onchange="window.CheckKeoSimulator.setTuner('tightRef', this.checked)" /> Trọng tài thổi chặt (Foul Trouble)</label>
         </div>
         ${t.weatherLabel ? `<div style="margin-top:6px;font-size:11.2px;color:#fde047;">🌦️ Thời tiết tự nạp: ${esc(t.weatherLabel)}</div>` : ''}
       </div>
-
       <div class="sim-roster-grid">
         ${renderTeamRoster('away', g.awayAbbr)}
         ${renderTeamRoster('home', g.homeAbbr)}
@@ -1977,30 +4449,45 @@
       <div class="sim-shell-v88">
         <div class="box" style="margin-bottom:0;">
           <div class="box-label" style="margin-bottom:8px;">
-            <span>🎮 GAMECAST SIMULATOR · ${esc(sp)} · ${SIM_VERSION}</span>
-            <span style="font-size:10.5px;color:#fef3c7;text-transform:none;">Auto-Homework Bridge</span>
+            <span>🎮 DỰ BÁO TRẬN ĐẤU &amp; LÊN KÈO · ${esc(sp)} · ${SIM_VERSION}</span>
+            <span style="font-size:10.3px;color:#fef3c7;text-transform:none;">Homework → 3,000 Sims Chuẩn</span>
           </div>
 
           <div class="sim-head-row">
             <select class="sim-game-select" id="ckSimGameSel" onchange="window.CheckKeoSimulator.selectGame(this.value)">
-              ${simState.gamesList.map(gm => {
-                const gk = `${gm.league}:${gm.awayAbbr}@${gm.homeAbbr}`;
-                const sel = gk === simState.selectedGameKey ? 'selected' : '';
-                return `<option value="${esc(gk)}" ${sel}>${esc(gm.awayAbbr)} @ ${esc(gm.homeAbbr)} · ${esc(gm.timeStr || '')}${gm.spreadDetails ? ' · ' + esc(gm.spreadDetails) : ''}</option>`;
-              }).join('')}
+              ${(() => {
+                const optsList = [...(simState.gamesList || [])];
+                if (g && !optsList.some(gm => `${gm.league}:${gm.awayAbbr}@${gm.homeAbbr}` === simState.selectedGameKey)) {
+                  optsList.unshift(g);
+                }
+                return optsList.map(gm => {
+                  const gk = `${gm.league}:${gm.awayAbbr}@${gm.homeAbbr}`;
+                  const sel = gk === simState.selectedGameKey ? 'selected' : '';
+                  return `<option value="${esc(gk)}" ${sel}>${esc(gm.awayAbbr)} @ ${esc(gm.homeAbbr)} · ${esc(gm.timeStr || gm.gameDate || '')}${gm.spreadDetails ? ' · ' + esc(gm.spreadDetails) : ''}</option>`;
+                }).join('');
+              })()}
             </select>
-            <button type="button" class="sim-btn gold" onclick="window.CheckKeoSimulator.switchSubTab('mc');window.CheckKeoSimulator.runMonteCarlo(1000)">🎲 1,000 Sims</button>
+            <button type="button" class="sim-btn gold" onclick="window.CheckKeoSimulator.switchSubTab('mc');window.CheckKeoSimulator.runMonteCarlo(3000)">🎲 Dự Báo</button>
+            <button type="button" class="sim-btn" id="ckSimHistBtn" onclick="window.CheckKeoSimulator.toggleHistoryDrawer()">💾 Đã Lưu</button>
           </div>
 
+          <div id="ckSimHistDrawer" style="display:none;"></div>
           <div class="sim-sync-banner" id="ckSimSyncBanner"></div>
 
           <div class="sim-subtabs">
+            <button type="button" class="sim-subtab ${simState.subTab === 'mc' ? 'active' : ''}" onclick="window.CheckKeoSimulator.switchSubTab('mc')">📊 Dự Báo</button>
+            <button type="button" class="sim-subtab ${simState.subTab === 'lotto' ? 'active' : ''}" onclick="window.CheckKeoSimulator.switchSubTab('lotto')">🎰 Săn Loto</button>
             <button type="button" class="sim-subtab ${simState.subTab === 'live' ? 'active' : ''}" onclick="window.CheckKeoSimulator.switchSubTab('live')">🏟️ Live 60FPS</button>
-            <button type="button" class="sim-subtab ${simState.subTab === 'mc' ? 'active' : ''}" onclick="window.CheckKeoSimulator.switchSubTab('mc')">📊 1,000 Sims</button>
-            <button type="button" class="sim-subtab ${simState.subTab === 'hw' ? 'active' : ''}" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ Đội Hình & Role</button>
+            <button type="button" class="sim-subtab ${simState.subTab === 'hw' ? 'active' : ''}" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ Đội Hình</button>
           </div>
 
-          <!-- PANE 1: LIVE GAMECAST -->
+          <!-- PANE 1: FULL MATCH FORECAST, BOXSCORE & SLIP BUILDER -->
+          <div id="ckSimMcPane" style="display:${simState.subTab === 'mc' ? 'block' : 'none'};"></div>
+
+          <!-- PANE 1B: MULTI-GAME LOTTO LONGSHOT HUNTER -->
+          <div id="ckSimLottoPane" style="display:${simState.subTab === 'lotto' ? 'block' : 'none'};"></div>
+
+          <!-- PANE 2: LIVE 60FPS GAMECAST -->
           <div style="display:${simState.subTab === 'live' ? 'block' : 'none'};">
             <div class="sim-scoreboard">
               <div class="sim-sb-team">
@@ -2030,6 +4517,7 @@
                 <button type="button" class="sim-btn gold" id="ckSimPlayBtn" onclick="window.CheckKeoSimulator.toggleLivePlay()">${simState.live.running ? '⏸ Tạm Dừng' : '▶ Chạy Live'}</button>
                 <button type="button" class="sim-btn" onclick="window.CheckKeoSimulator.simInstantFinish()">⚡ Chạy Nhanh Hết Trận</button>
                 <button type="button" class="sim-btn" onclick="window.CheckKeoSimulator.resetLiveGame()">↺ Mới</button>
+                <button type="button" class="sim-btn gold" onclick="window.CheckKeoSimulator.copySimReportForGemini('live', false)">📋 Copy Gửi Gemini</button>
               </div>
               <div class="sim-ctrl-grp">
                 <button type="button" class="sim-btn sim-speed-btn ${simState.live.speed === 1 ? 'active' : ''}" data-sp="1" onclick="window.CheckKeoSimulator.setLiveSpeed(1)">1x</button>
@@ -2041,7 +4529,7 @@
 
             <div class="sim-grid-2">
               <div>
-                <div class="sim-panel-title"><span>🎯 Live Prop Tracker (Tự nạp từ Check Kèo)</span></div>
+                <div class="sim-panel-title"><span>🎯 Live Tracker (Vé Đang Lên)</span></div>
                 <div class="sim-prop-list" id="ckSimLiveProps"></div>
               </div>
               <div>
@@ -2049,12 +4537,8 @@
                 <div class="sim-pbp-list" id="ckSimPbp"></div>
               </div>
             </div>
-
             <div style="margin-top:10px;" id="ckSimBoxScore"></div>
           </div>
-
-          <!-- PANE 2: MONTE CARLO 1,000 SIMS -->
-          <div id="ckSimMcPane" style="display:${simState.subTab === 'mc' ? 'block' : 'none'};"></div>
 
           <!-- PANE 3: HOMEWORK & ROSTER TUNERS -->
           <div id="ckSimHwPane" style="display:${simState.subTab === 'hw' ? 'block' : 'none'};"></div>
@@ -2063,66 +4547,239 @@
     `;
 
     renderHeaderOnly();
-    if (simState.subTab === 'live') {
-      updateLiveDomFast();
-      setTimeout(drawCanvasFrame, 20);
-    } else if (simState.subTab === 'mc') {
-      renderMcTab();
-    } else {
-      renderHwTab();
-    }
+    updateHistoryCountBadge();
+    renderHistoryDrawer();
+    if (simState.subTab === 'mc') renderMcTab();
+    else if (simState.subTab === 'lotto') renderLottoTab();
+    else if (simState.subTab === 'live') { updateLiveDomFast(); setTimeout(drawCanvasFrame, 20); }
+    else renderHwTab();
   }
 
   // ====== PUBLIC BRIDGE API ======
+  function computeManualRvImpact(p, sport) {
+    if (!p) return { off: 0, def: 0 };
+    if (sport === 'NBA') {
+      const rawOff = (p.basePts || 0) + 0.65 * (p.baseAst || 0) - 0.38 * (p.baseMin || 18);
+      const off = clamp(Math.max(0.35, rawOff * 0.28), 0.35, 6.2);
+      const rawDef = 0.14 * (p.baseReb || 0) + 0.90 * (p.baseBlk || 0) + 1.00 * (p.baseStl || 0) - 0.08 * (p.baseMin || 18);
+      const def = clamp(Math.max(0, rawDef * 0.42), 0, 2.2);
+      return { off, def };
+    }
+    if (sport === 'NHL') {
+      const off = clamp(Math.max(0.05, ((p.basePts || 0.35) - 0.18) * 0.36), 0.05, 0.55);
+      const def = (p.pos === 'D' && (p.baseMin || 0) >= 19) ? 0.14 : 0.04;
+      return { off, def };
+    }
+    if (p.pos === 'QB') return { off: 4.8, def: 0 };
+    const scrim = (p.baseRushYds || 0) + (p.baseRecYds || 0);
+    return { off: clamp(scrim / 55, 0.3, 1.65), def: (p.pos === 'LB' || p.pos === 'CB' || p.pos === 'S') ? 0.55 : 0 };
+  }
+
+  function statusActiveFactor(st) {
+    return st === 'OUT' ? 0.0 : (st === 'GTD' ? 0.88 : 1.0);
+  }
+
+  function recalcManualRvTargets() {
+    const sp = simState.sport;
+    const t = simState.tuners;
+    let dAway = 0, dHome = 0;
+
+    ['away', 'home'].forEach(sd => {
+      (simState.rosters[sd] || []).forEach(p => {
+        const initSt = p.initialStatus || 'ACTIVE';
+        const diffAct = statusActiveFactor(p.status) - statusActiveFactor(initSt); // negative when newly OUT, positive when OUT->ACTIVE
+        if (Math.abs(diffAct) < 0.01) return;
+        const rv = computeManualRvImpact(p, sp);
+        if (sd === 'away') {
+          dAway += rv.off * diffAct;
+          dHome -= rv.def * diffAct;
+        } else {
+          dHome += rv.off * diffAct;
+          dAway -= rv.def * diffAct;
+        }
+      });
+    });
+
+    const cap = sp === 'NBA' ? 11.5 : (sp === 'NHL' ? 1.15 : 8.5);
+    t.rvDeltaAway = +clamp(dAway, -cap, cap).toFixed(2);
+    t.rvDeltaHome = +clamp(dHome, -cap, cap).toFixed(2);
+    const minFloor = sp === 'NBA' ? 84 : (sp === 'NHL' ? 1.4 : 7);
+    t.awayTargetPts = +Math.max(minFloor, (t.baseAwayTargetPts || t.awayTargetPts) + t.rvDeltaAway).toFixed(1);
+    t.homeTargetPts = +Math.max(minFloor, (t.baseHomeTargetPts || t.homeTargetPts) + t.rvDeltaHome).toFixed(1);
+  }
+
   async function syncFromCheckKeo(opts = {}) {
     injectStyles();
     const b = bridge();
+    const prevSp = simState.sport;
     const sp = (b && b.getActiveSport) ? b.getActiveSport() : 'NBA';
-    simState.sport = sp;
 
     const spGamesObj = (b && b.getSportGames) ? b.getSportGames(sp) : { today: [], all: [] };
     let list = sp === 'NFL' ? (spGamesObj.all || []) : ((spGamesObj.today && spGamesObj.today.length) ? spGamesObj.today : (spGamesObj.all || []));
+    const hasRealSlate = list.length > 0;
     if (!list.length) {
       const demo = createDemoGameForSport(sp);
       demo._isDemo = true;
       list = [demo];
     }
+
+    // ANTI-WIPE GUARD: 60s background live sync NEVER erases an active simulation, Box Score, Live 60FPS or OUT/GTD edits!
+    if (opts.background && simState.mounted && simState.activeGame && !simState.activeGame._isDemo && prevSp === sp) {
+      simState.gamesList = list;
+      updateHistoryCountBadge();
+      return;
+    }
+    if (opts.background && !hasRealSlate && simState.mounted && simState.activeGame) {
+      return;
+    }
+
+    // Always save previous game's snapshot & sport workspace before switching!
+    if (simState.mounted && simState.activeGame && !simState.activeGame._isDemo) {
+      saveSimSnapshotToStorage(false);
+    }
+    if (simState.live.rafId) {
+      cancelAnimationFrame(simState.live.rafId);
+      simState.live.rafId = 0;
+      simState.live.running = false;
+    }
+
+    simState.sport = sp;
     simState.gamesList = list;
+
+    // 1. Restore in-RAM sport workspace when switching NBA <-> NHL <-> NFL
+    const savedWs = simWorkspacesBySport[sp];
+    if (!opts.manual && !opts.gameKey && savedWs && savedWs.activeGame && !savedWs.activeGame._isDemo) {
+      restoreSimWorkspace(sp);
+      simState.gamesList = list;
+      simState.mounted = true;
+      renderAll();
+      return;
+    }
 
     const legs = (b && b.getLegs) ? b.getLegs() : [];
     const gamesHw = (b && b.getGamesHomework) ? b.getGamesHomework() : [];
 
     let chosenKey = opts.gameKey || '';
     if (!chosenKey && legs.length) {
-      // Pick the game with the most legs on the scanned slip
       const counts = {};
       legs.forEach(l => { if (l && l.gameKey && l.gameKey.startsWith(sp + ':')) counts[l.gameKey] = (counts[l.gameKey] || 0) + 1; });
       const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
       if (top) chosenKey = top[0];
     }
-    if (!chosenKey && simState.selectedGameKey && list.some(g => `${g.league}:${g.awayAbbr}@${g.homeAbbr}` === simState.selectedGameKey)) {
-      chosenKey = simState.selectedGameKey;
+    if (!chosenKey && savedWs && savedWs.selectedGameKey && list.some(g => `${g.league}:${g.awayAbbr}@${g.homeAbbr}` === savedWs.selectedGameKey)) {
+      chosenKey = savedWs.selectedGameKey;
     }
     const chosenGame = list.find(g => `${g.league}:${g.awayAbbr}@${g.homeAbbr}` === chosenKey) || list[0];
-    simState.selectedGameKey = `${chosenGame.league}:${chosenGame.awayAbbr}@${chosenGame.homeAbbr}`;
+    const targetKey = `${chosenGame.league}:${chosenGame.awayAbbr}@${chosenGame.homeAbbr}`;
+
+    // 2. Auto-restore from permanent localStorage Box Score history if user didn't explicitly ask to re-sync fresh!
+    if (!opts.manual && !chosenGame._isDemo) {
+      const storedSnap = findSavedSimSnapshot(sp, targetKey, chosenGame.gameDate);
+      if (storedSnap && storedSnap.mcResults && storedSnap.mcResults.engineTag === SIM_ENGINE_TAG) {
+        applySavedSimSnapshot(storedSnap);
+        renderAll();
+        return;
+      }
+    }
+
+    simState.selectedGameKey = targetKey;
     simState.activeGame = chosenGame;
     simState.mounted = true;
 
-    await hydrateGameData(chosenGame, legs, gamesHw);
+    try {
+      await hydrateGameData(chosenGame, legs, gamesHw);
+      saveCurrentSimWorkspace();
+    } catch (err) {
+      simState.loadingRoster = false;
+      simState.autoSourceTag = `⚡ Đang chạy đội hình dự phóng (${chosenGame.awayAbbr} @ ${chosenGame.homeAbbr})`;
+      renderAll();
+    }
     if (opts.manual && b && b.showToast) {
-      b.showToast(`🎮 Đã đổ Homework ${chosenGame.awayAbbr} @ ${chosenGame.homeAbbr} vào Gamecast Simulator!`);
+      b.showToast(`🎮 Đã nạp mới Homework & lưu Box Score ${chosenGame.awayAbbr} @ ${chosenGame.homeAbbr}!`);
     }
   }
 
   window.CheckKeoSimulator = {
     version: SIM_VERSION,
     syncFromCheckKeo,
-    onTabOpen() {
-      injectStyles();
-      if (!simState.mounted || !simState.activeGame) {
-        syncFromCheckKeo({ force: true });
+    saveNow() {
+      saveSimSnapshotToStorage(true);
+    },
+    toggleHistoryDrawer() {
+      simHistoryOpen = !simHistoryOpen;
+      renderHistoryDrawer();
+    },
+    toggleHistoryScope() {
+      simHistoryShowAllSports = !simHistoryShowAllSports;
+      renderHistoryDrawer();
+    },
+    openSavedSnapshot(snapId) {
+      const list = loadSimHistoryList();
+      const snap = list.find(x => x.id === snapId);
+      if (!snap) return;
+      if (simState.mounted && simState.activeGame && !simState.activeGame._isDemo) {
+        saveSimSnapshotToStorage(false);
+      }
+      applySavedSimSnapshot(snap);
+      simHistoryOpen = false;
+      renderAll();
+      const b = bridge();
+      if (b && b.showToast) b.showToast(`📂 Đã mở lại Box Score lưu lúc ${snap.savedAtStr}: ${snap.game.awayAbbr} @ ${snap.game.homeAbbr}`);
+    },
+    copySavedSnapshot(snapId) {
+      const list = loadSimHistoryList();
+      const snap = list.find(x => x.id === snapId);
+      if (!snap) return;
+      const curBackup = buildCurrentSimSnapshot();
+      applySavedSimSnapshot(snap);
+      this.copySimReportForGemini(snap.liveSnap ? 'live' : 'mc', false);
+      if (curBackup && curBackup.id !== snap.id) {
+        applySavedSimSnapshot(curBackup);
+      }
+    },
+    deleteSavedSnapshot(snapId) {
+      const list = loadSimHistoryList().filter(x => x.id !== snapId);
+      writeSimHistoryList(list);
+      updateHistoryCountBadge();
+      renderHistoryDrawer();
+      const b = bridge();
+      if (b && b.showToast) b.showToast('🗑️ Đã xóa 1 trận khỏi lịch sử Box Score!');
+    },
+    clearSimHistory() {
+      if (simHistoryShowAllSports) {
+        writeSimHistoryList([]);
       } else {
-        renderAll();
+        const rest = loadSimHistoryList().filter(x => x.sport !== simState.sport);
+        writeSimHistoryList(rest);
+      }
+      updateHistoryCountBadge();
+      renderHistoryDrawer();
+      const b = bridge();
+      if (b && b.showToast) b.showToast('🧹 Đã dọn lịch sử Box Score!');
+    },
+    onTabOpen() {
+      try {
+        injectStyles();
+        const b = bridge();
+        const sp = (b && b.getActiveSport) ? b.getActiveSport() : 'NBA';
+        const liveCnt = (b && b.getSportGames) ? ((b.getSportGames(sp).all || []).length) : 0;
+        if (!simState.mounted || !simState.activeGame || (simState.activeGame._isDemo && liveCnt > 0)) {
+          // If reloading PWA, first try restoring the latest saved snapshot for this sport if slate not ready yet!
+          if (!liveCnt) {
+            const latestSp = loadSimHistoryList().find(x => x.sport === sp);
+            if (latestSp) {
+              applySavedSimSnapshot(latestSp);
+              renderAll();
+              return;
+            }
+          }
+          syncFromCheckKeo({ force: true });
+        } else {
+          renderAll();
+        }
+      } catch (err) {
+        const m = document.getElementById('ckSimMountV88');
+        if (m) m.innerHTML = `<div class="box" style="color:#fef08a;">⚠️ Lỗi khởi tạo Giả Lập: ${esc(String(err && err.message || err))}</div>`;
       }
     },
     openFromHomework(opts = {}) {
@@ -2133,34 +4790,62 @@
     },
     selectGame(gk) {
       const b = bridge();
+      if (simState.mounted && simState.activeGame && !simState.activeGame._isDemo) {
+        saveSimSnapshotToStorage(false);
+      }
       const gm = simState.gamesList.find(g => `${g.league}:${g.awayAbbr}@${g.homeAbbr}` === gk);
       if (!gm) return;
+      const saved = findSavedSimSnapshot(simState.sport, gk, gm.gameDate);
+      if (saved && saved.mcResults && saved.mcResults.engineTag === SIM_ENGINE_TAG) {
+        applySavedSimSnapshot(saved);
+        renderAll();
+        if (b && b.showToast) b.showToast(`📂 Đã mở Box Score đã lưu (${saved.savedAtStr}) · Bấm 🔄 Đồng bộ lại nếu muốn tải mới.`);
+        return;
+      }
       simState.selectedGameKey = gk;
       simState.activeGame = gm;
       const legs = (b && b.getLegs) ? b.getLegs() : [];
       const gamesHw = (b && b.getGamesHomework) ? b.getGamesHomework() : [];
       hydrateGameData(gm, legs, gamesHw);
     },
-    switchSubTab(tb) {
-      simState.subTab = tb;
-      renderAll();
-    },
+    switchSubTab(tb) { simState.subTab = tb; renderAll(); },
     toggleLivePlay,
     simInstantFinish,
     resetLiveGame() { resetLiveGame(); updateLiveDomFast(); },
     setLiveSpeed,
     toggleSfx() { sfx.enabled = !sfx.enabled; renderAll(); },
-    runMonteCarlo(n) { runMonteCarlo(n || 1000, false); },
+    runMonteCarlo(n) { runMonteCarlo(n || 3000, false); },
     cycleStatus(sd, idx) {
       const p = simState.rosters[sd] && simState.rosters[sd][idx];
       if (!p) return;
       p.status = p.status === 'ACTIVE' ? 'GTD' : (p.status === 'GTD' ? 'OUT' : 'ACTIVE');
-      rebalanceTeamUsage(simState.rosters[sd], simState.sport);
-      resetLiveGame();
-      runMonteCarlo(1000, true);
-      renderHwTab();
+      p.outWeight = (p.status === 'OUT' && p.initialStatus !== 'OUT') ? 0.85 : (p.status === 'OUT' ? 0.20 : 1.0);
+      const g = simState.activeGame;
       const b = bridge();
-      if (b && b.showToast) b.showToast(`🔄 ${p.name} -> ${p.status} (đã tự chia lại phút/usage & chạy 1,000 Sims!)`);
+      recalcManualRvTargets();
+      const roomAlerts = (b && b.getGameRoomAlerts && g) ? b.getGameRoomAlerts(g) : [];
+      const intelItems = (b && b.getIntelMemory) ? b.getIntelMemory() : [];
+      ['away', 'home'].forEach(sideKey => {
+        const oppSideKey = sideKey === 'away' ? 'home' : 'away';
+        const oppAbbr = sideKey === 'away' ? g.homeAbbr : g.awayAbbr;
+        const oppHasCenterOut = simState.sport === 'NBA' && (simState.rosters[oppSideKey] || []).some(op =>
+          op.status === 'OUT' && String(op.pos || '').toUpperCase() === 'C' && ((op.baseMin || 0) >= 20 || (op.baseReb || 0) >= 6.5)
+        );
+        applyHomeworkAndRebalance(simState.rosters[sideKey], simState.sport, sideKey, {
+          oppRoomAlerts: roomAlerts.filter(a => a.team === oppAbbr),
+          oppCenterOut: oppHasCenterOut,
+          intelItems,
+          targetPts: sideKey === 'away' ? simState.tuners.awayTargetPts : simState.tuners.homeTargetPts
+        });
+      });
+      runMonteCarlo(3000, true);
+      resetLiveGame();
+      saveCurrentSimWorkspace();
+      renderHwTab();
+      const myDelta = sd === 'away' ? simState.tuners.rvDeltaAway : simState.tuners.rvDeltaHome;
+      const myTgt = sd === 'away' ? simState.tuners.awayTargetPts : simState.tuners.homeTargetPts;
+      const teamLbl = sd === 'away' ? g.awayAbbr : g.homeAbbr;
+      if (b && b.showToast) b.showToast(`🔄 ${p.name} → ${p.status} | ${teamLbl} mục tiêu ${myTgt}đ (RV ${myDelta >= 0 ? '+' : ''}${myDelta}) · Đã chạy lại 3,000 Sims!`);
     },
     setTuner(key, val, labelEl) {
       if (typeof val === 'boolean') simState.tuners[key] = val;
@@ -2168,7 +4853,49 @@
         simState.tuners[key] = parseFloat(val);
         if (labelEl) labelEl.textContent = Math.round(simState.tuners[key] * 100) + '%';
       }
-      runMonteCarlo(1000, true);
+      runMonteCarlo(3000, true);
+    },
+    quickPickFromBox(pName, side, metric, meanVal) {
+      const b = bridge();
+      if (!pName || meanVal <= 0.3) return;
+      let line;
+      if (simState.sport === 'NHL' && metric === 'SOG') line = 1.5;
+      else if (simState.sport === 'NHL' && (metric === 'PTS' || metric === 'GOALS' || metric === 'AST')) line = 0.5;
+      else if (simState.sport === 'NBA' && (metric === 'BLK' || metric === 'STL')) line = meanVal >= 1.9 ? 1.5 : 0.5;
+      else if (simState.sport === 'NFL' && /YDS/.test(metric)) line = Math.max(9.5, Math.floor((meanVal * 0.87) / 5) * 5 - 0.5);
+      else line = Math.max(0.5, Math.floor(meanVal * 0.88) - 0.5);
+
+      const exists = simState.props.find(x => normStr(x.player) === normStr(pName) && x.metric === metric);
+      if (exists) {
+        if (b && b.showToast) b.showToast(`✅ Đã có ${pName} ${SHORT_METRIC[metric] || metric} trong Vé Đang Lên!`);
+        return;
+      }
+      simState.props.push({
+        id: 'qb_' + Date.now() + Math.random().toString(36).slice(2, 5),
+        player: pName, side, metric, dir: 'OVER', line,
+        source: 'builder', gameKey: simState.selectedGameKey
+      });
+      runMonteCarlo(3000, true);
+      renderMcTab();
+      if (b && b.showToast) b.showToast(`➕ Đã thêm ${pName} Over ${line} ${SHORT_METRIC[metric] || metric} vào Vé!`);
+    },
+    addAutoPick(idx) {
+      const b = bridge();
+      const pk = simState.mcResults && simState.mcResults.autoPicks && simState.mcResults.autoPicks[idx];
+      if (!pk) return;
+      const dup = simState.props.find(x => normStr(x.player) === normStr(pk.player));
+      if (dup) {
+        if (b && b.showToast) b.showToast(`⚠️ ${pk.player} đã có trong Vé (tránh lặp cầu thủ)!`);
+        return;
+      }
+      simState.props.push({
+        id: 'ap_' + Date.now() + idx,
+        player: pk.player, side: pk.side, metric: pk.metric, dir: pk.dir, line: pk.line,
+        source: 'builder', gameKey: simState.selectedGameKey
+      });
+      runMonteCarlo(3000, true);
+      renderMcTab();
+      if (b && b.showToast) b.showToast(`➕ Đã lên kèo: ${pk.player} ${pk.dir} ${pk.line} ${SHORT_METRIC[pk.metric] || pk.metric}`);
     },
     addCustomProp() {
       const pName = document.getElementById('ckSimAddPlayer')?.value;
@@ -2177,33 +4904,288 @@
       const line = parseFloat(document.getElementById('ckSimAddLine')?.value);
       if (!pName || Number.isNaN(line)) return;
       const side = simState.rosters.away.some(p => p.name === pName) ? 'away' : 'home';
-      simState.props.push({ id: 'cp_' + Date.now(), player: pName, side, metric, dir, line, origLight: 'yellow' });
-      runMonteCarlo(1000, false);
+      simState.props.push({
+        id: 'cp_' + Date.now(), player: pName, side, metric, dir, line,
+        source: 'builder', gameKey: simState.selectedGameKey
+      });
+      runMonteCarlo(3000, false);
+    },
+    nudgePropLine(idx, delta) {
+      const pr = simState.props[idx];
+      if (!pr) return;
+      pr.line = Math.max(0.5, +(pr.line + delta).toFixed(1));
+      runMonteCarlo(3000, true);
+      renderMcTab();
     },
     removeProp(idx) {
       simState.props.splice(idx, 1);
-      runMonteCarlo(1000, false);
+      runMonteCarlo(3000, true);
+      renderMcTab();
     },
-    copyGamblyGreen() {
+    copyGamblySlip() {
       const b = bridge();
       const mc = simState.mcResults;
-      if (!mc) return;
-      const greens = mc.props.filter(p => p.verdict === 'green');
-      if (!greens.length) {
-        if (b && b.showToast) b.showToast('Chưa có kèo 🟢 nào đạt sàn Monte Carlo!');
-        return;
-      }
-      const lines = greens.map(p => {
+      if (!mc || !mc.props.length) return;
+      const lines = mc.props.map(p => {
         const dirWord = p.dir === 'UNDER' ? 'Under' : 'Over';
         const mLbl = METRIC_LABELS[p.metric] || p.metric;
         return `- ${p.player} ${dirWord} ${p.line} ${mLbl}`;
       });
       const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${lines.join('\n')}`;
-      if (b && b.copyText) b.copyText(out, `⚡ Đã copy ${greens.length} kèo 🟢 từ Monte Carlo 1,000 Sims!`);
+      if (b && b.copyText) b.copyText(out, `⚡ Đã copy ${lines.length} chân (.5 chuẩn Gambly) từ Dự Báo Giả Lập!`);
+    },
+    setLottoFilter(cat) {
+      lottoFilterCat = cat || 'ALL';
+      renderLottoTab();
+    },
+    toggleLottoP80Only() {
+      lottoP80Only = !lottoP80Only;
+      renderLottoTab();
+    },
+    toggleLottoOnePerGameLock() {
+      lottoOnePerGameLock = !lottoOnePerGameLock;
+      renderLottoTab();
+    },
+    toggleLottoBasketPick(idx) {
+      const b = bridge();
+      const sp = simState.sport;
+      const pk = simState.mcResults && simState.mcResults.lottoPicks && simState.mcResults.lottoPicks[idx];
+      if (!pk) return;
+      if (!Array.isArray(lottoBasketBySport[sp])) lottoBasketBySport[sp] = [];
+      const arr = lottoBasketBySport[sp];
+      const existIdx = arr.findIndex(x => normStr(x.player) === normStr(pk.player) && x.metric === pk.metric && x.line === pk.line);
+      if (existIdx !== -1) {
+        arr.splice(existIdx, 1);
+        saveLottoBasket();
+        renderLottoTab();
+        if (b && b.showToast) b.showToast(`🗑️ Đã gỡ ${pk.player} khỏi Giỏ Loto!`);
+        return;
+      }
+      const dupPlayer = arr.find(x => normStr(x.player) === normStr(pk.player));
+      if (dupPlayer) {
+        if (b && b.showToast) b.showToast(`⚠️ ${pk.player} đã có trong Giỏ Loto (tránh lặp cầu thủ)!`);
+        return;
+      }
+      const sameGameIdx = arr.findIndex(x => (x.gameKey && x.gameKey === pk.gameKey) || (x.matchup && x.matchup === pk.matchup));
+      const newEntry = {
+        player: pk.player, teamAbbr: pk.teamAbbr, matchup: pk.matchup, gameKey: pk.gameKey,
+        metric: pk.metric, dir: 'OVER', line: pk.line,
+        mean: pk.mean, p20: pk.p20, p80: pk.p80, hitPct: pk.hitPct, fairOdd: pk.fairOdd,
+        bookOdd: ''
+      };
+      let swappedName = '';
+      if (sameGameIdx !== -1 && lottoOnePerGameLock) {
+        swappedName = arr[sameGameIdx].player;
+        arr[sameGameIdx] = newEntry;
+      } else {
+        arr.push(newEntry);
+      }
+      saveLottoBasket();
+      renderLottoTab();
+      if (b && b.showToast) {
+        if (swappedName) {
+          b.showToast(`🔄 Khóa 1 chân/trận: Đã thay ${swappedName} bằng ${pk.player} (${pk.matchup})!`);
+        } else if (sameGameIdx !== -1) {
+          b.showToast(`⚠️ Đã thêm ${pk.player} (TRÙNG TRẬN ${pk.matchup} — dễ gãy chéo)!`);
+        } else {
+          b.showToast(`🎰 Đã thêm ${pk.player} Over ${pk.line} ${SHORT_METRIC[pk.metric] || pk.metric} vào Giỏ Loto (${arr.length} chân)!`);
+        }
+      }
+    },
+    setLottoBookOdd(idx, val) {
+      const arr = lottoBasketBySport[simState.sport] || [];
+      if (!arr[idx]) return;
+      arr[idx].bookOdd = String(val || '').trim();
+      saveLottoBasket();
+      renderLottoTab();
+    },
+    removeLottoBasketItem(idx) {
+      const arr = lottoBasketBySport[simState.sport] || [];
+      arr.splice(idx, 1);
+      saveLottoBasket();
+      renderLottoTab();
+    },
+    clearLottoBasket() {
+      lottoBasketBySport[simState.sport] = [];
+      saveLottoBasket();
+      renderLottoTab();
+      const b = bridge();
+      if (b && b.showToast) b.showToast(`🧹 Đã xóa Giỏ Loto ${simState.sport}!`);
+    },
+    copyLottoGambly() {
+      const b = bridge();
+      const arr = lottoBasketBySport[simState.sport] || [];
+      if (!arr.length) return;
+      const lines = arr.map(p => `- ${p.player} Over ${p.line} ${METRIC_LABELS[p.metric] || p.metric}`);
+      const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${lines.join('\n')}`;
+      if (b && b.copyText) b.copyText(out, `⚡ Đã copy Vé Loto ${lines.length} chân (.5 chuẩn Gambly)!`);
+    },
+    copyLottoReportGemini() {
+      const b = bridge();
+      const sp = simState.sport;
+      const arr = lottoBasketBySport[sp] || [];
+      if (!arr.length) return;
+      let combProb = 1.0;
+      arr.forEach(x => { combProb *= clamp((Number(x.hitPct) || 15) / 100, 0.01, 0.95); });
+      const fairComb = probToFairOddStr(combProb);
+      const gcRep = {};
+      arr.forEach(x => { const gk = x.gameKey || x.matchup || ''; if (gk) gcRep[gk] = (gcRep[gk] || 0) + 1; });
+      const rows = arr.map((it, i) => {
+        const imp = parseAmericanToImplied(it.bookOdd);
+        const simP = clamp((Number(it.hitPct) || 15) / 100, 0.005, 0.99);
+        const evTxt = imp ? ` | Odd sàn ${it.bookOdd} (${Math.round(((simP / imp) - 1) * 100) >= 0 ? '+' : ''}${Math.round(((simP / imp) - 1) * 100)}% EV)` : '';
+        const dupTag = (gcRep[it.gameKey || it.matchup || ''] || 0) >= 2 ? ' [⚠️ Trùng trận]' : '';
+        return `${i + 1}. ${it.player} (${it.matchup})${dupTag} OVER ${it.line} ${METRIC_LABELS[it.metric] || it.metric} | Sim TB: ${it.mean} (${it.p20}-${it.p80}) · Xác suất Sim: ${it.hitPct}% (Fair ${it.fairOdd})${evTxt}`;
+      });
+      const out = [
+        `CHECK KÈO ${SIM_VERSION} · VÉ LOTO ĐA TRẬN [${sp}] (${arr.length} chân)`,
+        `🎰 Xác suất gộp 3,000 Sims: **${(combProb * 100).toFixed(3)}%** (1 ăn ${Math.round(1 / combProb).toLocaleString()} · Fair Odd ${fairComb})`,
+        ...rows,
+        '',
+        'EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:',
+        ...arr.map(p => `- ${p.player} Over ${p.line} ${METRIC_LABELS[p.metric] || p.metric}`)
+      ].join('\n');
+      if (b && b.copyText) b.copyText(out, `📋 Đã copy Báo Cáo Vé Loto ${arr.length} chân gửi Gemini!`);
+    },
+    copySimReportForGemini(mode = 'mc', forceModal = false) {
+      const b = bridge();
+      const g = simState.activeGame;
+      if (!g) {
+        if (b && b.showToast) b.showToast('Chưa chọn trận đấu để copy báo cáo giả lập!');
+        return;
+      }
+      if (!simState.mcResults) runMonteCarlo(3000, true);
+      const mc = simState.mcResults;
+      const sp = simState.sport;
+      const t = simState.tuners;
+      const lv = simState.live;
+      const dateStr = g.gameDate || (document.getElementById('slateDate')?.value) || '';
+      const spHomeTxt = mc.avgSpreadHome <= 0 ? `${g.homeAbbr} ${mc.avgSpreadHome.toFixed(1)}` : `${g.awayAbbr} -${mc.avgSpreadHome.toFixed(1)}`;
+
+      const fmtStatusList = (sd, abbr, stFilter) => {
+        const seenSt = new Set();
+        const arr = (simState.rosters[sd] || [])
+          .filter(p => p.status === stFilter && !isNhlGoalieObj(p, sp))
+          .filter(p => {
+            const ck = canonName(p.name) || normStr(p.name);
+            if (!ck || seenSt.has(ck)) return false;
+            seenSt.add(ck);
+            return true;
+          })
+          .map(p => p.name);
+        return arr.length ? `${abbr}: ${arr.join(', ')}` : '';
+      };
+      const outLine = [fmtStatusList('away', g.awayAbbr, 'OUT'), fmtStatusList('home', g.homeAbbr, 'OUT')].filter(Boolean).join(' | ');
+      const gtdLine = [fmtStatusList('away', g.awayAbbr, 'GTD'), fmtStatusList('home', g.homeAbbr, 'GTD')].filter(Boolean).join(' | ');
+
+      const fmtBoxTable = (sd, abbr) => {
+        const rows = (mc.boxForecast && mc.boxForecast[sd]) || [];
+        if (!rows.length) return '';
+        if (sp === 'NBA') {
+          const head = `**🏀 ${abbr} — Dự Báo Chỉ Số (TB · Sàn P20–Trần P80):**\n| Cầu thủ | MIN | PTS (P20-P80) | REB | AST | 3PM | BLK | STL | PRA (P20-P80) |\n|---|---|---|---|---|---|---|---|---|`;
+          const body = rows.map(r => {
+            const s = r.stats;
+            const tg = (r.tags && r.tags.length) ? ` [${r.tags.slice(0, 1).join('')}]` : '';
+            const gtdTg = r.status === 'GTD' ? ' [⚠️ GTD]' : '';
+            return `| ${r.name} (${r.pos}${r.starter ? '·S' : ''})${gtdTg}${tg} | ${s.min.mean} | ${s.pts.mean} (${s.pts.p20}-${s.pts.p80}) | ${s.reb.mean} (${s.reb.p20}-${s.reb.p80}) | ${s.ast.mean} (${s.ast.p20}-${s.ast.p80}) | ${s.tpm.mean} | ${s.blk ? s.blk.mean : 0} | ${s.stl ? s.stl.mean : 0} | ${s.pra.mean} (${s.pra.p20}-${s.pra.p80}) |`;
+          }).join('\n');
+          return `${head}\n${body}`;
+        }
+        if (sp === 'NHL') {
+          const head = `**🏒 ${abbr} — Dự Báo Chỉ Số (TB · P20–P80 · % Nổ 1+G/1+P):**\n| Cầu thủ | TOI | SOG (P20-P80) | G (% 1+G) | A | PTS (% 1+P) |\n|---|---|---|---|---|---|`;
+          const body = rows.map(r => {
+            const s = r.stats;
+            const gPct = s.goals.p1Plus ?? Math.round((1 - Math.exp(-(s.goals.mean || 0))) * 100);
+            const pPct = s.pts.p1Plus ?? Math.round((1 - Math.exp(-(s.pts.mean || 0))) * 100);
+            return `| ${r.name} (${r.pos} ${r.line || ''}${r.pp1 ? '·PP1' : ''}) | ${s.min.mean}p | ${s.sog.mean} (${s.sog.p20}-${s.sog.p80}) | ${s.goals.mean} (${gPct}%) | ${s.ast.mean} | ${s.pts.mean} (${pPct}%) |`;
+          }).join('\n');
+          return `${head}\n${body}`;
+        }
+        const head = `**🏈 ${abbr} — Dự Báo Chỉ Số (TB · P20–P80):**\n| Cầu thủ (POS) | PASS YDS | RUSH YDS | REC / REC YDS | TD | TCK |\n|---|---|---|---|---|---|`;
+        const body = rows.map(r => {
+          const s = r.stats;
+          const pY = s.passYds.mean > 0 ? `${s.passYds.mean} (${s.passYds.p20}-${s.passYds.p80})` : '—';
+          const ruY = s.rushYds.mean > 2 ? `${s.rushYds.mean} (${s.rushYds.p20}-${s.rushYds.p80})` : '—';
+          const reY = s.recYds.mean > 2 ? `${s.rec.mean} / ${s.recYds.mean} (${s.recYds.p20}-${s.recYds.p80})` : '—';
+          const tdS = s.td.mean > 0.05 ? s.td.mean : '—';
+          const tkS = s.tackles.mean > 1 ? s.tackles.mean : '—';
+          return `| ${r.name} (${r.pos}) | ${pY} | ${ruY} | ${reY} | ${tdS} | ${tkS} |`;
+        }).join('\n');
+        return `${head}\n${body}`;
+      };
+
+      const lines = [
+        `CHECK KÈO ${SIM_VERSION} · BÁO CÁO GIẢ LẬP [${sp}] — ${g.awayAbbr} @ ${g.homeAbbr}${dateStr ? ` (${dateStr})` : ''}`,
+        `🔒 Dự báo Chuẩn ${mc.nSims.toLocaleString()} Sims (Seed #${mc.seedCode || 'STD'}): **${g.awayAbbr} ${mc.avgAway} - ${mc.avgHome} ${g.homeAbbr}** | Thắng: ${g.awayAbbr} ${mc.awayWinPct}% / ${g.homeAbbr} ${mc.homeWinPct}% | Spread: ${spHomeTxt} | Tổng: ${mc.avgTotal} | ${sp === 'NHL' ? 'Blowout 3+ bàn' : 'Blowout Q4'}: ${mc.blowoutPct}%`,
+        `⚙️ Tham số: Pace ${Math.round(t.pace * 100)}% · Thủ ${g.awayAbbr} ${Math.round(t.awayDef * 100)}% / ${g.homeAbbr} ${Math.round(t.homeDef * 100)}% · ${sp === 'NHL' ? `Meltdown/EN P1-P3=${t.blowoutQ4 ? 'Bật' : 'Tắt'}` : `Q4 Blowout=${t.blowoutQ4 ? 'Bật' : 'Tắt'}`}${sp === 'NHL' && (t.awayGoalie?.name || t.homeGoalie?.name) ? ` · Goalies: ${g.awayAbbr} ${t.awayGoalie?.name || '?'}${t.awayGoalie?.svPct ? ' (' + (t.awayGoalie.svPct * 100).toFixed(1) + '%)' : ''} vs ${g.homeAbbr} ${t.homeGoalie?.name || '?'}${t.homeGoalie?.svPct ? ' (' + (t.homeGoalie.svPct * 100).toFixed(1) + '%)' : ''}` : ''}${t.weatherLabel ? ` · Thời tiết: ${t.weatherLabel}` : ''}`,
+        outLine ? `🏥 OUT áp dụng: ${outLine}` : '',
+        gtdLine ? `⚠️ GTD áp dụng: ${gtdLine}` : '',
+        simState.hwFactors.length ? `📌 Tín hiệu Homework: ${simState.hwFactors.map(f => f.text).join(' · ')}` : '',
+        '',
+        fmtBoxTable('away', g.awayAbbr),
+        '',
+        fmtBoxTable('home', g.homeAbbr)
+      ];
+
+      if (mc.autoPicks && mc.autoPicks.length) {
+        lines.push('', `🎯 KÈO SÁNG TỰ SINH TỪ 3,000 SIMS (${mc.modeLabel}):`);
+        mc.autoPicks.forEach((pk, idx) => {
+          const stackSuffix = pk.lineStackTag ? ` [${pk.lineStackTag}]` : '';
+          lines.push(`${idx + 1}. ${pk.player} (${pk.teamAbbr})${stackSuffix} ${pk.dir} ${pk.line} ${SHORT_METRIC[pk.metric] || pk.metric} | Sim TB: ${pk.mean} (${pk.p20}-${pk.p80}) · Ăn ${pk.hitPct}% · Đệm +${pk.cushPct}%`);
+        });
+      }
+
+      if (mc.props && mc.props.length) {
+        const jTxt = mc.jointSgp
+          ? ` | 🔗 Ăn GỘP: **${mc.jointSgp.jointHitPct}%** (Fair ~${mc.jointSgp.fairOddsStr} · Độc lập ${mc.jointSgp.indepHitPct}% · Tương quan ${mc.jointSgp.corrDelta >= 0 ? '+' : ''}${mc.jointSgp.corrDelta}%)`
+          : '';
+        lines.push('', `🎫 VÉ ĐANG LÊN TRONG GIẢ LẬP (${mc.props.length} chân)${jTxt}:`);
+        mc.props.forEach((pr, idx) => {
+          const ic = pr.verdict === 'green' ? '🟢' : (pr.verdict === 'red' ? '🔴' : '🟡');
+          lines.push(`${idx + 1}. ${ic} ${pr.player} ${pr.dir} ${pr.line} ${SHORT_METRIC[pr.metric] || pr.metric} | Sim TB: ${pr.mean} (${pr.p20}-${pr.p80}) · Ăn ${pr.hitPct}% · Đệm ${pr.cushPct >= 0 ? '+' : ''}${pr.cushPct}%`);
+        });
+      }
+
+      if ((mode === 'live' || lv.finished) && (lv.awayScore > 0 || lv.homeScore > 0)) {
+        const pPrefix = sp === 'NHL' ? `P${lv.period}` : `Q${lv.period}`;
+        const stLbl = lv.finished ? 'FINAL' : `${pPrefix} ${fmtClock(lv.clockSec)}`;
+        lines.push('', `🏟️ KẾT QUẢ MÔ PHỎNG LIVE 60FPS (${stLbl}): **${g.awayAbbr} ${lv.awayScore} - ${lv.homeScore} ${g.homeAbbr}**`);
+        ['away', 'home'].forEach(sd => {
+          const ab = sd === 'away' ? g.awayAbbr : g.homeAbbr;
+          const bRows = Object.values(lv.box[sd] || {}).filter(r => r.status !== 'OUT');
+          if (sp === 'NBA') {
+            lines.push(`- ${ab} Live: ` + bRows.map(r => `${shortLastName(r.name)} ${r.pts}p/${r.reb}r/${r.ast}a/${r.tpm}t`).join(' · '));
+          } else if (sp === 'NHL') {
+            lines.push(`- ${ab} Live: ` + bRows.map(r => `${shortLastName(r.name)} ${r.sog}SOG/${r.goals}G/${r.ast}A`).join(' · '));
+          } else {
+            lines.push(`- ${ab} Live: ` + bRows.map(r => `${shortLastName(r.name)} ${r.passYds}pY/${r.rushYds}ru/${r.recYds}re/${r.td + r.passTd}TD`).join(' · '));
+          }
+        });
+      }
+
+      lines.push('', `👉 Hết trận chấm đối chiếu thực tế vs bảng Giả Lập v8.8 này: sai số tỉ số, cầu thủ nào nổ đúng khung P20–P80 hay lệch mạnh (tìm nguyên nhân chấn thương/phút/pace) để chỉnh lại trọng số cho trận sau.`);
+
+      const outText = lines.filter(x => x !== '').join('\n');
+      const okMsg = `📋 Đã copy Báo Cáo Dự Báo & Full Boxscore ${g.awayAbbr} @ ${g.homeAbbr} gửi Gemini chấm!`;
+      if (forceModal && b && b.openCopyModal) {
+        b.openCopyModal(outText, okMsg);
+      } else if (b && b.copyText) {
+        b.copyText(outText, okMsg);
+      }
     }
   };
 
+  try { injectStyles(); } catch (e) {}
   window.addEventListener('resize', () => {
     if (simState.subTab === 'live' && simState.mounted) drawCanvasFrame();
   }, { passive: true });
+  const autoSaveOnHide = () => {
+    if (simState.mounted && simState.activeGame && !simState.activeGame._isDemo) {
+      saveSimSnapshotToStorage(false);
+    }
+  };
+  window.addEventListener('pagehide', autoSaveOnHide);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') autoSaveOnHide();
+  });
 })();
