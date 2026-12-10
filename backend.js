@@ -1471,11 +1471,23 @@ function synthesizeGameHomework(g, teamInjuries, nbaTeamStarters, nhlGoalies) {
     comment: x.comment || ''
   });
 
-  // Giữ đầy đủ tới 20 ca OUT/IR & 12 ca Q để không cắt rớt trụ cột/QB1/IR của NFL và NHL
-  const awayOut = awayInjList.filter(x => severityRank(x.status) >= 3).slice(0, 20).map(mapInjItem);
-  const awayQ = awayInjList.filter(x => severityRank(x.status) === 2).slice(0, 12).map(mapInjItem);
-  const homeOut = homeInjList.filter(x => severityRank(x.status) >= 3).slice(0, 20).map(mapInjItem);
-  const homeQ = homeInjList.filter(x => severityRank(x.status) === 2).slice(0, 12).map(mapInjItem);
+  const dedupeInjByCanon = (arr) => {
+    const seenCanon = new Set();
+    const out = [];
+    for (const item of arr) {
+      const ck = canonicalPlayerKey(item.name) || norm(item.name);
+      if (!ck || seenCanon.has(ck)) continue;
+      seenCanon.add(ck);
+      out.push(item);
+    }
+    return out;
+  };
+
+  // Giữ đầy đủ tới 20 ca OUT/IR & 12 ca Q (đã khử trùng lặp tên/alias qua canonicalPlayerKey)
+  const awayOut = dedupeInjByCanon(awayInjList.filter(x => severityRank(x.status) >= 3)).slice(0, 20).map(mapInjItem);
+  const awayQ = dedupeInjByCanon(awayInjList.filter(x => severityRank(x.status) === 2)).slice(0, 12).map(mapInjItem);
+  const homeOut = dedupeInjByCanon(homeInjList.filter(x => severityRank(x.status) >= 3)).slice(0, 20).map(mapInjItem);
+  const homeQ = dedupeInjByCanon(homeInjList.filter(x => severityRank(x.status) === 2)).slice(0, 12).map(mapInjItem);
 
   const awayGoalie = lg === 'NHL' ? (nhlGoalies[g.awayAbbr] || null) : null;
   const homeGoalie = lg === 'NHL' ? (nhlGoalies[g.homeAbbr] || null) : null;
@@ -2855,26 +2867,36 @@ module.exports = async (req, res) => {
 
           const activeSkaterIds = new Set();
           const activeSkaterNorms = new Set();
+          const activeSkaterCanon = new Set();
           const activeGoalieIds = new Set();
           const activeGoalieNorms = new Set();
+          const activeGoalieCanon = new Set();
           const rosterMetaById = new Map();
 
           if (rosterRes.status === 'fulfilled' && rosterRes.value) {
             const rv = rosterRes.value;
             [...(rv.forwards || []), ...(rv.defensemen || [])].forEach(rp => {
               if (!rp) return;
+              const posUp = String(rp.positionCode || 'F').toUpperCase();
+              if (posUp === 'G') return;
               const nm = `${rp.firstName?.default || ''} ${rp.lastName?.default || ''}`.trim();
               if (rp.id) {
                 activeSkaterIds.add(Number(rp.id));
-                rosterMetaById.set(Number(rp.id), { name: nm, pos: String(rp.positionCode || 'F').toUpperCase() });
+                rosterMetaById.set(Number(rp.id), { name: nm, pos: posUp });
               }
-              if (nm) activeSkaterNorms.add(norm(nm));
+              if (nm) {
+                activeSkaterNorms.add(norm(nm));
+                activeSkaterCanon.add(canonicalPlayerKey(nm));
+              }
             });
             (rv.goalies || []).forEach(gpObj => {
               if (!gpObj) return;
               const nm = `${gpObj.firstName?.default || ''} ${gpObj.lastName?.default || ''}`.trim();
               if (gpObj.id) activeGoalieIds.add(Number(gpObj.id));
-              if (nm) activeGoalieNorms.add(norm(nm));
+              if (nm) {
+                activeGoalieNorms.add(norm(nm));
+                activeGoalieCanon.add(canonicalPlayerKey(nm));
+              }
             });
           }
 
@@ -2883,12 +2905,15 @@ module.exports = async (req, res) => {
           const skaters = (clubStats && Array.isArray(clubStats.skaters)) ? clubStats.skaters : [];
           skaters
             .filter(sk => {
-              if (!sk || (sk.gamesPlayed || 0) < 2) return false;
+              if (!sk || (sk.gamesPlayed || 0) < 1) return false;
               if (String(sk.positionCode || '').toUpperCase() === 'G') return false;
               const nm = `${sk.firstName?.default || ''} ${sk.lastName?.default || ''}`.trim();
+              const nNm = norm(nm);
+              const cNm = canonicalPlayerKey(nm);
+              const pid = Number(sk.playerId || sk.id || 0);
+              if (activeGoalieIds.has(pid) || activeGoalieNorms.has(nNm) || activeGoalieCanon.has(cNm)) return false;
               if (hasVerifiedActiveRoster) {
-                const pid = Number(sk.playerId || sk.id || 0);
-                if (!activeSkaterIds.has(pid) && !activeSkaterNorms.has(norm(nm))) return false;
+                if (!activeSkaterIds.has(pid) && !activeSkaterNorms.has(nNm) && !activeSkaterCanon.has(cNm)) return false;
               }
               return true;
             })
@@ -2946,13 +2971,15 @@ module.exports = async (req, res) => {
               });
             });
 
-          // Fill any verified L1/L2/D1 skaters missing from clubStats (newly acquired via trade!)
+          // Fill any verified L1/L2/D1 skaters missing from clubStats (newly acquired via trade or returning from IR!)
           Object.values(lineByNorm)
             .filter(s => /^(L1|L2|D1)$/.test(s.line || '') && String(s.pos || '').toUpperCase() !== 'G')
             .forEach(s => {
               const k = norm(s.name);
+              const ck = canonicalPlayerKey(s.name);
               if (!k || seen.has(k)) return;
-              if (hasVerifiedActiveRoster && !activeSkaterNorms.has(k)) return;
+              if (activeGoalieNorms.has(k) || activeGoalieCanon.has(ck)) return;
+              if (hasVerifiedActiveRoster && !activeSkaterNorms.has(k) && !activeSkaterCanon.has(ck)) return;
               seen.add(k);
               players.push({
                 name: s.name,

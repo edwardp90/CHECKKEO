@@ -6221,6 +6221,7 @@
       return {
         name: p.name,
         pos: p.pos || '',
+        teamAbbr: canonTeamAbbr('NHL', p.teamAbbr || ''),
         logs,
         playedEvIds: new Set(logs.map(x => x.evId)),
         avgs: {
@@ -6279,6 +6280,7 @@
       return {
         name: p.name,
         pos: p.pos || '',
+        teamAbbr: canonTeamAbbr(p.league || league, p.teamAbbr || ''),
         logs,
         playedEvIds: new Set(logs.map(x => x.evId).filter(Boolean)),
         avgs: {
@@ -12410,7 +12412,9 @@
     showToast: (msg) => showToast(msg),
     switchSubView: (v) => switchSubViewV8(v),
     escapeHtml: (s) => escapeHtml(s),
-    norm: (s) => norm(s)
+    norm: (s) => norm(s),
+    canonicalPlayerKey: (s) => canonicalPlayerKeyV88(s),
+    canonTeamAbbr: (lg, ab) => canonTeamAbbr(lg, ab)
   };
 </script>
 <script>
@@ -12483,6 +12487,50 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  const SIM_ENGINE_TAG = 'v8.8-dyn4';
+
+  function canonName(s) {
+    const b = bridge();
+    if (b && b.canonicalPlayerKey) return b.canonicalPlayerKey(s);
+    return normStr(s);
+  }
+
+  function canonTeam(sp, ab) {
+    const b = bridge();
+    if (b && b.canonTeamAbbr) return b.canonTeamAbbr(sp, ab);
+    return String(ab || '').toUpperCase().trim();
+  }
+
+  function isNhlGoalieObj(p, sport) {
+    if (sport !== 'NHL' || !p) return false;
+    const pos = String(p.pos || '').toUpperCase().trim();
+    if (pos === 'G' || pos === 'GOALIE') return true;
+    if (p.isGoalie) return true;
+    const st = p.stats || {};
+    if (p.hasRealStats && st.min && st.sog && st.min.mean === 0 && st.sog.mean === 0) return true;
+    return false;
+  }
+
+  function sanitizeRosterSide(arr, sport) {
+    const seen = new Set();
+    const out = [];
+    for (const p of (arr || [])) {
+      if (!p || !p.name) continue;
+      if (isNhlGoalieObj(p, sport)) continue;
+      const ck = canonName(p.name) || normStr(p.name);
+      if (!ck || seen.has(ck)) continue;
+      seen.add(ck);
+      out.push({ ...p, tags: [...(p.tags || [])] });
+    }
+    return out;
+  }
+
+  // Normalized Z-Score (NBA/NFL) & Raw Deviation (NHL) Dynamic Mean-Reversion Multiplier
+  function dynReversionMult(actual, expected, mu, alpha, useZScore = true) {
+    const diff = actual - expected;
+    const scaled = useZScore ? (diff / Math.sqrt(Math.max(mu || 1, 1))) : diff;
+    return clamp(Math.exp(-alpha * scaled), 0.14, 3.6);
+  }
 
   let activeRng = Math.random;
 
@@ -12757,6 +12805,7 @@
       };
     });
     return {
+      engineTag: mc.engineTag || SIM_ENGINE_TAG,
       jointSgp: mc.jointSgp || null,
       nSims: mc.nSims,
       seedLocked: !!mc.seedLocked,
@@ -12940,11 +12989,16 @@
     simState.realStatsCount = snap.realStatsCount || 0;
     simState.autoSourceTag = `💾 Đã khôi phục Box Score lưu lúc ${snap.savedAtStr || ''} (${snap.game.awayAbbr} @ ${snap.game.homeAbbr})`;
     simState.tuners = { ...simState.tuners, ...(snap.tuners || {}) };
+    const snapSp = snap.sport || simState.sport;
     simState.rosters = {
-      away: ((snap.rosters && snap.rosters.away) || []).map(p => ({ ...p, tags: [...(p.tags || [])] })),
-      home: ((snap.rosters && snap.rosters.home) || []).map(p => ({ ...p, tags: [...(p.tags || [])] }))
+      away: sanitizeRosterSide((snap.rosters && snap.rosters.away) || [], snapSp),
+      home: sanitizeRosterSide((snap.rosters && snap.rosters.home) || [], snapSp)
     };
     simState.props = (snap.props || []).map(p => ({ ...p }));
+    if (snap.mcResults && snapSp === 'NHL' && snap.mcResults.boxForecast) {
+      snap.mcResults.boxForecast.away = (snap.mcResults.boxForecast.away || []).filter(r => !isNhlGoalieObj(r, 'NHL'));
+      snap.mcResults.boxForecast.home = (snap.mcResults.boxForecast.home || []).filter(r => !isNhlGoalieObj(r, 'NHL'));
+    }
     simState.mcResults = snap.mcResults || null;
     simState.loadingRoster = false;
     simState.mounted = true;
@@ -13788,6 +13842,18 @@
       svPct: (p37 && p37.homeGoalieSvPct) || null,
       gaa: null
     };
+    simState.tuners.awayGoalieInjury = roomAlerts.some(a => a.team === gameObj.awayAbbr && a.tag === 'NHL_GOALIE_INJURY');
+    simState.tuners.homeGoalieInjury = roomAlerts.some(a => a.team === gameObj.homeAbbr && a.tag === 'NHL_GOALIE_INJURY');
+    if (sport === 'NHL') {
+      const aSv = simState.tuners.awayGoalie.svPct || 0.903;
+      const hSv = simState.tuners.homeGoalie.svPct || 0.903;
+      const aPen = simState.tuners.awayGoalieInjury ? -0.05 : 0;
+      const hPen = simState.tuners.homeGoalieInjury ? -0.05 : 0;
+      simState.tuners.awayDef = clamp(+(simState.tuners.awayDef + (aSv - 0.903) * 2.2 + aPen).toFixed(2), 0.84, 1.16);
+      simState.tuners.homeDef = clamp(+(simState.tuners.homeDef + (hSv - 0.903) * 2.2 + hPen).toFixed(2), 0.84, 1.16);
+      simState.tuners.baseAwayDef = simState.tuners.awayDef;
+      simState.tuners.baseHomeDef = simState.tuners.homeDef;
+    }
     simState.tuners.awayForm = (p37 && p37.teamSchedules && p37.teamSchedules[gameObj.awayAbbr]) || null;
     simState.tuners.homeForm = (p37 && p37.teamSchedules && p37.teamSchedules[gameObj.homeAbbr]) || null;
     simState.tuners.blitzStar = (aiHw && /blitz|double[\s-]*team|kèm rát/i.test(`${aiHw.boxSchemeMatchup || ''} ${aiHw.boxCoachAndRotation || ''}`)) ? 0.5 : 0;
@@ -13826,27 +13892,44 @@
 
     // 2. Fetch REAL stats for EVERY rotation player on both sides in parallel!
     const buildRealSide = async (side, teamAbbr, oppAbbr, outsArr, qArr, targetPts) => {
-      const outSet = new Set((outsArr || []).map(x => normStr(x.name)));
-      const gtdSet = new Set((qArr || []).map(x => normStr(x.name)));
+      const dedupeArrByCanon = (arr) => {
+        const sc = new Set();
+        return (arr || []).filter(x => {
+          if (!x || !x.name) return false;
+          const ck = canonName(x.name) || normStr(x.name);
+          if (!ck || sc.has(ck)) return false;
+          sc.add(ck);
+          return true;
+        });
+      };
+      const cleanOutsArr = dedupeArrByCanon(outsArr);
+      const cleanQArr = dedupeArrByCanon(qArr);
+      const outSet = new Set(cleanOutsArr.flatMap(x => [normStr(x.name), canonName(x.name)]).filter(Boolean));
+      const gtdSet = new Set(cleanQArr.flatMap(x => [normStr(x.name), canonName(x.name)]).filter(Boolean));
       const rosterMap = (p37 && p37.teamRosters && p37.teamRosters[teamAbbr]) || null;
-      const candMap = new Map(); // normName -> { name, pos, starter, line, pp1, apiAvgs, status }
+      const candMap = new Map(); // canonKey -> { name, pos, starter, line, pp1, apiAvgs, status }
 
       const upsertCand = (name, info = {}) => {
         const k = normStr(name);
-        if (!k || k.length < 3) return;
-        const prev = candMap.get(k);
+        const ck = canonName(name) || k;
+        if (!ck || ck.length < 3) return;
+        const isOutHit = outSet.has(k) || outSet.has(ck);
+        const isGtdHit = !isOutHit && (gtdSet.has(k) || gtdSet.has(ck));
+        const prev = candMap.get(ck);
         if (!prev) {
-          candMap.set(k, {
+          candMap.set(ck, {
             name,
             pos: info.pos || '',
             starter: !!info.starter,
             line: info.line || '',
             pp1: !!info.pp1,
+            verifiedActiveRoster: !!info.verifiedActiveRoster,
             apiAvgs: info.apiAvgs || null,
-            status: outSet.has(k) ? 'OUT' : (gtdSet.has(k) ? 'GTD' : (info.status || 'ACTIVE'))
+            status: isOutHit ? 'OUT' : (isGtdHit ? 'GTD' : (info.status || 'ACTIVE'))
           });
         } else {
           if (info.starter) prev.starter = true;
+          if (info.verifiedActiveRoster) prev.verifiedActiveRoster = true;
           if (info.pos && !prev.pos) prev.pos = info.pos;
           if (info.line && !prev.line) prev.line = info.line;
           if (info.pp1) prev.pp1 = true;
@@ -13985,8 +14068,13 @@
           if (pPosCheck === 'G' || hasGoalieLog || isNhlGoalieCand(cand.name, pPosCheck)) return;
         }
 
-        // Drop non-starters who have NOT appeared in the team's last 5 games (filters out Day-to-Day / DNP-CD / traded players!)
-        if (!cand.starter && hasRecencyEvidence && playedInL5 === 0) return;
+        // Hard Traded-Player Firewall: Reject any player whose live profile belongs to a DIFFERENT team (e.g. Larkin DET->MTL!)
+        if (prof && prof.teamAbbr && canonTeam(sport, prof.teamAbbr) !== canonTeam(sport, teamAbbr)) return;
+
+        // Drop players who have NOT appeared in the team's last 5 games (even stale starters if not on verified active roster!)
+        if (hasRecencyEvidence && playedInL5 === 0) {
+          if (!cand.starter || (!cand.verifiedActiveRoster && !isOnEspnRoster(cand.name))) return;
+        }
 
         const spObj = profileToSimPlayer(sport, cand.name, cand.pos, prof, {
           starter: cand.starter, line: cand.line, pp1: cand.pp1, status: cand.status
@@ -14011,14 +14099,16 @@
         collected = collected.slice(0, 9);
       }
 
-      // Add key OUT players with their real RV profiles so Homework Usage Vacuum works accurately & user can toggle them!
+      // Add key OUT players (deduped by canonicalPlayerKey & skipping Goalies in NHL skater table!)
       const outProfs = (p37 && p37.outProfilesByTeam && p37.outProfilesByTeam[teamAbbr]) || [];
-      (outsArr || []).slice(0, 5).forEach(o => {
-        const op = outProfs.find(x => normStr(x.name) === normStr(o.name));
-        // Only recent OUTs (played recently in L10) have redistribution weight; long-term OUTs = 0 (already baked into active L5!)
+      cleanOutsArr.slice(0, 6).forEach(o => {
+        const oCanon = canonName(o.name) || normStr(o.name);
+        const op = outProfs.find(x => (canonName(x.name) || normStr(x.name)) === oCanon);
+        const oPos = String(o.pos || (op && op.pos) || '').toUpperCase();
+        if (sport === 'NHL' && (oPos === 'G' || isNhlGoalieCand(o.name, oPos))) return;
         const outW = op ? (op.isLongTermOut ? 0.0 : clamp(op.playedRatio || 0, 0, 0.85)) : 0.15;
-        if (!collected.some(x => normStr(x.name) === normStr(o.name))) {
-          collected.push(profileToSimPlayer(sport, o.name, o.pos || (op && op.pos) || 'F', op ? { name: op.name, pos: op.pos, avgs: op, logs: [] } : null, {
+        if (!collected.some(x => (canonName(x.name) || normStr(x.name)) === oCanon)) {
+          collected.push(profileToSimPlayer(sport, o.name, oPos || 'F', op ? { name: op.name, pos: oPos, avgs: op, logs: [] } : null, {
             status: 'OUT', outWeight: outW, starter: true,
             min: (op && op.mpg) || 18, pts: (op && op.ppg) || 8, reb: (op && op.rpg) || 3, ast: (op && op.apg) || 1.8
           }));
@@ -14077,8 +14167,8 @@
 
     simState.autoSourceTag = `✅ Đã nạp ${simState.realStatsCount} cầu thủ chỉ số thật ESPN/NHL + Homework (${gameObj.awayAbbr} @ ${gameObj.homeAbbr})`;
     simState.loadingRoster = false;
-    resetLiveGame();
     runMonteCarlo(3000, true);
+    resetLiveGame();
     renderAll();
   }
 
@@ -14212,61 +14302,102 @@
         if (activeRng() < 0.5) awayScore += 3; else homeScore += 3;
       }
     } else if (sp === 'NHL') {
-      // NHL 3-Period Fat-Tail Engine: Goalie Matchup (SV%) + Early Meltdown (P1/P2) + P3 Empty-Netter + Blowout (3+ goals)
-      const awayGoalieSv = (t.awayGoalie && t.awayGoalie.svPct) || 0.903;
-      const homeGoalieSv = (t.homeGoalie && t.homeGoalie.svPct) || 0.903;
-      const awayFinishVsHomeG = clamp(1.0 + (0.903 - homeGoalieSv) * 4.2, 0.80, 1.24);
-      const homeFinishVsAwayG = clamp(1.0 + (0.903 - awayGoalieSv) * 4.2, 0.80, 1.24);
+      // NHL 3-Period Fat-Tail Engine: Goalie Quality Modifier (SV% + NHL_GOALIE_INJURY) + Meltdown + P3 Blowout Shot Decay
+      const awayGoalieSv = (t.awayGoalie && t.awayGoalie.svPct) || (t.awayGoalieInjury ? 0.892 : 0.903);
+      const homeGoalieSv = (t.homeGoalie && t.homeGoalie.svPct) || (t.homeGoalieInjury ? 0.892 : 0.903);
+      const svGapHome = homeGoalieSv - awayGoalieSv;
+      const awayFinishVsHomeG = clamp((1.0 + (0.903 - homeGoalieSv) * 4.8) * (t.homeGoalieInjury ? 1.09 : 1.0), 0.74, 1.32);
+      const homeFinishVsAwayG = clamp((1.0 + (0.903 - awayGoalieSv) * 4.8) * (t.awayGoalieInjury ? 1.09 : 1.0), 0.74, 1.32);
       const goalGap = (t.homeTargetPts || 3.1) - (t.awayTargetPts || 3.1);
+      const meltdownOn = t.blowoutQ4 !== false;
 
+      // Pass 1: Simulate P1+P2 (67%) Goals & Shot Environment so P3 Blowout Shot Decay responds to REAL score state!
+      const sideMeta = {};
       ['away', 'home'].forEach(sd => {
         const oppGoalieFinish = sd === 'away' ? awayFinishVsHomeG : homeFinishVsAwayG;
+        const oppGoalieInj = sd === 'away' ? !!t.homeGoalieInjury : !!t.awayGoalieInjury;
+        const oppSv = sd === 'away' ? homeGoalieSv : awayGoalieSv;
         const myAdv = sd === 'away' ? -goalGap : goalGap;
-        // Overdispersed shooting % / goalie variance (captures real NHL 5-1, 6-2, 4-1 nights!)
-        let finishingSwing = clamp(randNorm(1.0, 0.24), 0.52, 1.72);
-        const meltdownOn = t.blowoutQ4 !== false;
+        let finishingSwing = clamp(randNorm(1.0, 0.25), 0.50, 1.78);
+        let goalieMeltdown = false;
         if (meltdownOn) {
-          const meltdownProb = clamp(0.10 + Math.max(0, myAdv) * 0.09, 0.06, 0.26);
-          const hotGoalieStealProb = clamp(0.09 + Math.max(0, -myAdv) * 0.05, 0.06, 0.18);
+          const weakGoalieBoost = (oppGoalieInj ? 0.09 : 0) + (oppSv < 0.898 ? (0.898 - oppSv) * 3.0 : 0);
+          const eliteGoalieBoost = (oppSv >= 0.915 ? (oppSv - 0.910) * 3.5 : 0);
+          const meltdownProb = clamp(0.10 + Math.max(0, myAdv) * 0.10 + weakGoalieBoost, 0.06, 0.36);
+          const hotGoalieStealProb = clamp(0.09 + Math.max(0, -myAdv) * 0.05 + eliteGoalieBoost, 0.06, 0.24);
           const tailRoll = activeRng();
-          if (tailRoll < meltdownProb) finishingSwing *= (1.28 + activeRng() * 0.30); // Early P1/P2 Goalie Meltdown!
-          else if (tailRoll > (1 - hotGoalieStealProb)) finishingSwing *= (0.64 + activeRng() * 0.14); // Opposing Goalie steals game!
+          if (tailRoll < meltdownProb) {
+            finishingSwing *= (1.32 + activeRng() * 0.36);
+            goalieMeltdown = true;
+          } else if (tailRoll > (1 - hotGoalieStealProb)) {
+            finishingSwing *= (0.60 + activeRng() * 0.15);
+          }
         }
-        const shotVolSwing = clamp(randNorm(1.0, 0.13), 0.72, 1.32);
+        const shotVolSwing = clamp(randNorm(1.0, 0.12), 0.74, 1.30);
         const lineSwings = {
-          L1: clamp(randNorm(1.0, 0.16), 0.68, 1.42),
-          L2: clamp(randNorm(1.0, 0.16), 0.68, 1.42),
-          L3: clamp(randNorm(1.0, 0.13), 0.72, 1.30),
-          D1: clamp(randNorm(1.0, 0.12), 0.75, 1.28)
+          L1: clamp(randNorm(1.0, 0.15), 0.70, 1.38),
+          L2: clamp(randNorm(1.0, 0.15), 0.70, 1.38),
+          L3: clamp(randNorm(1.0, 0.12), 0.74, 1.28),
+          D1: clamp(randNorm(1.0, 0.12), 0.76, 1.28)
         };
-        const actives = simState.rosters[sd].filter(p => p.status !== 'OUT' && String(p.pos || '').toUpperCase() !== 'G');
+        const actives = simState.rosters[sd].filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, 'NHL'));
         const targetGoalsSide = (sd === 'away' ? t.awayTargetPts : t.homeTargetPts) * sideDelta[sd];
+        const p12Goals = randPoisson(Math.max(0.25, targetGoalsSide * 0.67 * finishingSwing * oppGoalieFinish));
+        sideMeta[sd] = { oppGoalieFinish, finishingSwing, goalieMeltdown, shotVolSwing, lineSwings, actives, targetGoalsSide, p12Goals };
+      });
+
+      const p12DiffHome = sideMeta.home.p12Goals - sideMeta.away.p12Goals;
+
+      // Pass 2: Distribute Skater SOG/G/A with P3 Blowout Shot Decay (Lead 3+: L1 -32% P3 SOG; Trail 3+: D +18% P3 SOG)
+      ['away', 'home'].forEach(sd => {
+        const sm = sideMeta[sd];
+        const myP12Lead = sd === 'home' ? p12DiffHome : -p12DiffHome;
         let baseGoalsSum = 0;
-        actives.forEach(p => {
-          const lSw = lineSwings[p.line] || 1.0;
+        sm.actives.forEach(p => {
+          const lSw = sm.lineSwings[p.line] || 1.0;
+          const isD = String(p.pos || '').toUpperCase() === 'D';
+          const isL1 = (p.line === 'L1');
           baseGoalsSum += (p.goals || 0.2) * sideDelta[sd];
-          const rawSog = randPoisson(Math.max(0.25, (p.sog || 2.0) * sideDelta[sd] * shotVolSwing * Math.pow(lSw, 0.40)));
-          const goals = randPoisson(Math.max(0.02, (p.goals || 0.22) * sideDelta[sd] * finishingSwing * oppGoalieFinish * lSw));
+
+          const baseSogLambda = Math.max(0.25, (p.sog || 2.0) * sideDelta[sd] * sm.shotVolSwing * Math.pow(lSw, 0.40));
+          let p3SogMult = 1.0;
+          if (myP12Lead >= 3) {
+            p3SogMult = isL1 ? 0.68 : (isD ? 0.88 : 0.84);
+          } else if (myP12Lead <= -3) {
+            p3SogMult = isD ? 1.18 : 1.02;
+          }
+          const adjSogLambda = baseSogLambda * (0.67 + 0.33 * p3SogMult);
+          const rawSog = randPoisson(Math.max(0.20, adjSogLambda));
+
+          // Bayesian Shooting % cap by position (Forwards 3-18%, Defensemen 2-9%; relaxed slightly on Meltdown)
+          const rawShPct = (p.goals || 0.20) / Math.max(0.8, p.sog || 2.0);
+          const shLo = isD ? 0.02 : 0.03;
+          const shHi = isD ? (sm.goalieMeltdown ? 0.13 : 0.09) : (sm.goalieMeltdown ? 0.24 : 0.18);
+          const effShPct = clamp(rawShPct * sm.finishingSwing * sm.oppGoalieFinish * Math.pow(lSw, 0.5), shLo, shHi);
+
+          let goals = 0;
+          for (let sIdx = 0; sIdx < rawSog; sIdx++) {
+            if (activeRng() < effShPct) goals += 1;
+          }
           const sog = Math.max(goals, rawSog);
-          const ast = randPoisson(Math.max(0.03, (p.ast || 0.30) * sideDelta[sd] * Math.pow(finishingSwing * oppGoalieFinish, 0.90) * lSw));
+          const ast = randPoisson(Math.max(0.03, (p.ast || 0.30) * sideDelta[sd] * Math.pow(sm.finishingSwing * sm.oppGoalieFinish, 0.88) * lSw));
           box[sd][p.name] = { min: p.min || 17, sog, goals, ast, pts: goals + ast };
           if (sd === 'away') awayScore += goals; else homeScore += goals;
         });
-        const remGoals = clamp(targetGoalsSide - baseGoalsSum, 0.08, 1.85);
-        const bGoals = randPoisson(Math.max(0.05, remGoals * finishingSwing * oppGoalieFinish));
+        const remGoals = clamp(sm.targetGoalsSide - baseGoalsSum, 0.08, 1.85);
+        const bGoals = randPoisson(Math.max(0.05, remGoals * sm.finishingSwing * sm.oppGoalieFinish));
         if (sd === 'away') awayScore += bGoals; else homeScore += bGoals;
       });
 
-      // Realistic NHL P3 Empty-Netter effect when leading by 1-2 goals late in Period 3
       const preEnDiff = awayScore - homeScore;
-      if (t.blowoutQ4 !== false && (Math.abs(preEnDiff) === 1 || Math.abs(preEnDiff) === 2)) {
+      if (meltdownOn && (Math.abs(preEnDiff) === 1 || Math.abs(preEnDiff) === 2)) {
         const enProb = Math.abs(preEnDiff) === 2 ? 0.34 : 0.22;
         if (activeRng() < enProb) {
           if (preEnDiff > 0) awayScore += 1; else homeScore += 1;
         }
       }
       if (awayScore === homeScore) {
-        const otHomeProb = clamp(0.5 + goalGap * 0.08, 0.32, 0.68);
+        const otHomeProb = clamp(0.5 + goalGap * 0.08 + svGapHome * 1.4, 0.30, 0.70);
         if (activeRng() < otHomeProb) homeScore += 1; else awayScore += 1;
       }
       isBlowout = Math.abs(awayScore - homeScore) >= 3;
@@ -14360,7 +14491,7 @@
         : (sp === 'NHL' ? ['min', 'sog', 'goals', 'ast', 'pts'] : ['passYds', 'passTd', 'rushAtt', 'rushYds', 'rec', 'recYds', 'rushRecYds', 'td', 'tackles']);
 
       ['away', 'home'].forEach(sd => {
-        simState.rosters[sd].filter(p => p.status !== 'OUT').forEach(p => {
+        simState.rosters[sd].filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, sp)).forEach(p => {
           const obj = {};
           statKeys.forEach(k => { obj[k] = []; });
           playerDist[sd][p.name] = obj;
@@ -14368,12 +14499,19 @@
       });
 
       const propBuckets = simState.props.map(() => []);
+      const totScoresArr = [];
+      const repCandidates = [];
+      const repStride = Math.max(1, Math.floor(effSims / 260));
       let jointSlipHits = 0;
 
       for (let i = 0; i < effSims; i++) {
         const res = simulateOneFullGameFast();
         sumA += res.awayScore;
         sumH += res.homeScore;
+        totScoresArr.push(res.awayScore + res.homeScore);
+        if (i % repStride === 0) {
+          repCandidates.push({ awayScore: res.awayScore, homeScore: res.homeScore, total: res.awayScore + res.homeScore, box: res.box });
+        }
         if (res.awayScore > res.homeScore) awayWins++; else homeWins++;
         if (res.isBlowout) blowouts++;
 
@@ -14446,7 +14584,7 @@
       const cProf = (b && b.getCushionProfile) ? b.getCushionProfile() : { mode: 'mainline', lane1Floor: 10, label: 'Mainline 10%' };
 
       ['away', 'home'].forEach(sd => {
-        simState.rosters[sd].filter(p => p.status !== 'OUT').forEach(p => {
+        simState.rosters[sd].filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, sp)).forEach(p => {
           const d = playerDist[sd][p.name] || {};
           const stats = {};
           statKeys.forEach(k => { stats[k] = summarizeArr(d[k]); });
@@ -14595,7 +14733,43 @@
 
       const avgAway = +(sumA / effSims).toFixed(1);
       const avgHome = +(sumH / effSims).toFixed(1);
+      const avgSpreadHome = +(avgAway - avgHome).toFixed(1);
+      const sortedTots = [...totScoresArr].sort((a, b) => a - b);
+      const p35Tot = sortedTots[Math.floor(sortedTots.length * 0.35)] ?? (avgAway + avgHome);
+      const p65Tot = sortedTots[Math.floor(sortedTots.length * 0.65)] ?? (avgAway + avgHome);
+
+      // Median-Seed Anchoring: Pick 1 Representative Run inside P35-P65 total band with >=75% players in P20-P80
+      const primaryMetricKey = sp === 'NBA' ? 'pts' : (sp === 'NHL' ? 'sog' : 'recYds');
+      let bestRep = null;
+      let bestRepScore = -1e9;
+      for (const cand of repCandidates) {
+        const inTotBand = (cand.total >= p35Tot && cand.total <= p65Tot);
+        let inBandCnt = 0, totalPlayersCnt = 0;
+        ['away', 'home'].forEach(sd => {
+          (boxForecast[sd] || []).forEach(bf => {
+            const cRow = cand.box[sd] && cand.box[sd][bf.name];
+            if (!cRow) return;
+            const mKey = (sp === 'NFL' && bf.pos === 'QB') ? 'passYds' : ((sp === 'NFL' && bf.pos === 'RB') ? 'rushYds' : primaryMetricKey);
+            const st = bf.stats && bf.stats[mKey];
+            if (!st) return;
+            totalPlayersCnt++;
+            const val = cRow[mKey] ?? 0;
+            if (val >= st.p20 && val <= st.p80) inBandCnt++;
+          });
+        });
+        const pctInBand = totalPlayersCnt > 0 ? (inBandCnt / totalPlayersCnt) : 0.75;
+        const spreadErr = Math.abs((cand.awayScore - cand.homeScore) - avgSpreadHome);
+        const totErr = Math.abs(cand.total - (avgAway + avgHome));
+        const scoreRep = (inTotBand ? 40 : 0) + (pctInBand * 60) - (spreadErr * (sp === 'NHL' ? 6 : 1.1)) - (totErr * (sp === 'NHL' ? 4 : 0.6));
+        if (scoreRep > bestRepScore) {
+          bestRepScore = scoreRep;
+          bestRep = { awayScore: cand.awayScore, homeScore: cand.homeScore, pctInBand: Math.round(pctInBand * 100), box: cand.box };
+        }
+      }
+
       simState.mcResults = {
+        engineTag: SIM_ENGINE_TAG,
+        representativeRun: bestRep,
         jointSgp,
         nSims: effSims,
         seedLocked: seedSalt === 0,
@@ -14648,29 +14822,135 @@
     if (simState.sport === 'NFL') { simState.live.yardLine = 25; simState.live.down = 1; simState.live.toGo = 10; }
   }
 
+  function getSimTargetRow(sd, playerName) {
+    const bf = simState.mcResults && simState.mcResults.boxForecast && simState.mcResults.boxForecast[sd];
+    if (!bf) return null;
+    return bf.find(r => r.name === playerName) || null;
+  }
+
   function resetLiveGame() {
     const lv = simState.live;
     if (lv.rafId) { cancelAnimationFrame(lv.rafId); lv.rafId = 0; }
+    const sp = simState.sport;
     lv.running = false; lv.finished = false; lv.period = 1;
-    lv.clockSec = simState.sport === 'NBA' ? 720 : (simState.sport === 'NHL' ? 1200 : 900);
+    lv.clockSec = sp === 'NBA' ? 720 : (sp === 'NHL' ? 1200 : 900);
     lv.shotClock = 24; lv.possSide = 'away';
     lv.awayScore = 0; lv.homeScore = 0; lv.awayRun = 0; lv.homeRun = 0; lv.lastScorerSide = '';
     lv.pbp = []; lv.shotChart = []; lv.box = { away: {}, home: {} };
 
+    // Deterministic Representative Seed synced to 3,000 Sims (Median-Seed Anchoring!)
+    const seedStr = buildDeterministicSeedKey(77) + '|live60';
+    lv.rng = makeMulberry32(hashSeedStr(seedStr));
+    const lrng = () => (lv.rng ? lv.rng() : Math.random());
+    const lNorm = (mean, sd) => {
+      let u = 0, v = 0;
+      while (u <= 1e-12) u = lrng();
+      while (v <= 1e-12) v = lrng();
+      return mean + Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) * sd;
+    };
+
     ['away', 'home'].forEach(sd => {
       simState.rosters[sd].forEach(p => {
+        if (isNhlGoalieObj(p, sp)) return;
         lv.box[sd][p.name] = {
           name: p.name, pos: p.pos, status: p.status,
-          min: 0, pts: 0, reb: 0, ast: 0, tpm: 0, blk: 0, stl: 0, pf: 0,
+          min: 0, fga: 0, tpa: 0, pts: 0, reb: 0, ast: 0, tpm: 0, blk: 0, stl: 0, pf: 0,
+          foulBenchedPeriod: 0,
           sog: 0, goals: 0,
           passYds: 0, passTd: 0, passAtt: 0, passComp: 0,
-          rushAtt: 0, rushYds: 0, rec: 0, recYds: 0, td: 0, tackles: 0
+          rushAtt: 0, rushYds: 0, rec: 0, targets: 0, recYds: 0, td: 0, tackles: 0
         };
       });
     });
 
+    // Initialize Sport-Specific 4-Layer Control Budgets & Share Tables
+    lv.nhlState = {
+      budget: { away: 26, home: 26 },
+      periodCap: { away: [9, 9, 8], home: [9, 9, 8] },
+      shotsTaken: { away: 0, home: 0 },
+      periodShots: { away: [0, 0, 0], home: [0, 0, 0] },
+      meltdown: { away: false, home: false }
+    };
+    lv.nbaState = {
+      topStarNames: { away: new Set(), home: new Set() },
+      primaryHandler: { away: '', home: '' }
+    };
+    lv.nflState = {
+      away: { nRun: 0, nPass: 0, nScramble: 0, basePassRate: 0.56, carryShare: {}, targetShare: {}, rzCarryShare: {}, rzTargetShare: {}, qbScrambleRate: 0.07 },
+      home: { nRun: 0, nPass: 0, nScramble: 0, basePassRate: 0.56, carryShare: {}, targetShare: {}, rzCarryShare: {}, rzTargetShare: {}, qbScrambleRate: 0.07 }
+    };
+
+    if (sp === 'NHL') {
+      const rep = simState.mcResults && simState.mcResults.representativeRun;
+      ['away', 'home'].forEach(sd => {
+        const sk = simState.rosters[sd].filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, 'NHL'));
+        const muTeam = sk.reduce((s, p) => {
+          const bf = getSimTargetRow(sd, p.name);
+          const simSog = (bf && bf.stats && bf.stats.sog && bf.stats.sog.mean > 0) ? bf.stats.sog.mean : (p.sog || 2.0);
+          return s + simSog;
+        }, 0);
+        const rawBudget = Math.round(lNorm(muTeam, Math.max(1.2, 0.12 * muTeam)));
+        const lockedBudget = Math.round(clamp(rawBudget, 0.80 * muTeam, 1.25 * muTeam));
+        const p1 = Math.round(lockedBudget * 0.33);
+        const p2 = Math.round(lockedBudget * 0.34);
+        const p3 = Math.max(2, lockedBudget - p1 - p2);
+        lv.nhlState.budget[sd] = lockedBudget;
+        lv.nhlState.periodCap[sd] = [p1, p2, p3];
+        // Sync Meltdown flag with Representative Run / Goalie Injury risk
+        const oppGoalsRep = rep ? (sd === 'away' ? rep.homeScore : rep.awayScore) : 3;
+        const myGoalieInj = sd === 'away' ? !!simState.tuners.awayGoalieInjury : !!simState.tuners.homeGoalieInjury;
+        lv.nhlState.meltdown[sd] = !!(simState.tuners.blowoutQ4 !== false && (oppGoalsRep >= 6 || (myGoalieInj && lrng() < 0.25)));
+      });
+    } else if (sp === 'NBA') {
+      ['away', 'home'].forEach(sd => {
+        const act = simState.rosters[sd].filter(p => p.status !== 'OUT');
+        const byUsage = [...act].sort((a, b) => ((b.fga || 8) + 0.44 * (b.fta || 2)) - ((a.fga || 8) + 0.44 * (a.fta || 2)));
+        byUsage.slice(0, 2).forEach(p => lv.nbaState.topStarNames[sd].add(p.name));
+        const handler = [...act].sort((a, b) => (b.ast || 0) - (a.ast || 0))[0];
+        if (handler) lv.nbaState.primaryHandler[sd] = handler.name;
+      });
+    } else if (sp === 'NFL') {
+      ['away', 'home'].forEach(sd => {
+        const st = lv.nflState[sd];
+        const act = simState.rosters[sd].filter(p => p.status !== 'OUT');
+        const qb = act.find(p => p.pos === 'QB');
+        const rbs = act.filter(p => p.pos === 'RB');
+        const catchers = act.filter(p => p.pos === 'WR' || p.pos === 'TE' || p.pos === 'RB');
+
+        const totRbCar = rbs.reduce((s, p) => s + Math.max(0.5, p.rushAtt || 4), 0) || 1;
+        const totRec = catchers.reduce((s, p) => s + Math.max(0.5, p.rec || 1.5), 0) || 1;
+        const qbPassAtt = qb ? Math.max(20, qb.passAtt || 32) : 32;
+        const teamBasePass = clamp(qbPassAtt / Math.max(45, qbPassAtt + totRbCar), 0.44, 0.68);
+        st.basePassRate = clamp(teamBasePass * ((simState.tuners.weatherPassMult || 1.0) / Math.max(0.8, simState.tuners.weatherRushMult || 1.0)), 0.36, 0.72);
+        st.qbScrambleRate = qb ? clamp(((qb.rushAtt || 3.5) / Math.max(22, qbPassAtt)) * 0.85, 0.04, 0.12) : 0.05;
+
+        rbs.forEach(p => {
+          st.carryShare[p.name] = Math.max(0.5, p.rushAtt || 4) / totRbCar;
+        });
+        const totRzRb = rbs.reduce((s, p) => s + Math.max(0.4, (p.td || 0.2) * 10 + (p.rushAtt || 4) * 0.4), 0) || 1;
+        rbs.forEach(p => {
+          st.rzCarryShare[p.name] = Math.max(0.4, (p.td || 0.2) * 10 + (p.rushAtt || 4) * 0.4) / totRzRb;
+        });
+
+        catchers.forEach(p => {
+          st.targetShare[p.name] = Math.max(0.5, p.rec || 1.5) / totRec;
+        });
+        const totRzTgt = catchers.reduce((s, p) => {
+          const rzBoost = p.pos === 'TE' ? 1.45 : (p.pos === 'WR' ? 1.15 : 0.75);
+          return s + Math.max(0.3, ((p.td || 0.25) * 12 + (p.rec || 2) * 0.4) * rzBoost);
+        }, 0) || 1;
+        catchers.forEach(p => {
+          const rzBoost = p.pos === 'TE' ? 1.45 : (p.pos === 'WR' ? 1.15 : 0.75);
+          st.rzTargetShare[p.name] = Math.max(0.3, ((p.td || 0.25) * 12 + (p.rec || 2) * 0.4) * rzBoost) / totRzTgt;
+        });
+      });
+    }
+
     initActors();
-    lv.pbp.unshift({ text: `🏟️ Sẵn sàng tip-off: ${simState.activeGame ? `${simState.activeGame.awayAbbr} @ ${simState.activeGame.homeAbbr}` : ''} — Bấm ▶ Chạy Live để xem mô phỏng 60 FPS!`, cls: '' });
+    const repNote = (simState.mcResults && simState.mcResults.representativeRun)
+      ? ` (Hồi quy động Z-Score · Đồng bộ Seed #${simState.mcResults.seedCode})`
+      : '';
+    lv.pbp.unshift({ text: `🏟️ Sẵn sàng tip-off: ${simState.activeGame ? `${simState.activeGame.awayAbbr} @ ${simState.activeGame.homeAbbr}` : ''}${repNote} — Bấm ▶ Chạy Live!`, cls: '' });
     drawCanvasFrame();
   }
 
@@ -14679,11 +14959,12 @@
     return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   }
 
-  function weightedPick(arr, weightFn) {
+  function weightedPick(arr, weightFn, rngFn = Math.random) {
     if (!arr.length) return null;
-    const weights = arr.map(x => Math.max(0.05, weightFn(x)));
+    const weights = arr.map(x => Math.max(0.01, weightFn(x)));
     const tot = weights.reduce((a, b) => a + b, 0);
-    let r = Math.random() * tot;
+    if (tot <= 0) return arr[0];
+    let r = rngFn() * tot;
     for (let i = 0; i < arr.length; i++) {
       r -= weights[i];
       if (r <= 0) return arr[i];
@@ -14702,37 +14983,91 @@
     if (!g || lv.finished) return;
     const sp = simState.sport;
     const t = simState.tuners;
+    const lrng = () => (lv.rng ? lv.rng() : Math.random());
+    const lNorm = (mean, sd) => {
+      let u = 0, v = 0;
+      while (u <= 1e-12) u = lrng();
+      while (v <= 1e-12) v = lrng();
+      return mean + Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) * sd;
+    };
 
     const offSide = lv.possSide;
     const defSide = offSide === 'away' ? 'home' : 'away';
     const offAbbr = offSide === 'away' ? g.awayAbbr : g.homeAbbr;
     const defAbbr = defSide === 'away' ? g.awayAbbr : g.homeAbbr;
-    const offRoster = simState.rosters[offSide].filter(p => p.status !== 'OUT');
-    const defRoster = simState.rosters[defSide].filter(p => p.status !== 'OUT');
+    const offRoster = simState.rosters[offSide].filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, sp));
+    const defRoster = simState.rosters[defSide].filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, sp));
     if (!offRoster.length || !defRoster.length) { lv.finished = true; return; }
 
     const margin = Math.abs(lv.awayScore - lv.homeScore);
-    const blowoutBenchActive = (sp === 'NBA' && lv.period >= 4 && margin >= 17 && t.blowoutQ4);
 
+    // =========================================================================
+    // 1. TAB NBA — ROTATION/FGA SEPARATION + PERSONAL-MINUTE Z-SCORE REVERSION
+    //    + CROSS-LINKED AST/REB + FOUL TROUBLE + GARBAGE TIME + CLUTCH TIME
+    // =========================================================================
     if (sp === 'NBA') {
-      const elapsed = Math.round(clamp(randNorm(14.5 / t.pace, 3.2), 7, 23));
+      const elapsed = Math.round(clamp(lNorm(14.6 / Math.max(0.82, t.pace), 2.8), 8, 22));
       lv.clockSec = Math.max(0, lv.clockSec - elapsed);
       lv.shotClock = Math.max(2, 24 - Math.min(20, elapsed));
 
-      const minDelta = elapsed / 60;
-      const creditMin = (sd, rList) => {
-        const pool = blowoutBenchActive ? rList.slice(-5) : rList.slice(0, 5);
-        pool.forEach(p => {
-          const bRow = lv.box[sd][p.name];
-          if (bRow) bRow.min = +(bRow.min + minDelta * ((p.min || 28) / 33)).toFixed(1);
-        });
-      };
-      creditMin('away', simState.rosters.away.filter(p => p.status !== 'OUT'));
-      creditMin('home', simState.rosters.home.filter(p => p.status !== 'OUT'));
+      const isGarbageTime = !!(t.blowoutQ4 && (
+        (lv.period === 3 && lv.clockSec <= 180 && margin >= 18) ||
+        (lv.period === 4 && lv.clockSec <= 360 && margin >= 15)
+      ));
+      const isClutchTime = (lv.period >= 4 && lv.clockSec <= 300 && margin <= 5);
 
-      const playPool = blowoutBenchActive ? offRoster.slice(-5) : offRoster;
-      // Weight shot selection by TRUE Usage (FGA + 0.44 * FTA), so superstars like Wemby carry real star volume!
-      const shooter = weightedPick(playPool, p => ((p.fga || 8) + 0.44 * (p.fta || 2)) * (p.pts / Math.max(8, p.basePts || 10)));
+      const pickOnCourtFive = (sd, fullAct) => {
+        if (isGarbageTime && fullAct.length > 5) {
+          return fullAct.slice(-5);
+        }
+        const eligible = fullAct.filter(p => {
+          const r = lv.box[sd][p.name];
+          if (!r) return true;
+          if (r.pf >= 6) return false;
+          if (r.foulBenchedPeriod && r.foulBenchedPeriod === lv.period) return false;
+          return true;
+        });
+        const pool = eligible.length >= 5 ? eligible : fullAct;
+        const totalElapMin = ((Math.min(lv.period, 4) - 1) * 12) + ((720 - lv.clockSec) / 60);
+        const gameProgress = clamp(totalElapMin / 48, 0.02, 1.0);
+        const ranked = [...pool].sort((a, b) => {
+          const ra = lv.box[sd][a.name], rb = lv.box[sd][b.name];
+          const ta = Math.max(10, a.min || 24), tb = Math.max(10, b.min || 24);
+          const defA = (ta * gameProgress) - (ra ? ra.min : 0) + (isClutchTime && a.starter ? 6.0 : 0);
+          const defB = (tb * gameProgress) - (rb ? rb.min : 0) + (isClutchTime && b.starter ? 6.0 : 0);
+          return defB - defA;
+        });
+        return ranked.slice(0, Math.min(5, ranked.length));
+      };
+
+      const awayOnCourt = pickOnCourtFive('away', simState.rosters.away.filter(p => p.status !== 'OUT'));
+      const homeOnCourt = pickOnCourtFive('home', simState.rosters.home.filter(p => p.status !== 'OUT'));
+      const minDelta = elapsed / 60;
+      awayOnCourt.forEach(p => { const r = lv.box.away[p.name]; if (r) r.min = +(r.min + minDelta).toFixed(2); });
+      homeOnCourt.forEach(p => { const r = lv.box.home[p.name]; if (r) r.min = +(r.min + minDelta).toFixed(2); });
+
+      const playPool = offSide === 'away' ? awayOnCourt : homeOnCourt;
+      const defPool = defSide === 'away' ? awayOnCourt : homeOnCourt;
+      const topStars = lv.nbaState.topStarNames[offSide] || new Set();
+      const primaryHandler = lv.nbaState.primaryHandler[offSide] || '';
+
+      // Layer 1 & 2: Per-Minute FGA Rate x Personal-Minute Z-Score Dynamic Mean-Reversion!
+      const shooter = weightedPick(playPool, p => {
+        if (isGarbageTime && p.starter && offRoster.length > 5) return 0.001;
+        const r = lv.box[offSide][p.name] || { min: 0, fga: 0 };
+        const muMin = Math.max(10, p.min || 24);
+        const muFga = Math.max(2.5, p.fga || (p.pts || 10) * 0.78);
+        const baseRate = muFga / muMin;
+        const expFgaSoFar = (r.min / muMin) * muFga;
+        const isStar = topStars.has(p.name) || muFga >= 15.0;
+        let alpha = isStar ? 0.38 : (muFga <= 10.0 ? 0.60 : 0.48);
+        let clutchBoost = 1.0;
+        if (isClutchTime && isStar) alpha = 0.15;
+        if (isClutchTime && p.name === primaryHandler) clutchBoost = 1.20;
+        const revMult = dynReversionMult(r.fga || 0, expFgaSoFar, muFga, alpha, true);
+        return Math.max(0.02, baseRate * revMult * clutchBoost);
+      }, lrng);
+
       const shooterRow = lv.box[offSide][shooter.name];
       const defFactor = offSide === 'away' ? t.homeDef : t.awayDef;
 
@@ -14746,8 +15081,8 @@
         : [[0.38, 0.50], [0.29, 0.16], [0.29, 0.84], [0.17, 0.24], [0.16, 0.66]];
       offActors.forEach((a, i) => {
         const spPt = offSpots[i % offSpots.length];
-        a.tx = clamp(spPt[0] + (Math.random() - 0.5) * 0.06, 0.08, 0.92);
-        a.ty = clamp(spPt[1] + (Math.random() - 0.5) * 0.08, 0.12, 0.88);
+        a.tx = clamp(spPt[0] + (lrng() - 0.5) * 0.06, 0.08, 0.92);
+        a.ty = clamp(spPt[1] + (lrng() - 0.5) * 0.08, 0.12, 0.88);
       });
       defActors.forEach((d, i) => {
         const oa = offActors[i % offActors.length];
@@ -14756,35 +15091,62 @@
       });
 
       const shooterActor = offActors.find(a => a.name === shooter.name) || offActors[0];
-      const passer = weightedPick(playPool.filter(p => p.name !== shooter.name), p => (p.ast || 1.5) * 1.4);
+
+      // Layer 3: Cross-Linked AST Selection with Personal-Minute Z-Score Reversion (alpha = 0.50)
+      const passerCandidates = playPool.filter(p => p.name !== shooter.name);
+      const passer = weightedPick(passerCandidates, p => {
+        const r = lv.box[offSide][p.name] || { min: 0, ast: 0 };
+        const muMin = Math.max(10, p.min || 24);
+        const muAst = Math.max(0.4, p.ast || 1.5);
+        const baseAstRate = muAst / muMin;
+        const expAst = (r.min / muMin) * muAst;
+        const revAst = dynReversionMult(r.ast || 0, expAst, muAst, 0.50, true);
+        return Math.max(0.01, baseAstRate * revAst);
+      }, lrng);
       const passerActor = offActors.find(a => passer && a.name === passer.name) || offActors[1] || shooterActor;
 
-      const roll = Math.random();
+      const roll = lrng();
       const tovProb = 0.115 * defFactor;
-      const foulProb = (t.tightRef ? 0.15 : 0.105) * clamp((shooter.fta || 3) / 3.5, 0.7, 1.6);
-      const tpaShare = clamp((shooter.tpa || (shooter.tpm || 1) * 2.7) / Math.max(3, shooter.fga || 10), 0.08, 0.62);
+      const foulProb = (t.tightRef ? 0.145 : 0.102) * clamp((shooter.fta || 3) / 3.5, 0.72, 1.55);
+
+      // 3PA Share with Z-Score Reversion (alpha = 0.35)
+      const base3paShare = clamp((shooter.tpa || (shooter.tpm || 1) * 2.7) / Math.max(3, shooter.fga || 10), 0.06, 0.64);
+      const muMinSh = Math.max(10, shooter.min || 24);
+      const mu3pa = Math.max(0.5, shooter.tpa || 2.5);
+      const exp3paSoFar = ((shooterRow.min || 0) / muMinSh) * mu3pa;
+      const tpaShare = clamp(base3paShare * dynReversionMult(shooterRow.tpa || 0, exp3paSoFar, mu3pa, 0.35, true), 0.05, 0.72);
 
       if (roll < tovProb) {
-        const stealer = weightedPick(defRoster, p => (p.stl || 0.7) * 1.4);
+        const stealer = weightedPick(defPool, p => (p.stl || 0.7) / Math.max(10, p.min || 24), lrng);
         if (stealer && lv.box[defSide][stealer.name]) lv.box[defSide][stealer.name].stl += 1;
         addPopup(shooterActor.tx, shooterActor.ty - 0.05, 'STEAL!', '#f87171');
         lv.ball = { x: shooterActor.tx, y: shooterActor.ty, sx: shooterActor.tx, sy: shooterActor.ty, tx: defActors[0].tx, ty: defActors[0].ty, t: 0, arc: 0.04, kind: 'pass' };
-        lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 🔥 ${stealer.name} (${defAbbr}) cướp bóng từ ${shooter.name}!`, cls: 'warn' });
+        lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 🔥 ${stealer ? stealer.name : defAbbr} (${defAbbr}) cướp bóng từ ${shooter.name}!`, cls: 'warn' });
         lv.possSide = defSide;
       } else if (roll < tovProb + foulProb) {
-        const fouler = weightedPick(defRoster, p => (p.pfRate || 2.3) * 1.3);
-        if (lv.box[defSide][fouler.name]) lv.box[defSide][fouler.name].pf += 1;
-        const fts = (Math.random() < 0.81 ? 1 : 0) + (Math.random() < 0.81 ? 1 : 0);
+        const fouler = weightedPick(defPool, p => (p.pfRate || 2.3) / Math.max(10, p.min || 24), lrng);
+        if (fouler && lv.box[defSide][fouler.name]) {
+          const fRow = lv.box[defSide][fouler.name];
+          fRow.pf += 1;
+          if ((lv.period === 1 && fRow.pf >= 2) || (lv.period === 2 && fRow.pf >= 3)) {
+            fRow.foulBenchedPeriod = lv.period;
+          }
+        }
+        const fts = (lrng() < 0.81 ? 1 : 0) + (lrng() < 0.81 ? 1 : 0);
         shooterRow.pts += fts;
         if (offSide === 'away') lv.awayScore += fts; else lv.homeScore += fts;
         addPopup(hoopX, hoopY - 0.08, `FOUL +${fts} FT`, '#fde047');
         sfx.play('foul');
-        lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 📣 Lỗi của ${fouler.name} (${lv.box[defSide][fouler.name]?.pf || 1} PF) — ${shooter.name} ném phạt +${fts}đ`, cls: '' });
+        const pfNum = fouler ? (lv.box[defSide][fouler.name]?.pf || 1) : 1;
+        const ftNote = ((lv.period === 1 && pfNum >= 2) || (lv.period === 2 && pfNum >= 3)) ? ' · Ra nghỉ tránh Foul Trouble' : '';
+        lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 📣 Lỗi ${fouler ? fouler.name : ''} (${pfNum} PF${ftNote}) — ${shooter.name} +${fts} FT`, cls: '' });
         lv.possSide = defSide;
       } else {
-        const is3P = Math.random() < tpaShare;
-        const makeProb = (is3P ? 0.372 : 0.532) / Math.pow(defFactor, 0.65);
-        const made = Math.random() < makeProb;
+        const is3P = lrng() < tpaShare;
+        shooterRow.fga = (shooterRow.fga || 0) + 1;
+        if (is3P) shooterRow.tpa = (shooterRow.tpa || 0) + 1;
+        const makeProb = (is3P ? 0.370 : 0.530) / Math.pow(defFactor, 0.65);
+        const made = lrng() < makeProb;
         lv.ball = { x: shooterActor.tx, y: shooterActor.ty, sx: shooterActor.tx, sy: shooterActor.ty, tx: hoopX, ty: hoopY, t: 0, arc: is3P ? 0.18 : 0.11, kind: 'shot' };
         lv.shotChart.push({ x: shooterActor.tx, y: shooterActor.ty, made, is3P, side: offSide });
         if (lv.shotChart.length > 48) lv.shotChart.shift();
@@ -14803,7 +15165,8 @@
             lv.awayRun = 0; lv.lastScorerSide = 'home';
           }
           let astTxt = '';
-          if (passer && Math.random() < (is3P ? 0.78 : 0.56)) {
+          const posAssistProb = is3P ? 0.80 : (/^(C|PF)$/i.test(shooter.pos || '') ? 0.68 : 0.48);
+          if (passer && lrng() < posAssistProb) {
             lv.box[offSide][passer.name].ast += 1;
             astTxt = ` (AST: ${passer.name})`;
             lv.assistLine = { x1: passerActor.tx, y1: passerActor.ty, x2: shooterActor.tx, y2: shooterActor.ty, life: 1.0 };
@@ -14813,14 +15176,23 @@
           lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 🏀 ${shooter.name} (${offAbbr}) ${is3P ? 'ném 3 điểm!' : 'ghi 2đ'}${astTxt} · ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: is3P ? 'hot' : '' });
           lv.possSide = defSide;
         } else {
-          if (!is3P && Math.random() < 0.14) {
-            const blocker = weightedPick(defRoster, p => (p.blk || 0.35) * 1.8);
+          if (!is3P && lrng() < 0.13) {
+            const blocker = weightedPick(defPool, p => (p.blk || 0.35) / Math.max(10, p.min || 24), lrng);
             if (blocker && lv.box[defSide][blocker.name]) lv.box[defSide][blocker.name].blk += 1;
             addPopup(hoopX, hoopY - 0.06, 'BLOCK! ✋', '#38bdf8');
           }
-          const offReb = Math.random() < 0.24;
+          const offReb = lrng() < 0.24;
           const rebSide = offReb ? offSide : defSide;
-          const rebounder = weightedPick(rebSide === offSide ? playPool : defRoster, p => (p.reb || 3) * 1.4);
+          const rebPool = offReb ? playPool : defPool;
+          const rebounder = weightedPick(rebPool, p => {
+            const r = lv.box[rebSide][p.name] || { min: 0, reb: 0 };
+            const muMin = Math.max(10, p.min || 24);
+            const muReb = Math.max(1.0, p.reb || 3.0);
+            const baseRebRate = muReb / muMin;
+            const expReb = (r.min / muMin) * muReb;
+            const revReb = dynReversionMult(r.reb || 0, expReb, muReb, 0.50, true);
+            return Math.max(0.01, baseRebRate * revReb);
+          }, lrng);
           if (rebounder && lv.box[rebSide][rebounder.name]) lv.box[rebSide][rebounder.name].reb += 1;
           addPopup(hoopX, hoopY + 0.08, offReb ? 'OREB!' : 'REB!', '#7dd3fc');
           lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] ${shooter.name} ném hụt — ${rebounder ? rebounder.name : ''} (${rebSide === 'away' ? g.awayAbbr : g.homeAbbr}) bắt ${offReb ? 'OREB' : 'REB'}`, cls: '' });
@@ -14837,23 +15209,71 @@
           lv.pbp.unshift({ text: `🔥 HÒA! Bước vào OT (${lv.awayScore}-${lv.homeScore})`, cls: 'hot' });
         } else {
           lv.finished = true; lv.running = false;
-          lv.pbp.unshift({ text: `🏁 HẾT GIỜ! ${g.awayAbbr} ${lv.awayScore} - ${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' }); saveSimSnapshotToStorage(false);
+          lv.pbp.unshift({ text: `🏁 HẾT GIỜ! ${g.awayAbbr} ${lv.awayScore} - ${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
+          saveSimSnapshotToStorage(false);
         }
       }
+
+    // =========================================================================
+    // 2. TAB NHL — 4-LAYER SHOT BUDGET LOCK + ZERO TOI^2 BIAS + DYNAMIC
+    //    MEAN-REVERSION (alpha = 0.45) + P3 BLOWOUT DECAY + CAPPED SH% BY POS
+    // =========================================================================
     } else if (sp === 'NHL') {
-      const skatersOff = offRoster.filter(p => String(p.pos || '').toUpperCase() !== 'G');
-      const awaySk = simState.rosters.away.filter(p => p.status !== 'OUT' && String(p.pos || '').toUpperCase() !== 'G');
-      const homeSk = simState.rosters.home.filter(p => p.status !== 'OUT' && String(p.pos || '').toUpperCase() !== 'G');
-      const awayExpSog = clamp(awaySk.reduce((s, p) => s + (p.sog || 2.0), 0) * 1.18, 22, 36);
-      const homeExpSog = clamp(homeSk.reduce((s, p) => s + (p.sog || 2.0), 0) * 1.18, 22, 36);
-      const totExpSog = clamp(awayExpSog + homeExpSog, 48, 66);
-      const avgSecPerShot = 3600 / totExpSog;
-      const elapsed = Math.round(clamp(randNorm(avgSecPerShot, avgSecPerShot * 0.28), 24, 115));
+      const nSt = lv.nhlState;
+      const pIdx = Math.min(2, Math.max(0, lv.period - 1));
+      const awaySk = simState.rosters.away.filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, 'NHL'));
+      const homeSk = simState.rosters.home.filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, 'NHL'));
+
+      const getEffectivePeriodCap = (sd) => {
+        const baseCap = nSt.periodCap[sd][pIdx] || 8;
+        if (lv.period !== 3) return baseCap;
+        const lead = sd === 'away' ? (lv.awayScore - lv.homeScore) : (lv.homeScore - lv.awayScore);
+        if (lead >= 3) return Math.max(3, Math.round(baseCap * 0.70));
+        if (lead <= -2) return Math.round(baseCap * 1.14);
+        return baseCap;
+      };
+
+      const awayRem = Math.max(0, getEffectivePeriodCap('away') - nSt.periodShots.away[pIdx]);
+      const homeRem = Math.max(0, getEffectivePeriodCap('home') - nSt.periodShots.home[pIdx]);
+      let activeSide = offSide;
+      if (awayRem === 0 && homeRem > 0) activeSide = 'home';
+      else if (homeRem === 0 && awayRem > 0) activeSide = 'away';
+      else if (awayRem > 0 && homeRem > 0) {
+        activeSide = lrng() < (awayRem / (awayRem + homeRem)) ? 'away' : 'home';
+      }
+      const actDefSide = activeSide === 'away' ? 'home' : 'away';
+      const actOffAbbr = activeSide === 'away' ? g.awayAbbr : g.homeAbbr;
+      const skatersOff = activeSide === 'away' ? awaySk : homeSk;
+
+      const totRemThisPeriod = Math.max(1, awayRem + homeRem);
+      const targetStepSec = lv.clockSec / Math.max(1, totRemThisPeriod);
+      const elapsed = Math.min(lv.clockSec, Math.max(12, Math.round(lNorm(targetStepSec, targetStepSec * 0.18))));
       lv.clockSec = Math.max(0, lv.clockSec - elapsed);
 
-      const shooter = weightedPick(skatersOff.length ? skatersOff : offRoster, p => Math.max(0.4, p.sog || 1.8));
-      const sRow = lv.box[offSide][shooter.name];
-      // Credit realistic TOI across active skaters on both benches
+      const elapsedTotalSec = ((Math.min(lv.period, 3) - 1) * 1200) + (1200 - lv.clockSec);
+      const progressP = clamp(elapsedTotalSec / 3600, 0.03, 1.0);
+      const myLead = activeSide === 'away' ? (lv.awayScore - lv.homeScore) : (lv.homeScore - lv.awayScore);
+
+      // Layer 2 & 3: Zero TOI^2 Bias + Dynamic Mean-Reversion (alpha = 0.45) + P3 Game Script Role Shift
+      const shooter = weightedPick(skatersOff, p => {
+        const bf = getSimTargetRow(activeSide, p.name);
+        const muSog = (bf && bf.stats && bf.stats.sog && bf.stats.sog.mean > 0) ? bf.stats.sog.mean : Math.max(0.4, p.sog || 1.8);
+        const curSog = (lv.box[activeSide][p.name] && lv.box[activeSide][p.name].sog) || 0;
+        const isD = String(p.pos || '').toUpperCase() === 'D';
+        const isL1 = (p.line === 'L1');
+
+        let scriptMult = 1.0;
+        if (lv.period === 3 && myLead >= 3 && isL1) scriptMult = 0.68;
+        else if (lv.period === 3 && myLead <= -2 && isD) scriptMult = 1.30;
+
+        const revMult = dynReversionMult(curSog, progressP * muSog, muSog, 0.45, false);
+        return Math.max(0.02, muSog * scriptMult * revMult);
+      }, lrng);
+
+      const sRow = lv.box[activeSide][shooter.name];
+      nSt.shotsTaken[activeSide] += 1;
+      nSt.periodShots[activeSide][pIdx] += 1;
+
       const toiStep = elapsed / 60;
       const creditToi = (sd, list) => {
         list.forEach(p => {
@@ -14864,93 +15284,190 @@
       creditToi('away', awaySk);
       creditToi('home', homeSk);
 
-      const attackRight = offSide === 'away';
+      const attackRight = activeSide === 'away';
       const netX = attackRight ? 0.90 : 0.10;
-      const offActors = lv.animActors[offSide];
-      const defActors = lv.animActors[defSide];
+      const offActors = lv.animActors[activeSide];
+      const defActors = lv.animActors[actDefSide];
       offActors.forEach((a, i) => { a.tx = attackRight ? 0.62 + (i % 3) * 0.09 : 0.38 - (i % 3) * 0.09; a.ty = 0.22 + i * 0.14; });
       defActors.forEach((d, i) => { d.tx = attackRight ? 0.76 + (i % 2) * 0.07 : 0.24 - (i % 2) * 0.07; d.ty = 0.25 + i * 0.12; });
       const act = offActors.find(a => a.name === shooter.name) || offActors[0];
       lv.ball = { x: act.tx, y: act.ty, sx: act.tx, sy: act.ty, tx: netX, ty: 0.5, t: 0, arc: 0.02, kind: 'shot' };
 
       sRow.sog += 1;
-      const sideTargetG = offSide === 'away' ? (t.awayTargetPts || 2.9) : (t.homeTargetPts || 3.1);
-      const sideExpSog = offSide === 'away' ? awayExpSog : homeExpSog;
-      const oppGoalieSv = offSide === 'away' ? ((t.homeGoalie && t.homeGoalie.svPct) || 0.903) : ((t.awayGoalie && t.awayGoalie.svPct) || 0.903);
-      const goalieFactor = clamp(1.0 + (0.903 - oppGoalieSv) * 4.5, 0.76, 1.26);
-      const myLead = offSide === 'away' ? (lv.awayScore - lv.homeScore) : (lv.homeScore - lv.awayScore);
+
+      // Layer 4: Bayesian Capped Shooting % by Position (Forwards 3-18%, Defensemen 2-9%; Meltdown/EN aware)
+      const isDShooter = String(shooter.pos || '').toUpperCase() === 'D';
+      const oppGoalieSv = activeSide === 'away'
+        ? ((t.homeGoalie && t.homeGoalie.svPct) || (t.homeGoalieInjury ? 0.892 : 0.903))
+        : ((t.awayGoalie && t.awayGoalie.svPct) || (t.awayGoalieInjury ? 0.892 : 0.903));
+      const oppGoalieInj = activeSide === 'away' ? !!t.homeGoalieInjury : !!t.awayGoalieInjury;
+      const goalieMod = clamp((1.0 + (0.903 - oppGoalieSv) * 4.6) * (oppGoalieInj ? 1.09 : 1.0), 0.74, 1.32);
+      const isOppMeltdown = !!nSt.meltdown[actDefSide];
       const isEmptyNetSpot = (lv.period === 3 && lv.clockSec <= 135 && (myLead === 1 || myLead === 2));
-      const baseGoalProb = (sideTargetG / Math.max(18, sideExpSog)) * goalieFactor * (isEmptyNetSpot ? 1.85 : 1.0);
-      if (Math.random() < clamp(baseGoalProb, 0.045, 0.21)) {
+
+      const rawPlayerSh = (shooter.goals || 0.20) / Math.max(0.9, shooter.sog || 2.0);
+      const shLo = isDShooter ? 0.02 : 0.03;
+      const shHi = isEmptyNetSpot ? 0.28 : (isDShooter ? (isOppMeltdown ? 0.13 : 0.09) : (isOppMeltdown ? 0.23 : 0.18));
+      const repeatGoalBrake = (isDShooter && sRow.goals >= 1) ? 0.45 : (sRow.goals >= 2 ? 0.55 : 1.0);
+      const goalProb = clamp(rawPlayerSh * goalieMod * (isOppMeltdown ? 1.28 : 1.0) * (isEmptyNetSpot ? 1.85 : 1.0) * repeatGoalBrake, shLo, shHi);
+
+      if (lrng() < goalProb) {
         sRow.goals += 1; sRow.pts += 1;
-        if (offSide === 'away') lv.awayScore += 1; else lv.homeScore += 1;
-        const helper = weightedPick((skatersOff.length ? skatersOff : offRoster).filter(p => p.name !== shooter.name), p => (p.ast || 0.3) + 0.1);
+        if (activeSide === 'away') lv.awayScore += 1; else lv.homeScore += 1;
+        const helper = weightedPick(skatersOff.filter(p => p.name !== shooter.name), p => {
+          const r = lv.box[activeSide][p.name] || { ast: 0 };
+          const muA = Math.max(0.15, p.ast || 0.30);
+          return muA * dynReversionMult(r.ast, progressP * muA, muA, 0.40, false);
+        }, lrng);
         let aTxt = '';
-        if (helper && Math.random() < 0.85) { lv.box[offSide][helper.name].ast += 1; lv.box[offSide][helper.name].pts += 1; aTxt = ` (A: ${helper.name})`; }
+        if (helper && lrng() < 0.85) { lv.box[activeSide][helper.name].ast += 1; lv.box[activeSide][helper.name].pts += 1; aTxt = ` (A: ${helper.name})`; }
         addPopup(netX, 0.42, isEmptyNetSpot ? 'EMPTY NET! 🚨' : 'GOAL! 🚨', '#4ade80');
         sfx.play('goal');
-        lv.pbp.unshift({ text: `[P${lv.period} ${fmtClock(lv.clockSec)}] 🚨 ${isEmptyNetSpot ? 'EN GOAL! ' : 'GOAL! '}${shooter.name} (${offAbbr}) ghi bàn${aTxt} · ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
+        lv.pbp.unshift({ text: `[P${lv.period} ${fmtClock(lv.clockSec)}] 🚨 ${isEmptyNetSpot ? 'EN GOAL! ' : 'GOAL! '}${shooter.name} (${actOffAbbr}) ghi bàn${aTxt} · ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
       } else {
         addPopup(netX, 0.46, 'SOG / SAVE', '#7dd3fc');
-        lv.pbp.unshift({ text: `[P${lv.period} ${fmtClock(lv.clockSec)}] 🏒 ${shooter.name} (${offAbbr}) sút trúng đích (${sRow.sog} SOG)`, cls: '' });
+        lv.pbp.unshift({ text: `[P${lv.period} ${fmtClock(lv.clockSec)}] 🏒 ${shooter.name} (${actOffAbbr}) sút trúng đích (${sRow.sog} SOG)`, cls: '' });
       }
-      // Weight next possession by each team's true shot share instead of blind 50/50
-      const awayShotShare = clamp(awayExpSog / Math.max(1, awayExpSog + homeExpSog), 0.36, 0.64);
-      lv.possSide = Math.random() < awayShotShare ? 'away' : 'home';
 
-      if (lv.clockSec <= 0) {
-        if (lv.period < 3) { lv.period += 1; lv.clockSec = 1200; lv.pbp.unshift({ text: `🔔 Hiệp ${lv.period} — ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' }); }
-        else if (lv.awayScore === lv.homeScore) { lv.period += 1; lv.clockSec = 300; lv.pbp.unshift({ text: `🔥 Overtime (${lv.awayScore}-${lv.homeScore})`, cls: 'hot' }); }
-        else { lv.finished = true; lv.running = false; lv.pbp.unshift({ text: `🏁 HẾT GIỜ NHL! ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' }); saveSimSnapshotToStorage(false); }
+      const nextAwayRem = Math.max(0, getEffectivePeriodCap('away') - nSt.periodShots.away[pIdx]);
+      const nextHomeRem = Math.max(0, getEffectivePeriodCap('home') - nSt.periodShots.home[pIdx]);
+      lv.possSide = (nextAwayRem + nextHomeRem > 0)
+        ? (lrng() < (nextAwayRem / (nextAwayRem + nextHomeRem)) ? 'away' : 'home')
+        : actDefSide;
+
+      if (lv.clockSec <= 0 || (lv.period <= 3 && nextAwayRem === 0 && nextHomeRem === 0)) {
+        lv.clockSec = 0;
+        if (lv.period < 3) {
+          lv.period += 1; lv.clockSec = 1200;
+          lv.pbp.unshift({ text: `🔔 Hiệp ${lv.period} — ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
+        } else if (lv.awayScore === lv.homeScore) {
+          lv.period += 1; lv.clockSec = 300;
+          nSt.periodCap.away[2] += 3; nSt.periodCap.home[2] += 3;
+          lv.pbp.unshift({ text: `🔥 Overtime (${lv.awayScore}-${lv.homeScore})`, cls: 'hot' });
+        } else {
+          lv.finished = true; lv.running = false;
+          lv.pbp.unshift({ text: `🏁 HẾT GIỜ NHL! ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
+          saveSimSnapshotToStorage(false);
+        }
       }
+
+    // =========================================================================
+    // 3. TAB NFL — 2-LAYER RUN/PASS GAME SCRIPT + SHARE-BASED Z-SCORE REVERSION
+    //    + SEPARATED QB SCRAMBLE + RED ZONE SHARE & TD CAP
+    // =========================================================================
     } else {
-      // NFL
-      const elapsed = Math.round(clamp(randNorm(38 / t.pace, 10), 16, 60));
+      const st = lv.nflState[offSide];
+      const elapsed = Math.round(clamp(lNorm(37 / Math.max(0.85, t.pace), 8.5), 16, 56));
       lv.clockSec = Math.max(0, lv.clockSec - elapsed);
+
       const qb = offRoster.find(p => p.pos === 'QB') || offRoster[0];
       const rbs = offRoster.filter(p => p.pos === 'RB');
       const catchers = offRoster.filter(p => p.pos === 'WR' || p.pos === 'TE' || p.pos === 'RB');
-      const lbs = defRoster.filter(p => p.pos === 'LB' || p.pos === 'DB');
-      const isPass = Math.random() < clamp(0.57 * (t.weatherPassMult / Math.max(0.8, t.weatherRushMult)), 0.38, 0.72);
+      const lbs = defRoster.filter(p => p.pos === 'LB' || p.pos === 'DB' || p.pos === 'S' || p.pos === 'CB');
+
+      const offScore = offSide === 'away' ? lv.awayScore : lv.homeScore;
+      const oppScore = offSide === 'away' ? lv.homeScore : lv.awayScore;
+      const scoreDeficit = oppScore - offScore;
+      const betaQ = lv.period === 4 ? 0.020 : (lv.period === 3 ? 0.014 : 0.007);
+      const downPassAdj = (lv.down === 3 && lv.toGo >= 6) ? 0.14 : ((lv.down === 3 && lv.toGo <= 2) ? -0.14 : 0);
+
+      // Layer 1: Dynamic Run / Pass Play-Calling Engine
+      const pPass = clamp(st.basePassRate + betaQ * scoreDeficit + downPassAdj, 0.28, 0.82);
+      const isPassCall = lrng() < pPass;
+      const isRedZone = lv.yardLine >= 80;
       const losX = 0.12 + (lv.yardLine / 100) * 0.76;
 
-      let gained = 0, playDesc = '';
-      if (isPass && qb) {
+      let gained = 0, playDesc = '', isPassPlayResult = false;
+      let playActor = null;
+
+      if (isPassCall && qb) {
         const qbRow = lv.box[offSide][qb.name];
-        qbRow.passAtt += 1;
-        const target = weightedPick(catchers, p => (p.rec || 2) + 0.5) || offRoster[0];
-        if (Math.random() < clamp(0.64 * t.weatherPassMult, 0.44, 0.76)) {
-          gained = Math.max(1, Math.min(100 - lv.yardLine, Math.round(randNorm(11.5 * t.weatherPassMult, 7))));
-          qbRow.passComp += 1; qbRow.passYds += gained;
-          const tRow = lv.box[offSide][target.name];
-          tRow.rec += 1; tRow.recYds += gained;
-          const tackler = lbs.length ? weightedPick(lbs, p => p.tackles || 5) : null;
+        const totalPassCalls = Math.max(1, st.nPass + st.nScramble);
+        const expScrambles = st.qbScrambleRate * totalPassCalls;
+        const scrMult = dynReversionMult(st.nScramble, expScrambles, Math.max(1.5, qb.rushAtt || 3.5), 0.50, true);
+        const isQbScramble = lrng() < clamp(st.qbScrambleRate * scrMult, 0.02, 0.18);
+
+        if (isQbScramble) {
+          st.nScramble += 1;
+          gained = Math.max(-1, Math.min(100 - lv.yardLine, Math.round(lNorm(6.2, 4.2))));
+          qbRow.rushAtt += 1; qbRow.rushYds += gained;
+          playActor = qb;
+          const tackler = lbs.length ? weightedPick(lbs, p => p.tackles || 5, lrng) : null;
           if (tackler && lv.box[defSide][tackler.name]) lv.box[defSide][tackler.name].tackles += 1;
-          lv.ball = { x: losX, y: 0.5, sx: losX, sy: 0.5, tx: Math.min(0.92, losX + gained * 0.0076), ty: 0.25 + Math.random() * 0.5, t: 0, arc: 0.16, kind: 'shot' };
-          playDesc = `🏈 ${qb.name} → ${target.name} +${gained} yds (${offAbbr})`;
-          addPopup(lv.ball.tx, lv.ball.ty - 0.06, `+${gained} YDS`, '#fef08a');
+          lv.ball = { x: losX, y: 0.5, sx: losX, sy: 0.5, tx: clamp(losX + gained * 0.0076, 0.12, 0.92), ty: 0.35 + lrng() * 0.3, t: 0, arc: 0.02, kind: 'pass' };
+          playDesc = `⚡ QB Scramble: ${qb.name} (${offAbbr}) tự chạy +${gained} yds`;
+          addPopup(lv.ball.tx, 0.42, `SCRAMBLE +${gained}`, '#fbbf24');
         } else {
-          lv.ball = { x: losX, y: 0.5, sx: losX, sy: 0.5, tx: Math.min(0.90, losX + 0.12), ty: 0.2 + Math.random() * 0.6, t: 0, arc: 0.15, kind: 'shot' };
-          playDesc = `${qb.name} ném trượt ${target.name}`;
-          addPopup(losX + 0.08, 0.44, 'INCOMP', '#fca5a5');
+          // Layer 2: Pass Bucket — Share-Based Z-Score Dynamic Mean-Reversion (WR1/TE1 alpha=0.42 · Phụ alpha=0.55)
+          st.nPass += 1;
+          isPassPlayResult = true;
+          qbRow.passAtt += 1;
+          const shareMap = isRedZone ? st.rzTargetShare : st.targetShare;
+          const target = weightedPick(catchers, p => {
+            const sh = shareMap[p.name] || (1 / Math.max(1, catchers.length));
+            const muTgt = Math.max(1.5, (p.rec || 2.5) * 1.45);
+            const actualTgt = (lv.box[offSide][p.name] && lv.box[offSide][p.name].targets) || 0;
+            const expTgt = (st.targetShare[p.name] || sh) * st.nPass;
+            const isPrimary = (p.pos === 'WR' || p.pos === 'TE') && (st.targetShare[p.name] || 0) >= 0.22;
+            const alpha = isPrimary ? 0.42 : 0.55;
+            const revT = isRedZone ? 1.0 : dynReversionMult(actualTgt, expTgt, muTgt, alpha, true);
+            return Math.max(0.01, sh * revT);
+          }, lrng) || offRoster[0];
+
+          const tRow = lv.box[offSide][target.name];
+          if (tRow) tRow.targets = (tRow.targets || 0) + 1;
+          playActor = target;
+
+          if (lrng() < clamp(0.64 * (t.weatherPassMult || 1.0), 0.44, 0.76)) {
+            const avgYpr = target.rec > 0 ? clamp((target.recYds || 40) / Math.max(1, target.rec), 6.5, 16.5) : 11.0;
+            gained = Math.max(1, Math.min(100 - lv.yardLine, Math.round(lNorm(avgYpr * (t.weatherPassMult || 1.0), 6.2))));
+            qbRow.passComp += 1; qbRow.passYds += gained;
+            if (tRow) { tRow.rec += 1; tRow.recYds += gained; }
+            const tackler = lbs.length ? weightedPick(lbs, p => p.tackles || 5, lrng) : null;
+            if (tackler && lv.box[defSide][tackler.name]) lv.box[defSide][tackler.name].tackles += 1;
+            lv.ball = { x: losX, y: 0.5, sx: losX, sy: 0.5, tx: Math.min(0.92, losX + gained * 0.0076), ty: 0.25 + lrng() * 0.5, t: 0, arc: 0.16, kind: 'shot' };
+            playDesc = `🏈 ${qb.name} → ${target.name} +${gained} yds (${offAbbr})${isRedZone ? ' [RZ]' : ''}`;
+            addPopup(lv.ball.tx, lv.ball.ty - 0.06, `+${gained} YDS`, '#fef08a');
+          } else {
+            lv.ball = { x: losX, y: 0.5, sx: losX, sy: 0.5, tx: Math.min(0.90, losX + 0.12), ty: 0.2 + lrng() * 0.6, t: 0, arc: 0.15, kind: 'shot' };
+            playDesc = `${qb.name} ném trượt ${target.name}`;
+            addPopup(losX + 0.08, 0.44, 'INCOMP', '#fca5a5');
+          }
         }
       } else {
-        const runner = (rbs.length ? weightedPick(rbs, p => (p.rushAtt || 6) + 1) : qb) || offRoster[0];
-        gained = Math.max(-2, Math.min(100 - lv.yardLine, Math.round(randNorm(4.6 * t.weatherRushMult, 3.6))));
+        // Layer 2: Run Bucket (RB Carry) — Share-Based Z-Score Dynamic Mean-Reversion (alpha = 0.60)
+        st.nRun += 1;
+        const shareMap = isRedZone ? st.rzCarryShare : st.carryShare;
+        const runner = (rbs.length ? weightedPick(rbs, p => {
+          const sh = shareMap[p.name] || (1 / rbs.length);
+          const muCar = Math.max(2.0, p.rushAtt || 8);
+          const actualCar = (lv.box[offSide][p.name] && lv.box[offSide][p.name].rushAtt) || 0;
+          const expCar = (st.carryShare[p.name] || sh) * st.nRun;
+          const revC = isRedZone ? 1.0 : dynReversionMult(actualCar, expCar, muCar, 0.60, true);
+          return Math.max(0.01, sh * revC);
+        }, lrng) : qb) || offRoster[0];
+
+        const ypc = runner.rushAtt > 0 ? clamp((runner.rushYds || 40) / Math.max(1, runner.rushAtt), 3.3, 5.6) : 4.4;
+        gained = Math.max(-2, Math.min(100 - lv.yardLine, Math.round(lNorm(ypc * (t.weatherRushMult || 1.0), 3.3))));
         const rRow = lv.box[offSide][runner.name];
         rRow.rushAtt += 1; rRow.rushYds += gained;
-        const tackler = lbs.length ? weightedPick(lbs, p => p.tackles || 5) : null;
+        playActor = runner;
+        const tackler = lbs.length ? weightedPick(lbs, p => p.tackles || 5, lrng) : null;
         if (tackler && lv.box[defSide][tackler.name]) lv.box[defSide][tackler.name].tackles += 1;
-        lv.ball = { x: losX, y: 0.5, sx: losX, sy: 0.5, tx: clamp(losX + gained * 0.0076, 0.12, 0.92), ty: 0.42 + Math.random() * 0.16, t: 0, arc: 0.02, kind: 'pass' };
-        playDesc = `🏃 ${runner.name} (${offAbbr}) chạy +${gained} yds`;
+        lv.ball = { x: losX, y: 0.5, sx: losX, sy: 0.5, tx: clamp(losX + gained * 0.0076, 0.12, 0.92), ty: 0.42 + lrng() * 0.16, t: 0, arc: 0.02, kind: 'pass' };
+        playDesc = `🏃 ${runner.name} (${offAbbr}) chạy +${gained} yds${isRedZone ? ' [RZ]' : ''}`;
         addPopup(lv.ball.tx, 0.44, `RUSH ${gained >= 0 ? '+' : ''}${gained}`, '#7dd3fc');
       }
 
       lv.yardLine = clamp(lv.yardLine + gained, 1, 100);
       if (lv.yardLine >= 100) {
         if (offSide === 'away') lv.awayScore += 7; else lv.homeScore += 7;
-        if (isPass && qb) lv.box[offSide][qb.name].passTd += 1;
-        const scorer = isPass ? (weightedPick(catchers, p => p.td || 0.3) || offRoster[0]) : (rbs[0] || offRoster[0]);
+        if (isPassPlayResult && qb) lv.box[offSide][qb.name].passTd += 1;
+        let scorer = playActor || (isPassPlayResult ? catchers[0] : rbs[0]) || offRoster[0];
+        if (scorer && lv.box[offSide][scorer.name] && lv.box[offSide][scorer.name].td >= 2 && lrng() < 0.55) {
+          const altPool = (isPassPlayResult ? catchers : rbs).filter(p => p.name !== scorer.name);
+          if (altPool.length) scorer = weightedPick(altPool, p => (p.td || 0.2) + 0.1, lrng) || scorer;
+        }
         if (scorer && lv.box[offSide][scorer.name]) lv.box[offSide][scorer.name].td += 1;
         addPopup(0.88, 0.45, 'TOUCHDOWN +7! 🔥', '#4ade80');
         sfx.play('td');
@@ -14963,7 +15480,7 @@
           lv.down += 1;
           lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] ${playDesc} (${lv.down}&${lv.toGo})`, cls: '' });
           if (lv.down > 4) {
-            if (lv.yardLine >= 64 && Math.random() < 0.78) {
+            if (lv.yardLine >= 64 && lrng() < 0.78) {
               if (offSide === 'away') lv.awayScore += 3; else lv.homeScore += 3;
               addPopup(0.84, 0.50, 'FG GOOD +3!', '#fef08a');
               lv.pbp.unshift({ text: `[Q${lv.period} ${fmtClock(lv.clockSec)}] 🎯 FG +3 ${offAbbr}! · ${g.awayAbbr} ${lv.awayScore}-${lv.homeScore} ${g.homeAbbr}`, cls: 'hot' });
@@ -15726,7 +16243,7 @@
     // 2. Auto-restore from permanent localStorage Box Score history if user didn't explicitly ask to re-sync fresh!
     if (!opts.manual && !chosenGame._isDemo) {
       const storedSnap = findSavedSimSnapshot(sp, targetKey, chosenGame.gameDate);
-      if (storedSnap && storedSnap.mcResults) {
+      if (storedSnap && storedSnap.mcResults && storedSnap.mcResults.engineTag === SIM_ENGINE_TAG) {
         applySavedSimSnapshot(storedSnap);
         renderAll();
         return;
@@ -15847,7 +16364,7 @@
       const gm = simState.gamesList.find(g => `${g.league}:${g.awayAbbr}@${g.homeAbbr}` === gk);
       if (!gm) return;
       const saved = findSavedSimSnapshot(simState.sport, gk, gm.gameDate);
-      if (saved && saved.mcResults) {
+      if (saved && saved.mcResults && saved.mcResults.engineTag === SIM_ENGINE_TAG) {
         applySavedSimSnapshot(saved);
         renderAll();
         if (b && b.showToast) b.showToast(`📂 Đã mở Box Score đã lưu (${saved.savedAtStr}) · Bấm 🔄 Đồng bộ lại nếu muốn tải mới.`);
@@ -15884,8 +16401,8 @@
           targetPts: sideKey === 'away' ? simState.tuners.awayTargetPts : simState.tuners.homeTargetPts
         });
       });
-      resetLiveGame();
       runMonteCarlo(3000, true);
+      resetLiveGame();
       saveCurrentSimWorkspace();
       renderHwTab();
       const myDelta = sd === 'away' ? simState.tuners.rvDeltaAway : simState.tuners.rvDeltaHome;
@@ -15996,7 +16513,16 @@
       const spHomeTxt = mc.avgSpreadHome <= 0 ? `${g.homeAbbr} ${mc.avgSpreadHome.toFixed(1)}` : `${g.awayAbbr} -${mc.avgSpreadHome.toFixed(1)}`;
 
       const fmtStatusList = (sd, abbr, stFilter) => {
-        const arr = (simState.rosters[sd] || []).filter(p => p.status === stFilter).map(p => p.name);
+        const seenSt = new Set();
+        const arr = (simState.rosters[sd] || [])
+          .filter(p => p.status === stFilter && !isNhlGoalieObj(p, sp))
+          .filter(p => {
+            const ck = canonName(p.name) || normStr(p.name);
+            if (!ck || seenSt.has(ck)) return false;
+            seenSt.add(ck);
+            return true;
+          })
+          .map(p => p.name);
         return arr.length ? `${abbr}: ${arr.join(', ')}` : '';
       };
       const outLine = [fmtStatusList('away', g.awayAbbr, 'OUT'), fmtStatusList('home', g.homeAbbr, 'OUT')].filter(Boolean).join(' | ');
