@@ -12487,7 +12487,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-dyn9';
+  const SIM_ENGINE_TAG = 'v8.8-dyn10';
 
   function canonName(s) {
     const b = bridge();
@@ -12509,6 +12509,12 @@
     const st = p.stats || {};
     if (p.hasRealStats && st.min && st.sog && st.min.mean === 0 && st.sog.mean === 0) return true;
     return false;
+  }
+
+  function isNhlOffPp1D(p) {
+    if (!p || String(p.pos || '').toUpperCase() !== 'D') return false;
+    if (p.pp1) return true;
+    return p.line === 'D1' && (p.baseSog || 0) >= 2.4 && (p.basePts || 0) >= 0.65;
   }
 
   function sanitizeRosterSide(arr, sport) {
@@ -13618,7 +13624,7 @@
         const w = (p.baseMin || 15) / totW;
         const sogMm = (oppThinD && p.starter) ? 1.07 : 1.0;
         if (oppThinD && p.starter) p.tags.push('🔥 Thủ Đối Thủ Mỏng');
-        const isStayHomeD = String(p.pos || '').toUpperCase() === 'D' && !p.pp1;
+        const isStayHomeD = String(p.pos || '').toUpperCase() === 'D' && !isNhlOffPp1D(p);
         const vacOffShare = isStayHomeD ? 0.25 : 1.0;
         p.min = clamp(+((p.baseMin + (vacSog > 1 ? 0.9 * w * 5 : 0)) * gtdMult * intelMod.minCap).toFixed(1), 9, 25.5);
         p.sog = +((p.baseSog + vacSog * w * 0.35 * (isStayHomeD ? 0.50 : 1.0)) * gtdMult * intelMod.roleBoost * sogMm).toFixed(2);
@@ -13632,7 +13638,7 @@
         const rotGoalsTarget = targetPts * (skatersOnly.length >= 10 ? 0.88 : 0.85);
         const gScale = clamp(rotGoalsTarget / activeGoalsSum, 0.55, 1.52);
         skatersOnly.forEach(p => {
-          const isStayHomeD = String(p.pos || '').toUpperCase() === 'D' && !p.pp1;
+          const isStayHomeD = String(p.pos || '').toUpperCase() === 'D' && !isNhlOffPp1D(p);
           const gExp = isStayHomeD ? 0.55 : 1.0;
           const aExp = isStayHomeD ? 0.30 : 0.45;
           p.goals = +(p.goals * Math.pow(gScale, gExp)).toFixed(2);
@@ -13803,7 +13809,7 @@
       try {
         p37 = await Promise.race([
           b.ensureGameV37Ready(gameObj),
-          new Promise(res => setTimeout(() => res(p37Init), 4500))
+          new Promise(res => setTimeout(() => res(p37Init), 8000))
         ]);
       } catch (e) {}
     }
@@ -14492,13 +14498,14 @@
           }
           const sog = Math.max(goals, rawSog);
           box[sd][p.name] = { min: +simToi.toFixed(1), sog, goals, ast: 0, pts: goals };
-          const scMeta = { name: p.name, isD, pp1: !!p.pp1, line: p.line || '' };
+          const hasPp1Role = !!(p.pp1 || isNhlOffPp1D(p));
+          const scMeta = { name: p.name, isD, pp1: hasPp1Role, line: p.line || '' };
           for (let gIdx = 0; gIdx < goals; gIdx++) goalScorers.push(scMeta);
           const roleAstMult = isD
-            ? (p.pp1 ? 1.06 : (p.line === 'D2' || p.line === 'D3' ? 0.50 : 0.66))
-            : (p.pp1 ? 1.16 : ((p.line === 'L1' || p.line === 'L2') ? 1.04 : 0.88));
+            ? (hasPp1Role ? 1.06 : (p.line === 'D2' || p.line === 'D3' ? 0.50 : 0.66))
+            : (hasPp1Role ? 1.16 : ((p.line === 'L1' || p.line === 'L2') ? 1.04 : 0.88));
           const astW = Math.max(0.02, (p.ast || 0.15) * blowoutToiMult * lSw * roleAstMult);
-          candWeights.push({ name: p.name, w: astW, isD, pp1: !!p.pp1, line: p.line || '' });
+          candWeights.push({ name: p.name, w: astW, isD, pp1: hasPp1Role, line: p.line || '' });
           if (sd === 'away') awayScore += goals; else homeScore += goals;
         });
 
@@ -14533,7 +14540,7 @@
               box[enSide][enScorer.name].pts += 1;
               const am = sideAssistMeta[enSide];
               if (am) {
-                const enMeta = { name: enScorer.name, isD: String(enScorer.pos || '').toUpperCase() === 'D', pp1: !!enScorer.pp1, line: enScorer.line || '' };
+                const enMeta = { name: enScorer.name, isD: String(enScorer.pos || '').toUpperCase() === 'D', pp1: !!(enScorer.pp1 || isNhlOffPp1D(enScorer)), line: enScorer.line || '' };
                 allocateNhlAssistsForGoal(enSide, enMeta, am.candWeights, am.depthSinkTop9);
               }
             }
@@ -14760,6 +14767,7 @@
             if (hitPct >= 62 && cushPct >= minCushReq && cushPct <= maxCushAllowed) {
               autoPicksCandidates.push({
                 player: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
+                playerLine: p.line || '', playerPos: p.pos || '',
                 metric: metricKey, dir: 'OVER', line, mean: st.mean, p20: st.p20, p80: st.p80,
                 hitPct, cushPct, tags: p.tags || [], score: hitPct + (isNhlFixedSog ? 6 : 0) + (p.tags.length ? 3 : 0)
               });
@@ -14806,7 +14814,7 @@
             evalUnderCandidate('AST', 'ast', 1, 3.8);
             evalUnderCandidate('PRA', 'pra', 1, 15.0);
           } else if (sp === 'NHL' && (stats.min?.mean || 0) >= 15.0 && !/^L[34]$/.test(p.line || '')) {
-            const isNonPp1Def = String(p.pos || '').toUpperCase() === 'D' && !p.pp1;
+            const isNonPp1Def = String(p.pos || '').toUpperCase() === 'D' && !isNhlOffPp1D(p);
             if (!isNonPp1Def) {
               evalCandidate('SOG', 'sog', 1, 1.5, 2.1);
             }
@@ -14837,6 +14845,22 @@
         autoPicks.push(c);
         underCount++;
         if (underCount >= 3 || autoPicks.length >= 9) break;
+      }
+      if (sp === 'NHL') {
+        const lineCounts = {};
+        autoPicks.forEach(pk => {
+          if (pk.dir === 'OVER' && String(pk.playerPos || '').toUpperCase() !== 'D' && /^L[12]$/.test(pk.playerLine || '')) {
+            const lk = `${pk.teamAbbr}:${pk.playerLine}`;
+            lineCounts[lk] = (lineCounts[lk] || 0) + 1;
+          }
+        });
+        autoPicks.forEach(pk => {
+          if (pk.dir === 'OVER' && String(pk.playerPos || '').toUpperCase() !== 'D' && /^L[12]$/.test(pk.playerLine || '')) {
+            const cnt = lineCounts[`${pk.teamAbbr}:${pk.playerLine}`] || 0;
+            if (cnt >= 3) pk.lineStackTag = `⚠️ Cùng ${pk.playerLine} (${cnt} người)`;
+            else if (cnt === 2) pk.lineStackTag = `Cùng ${pk.playerLine}`;
+          }
+        });
       }
 
       const propSummary = simState.props.map((pr, idx) => {
@@ -15507,7 +15531,7 @@
         const helper = weightedPick(skatersOff.filter(p => p.name !== shooter.name), p => {
           const r = lv.box[activeSide][p.name] || { ast: 0 };
           const isDHelper = String(p.pos || '').toUpperCase() === 'D';
-          const roleMult = isDHelper ? (p.pp1 ? 1.05 : (p.line === 'D2' ? 0.50 : 0.65)) : ((!isDShooter && p.line === shooter.line) ? 1.35 : 1.05);
+          const roleMult = isDHelper ? (isNhlOffPp1D(p) ? 1.05 : (p.line === 'D2' ? 0.50 : 0.65)) : ((!isDShooter && p.line === shooter.line) ? 1.35 : 1.05);
           const muA = Math.max(0.08, (p.ast || 0.20) * roleMult);
           return muA * dynReversionMult(r.ast, progressP * muA, muA, 0.40, false);
         }, lrng);
@@ -16091,7 +16115,7 @@
             const isU = pk.dir === 'UNDER';
             return `<div class="sim-auto-card" style="border-color:${isU ? 'rgba(56,189,248,0.62)' : 'rgba(74,222,128,0.52)'};">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <strong style="font-size:11.6px;color:#fff;">${esc(pk.player)} <span style="color:#fde68a;font-size:10px;">(${esc(pk.teamAbbr)})</span></strong>
+                <strong style="font-size:11.6px;color:#fff;">${esc(pk.player)} <span style="color:#fde68a;font-size:10px;">(${esc(pk.teamAbbr)})</span>${pk.lineStackTag ? `<span class="sim-badge-mini warn">${esc(pk.lineStackTag)}</span>` : ''}</strong>
                 <button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.addAutoPick(${i})">+ Chọn</button>
               </div>
               <div style="font-size:11.5px;font-weight:800;color:${isU ? '#7dd3fc' : '#fef08a'};">${isU ? '🔽' : '🔼'} ${pk.dir} ${pk.line} ${esc(SHORT_METRIC[pk.metric] || pk.metric)}</div>
@@ -16772,7 +16796,8 @@
       if (mc.autoPicks && mc.autoPicks.length) {
         lines.push('', `🎯 KÈO SÁNG TỰ SINH TỪ 3,000 SIMS (${mc.modeLabel}):`);
         mc.autoPicks.forEach((pk, idx) => {
-          lines.push(`${idx + 1}. ${pk.player} (${pk.teamAbbr}) ${pk.dir} ${pk.line} ${SHORT_METRIC[pk.metric] || pk.metric} | Sim TB: ${pk.mean} (${pk.p20}-${pk.p80}) · Ăn ${pk.hitPct}% · Đệm +${pk.cushPct}%`);
+          const stackSuffix = pk.lineStackTag ? ` [${pk.lineStackTag}]` : '';
+          lines.push(`${idx + 1}. ${pk.player} (${pk.teamAbbr})${stackSuffix} ${pk.dir} ${pk.line} ${SHORT_METRIC[pk.metric] || pk.metric} | Sim TB: ${pk.mean} (${pk.p20}-${pk.p80}) · Ăn ${pk.hitPct}% · Đệm +${pk.cushPct}%`);
         });
       }
 
