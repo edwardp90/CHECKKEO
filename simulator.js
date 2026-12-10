@@ -67,7 +67,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-p13-lotto5';
+  const SIM_ENGINE_TAG = 'v8.8-p14-lotto6';
 
   function canonName(s) {
     const b = bridge();
@@ -368,6 +368,7 @@
   const SIM_LOTTO_BASKET_KEY = 'checkkeo_lotto_basket_v88';
   let simHistoryOpen = false;
   let simHistoryShowAllSports = false;
+  let lottoMode = 'star'; // 'star' (Loto Sao P80) | 'bomb' (Bom Tấn P90)
   let lottoFilterCat = 'ALL';
   let lottoP80Only = true;
   let lottoOnePerGameLock = true;
@@ -418,7 +419,7 @@
       const compactStats = {};
       Object.entries(r.stats || {}).forEach(([k, v]) => {
         if (!v) return;
-        compactStats[k] = { mean: v.mean, p20: v.p20, p50: v.p50, p80: v.p80, p1Plus: v.p1Plus ?? 0 };
+        compactStats[k] = { mean: v.mean, p20: v.p20, p50: v.p50, p80: v.p80, p90: v.p90 ?? v.p80, p1Plus: v.p1Plus ?? 0 };
       });
       return {
         name: r.name, pos: r.pos, starter: !!r.starter, status: r.status,
@@ -448,6 +449,7 @@
       },
       autoPicks: mc.autoPicks || [],
       lottoPicks: mc.lottoPicks || [],
+      lottoBombPicks: mc.lottoBombPicks || [],
       props: mc.props || []
     };
   }
@@ -2564,7 +2566,7 @@
       }
 
       const summarizeArr = (arr) => {
-        if (!arr || !arr.length) return { mean: 0, p20: 0, p50: 0, p80: 0, p1Plus: 0, arr: [] };
+        if (!arr || !arr.length) return { mean: 0, p20: 0, p50: 0, p80: 0, p90: 0, p1Plus: 0, arr: [] };
         const sorted = [...arr].sort((a, b) => a - b);
         const mean = +(arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1);
         const p1Plus = Math.round((arr.filter(v => v >= 1).length / arr.length) * 100);
@@ -2573,6 +2575,7 @@
           p20: sorted[Math.floor(arr.length * 0.20)],
           p50: sorted[Math.floor(arr.length * 0.50)],
           p80: sorted[Math.floor(arr.length * 0.80)],
+          p90: sorted[Math.floor(arr.length * 0.90)],
           p1Plus,
           arr
         };
@@ -2581,6 +2584,7 @@
       const boxForecast = { away: [], home: [] };
       const autoPicksCandidates = [];
       const lottoCandidates = [];
+      const lottoBombCandidates = [];
       const b = bridge();
       const cProf = (b && b.getCushionProfile) ? b.getCushionProfile() : { mode: 'mainline', lane1Floor: 10, label: 'Mainline 10%' };
 
@@ -2705,7 +2709,7 @@
             if (p.pos === 'WR' || p.pos === 'TE') { evalCandidate('REC_YDS', 'recYds', 5, null, 38); evalCandidate('REC', 'rec', 1, null, 3.8); evalUnderCandidate('REC_YDS', 'recYds', 5, 32); }
           }
 
-          // ====== 🎰 LOTTO LONGSHOT HUNTER v2 (P80 > LINE CEILING PRIORITY + ROLE/PF GUARD) ======
+          // ====== 🎰 LOTTO LONGSHOT HUNTER v3 (2 CHẾ ĐỘ: ⚡ LOTO SAO P80 + 💣 BOM TẤN P90 · TÁCH RIÊNG TỪNG CHỈ SỐ) ======
           const evalLotto = (cat, metricKey, statKey, line, minProb, maxProb, bonusScore = 0, noteTag = '') => {
             const st = stats[statKey];
             if (!st || !st.arr || !st.arr.length) return;
@@ -2719,8 +2723,10 @@
             const p80Over = (sp === 'NBA' && metricKey === '3PM')
               ? (st.p80 > line && (st.mean || 0) >= (line - 0.55))
               : (st.p80 > line);
+            const p90Val = st.p90 !== undefined ? st.p90 : st.p80;
+            const p90Over = p90Val > line;
             const p80Gap = +(st.p80 - line).toFixed(1);
-            const isDiscreteSmall = ['GOALS', 'PTS', 'ANYTIME_TD', 'PASS_TD', 'BLK', 'STL'].includes(metricKey) && line <= 2.5;
+            const isDiscreteSmall = ['GOALS', 'PTS', 'AST', 'ANYTIME_TD', 'PASS_TD', 'BLK', 'STL'].includes(metricKey) && line <= 2.5;
 
             let roleBonus = 0;
             let warnTag = '';
@@ -2782,6 +2788,7 @@
             const p80Score = p80Over ? (14 + (p80Gap >= 1.5 ? 5 : 0)) : (isDiscreteSmall ? 2 : -8);
             const score = hitPct * 0.68 + p80Score + (hasMm ? 8 : 0) + (p.starter ? 4 : 0) + roleBonus + bonusScore;
             lottoCandidates.push({
+              mode: 'star',
               cat,
               player: p.name,
               pos: p.pos || '',
@@ -2797,7 +2804,9 @@
               mean: st.mean,
               p20: st.p20,
               p80: st.p80,
+              p90: p90Val,
               p80Over,
+              p90Over,
               hitPct,
               fairOdd,
               noteTag: finalNote,
@@ -2806,10 +2815,94 @@
             });
           };
 
+          // 💣 BOM TẤN LONGSHOT EVALUATOR (P90 Tail · Fair +400 -> +1300 · Ưu tiên Off-Role & Trận Cân Clutch!)
+          const evalBomb = (cat, metricKey, statKey, line, minProb, maxProb, bonusScore = 0, noteTag = '', isOffRole = false) => {
+            const st = stats[statKey];
+            if (!st || !st.arr || !st.arr.length) return;
+            const hits = st.arr.filter(v => v > line).length;
+            const prob = hits / effSims;
+            const hitPct = +(prob * 100).toFixed(1);
+            if (hitPct < minProb || hitPct > maxProb) return;
+            const fairOdd = probToFairOddStr(prob);
+            const milestoneInt = Math.ceil(line);
+            const p90Val = st.p90 !== undefined ? st.p90 : st.p80;
+            const p90Over = p90Val > line;
+            const p80Over = st.p80 > line;
+            const hasMm = (p.tags || []).some(tg => /Mismatch|Gánh Board|5 Hộc/i.test(String(tg || '')));
+
+            let bombBonus = 0;
+            let warnTag = '';
+            let clutchTag = '';
+            if (sp === 'NBA') {
+              const pfVal = p.pfRate || 0;
+              if (pfVal >= 3.6) return;
+              if (pfVal >= 3.1) {
+                bombBonus -= 6;
+                warnTag = `⚠️ Hay lỗi (${pfVal} PF)`;
+              }
+              if (simBlowoutPctNow <= 15.0) {
+                bombBonus += 10;
+                clutchTag = '🔥 Trận cân (Ít blowout)';
+              } else if (simBlowoutPctNow <= 22.0) {
+                bombBonus += 5;
+              } else if (simBlowoutPctNow >= 28.0 && p.starter) {
+                bombBonus -= 10;
+                warnTag = `⚠️ Blowout ${Math.round(simBlowoutPctNow)}%`;
+              }
+              if (isOffRole) bombBonus += 9;
+              if ((stats.min?.mean || 0) >= 30.0) bombBonus += 5;
+            } else if (sp === 'NHL') {
+              if (simBlowoutPctNow <= 20.0) bombBonus += 5;
+              if (p.pp1) bombBonus += 6;
+            } else if (sp === 'NFL') {
+              if (simBlowoutPctNow <= 18.0) bombBonus += 5;
+            }
+
+            const p90Score = p90Over ? 16 : -6;
+            const sweetSpotBonus = (hitPct >= 10.0 && hitPct <= 16.5) ? 6 : 0;
+            const score = hitPct * 0.55 + p90Score + sweetSpotBonus + (hasMm ? 6 : 0) + (p.starter ? 5 : 0) + bombBonus + bonusScore;
+            lottoBombCandidates.push({
+              mode: 'bomb',
+              cat,
+              player: p.name,
+              pos: p.pos || '',
+              starter: !!p.starter,
+              side: sd,
+              teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
+              gameKey: simState.selectedGameKey,
+              matchup: `${simState.activeGame.awayAbbr} @ ${simState.activeGame.homeAbbr}`,
+              metric: metricKey,
+              dir: 'OVER',
+              line,
+              milestoneLabel: `${milestoneInt}+ ${SHORT_METRIC[metricKey] || metricKey}`,
+              mean: st.mean,
+              p20: st.p20,
+              p80: st.p80,
+              p90: p90Val,
+              p80Over,
+              p90Over,
+              isOffRole: !!isOffRole,
+              clutchTag,
+              hitPct,
+              fairOdd,
+              noteTag: noteTag || clutchTag || ((p.tags || []).slice(0, 1).join('')),
+              warnTag,
+              score
+            });
+          };
+
           if (sp === 'NBA' && (stats.min?.mean || 0) >= 22.0) {
             const isGuardOrWing = /^(PG|SG|G|SF|F)$/i.test(p.pos || '');
+            const isBigOrWing = /^(C|PF|SF|F)$/i.test(p.pos || '');
+            const isGuardOnly = /^(PG|SG|G)$/i.test(p.pos || '');
+            const isBigOnly = /^(C|PF)$/i.test(p.pos || '');
             const hasRebTailwind = !!(teamHasBigOut || p.bigOutRebRole || hasMismatchTag || (simState.tuners && simState.tuners.pace >= 1.03));
-            // 1. Guard/Wing 6+ REB & Wing/Big 8+/10+ REB Loto (v8.8-p13: PF guard + Teammate Board Cannibalization + Tailwind priority)
+            const simMinMeanNow = stats.min?.mean || 0;
+            const realBaseTpa = p.baseTpa || 0;
+            const realBaseMin = p.baseMin || 0;
+
+            // --- A. ⚡ LOTO SAO (P80 · Tách riêng từng chỉ số: AST / REB / 3PM / PTS / PRA / DEF) ---
+            // 1. REB
             if (isGuardOrWing && (stats.reb?.mean || 0) >= 3.8 && (stats.reb?.mean || 0) <= 5.6) {
               evalLotto('REB', 'REB', 'reb', 5.5, hasRebTailwind ? 20.0 : 23.0, 44.0, hasRebTailwind ? 11 : 5, hasRebTailwind ? '🔥 Guard/Wing 6+ REB' : 'Guard/Wing 6+ REB');
             }
@@ -2819,19 +2912,17 @@
             if ((stats.reb?.mean || 0) >= 7.8 && (stats.reb?.mean || 0) < 10.5) {
               evalLotto('REB', 'REB', 'reb', 9.5, 22.0, 40.0, 5, '10+ REB Nổ');
             }
-            // 2. AST & 3PM Booms (v8.8-p12: Starter >=28p for 4+/5+ 3PM; true baseTpa >=6.5; AST blowout guard >=26%)
-            if (p.starter && (p.baseMin || 0) >= 26.5 && (stats.min?.mean || 0) >= 26.5) {
+            // 2. AST (tách riêng khỏi 3PM)
+            if (p.starter && realBaseMin >= 26.5 && simMinMeanNow >= 26.5) {
               const astMinProb = simBlowoutPctNow >= 25.0 ? 26.0 : 24.0;
               [5.5, 7.5, 9.5].forEach(ln => {
                 const maxAstGap = ln >= 9.5 ? 2.2 : 1.8;
                 if ((stats.ast?.mean || 0) >= (ln - maxAstGap) && (stats.ast?.mean || 0) < (ln + 0.2)) {
-                  evalLotto('AST3', 'AST', 'ast', ln, astMinProb, 42.0, 6, `${Math.ceil(ln)}+ AST Trần`);
+                  evalLotto('AST', 'AST', 'ast', ln, astMinProb, 42.0, 6, `${Math.ceil(ln)}+ AST Trần`);
                 }
               });
             }
-            const realBaseTpa = p.baseTpa || 0;
-            const realBaseMin = p.baseMin || 0;
-            const simMinMeanNow = stats.min?.mean || 0;
+            // 3. 3PM (tách riêng khỏi AST)
             const has3pmRole = (p.starter || realBaseMin >= 25.0) && simMinMeanNow >= 25.0;
             if (has3pmRole && realBaseTpa >= 6.5) {
               [
@@ -2841,59 +2932,155 @@
               ].forEach(cfg => {
                 if (cfg.needStarter28 && (!p.starter || realBaseMin < 28.0 || simMinMeanNow < 27.5)) return;
                 if (realBaseTpa >= cfg.reqTpa && (stats.tpm?.mean || 0) >= cfg.minMean && (stats.tpm?.mean || 0) < (cfg.ln + 0.2)) {
-                  evalLotto('AST3', '3PM', 'tpm', cfg.ln, cfg.minP, 42.0, 7, `${Math.ceil(cfg.ln)}+ 3PM (${realBaseTpa} 3PA gốc)`);
+                  evalLotto('3PM', '3PM', 'tpm', cfg.ln, cfg.minP, 42.0, 7, `${Math.ceil(cfg.ln)}+ 3PM (${realBaseTpa} 3PA gốc)`);
                 }
               });
             }
-            // 3. PTS & PRA Booms
-            [24.5, 29.5, 34.5].forEach(ln => {
-              if ((stats.pts?.mean || 0) >= (ln - 8.5) && (stats.pts?.mean || 0) < (ln - 1.0)) {
-                evalLotto('PTS', 'PTS', 'pts', ln, 14.0, 38.0, 5, `Nổ ${Math.ceil(ln)}+ PTS`);
+            // 4. PTS (tách riêng khỏi PRA)
+            [19.5, 24.5, 29.5, 34.5].forEach(ln => {
+              if ((stats.pts?.mean || 0) >= (ln - 7.5) && (stats.pts?.mean || 0) < (ln - 1.0)) {
+                evalLotto('PTS', 'PTS', 'pts', ln, 16.0, 38.0, 5, `Nổ ${Math.ceil(ln)}+ PTS`);
               }
             });
-            [34.5, 39.5, 44.5].forEach(ln => {
-              if ((stats.pra?.mean || 0) >= (ln - 9.0) && (stats.pra?.mean || 0) < (ln - 1.5)) {
-                evalLotto('PTS', 'PRA', 'pra', ln, 14.0, 38.0, 4, `Trần ${Math.ceil(ln)}+ PRA`);
+            // 5. PRA (tách riêng khỏi PTS)
+            [29.5, 34.5, 39.5, 44.5].forEach(ln => {
+              if ((stats.pra?.mean || 0) >= (ln - 8.5) && (stats.pra?.mean || 0) < (ln - 1.5)) {
+                evalLotto('PRA', 'PRA', 'pra', ln, 16.0, 38.0, 4, `Trần ${Math.ceil(ln)}+ PRA`);
               }
             });
-            // 4. BLK & STL Booms
+            // 6. DEF (BLK / STL)
             [1.5, 2.5].forEach(ln => {
-              if ((stats.blk?.mean || 0) >= (ln - 0.9)) evalLotto('DEF', 'BLK', 'blk', ln, 14.0, 40.0, 4, `${Math.ceil(ln)}+ BLK`);
-              if ((stats.stl?.mean || 0) >= (ln - 0.9)) evalLotto('DEF', 'STL', 'stl', ln, 14.0, 40.0, 4, `${Math.ceil(ln)}+ STL`);
+              if ((stats.blk?.mean || 0) >= (ln - 0.9)) evalLotto('DEF', 'BLK', 'blk', ln, 16.0, 40.0, 4, `${Math.ceil(ln)}+ BLK`);
+              if ((stats.stl?.mean || 0) >= (ln - 0.9)) evalLotto('DEF', 'STL', 'stl', ln, 16.0, 40.0, 4, `${Math.ceil(ln)}+ STL`);
             });
+
+            // --- B. 💣 BOM TẤN ĐUÔI DÀI (P90 · Fair +400 -> +1300 · Săn Off-Role như Gobert/Kessler/Rui/Klay 4+ AST!) ---
+            if (simMinMeanNow >= 23.5) {
+              // 1. AST Bom Tấn: Center/Wing 4+ AST (Over 3.5) & Secondary/Starter 6+/8+/10+ AST đuôi dài
+              const astM = stats.ast?.mean || 0;
+              if (astM >= 1.4 && astM <= 3.1 && (p.starter || simMinMeanNow >= 25.5)) {
+                const offRoleLbl = isBigOnly ? '🎯 Center DHO 4+ AST' : (isBigOrWing ? '🎯 Wing Extra-Pass 4+ AST' : '🎯 Guard phụ 4+ AST');
+                evalBomb('AST', 'AST', 'ast', 3.5, 7.5, 21.0, isBigOrWing ? 8 : 4, offRoleLbl, isBigOrWing);
+              }
+              [5.5, 7.5, 9.5, 11.5].forEach(ln => {
+                if (astM >= (ln - 3.6) && astM <= (ln - 1.4)) {
+                  const isOff = isBigOrWing && ln <= 5.5;
+                  evalBomb('AST', 'AST', 'ast', ln, 7.0, 19.5, isOff ? 6 : 3, isOff ? `🎯 Big/Wing ${Math.ceil(ln)}+ AST` : `💣 Nổ ${Math.ceil(ln)}+ AST`, isOff);
+                }
+              });
+
+              // 2. REB Bom Tấn: Guard 6+ / 8+ REB & Wing/Big 10+ / 12+ REB
+              const rebM = stats.reb?.mean || 0;
+              if (isGuardOnly && rebM >= 2.5 && rebM <= 4.3 && (p.starter || simMinMeanNow >= 26.0)) {
+                evalBomb('REB', 'REB', 'reb', 5.5, 7.5, 20.5, 8, '🎯 Guard trái kèo 6+ REB', true);
+              }
+              [7.5, 9.5, 11.5, 13.5].forEach(ln => {
+                if (rebM >= (ln - 3.8) && rebM <= (ln - 1.6)) {
+                  const isOff = isGuardOrWing && ln <= 7.5;
+                  evalBomb('REB', 'REB', 'reb', ln, 7.0, 19.5, isOff ? 6 : 3, isOff ? `🎯 Guard/Wing ${Math.ceil(ln)}+ REB` : `💣 Trần ${Math.ceil(ln)}+ REB`, isOff);
+                }
+              });
+
+              // 3. 3PM Bom Tấn: Big/Wing ném 3 trái kèo (2+ / 3+ 3PM) & Xạ thủ nổ 4+ / 5+ / 6+ 3PM
+              const tpmM = stats.tpm?.mean || 0;
+              if (realBaseTpa >= 2.2) {
+                if (isBigOnly && tpmM >= 0.65 && tpmM <= 1.55) {
+                  evalBomb('3PM', '3PM', 'tpm', 1.5, 8.0, 21.0, 7, `🎯 Big Stretch 2+ 3PM (${realBaseTpa} 3PA)`, true);
+                }
+                [2.5, 3.5, 4.5, 5.5].forEach(ln => {
+                  const minTpaNeed = ln <= 2.5 ? 3.5 : (ln <= 3.5 ? 5.2 : 6.8);
+                  if (realBaseTpa >= minTpaNeed && tpmM >= (ln - 1.9) && tpmM <= (ln - 0.7)) {
+                    const isOff = isBigOnly && ln <= 2.5;
+                    evalBomb('3PM', '3PM', 'tpm', ln, 7.0, 19.5, isOff ? 6 : 4, `💣 Bùng ${Math.ceil(ln)}+ 3PM (${realBaseTpa} 3PA)`, isOff);
+                  }
+                });
+              }
+
+              // 4. PTS Bom Tấn: Role-player 20+ / 25+ PTS & Ngôi sao 30+ / 35+ / 40+ PTS
+              const ptsM = stats.pts?.mean || 0;
+              [19.5, 24.5, 29.5, 34.5, 39.5].forEach(ln => {
+                if (ptsM >= (ln - 11.5) && ptsM <= (ln - 5.0)) {
+                  const isRolePop = ln <= 24.5 && ptsM <= 16.5;
+                  evalBomb('PTS', 'PTS', 'pts', ln, 7.0, 19.0, isRolePop ? 6 : 3, isRolePop ? `🎯 Role Player nổ ${Math.ceil(ln)}+ PTS` : `💣 Bùng ${Math.ceil(ln)}+ PTS`, isRolePop);
+                }
+              });
+
+              // 5. PRA Bom Tấn
+              const praM = stats.pra?.mean || 0;
+              [24.5, 29.5, 34.5, 39.5, 44.5, 49.5].forEach(ln => {
+                if (praM >= (ln - 12.5) && praM <= (ln - 5.5)) {
+                  evalBomb('PRA', 'PRA', 'pra', ln, 7.0, 19.0, 3, `💣 Trần ${Math.ceil(ln)}+ PRA`, false);
+                }
+              });
+
+              // 6. DEF Bom Tấn (2+ / 3+ BLK or STL)
+              [1.5, 2.5, 3.5].forEach(ln => {
+                if ((stats.blk?.mean || 0) >= (ln - 1.25) && (stats.blk?.mean || 0) < ln) {
+                  const isOff = isGuardOnly && ln >= 1.5;
+                  evalBomb('DEF', 'BLK', 'blk', ln, 7.0, 19.5, isOff ? 6 : 4, isOff ? `🎯 Guard ${Math.ceil(ln)}+ BLK` : `💣 ${Math.ceil(ln)}+ BLK`, isOff);
+                }
+                if ((stats.stl?.mean || 0) >= (ln - 1.25) && (stats.stl?.mean || 0) < ln) {
+                  const isOff = isBigOnly && ln >= 1.5;
+                  evalBomb('DEF', 'STL', 'stl', ln, 7.0, 19.5, isOff ? 6 : 4, isOff ? `🎯 Big ${Math.ceil(ln)}+ STL` : `💣 ${Math.ceil(ln)}+ STL`, isOff);
+                }
+              });
+            }
           } else if (sp === 'NHL' && (stats.min?.mean || 0) >= 14.5) {
-            evalLotto('GOAL', 'GOALS', 'goals', 0.5, 16.0, 52.0, 10, `${p.line || ''}${p.pp1 ? '·PP1' : ''} Anytime Goal`);
-            evalLotto('PTS2', 'PTS', 'pts', 1.5, 12.0, 42.0, 7, '2+ Points');
-            evalLotto('SOG4', 'SOG', 'sog', 3.5, 14.0, 42.0, 4, '4+ SOG Longshot');
+            // Star mode (separate tabs: GOAL / AST / PTS2 / SOG4)
+            evalLotto('GOAL', 'GOALS', 'goals', 0.5, 18.0, 52.0, 10, `${p.line || ''}${p.pp1 ? '·PP1' : ''} Anytime Goal`);
+            evalLotto('AST', 'AST', 'ast', 0.5, 22.0, 52.0, 8, `${p.line || ''}${p.pp1 ? '·PP1' : ''} 1+ Assist`);
+            evalLotto('PTS2', 'PTS', 'pts', 1.5, 16.0, 42.0, 7, '2+ Points');
+            evalLotto('SOG4', 'SOG', 'sog', 3.5, 18.0, 42.0, 4, '4+ SOG Longshot');
+            // Bomb mode (P90 tails)
+            evalBomb('GOAL', 'GOALS', 'goals', 0.5, 8.0, 18.0, 7, `💣 Giá cao Anytime Goal (${p.pos} ${p.line || ''})`, String(p.pos || '').toUpperCase() === 'D');
+            evalBomb('GOAL', 'GOALS', 'goals', 1.5, 4.5, 16.0, 8, '💣 Cú đúp 2+ Goals', false);
+            evalBomb('AST', 'AST', 'ast', 1.5, 6.0, 18.0, 6, '💣 2+ Assists', false);
+            evalBomb('PTS2', 'PTS', 'pts', 1.5, 7.0, 17.5, 5, '💣 2+ Points đuôi dài', false);
+            evalBomb('PTS2', 'PTS', 'pts', 2.5, 4.5, 15.0, 7, '💣 3+ Points Bom Tấn', false);
+            evalBomb('SOG4', 'SOG', 'sog', 4.5, 7.0, 19.0, 5, '💣 5+ SOG Bắn phá', false);
           } else if (sp === 'NFL') {
             if (['RB', 'WR', 'TE', 'QB'].includes(p.pos)) {
-              evalLotto('TD', 'ANYTIME_TD', 'td', 0.5, 18.0, 62.0, 12, '🔥 Anytime TD Hunter');
-              evalLotto('TD', 'ANYTIME_TD', 'td', 1.5, 8.0, 32.0, 6, '2+ TDs Bom Tấn');
+              evalLotto('TD', 'ANYTIME_TD', 'td', 0.5, 20.0, 62.0, 12, '🔥 Anytime TD Hunter');
+              evalBomb('TD', 'ANYTIME_TD', 'td', 0.5, 8.0, 19.5, 8, '💣 Anytime TD Giá Cao', p.pos === 'QB' || p.pos === 'TE');
+              evalBomb('TD', 'ANYTIME_TD', 'td', 1.5, 6.0, 20.0, 9, '💣 Cú đúp 2+ TDs', false);
             }
             if (p.pos === 'QB') {
-              [274.5, 299.5].forEach(ln => evalLotto('YDS', 'PASS_YDS', 'passYds', ln, 14.0, 40.0, 5, `${Math.ceil(ln)}+ Pass Yds`));
-              evalLotto('PTD', 'PASS_TD', 'passTd', 2.5, 14.0, 42.0, 7, '3+ Pass TD');
+              [274.5, 299.5].forEach(ln => evalLotto('PASS_YDS', 'PASS_YDS', 'passYds', ln, 18.0, 42.0, 5, `${Math.ceil(ln)}+ Pass Yds`));
+              [299.5, 324.5].forEach(ln => evalBomb('PASS_YDS', 'PASS_YDS', 'passYds', ln, 7.0, 19.0, 6, `💣 ${Math.ceil(ln)}+ Pass Yds`, false));
+              evalLotto('PTD', 'PASS_TD', 'passTd', 2.5, 18.0, 42.0, 7, '3+ Pass TD');
+              evalBomb('PTD', 'PASS_TD', 'passTd', 3.5, 6.0, 19.0, 7, '💣 4+ Pass TD', false);
             }
             if (p.pos === 'RB') {
-              [74.5, 99.5].forEach(ln => evalLotto('YDS', 'RUSH_YDS', 'rushYds', ln, 14.0, 40.0, 6, `${Math.ceil(ln)}+ Rush Yds`));
+              [74.5, 99.5].forEach(ln => evalLotto('RUSH_YDS', 'RUSH_YDS', 'rushYds', ln, 18.0, 42.0, 6, `${Math.ceil(ln)}+ Rush Yds`));
+              [99.5, 124.5].forEach(ln => evalBomb('RUSH_YDS', 'RUSH_YDS', 'rushYds', ln, 7.0, 19.0, 7, `💣 ${Math.ceil(ln)}+ Rush Yds`, false));
             }
             if (p.pos === 'WR' || p.pos === 'TE') {
-              [74.5, 99.5].forEach(ln => evalLotto('YDS', 'REC_YDS', 'recYds', ln, 14.0, 40.0, 6, `${Math.ceil(ln)}+ Rec Yds`));
+              [74.5, 99.5].forEach(ln => evalLotto('REC_YDS', 'REC_YDS', 'recYds', ln, 18.0, 42.0, 6, `${Math.ceil(ln)}+ Rec Yds`));
+              [99.5, 124.5].forEach(ln => evalBomb('REC_YDS', 'REC_YDS', 'recYds', ln, 7.0, 19.0, 7, `💣 ${Math.ceil(ln)}+ Rec Yds`, p.pos === 'TE'));
             }
           }
         });
       });
 
-      lottoCandidates.sort((a, b) => b.score - a.score || b.hitPct - a.hitPct);
-      const lottoPicks = [];
-      const seenLottoKey = new Set();
-      for (const lc of lottoCandidates) {
-        const lk = `${normStr(lc.player)}:${lc.metric}`;
-        if (seenLottoKey.has(lk)) continue;
-        seenLottoKey.add(lk);
-        lottoPicks.push(lc);
-        if (lottoPicks.length >= 18) break;
-      }
+      const pickBalancedLotto = (cands, perCatMax = 8, totalMax = 36) => {
+        cands.sort((a, b) => b.score - a.score || b.hitPct - a.hitPct);
+        const out = [];
+        const seenKey = new Set();
+        const catCnt = {};
+        for (const lc of cands) {
+          const lk = `${normStr(lc.player)}:${lc.metric}`;
+          if (seenKey.has(lk)) continue;
+          const cc = catCnt[lc.cat] || 0;
+          if (cc >= perCatMax) continue;
+          seenKey.add(lk);
+          catCnt[lc.cat] = cc + 1;
+          out.push(lc);
+          if (out.length >= totalMax) break;
+        }
+        return out;
+      };
+      const lottoPicks = pickBalancedLotto(lottoCandidates, 8, 36);
+      const lottoBombPicks = pickBalancedLotto(lottoBombCandidates, 8, 36);
 
       const overCands = autoPicksCandidates.filter(c => c.dir === 'OVER').sort((a, b) => b.score - a.score || b.hitPct - a.hitPct);
       const underCands = autoPicksCandidates.filter(c => c.dir === 'UNDER').sort((a, b) => b.score - a.score || b.hitPct - a.hitPct);
@@ -3034,6 +3221,7 @@
         boxForecast,
         autoPicks,
         lottoPicks,
+        lottoBombPicks,
         props: propSummary
       };
 
@@ -4262,35 +4450,46 @@
       return;
     }
 
+    const isBomb = lottoMode === 'bomb';
     const cats = sp === 'NBA'
       ? [
           { k: 'ALL', lbl: 'Tất cả' },
-          { k: 'REB', lbl: '🏀 6+ REB' },
-          { k: 'AST3', lbl: '🎯 AST / 3PM' },
-          { k: 'PTS', lbl: '🔥 PTS / PRA' },
-          { k: 'DEF', lbl: '✋ BLK / STL' }
+          { k: 'AST', lbl: '🎯 AST' },
+          { k: 'REB', lbl: '🏀 REB' },
+          { k: '3PM', lbl: '🔥 3PM' },
+          { k: 'PTS', lbl: '💥 PTS' },
+          { k: 'PRA', lbl: '📊 PRA' },
+          { k: 'DEF', lbl: '✋ BLK/STL' }
         ]
       : (sp === 'NHL'
         ? [
             { k: 'ALL', lbl: 'Tất cả' },
-            { k: 'GOAL', lbl: '🚨 1+ Goal' },
-            { k: 'PTS2', lbl: '⭐ 2+ Points' },
-            { k: 'SOG4', lbl: '🏒 4+ SOG' }
+            { k: 'GOAL', lbl: '🚨 Goal' },
+            { k: 'AST', lbl: '🎯 AST' },
+            { k: 'PTS2', lbl: '⭐ 2+/3+ PTS' },
+            { k: 'SOG4', lbl: '🏒 4+/5+ SOG' }
           ]
         : [
             { k: 'ALL', lbl: 'Tất cả' },
-            { k: 'TD', lbl: '🔥 Anytime TD' },
-            { k: 'YDS', lbl: '🚀 75+/100+ Yds' },
-            { k: 'PTD', lbl: '🏈 3+ Pass TD' }
+            { k: 'TD', lbl: '🔥 TD' },
+            { k: 'PASS_YDS', lbl: '🏈 Pass Yds' },
+            { k: 'RUSH_YDS', lbl: '🏃 Rush Yds' },
+            { k: 'REC_YDS', lbl: '🙌 Rec Yds' },
+            { k: 'PTD', lbl: '🎯 Pass TD' }
           ]);
 
     if (!cats.some(c => c.k === lottoFilterCat)) lottoFilterCat = 'ALL';
-    const allLotto = Array.isArray(mc.lottoPicks) ? mc.lottoPicks : [];
-    const catList = lottoFilterCat === 'ALL' ? allLotto : allLotto.filter(x => x.cat === lottoFilterCat);
-    const p80QualifiedCount = catList.filter(x => (x.p80Over !== undefined ? x.p80Over : (x.p80 > x.line))).length;
-    const filtered = lottoP80Only
-      ? catList.filter(x => (x.p80Over !== undefined ? x.p80Over : (x.p80 > x.line)))
-      : catList;
+    const starList = Array.isArray(mc.lottoPicks) ? mc.lottoPicks : [];
+    const bombList = Array.isArray(mc.lottoBombPicks) ? mc.lottoBombPicks : [];
+    const activePool = isBomb ? bombList : starList;
+
+    const catList = lottoFilterCat === 'ALL' ? activePool : activePool.filter(x => x.cat === lottoFilterCat);
+    const ceilCheck = (x) => isBomb
+      ? (x.p90Over !== undefined ? x.p90Over : ((x.p90 ?? x.p80) > x.line))
+      : (x.p80Over !== undefined ? x.p80Over : (x.p80 > x.line));
+    const ceilQualifiedCount = catList.filter(ceilCheck).length;
+    const filtered = lottoP80Only ? catList.filter(ceilCheck) : catList;
+    const ceilName = isBomb ? 'P90' : 'P80';
 
     const basket = lottoBasketBySport[sp] || [];
     const gameCounts = {};
@@ -4309,13 +4508,13 @@
     let combBookDec = 1.0;
     let allHaveBookOdd = basket.length > 0;
     basket.forEach(item => {
-      const p = clamp((Number(item.hitPct) || 15) / 100, 0.01, 0.95);
+      const p = clamp((Number(item.hitPct) || 12) / 100, 0.005, 0.95);
       combProb *= p;
       const imp = parseAmericanToImplied(item.bookOdd);
       if (imp) combBookDec *= (1 / imp);
       else allHaveBookOdd = false;
     });
-    const combPctStr = basket.length ? (combProb * 100 >= 1 ? (combProb * 100).toFixed(2) : (combProb * 100).toFixed(3)) : '0';
+    const combPctStr = basket.length ? (combProb * 100 >= 1 ? (combProb * 100).toFixed(2) : (combProb * 100 >= 0.01 ? (combProb * 100).toFixed(3) : (combProb * 100).toFixed(4))) : '0';
     const combFairOdd = basket.length ? probToFairOddStr(combProb) : '—';
     const oneInN = basket.length && combProb > 0 ? Math.round(1 / combProb) : 0;
     const combBookAm = (allHaveBookOdd && combBookDec > 1.01)
@@ -4324,13 +4523,29 @@
     const combEvPct = (allHaveBookOdd && combBookDec > 1.01) ? Math.round((combProb * combBookDec - 1) * 100) : null;
 
     host.innerHTML = `
-      <div style="padding:8px 10px;border-radius:11px;background:rgba(74,10,14,0.78);border:1px solid rgba(254,240,138,0.52);margin-bottom:9px;font-size:11.2px;color:#fef3c7;line-height:1.42;">
-        🎰 <strong style="color:#fef08a;">SĂN VÉ LOTO ĐA TRẬN (${esc(sp)} · Ưu tiên Trần P80 &gt; Line):</strong> Lọc chân nổ trần từ 3,000 Sims (3PM khóa <strong>3PA gốc ≥ 6.5</strong> · AST khóa <strong>Starter ≥26.5p</strong> · REB lọc <strong>PF &amp; hút Board</strong>). Gom <strong>1 chân/trận</strong> vào Giỏ Loto!
+      <!-- MODE SWITCHER: ⚡ LOTO SAO (P80) vs 💣 BOM TẤN ĐUÔI DÀI (P90) -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+        <button type="button" class="sim-subtab ${!isBomb ? 'active' : ''}" style="padding:8px 6px;font-size:11.3px;" onclick="window.CheckKeoSimulator.setLottoMode('star')">⚡ Loto Sao · P80 (${starList.length})</button>
+        <button type="button" class="sim-subtab ${isBomb ? 'active' : ''}" style="padding:8px 6px;font-size:11.3px;${isBomb ? 'background:linear-gradient(135deg,#dc2626,#f59e0b);color:#fff;border-color:#fef08a;' : ''}" onclick="window.CheckKeoSimulator.setLottoMode('bomb')">💣 Bom Tấn · P90 (${bombList.length})</button>
       </div>
 
+      <div style="padding:8px 10px;border-radius:11px;background:${isBomb ? 'rgba(96,12,18,0.88)' : 'rgba(74,10,14,0.78)'};border:1px solid ${isBomb ? 'rgba(248,113,113,0.68)' : 'rgba(254,240,138,0.52)'};margin-bottom:9px;font-size:11.1px;color:#fef3c7;line-height:1.42;">
+        ${isBomb
+          ? `💣 <strong style="color:#fca5a5;">CHẾ ĐỘ BOM TẤN ĐUÔI DÀI (${esc(sp)} · Fair +400→+1300):</strong> Săn kèo trái sở trường (<strong>Big/Wing 4+ AST</strong>, <strong>Guard 6+ REB</strong>, <strong>Big Stretch 2+ 3PM</strong>...) ưu tiên <strong>trận cân ít blowout</strong> để rình ăn to / Cash Out! (Blowout trận này: <strong>${mc.blowoutPct}%</strong>)`
+          : `⚡ <strong style="color:#fef08a;">CHẾ ĐỘ LOTO SAO (${esc(sp)} · P80 &gt; Line · Fair +200→+400):</strong> Lọc sao chủ lực đánh phút dày từ 3,000 Sims (khóa 3PA gốc, Starter AST, lọc PF &amp; hút Board). Tách riêng từng chỉ số bên dưới!`}
+      </div>
+
+      <!-- SEPARATED INDIVIDUAL STAT PILLS -->
       <div class="sim-lotto-pills">
-        ${cats.map(c => `<button type="button" class="sim-lotto-pill ${lottoFilterCat === c.k ? 'active' : ''}" onclick="window.CheckKeoSimulator.setLottoFilter('${c.k}')">${c.lbl}</button>`).join('')}
-        <button type="button" class="sim-lotto-pill ${lottoP80Only ? 'active' : ''}" style="${lottoP80Only ? '' : 'border-color:rgba(74,222,128,0.55);color:#bbf7d0;'}" onclick="window.CheckKeoSimulator.toggleLottoP80Only()">${lottoP80Only ? `🔥 Chỉ P80 > Line (${p80QualifiedCount})` : `🔓 Hiện tất cả (${catList.length})`}</button>
+        ${cats.map(c => {
+          const cnt = c.k === 'ALL' ? activePool.length : activePool.filter(x => x.cat === c.k).length;
+          return `<button type="button" class="sim-lotto-pill ${lottoFilterCat === c.k ? 'active' : ''}" onclick="window.CheckKeoSimulator.setLottoFilter('${c.k}')">${c.lbl} <span style="opacity:0.8;font-size:9.8px;">(${cnt})</span></button>`;
+        }).join('')}
+      </div>
+
+      <!-- CEILING & 1-LEG-PER-GAME CONTROLS -->
+      <div class="sim-lotto-pills" style="margin-top:-3px;">
+        <button type="button" class="sim-lotto-pill ${lottoP80Only ? 'active' : ''}" style="${lottoP80Only ? '' : 'border-color:rgba(74,222,128,0.55);color:#bbf7d0;'}" onclick="window.CheckKeoSimulator.toggleLottoP80Only()">${lottoP80Only ? `🔥 Chỉ ${ceilName} > Line (${ceilQualifiedCount})` : `🔓 Hiện tất cả (${catList.length})`}</button>
         <button type="button" class="sim-lotto-pill ${lottoOnePerGameLock ? 'active' : ''}" onclick="window.CheckKeoSimulator.toggleLottoOnePerGameLock()">${lottoOnePerGameLock ? '🔒 1 chân/trận' : '🔓 Cho trùng trận'}</button>
       </div>
 
@@ -4341,22 +4556,27 @@
       ${filtered.length ? `
         <div class="sim-auto-grid">
           ${filtered.map(lk => {
-            const origIdx = allLotto.indexOf(lk);
+            const origIdx = activePool.indexOf(lk);
             const inBasket = basket.some(x => normStr(x.player) === normStr(lk.player) && x.metric === lk.metric && x.line === lk.line);
-            const p80Clears = (lk.p80Over !== undefined ? lk.p80Over : (lk.p80 > lk.line));
-            const isHot = p80Clears && lk.hitPct >= 22 && !lk.warnTag;
-            return `<div class="sim-lotto-card ${isHot ? 'tier-hot' : ''}">
+            const ceilClears = ceilCheck(lk);
+            const p90Show = lk.p90 !== undefined ? lk.p90 : lk.p80;
+            const isHot = isBomb ? (ceilClears && !lk.warnTag && (lk.isOffRole || lk.hitPct >= 11)) : (ceilClears && lk.hitPct >= 22 && !lk.warnTag);
+            return `<div class="sim-lotto-card ${isHot ? 'tier-hot' : ''}" style="${isBomb && !isHot ? 'border-color:rgba(248,113,113,0.55);' : ''}">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;">
                 <strong style="font-size:11.6px;color:#fff;">${esc(lk.player)} <span style="color:#fde68a;font-size:10px;">(${esc(lk.teamAbbr)}·${esc(lk.pos)})</span></strong>
-                <button type="button" class="sim-mini-pick-btn" style="${inBasket ? 'background:rgba(74,222,128,0.3);color:#bbf7d0;border-color:#4ade80;' : ''}" onclick="window.CheckKeoSimulator.toggleLottoBasketPick(${origIdx})">${inBasket ? '✓ Trong Giỏ' : '+ Giỏ Loto'}</button>
+                <button type="button" class="sim-mini-pick-btn" style="${inBasket ? 'background:rgba(74,222,128,0.3);color:#bbf7d0;border-color:#4ade80;' : ''}" onclick="window.CheckKeoSimulator.toggleLottoBasketPick(${origIdx}, '${isBomb ? 'bomb' : 'star'}')">${inBasket ? '✓ Trong Giỏ' : '+ Giỏ Loto'}</button>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span style="font-size:11.6px;font-weight:900;color:#fef08a;">🎰 Over ${lk.line} ${esc(SHORT_METRIC[lk.metric] || lk.metric)} <span style="font-size:10px;color:#fde68a;">(${esc(lk.milestoneLabel)})</span></span>
-                <span style="font-size:10.5px;font-weight:900;color:#4ade80;">Fair ${esc(lk.fairOdd)}</span>
+                <span style="font-size:11.6px;font-weight:900;color:#fef08a;">${isBomb ? '💣' : '🎰'} Over ${lk.line} ${esc(SHORT_METRIC[lk.metric] || lk.metric)} <span style="font-size:10px;color:#fde68a;">(${esc(lk.milestoneLabel)})</span></span>
+                <span style="font-size:10.5px;font-weight:900;color:${isBomb ? '#fca5a5' : '#4ade80'};">Fair ${esc(lk.fairOdd)}</span>
               </div>
-              <div style="font-size:10.4px;color:#fef3c7;">Sim TB: <strong>${lk.mean}</strong> (${lk.p20}–<strong>${lk.p80}</strong>) · Sim: <strong style="color:${isHot ? '#4ade80' : '#fef08a'};">${lk.hitPct}%</strong>${lk.noteTag ? ` · ${esc(lk.noteTag)}` : ''}</div>
+              <div style="font-size:10.4px;color:#fef3c7;">Sim TB: <strong>${lk.mean}</strong> (${lk.p20}–${lk.p80}${isBomb ? ` · P90: <strong>${p90Show}</strong>` : ''}) · Sim: <strong style="color:${isHot ? '#4ade80' : '#fef08a'};">${lk.hitPct}%</strong>${lk.noteTag ? ` · ${esc(lk.noteTag)}` : ''}</div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:1px;">
-                ${p80Clears ? '<span class="sim-badge-mini" style="margin-left:0;">🔥 P80 vượt mốc</span>' : '<span class="sim-badge-mini warn" style="margin-left:0;">⚠️ P80 sát/chạm mốc</span>'}
+                ${ceilClears
+                  ? `<span class="sim-badge-mini" style="margin-left:0;">${isBomb ? '💣 P90 vượt mốc' : '🔥 P80 vượt mốc'}</span>`
+                  : `<span class="sim-badge-mini warn" style="margin-left:0;">⚠️ ${ceilName} sát/chạm mốc</span>`}
+                ${lk.isOffRole ? '<span class="sim-badge-mini" style="margin-left:0;background:rgba(168,85,247,0.3);color:#e9d5ff;border-color:#c084fc;">🎯 Trái sở trường</span>' : ''}
+                ${lk.clutchTag ? `<span class="sim-badge-mini" style="margin-left:0;">${esc(lk.clutchTag)}</span>` : ''}
                 ${lk.warnTag ? `<span class="sim-badge-mini warn" style="margin-left:0;">${esc(lk.warnTag)}</span>` : ''}
               </div>
             </div>`;
@@ -4364,8 +4584,8 @@
         </div>
       ` : `<div style="padding:12px;border-radius:11px;background:rgba(68,10,14,0.7);border:1px solid rgba(253,224,71,0.3);font-size:11.5px;color:#fde68a;margin-bottom:10px;text-align:center;">
         ${lottoP80Only && catList.length > 0
-          ? `Không có kèo nào có trần <strong>P80 &gt; Line</strong> trong mục này ở trận ${esc(g.awayAbbr)} @ ${esc(g.homeAbbr)} (${catList.length} kèo P80 chạm/dưới mốc). <button type="button" class="sim-mini-pick-btn" style="margin-left:4px;" onclick="window.CheckKeoSimulator.toggleLottoP80Only()">Mở xem tất cả</button>`
-          : `Không có kèo Loto khớp bộ lọc ở trận ${esc(g.awayAbbr)} @ ${esc(g.homeAbbr)} — đổi bộ lọc hoặc chọn trận khác ở thanh trên.`}
+          ? `Không có kèo nào có trần <strong>${ceilName} &gt; Line</strong> trong mục này ở trận ${esc(g.awayAbbr)} @ ${esc(g.homeAbbr)} (${catList.length} kèo ${ceilName} chạm/dưới mốc). <button type="button" class="sim-mini-pick-btn" style="margin-left:4px;" onclick="window.CheckKeoSimulator.toggleLottoP80Only()">Mở xem tất cả</button>`
+          : `Không có kèo ${isBomb ? 'Bom Tấn' : 'Loto Sao'} khớp mục này ở trận ${esc(g.awayAbbr)} @ ${esc(g.homeAbbr)} — đổi chỉ số, đổi chế độ hoặc chọn trận khác ở thanh trên.`}
       </div>`}
 
       <!-- CROSS-GAME LOTTO BASKET -->
@@ -4386,31 +4606,33 @@
         ${basket.length ? `
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 9px;border-radius:10px;margin-bottom:8px;background:rgba(251,191,36,0.16);border:1px solid #fde047;font-size:11px;color:#fffbeb;">
             <span>🎯 <strong>Xác suất gộp Sim:</strong> <strong style="color:#4ade80;">${combPctStr}%</strong> (1 ăn ${oneInN.toLocaleString()} · Fair <strong>${esc(combFairOdd)}</strong>)</span>
-            ${combEvPct !== null ? `<span style="font-weight:900;color:${combEvPct >= 0 ? '#4ade80' : '#fca5a5'};">Odd Sàn ${esc(combBookAm)} · ${combEvPct >= 0 ? `+EV +${combEvPct}% 🔥` : `EV ${combEvPct}%`}</span>` : `<span style="color:#fde68a;font-size:10.3px;">Nhập Odd sàn (+560...) từng chân để tính +EV%</span>`}
+            ${combEvPct !== null ? `<span style="font-weight:900;color:${combEvPct >= 0 ? '#4ade80' : '#fca5a5'};">Odd Sàn ${esc(combBookAm)} · ${combEvPct >= 0 ? `+EV +${combEvPct}% 🔥` : `EV ${combEvPct}%`}</span>` : `<span style="color:#fde68a;font-size:10.3px;">Nhập Odd sàn (+680...) từng chân để tính +EV%</span>`}
           </div>
           <div class="sim-prop-list">
             ${basket.map((it, idx) => {
               const imp = parseAmericanToImplied(it.bookOdd);
-              const simP = clamp((Number(it.hitPct) || 15) / 100, 0.005, 0.99);
+              const simP = clamp((Number(it.hitPct) || 12) / 100, 0.005, 0.99);
               const edgePct = imp ? Math.round(((simP / imp) - 1) * 100) : null;
               const isDupGame = (gameCounts[it.gameKey || it.matchup || ''] || 0) >= 2;
-              const isP80Clear = (it.p80 !== undefined && it.p80 > it.line);
-              return `<div class="sim-prop-card" style="border-left:3.5px solid ${isDupGame ? '#f87171' : (edgePct !== null ? (edgePct >= 0 ? '#4ade80' : '#f87171') : '#fbbf24')};">
+              const isBombIt = it.lottoTier === 'bomb';
+              const ceilVal = isBombIt ? (it.p90 ?? it.p80) : it.p80;
+              const isCeilClear = (ceilVal !== undefined && ceilVal > it.line);
+              return `<div class="sim-prop-card" style="border-left:3.5px solid ${isDupGame ? '#f87171' : (edgePct !== null ? (edgePct >= 0 ? '#4ade80' : '#f87171') : (isBombIt ? '#f87171' : '#fbbf24'))};">
                 <div class="sim-prop-top">
-                  <span>🎰 ${esc(it.player)} <span style="color:#fde68a;font-size:10px;">(${esc(it.matchup)})</span>${isDupGame ? '<span class="sim-badge-mini warn">⚠️ Trùng trận</span>' : ''} · <strong style="color:#fef08a;">Over ${it.line} ${esc(SHORT_METRIC[it.metric] || it.metric)}</strong></span>
+                  <span>${isBombIt ? '💣' : '🎰'} ${esc(it.player)} <span style="color:#fde68a;font-size:10px;">(${esc(it.matchup)})</span>${isDupGame ? '<span class="sim-badge-mini warn">⚠️ Trùng trận</span>' : ''} · <strong style="color:#fef08a;">Over ${it.line} ${esc(SHORT_METRIC[it.metric] || it.metric)}</strong></span>
                   <span style="display:flex;align-items:center;gap:4px;">
-                    <input class="sim-lotto-odd-input" placeholder="+500" value="${esc(it.bookOdd || '')}" onchange="window.CheckKeoSimulator.setLottoBookOdd(${idx}, this.value)" title="Nhập Odd nhà cái để so với Fair Odd Sim" />
+                    <input class="sim-lotto-odd-input" placeholder="${isBombIt ? '+750' : '+300'}" value="${esc(it.bookOdd || '')}" onchange="window.CheckKeoSimulator.setLottoBookOdd(${idx}, this.value)" title="Nhập Odd nhà cái để so với Fair Odd Sim" />
                     <button type="button" class="del-btn" style="padding:2px 6px;font-size:10px;" onclick="window.CheckKeoSimulator.removeLottoBasketItem(${idx})">✕</button>
                   </span>
                 </div>
                 <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:10.6px;color:#fef3c7;">
-                  <span>Sim TB: <strong>${it.mean}</strong> (${it.p20}–${it.p80}${isP80Clear ? ' 🔥' : ''}) · Sim <strong>${it.hitPct}%</strong> (Fair ${esc(it.fairOdd)})</span>
+                  <span>Sim TB: <strong>${it.mean}</strong> (${it.p20}–${it.p80}${isBombIt && it.p90 !== undefined ? ` · P90:${it.p90}` : ''}${isCeilClear ? ' 🔥' : ''}) · Sim <strong>${it.hitPct}%</strong> (Fair ${esc(it.fairOdd)})</span>
                   ${edgePct !== null ? `<span style="font-weight:900;color:${edgePct >= 0 ? '#4ade80' : '#fca5a5'};">${edgePct >= 0 ? `✅ +EV +${edgePct}%` : `⚠️ Đuối giá ${edgePct}%`}</span>` : `<span style="color:#fde68a;">Chờ nhập Odd sàn</span>`}
                 </div>
               </div>`;
             }).join('')}
           </div>
-        ` : `<div style="font-size:11.3px;color:#fde68a;">Giỏ Loto ${esc(sp)} đang trống — bấm <strong>+ Giỏ Loto</strong> ở các thẻ bên trên (chuyển lần lượt từng trận để gom 1 chân/trận!).</div>`}
+        ` : `<div style="font-size:11.3px;color:#fde68a;">Giỏ Loto ${esc(sp)} đang trống — chọn chỉ số &amp; bấm <strong>+ Giỏ Loto</strong> (chuyển lần lượt từng trận để gom 1 chân/trận!).</div>`}
       </div>
     `;
   }
@@ -4959,6 +5181,10 @@
       const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${lines.join('\n')}`;
       if (b && b.copyText) b.copyText(out, `⚡ Đã copy ${lines.length} chân (.5 chuẩn Gambly) từ Dự Báo Giả Lập!`);
     },
+    setLottoMode(mode) {
+      lottoMode = mode === 'bomb' ? 'bomb' : 'star';
+      renderLottoTab();
+    },
     setLottoFilter(cat) {
       lottoFilterCat = cat || 'ALL';
       renderLottoTab();
@@ -4971,10 +5197,14 @@
       lottoOnePerGameLock = !lottoOnePerGameLock;
       renderLottoTab();
     },
-    toggleLottoBasketPick(idx) {
+    toggleLottoBasketPick(idx, modeOverride) {
       const b = bridge();
       const sp = simState.sport;
-      const pk = simState.mcResults && simState.mcResults.lottoPicks && simState.mcResults.lottoPicks[idx];
+      const useMode = modeOverride || lottoMode;
+      const pool = simState.mcResults
+        ? (useMode === 'bomb' ? (simState.mcResults.lottoBombPicks || []) : (simState.mcResults.lottoPicks || []))
+        : [];
+      const pk = pool[idx];
       if (!pk) return;
       if (!Array.isArray(lottoBasketBySport[sp])) lottoBasketBySport[sp] = [];
       const arr = lottoBasketBySport[sp];
@@ -4995,7 +5225,9 @@
       const newEntry = {
         player: pk.player, teamAbbr: pk.teamAbbr, matchup: pk.matchup, gameKey: pk.gameKey,
         metric: pk.metric, dir: 'OVER', line: pk.line,
-        mean: pk.mean, p20: pk.p20, p80: pk.p80, hitPct: pk.hitPct, fairOdd: pk.fairOdd,
+        mean: pk.mean, p20: pk.p20, p80: pk.p80, p90: pk.p90 !== undefined ? pk.p90 : pk.p80,
+        lottoTier: useMode === 'bomb' ? 'bomb' : 'star',
+        hitPct: pk.hitPct, fairOdd: pk.fairOdd,
         bookOdd: ''
       };
       let swappedName = '';
@@ -5013,7 +5245,7 @@
         } else if (sameGameIdx !== -1) {
           b.showToast(`⚠️ Đã thêm ${pk.player} (TRÙNG TRẬN ${pk.matchup} — dễ gãy chéo)!`);
         } else {
-          b.showToast(`🎰 Đã thêm ${pk.player} Over ${pk.line} ${SHORT_METRIC[pk.metric] || pk.metric} vào Giỏ Loto (${arr.length} chân)!`);
+          b.showToast(`${useMode === 'bomb' ? '💣' : '🎰'} Đã thêm ${pk.player} Over ${pk.line} ${SHORT_METRIC[pk.metric] || pk.metric} vào Giỏ Loto (${arr.length} chân)!`);
         }
       }
     },
@@ -5051,20 +5283,24 @@
       const arr = lottoBasketBySport[sp] || [];
       if (!arr.length) return;
       let combProb = 1.0;
-      arr.forEach(x => { combProb *= clamp((Number(x.hitPct) || 15) / 100, 0.01, 0.95); });
+      arr.forEach(x => { combProb *= clamp((Number(x.hitPct) || 12) / 100, 0.005, 0.95); });
       const fairComb = probToFairOddStr(combProb);
+      const combPctRep = (combProb * 100 >= 0.01 ? (combProb * 100).toFixed(3) : (combProb * 100).toFixed(4));
+      const hasBombLeg = arr.some(x => x.lottoTier === 'bomb');
       const gcRep = {};
       arr.forEach(x => { const gk = x.gameKey || x.matchup || ''; if (gk) gcRep[gk] = (gcRep[gk] || 0) + 1; });
       const rows = arr.map((it, i) => {
         const imp = parseAmericanToImplied(it.bookOdd);
-        const simP = clamp((Number(it.hitPct) || 15) / 100, 0.005, 0.99);
+        const simP = clamp((Number(it.hitPct) || 12) / 100, 0.005, 0.99);
         const evTxt = imp ? ` | Odd sàn ${it.bookOdd} (${Math.round(((simP / imp) - 1) * 100) >= 0 ? '+' : ''}${Math.round(((simP / imp) - 1) * 100)}% EV)` : '';
         const dupTag = (gcRep[it.gameKey || it.matchup || ''] || 0) >= 2 ? ' [⚠️ Trùng trận]' : '';
-        return `${i + 1}. ${it.player} (${it.matchup})${dupTag} OVER ${it.line} ${METRIC_LABELS[it.metric] || it.metric} | Sim TB: ${it.mean} (${it.p20}-${it.p80}) · Xác suất Sim: ${it.hitPct}% (Fair ${it.fairOdd})${evTxt}`;
+        const tierTag = it.lottoTier === 'bomb' ? ' [💣 Bom Tấn]' : '';
+        const p90Part = (it.lottoTier === 'bomb' && it.p90 !== undefined) ? ` · P90:${it.p90}` : '';
+        return `${i + 1}. ${it.player} (${it.matchup})${tierTag}${dupTag} OVER ${it.line} ${METRIC_LABELS[it.metric] || it.metric} | Sim TB: ${it.mean} (${it.p20}-${it.p80}${p90Part}) · Xác suất Sim: ${it.hitPct}% (Fair ${it.fairOdd})${evTxt}`;
       });
       const out = [
-        `CHECK KÈO ${SIM_VERSION} · VÉ LOTO ĐA TRẬN [${sp}] (${arr.length} chân)`,
-        `🎰 Xác suất gộp 3,000 Sims: **${(combProb * 100).toFixed(3)}%** (1 ăn ${Math.round(1 / combProb).toLocaleString()} · Fair Odd ${fairComb})`,
+        `CHECK KÈO ${SIM_VERSION} · VÉ LOTO${hasBombLeg ? ' BOM TẤN' : ''} ĐA TRẬN [${sp}] (${arr.length} chân)`,
+        `🎰 Xác suất gộp 3,000 Sims: **${combPctRep}%** (1 ăn ${Math.round(1 / combProb).toLocaleString()} · Fair Odd ${fairComb})`,
         ...rows,
         '',
         'EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:',
