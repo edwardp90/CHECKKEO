@@ -1131,6 +1131,35 @@
       from { opacity: 0; transform: translateY(6px) scale(0.992); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+    /* v8.8-p21: Auto-pause heavy GPU layers during AI / 3,000 Sims + Mobile Safari VRAM Guard */
+    body.busy-compute #taiLocCanvasV85,
+    body.busy-compute #cssSparklesV88 {
+      display: none !important;
+    }
+    body.busy-compute #bgImgV88,
+    body.busy-compute .aix-orb,
+    body.busy-compute .aix-orb::before,
+    body.busy-compute .v8-topbar,
+    body.busy-compute .v8-topbar::before,
+    body.busy-compute .sport-switcher-v8,
+    body.busy-compute .sport-switcher-v8::before,
+    body.busy-compute .box,
+    body.busy-compute .box::before,
+    body.busy-compute .btn-scan::before,
+    body.busy-compute .btn-scan::after,
+    body.busy-compute .sport-tab-v8.active::after,
+    body.busy-compute .subnav-btn.active::after {
+      animation: none !important;
+    }
+    @media (max-width: 640px) {
+      .box, .sport-switcher-v8, .subnav-btn, .ai-progress-pill {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .glint-v88 {
+        filter: none !important;
+      }
+    }
     /* v8.8: Motion controlled explicitly via Settings toggle (#motionToggleV85) so sparkles always display in iOS Preview */
   </style>
 </head>
@@ -1208,7 +1237,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v8.8 · p20</span>
+          <span class="ver-badge">v8.8 · p21</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -3914,7 +3943,7 @@
   }
 
   // NHỊP 2A (v5.0.13): Chạy Google Search Live tách riêng dạng text siêu gọn (~4-7s, tự nhảy qua 404, không bao giờ làm gãy Nhịp 2B!)
-  async function runLiveGoogleSearchReconV501(models, apiKey, slateDateVal, gamesList, compactLegs) {
+  async function runLiveGoogleSearchReconV501(models, apiKey, slateDateVal, gamesList, compactLegs, externalAbortCtrl = null) {
     const searchCandidates = models.filter(m => !deadGeminiModels.has(m) && !m.includes('lite')).concat(
       models.filter(m => !deadGeminiModels.has(m) && m.includes('lite'))
     );
@@ -3933,6 +3962,7 @@
     ].join('\n');
 
     for (const modelId of searchCandidates.slice(0, 5)) {
+      if (externalAbortCtrl && externalAbortCtrl.signal && externalAbortCtrl.signal.aborted) break;
       if (deadGeminiModels.has(modelId)) continue;
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const tryNoThink = /^gemini-(?:2\.5|3)/.test(modelId);
@@ -3946,7 +3976,7 @@
             tools: [{ google_search: {} }],
             generationConfig: cfg1
           })
-        }, 10500);
+        }, 10500, externalAbortCtrl);
 
         if (res.status === 400 && tryNoThink) {
           res = await fetchWithHardTimeout(url, {
@@ -3957,7 +3987,7 @@
               tools: [{ google_search: {} }],
               generationConfig: { temperature: 0.15, maxOutputTokens: 900 }
             })
-          }, 10500);
+          }, 10500, externalAbortCtrl);
         }
 
         if (res.status === 404) {
@@ -4001,10 +4031,11 @@
   }
 
   // NHỊP 2B (v5.0.13): Đóng khung JSON 13 BOX + Chấm từng Leg bằng Structured JSON 100% chuẩn cú pháp, tự vượt mọi model 404!
-  async function runStructuredHomeworkJsonV501(models, apiKey, sysText, payloadObj, timeoutMs = 14000) {
+  async function runStructuredHomeworkJsonV501(models, apiKey, sysText, payloadObj, timeoutMs = 14000, externalAbortCtrl = null) {
     const errors = [];
     const aliveList = models.filter(m => !deadGeminiModels.has(m));
     for (const modelId of aliveList) {
+      if (externalAbortCtrl && externalAbortCtrl.signal && externalAbortCtrl.signal.aborted) throw new Error('Đã dừng AI để chạy 3,000 Sims');
       if (deadGeminiModels.has(modelId)) continue;
       try {
         const gRes = await postGeminiGenerateSafe(
@@ -4015,7 +4046,8 @@
             contents: [{ parts: [{ text: JSON.stringify(payloadObj) }] }],
             generationConfig: { temperature: 0.15, responseMimeType: 'application/json' }
           },
-          timeoutMs
+          timeoutMs,
+          externalAbortCtrl
         );
         if (gRes.status === 404) {
           markModelDead404(modelId);
@@ -5298,6 +5330,7 @@
           }
           res._ts = Date.now();
           hubDB.playerCache[k] = res;
+          pruneCacheMapV88(hubDB.playerCache, 75);
           return res;
         }
       } catch (e) {}
@@ -6490,6 +6523,7 @@
             }
           };
           hubDB.espnAthleteLogs[cacheKey] = { _ts: Date.now(), profile };
+          pruneCacheMapV88(hubDB.espnAthleteLogs, 75);
           return profile;
         }
       }
@@ -8399,6 +8433,11 @@
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI ${secElapsed}s)`
         : '📋 COPY BẢNG GỌN v8.8 GỬI GEMINI';
     }
+    document.querySelectorAll('.sim-btn-open-inline').forEach(sb => {
+      sb.textContent = isAiRunning
+        ? `⏳ AI đang chấm (${secElapsed}s) — Chạm 1 lần để xếp hàng / Chạm 2 lần để Dừng AI & Chạy 3,000 Sims`
+        : '🎮 MỞ GIẢ LẬP & CHẠY 3,000 SIMS CHẤM TOÀN BỘ VÉ';
+    });
     if (badge) {
       if (isAiRunning) {
         badge.className = 'ai-done-badge run';
@@ -8472,7 +8511,12 @@
         }
       });
       activeSlipQbSig = [...activeSlipQbNames].sort().join('|');
-      await Promise.all(parsed.map(evaluateLegMultiSource));
+      setComputeBusyV88(true);
+      for (let ei = 0; ei < parsed.length; ei += 6) {
+        if (myToken !== activeScanToken) break;
+        await Promise.all(parsed.slice(ei, ei + 6).map(evaluateLegMultiSource));
+        await new Promise(r => setTimeout(r, 15));
+      }
       if (myToken !== activeScanToken) return;
 
       // v8.7: Match 5-Bucket Homework Memory against every leg automatically
@@ -8509,15 +8553,18 @@
       const autoSimEl = document.getElementById('autoSimSlipToggle');
       const wantAutoSim = !autoSimEl || autoSimEl.checked;
       if (autoAi && hasAnyAi && currentLegs.length > 0) {
+        queuedOpenSlipAfterAiV88 = false;
         aiStatusMeta = { state: 'run', label: '⏳ Chuyên Gia AI đang chốt...' };
         renderLegs();
         await triggerDeepAiAudit(false);
-        if (myToken === activeScanToken && wantAutoSim && window.CheckKeoSimulator && window.CheckKeoSimulator.openFromScannedSlip) {
+        const shouldOpenSimNow = wantAutoSim || queuedOpenSlipAfterAiV88;
+        queuedOpenSlipAfterAiV88 = false;
+        if (myToken === activeScanToken && shouldOpenSimNow && window.CheckKeoSimulator && window.CheckKeoSimulator.openFromScannedSlip) {
           setTimeout(() => {
-            if (myToken === activeScanToken && window.CheckKeoSimulator && window.CheckKeoSimulator.openFromScannedSlip) {
+            if (myToken === activeScanToken && !aiInFlight && window.CheckKeoSimulator && window.CheckKeoSimulator.openFromScannedSlip) {
               window.CheckKeoSimulator.openFromScannedSlip({ autoTriggered: true });
             }
-          }, 80);
+          }, 160);
         }
       } else {
         aiStatusMeta = { state: 'warn', label: '⚡ Đã chốt bằng Engine v5.0.13 Script+Role+Coach (RV + On/Off + Totals + NHL Points)' };
@@ -8530,6 +8577,7 @@
         }
       }
     } finally {
+      setComputeBusyV88(false);
       if (myToken === activeScanToken) {
         btn.textContent = `🔍 PHÂN TÍCH MASTER HOMEWORK ${activeSportV8}`;
         btn.disabled = false;
@@ -10773,6 +10821,47 @@
 
   // ====== v3.6 UNIFIED INDEPENDENT VETERAN ANALYST AI ENGINE (Hard Timeout · Live Timer · Locks Copy Until Ready!) ======
   let aiInFlight = false;
+  let activeAiAbortCtrlV88 = null;
+  let queuedOpenSlipAfterAiV88 = false;
+  let computeBusyDepthV88 = 0;
+
+  function setComputeBusyV88(isBusy) {
+    if (isBusy) {
+      computeBusyDepthV88 += 1;
+      if (computeBusyDepthV88 === 1) {
+        document.body.classList.add('busy-compute');
+        if (typeof stopTaiLocParticlesV85 === 'function') stopTaiLocParticlesV85();
+      }
+    } else {
+      computeBusyDepthV88 = Math.max(0, computeBusyDepthV88 - 1);
+      if (computeBusyDepthV88 === 0) {
+        document.body.classList.remove('busy-compute');
+        if (!document.body.classList.contains('no-motion') && typeof startTaiLocParticlesV85 === 'function') {
+          setTimeout(() => {
+            if (computeBusyDepthV88 === 0 && !document.body.classList.contains('no-motion')) startTaiLocParticlesV85();
+          }, 120);
+        }
+      }
+    }
+  }
+
+  function pruneCacheMapV88(mapObj, maxKeys = 75) {
+    if (!mapObj || typeof mapObj !== 'object') return;
+    const keys = Object.keys(mapObj);
+    if (keys.length <= maxKeys) return;
+    keys.sort((a, b) => ((mapObj[a] && mapObj[a]._ts) || 0) - ((mapObj[b] && mapObj[b]._ts) || 0));
+    const dropCnt = keys.length - maxKeys;
+    for (let i = 0; i < dropCnt; i++) delete mapObj[keys[i]];
+  }
+
+  function abortActiveAiAndRunSimV88() {
+    queuedOpenSlipAfterAiV88 = true;
+    if (activeAiAbortCtrlV88) {
+      try { activeAiAbortCtrlV88.abort(); } catch (e) {}
+      activeAiAbortCtrlV88 = null;
+    }
+    showToast('⏭️ Đang dừng AI & chuyển sang chạy 3,000 Sims ngay...');
+  }
 
   function renderGameHomeworkPanel() {
     const box = document.getElementById('gameHomeworkBox');
@@ -10853,6 +10942,8 @@
     }
 
     aiInFlight = true;
+    activeAiAbortCtrlV88 = new AbortController();
+    setComputeBusyV88(true);
     const t0 = Date.now();
     let sec = 0;
     const btn = document.getElementById('aiDeepBtn');
@@ -11035,7 +11126,7 @@
           let recon = { intelText: '', usedSearch: false, queries: [], sources: [], searchModel: '' };
           if (wantGoogleSearch) {
             if (progPill) progPill.textContent = '🌐 Nhịp 2A/2: Đang tra Google Search Live (Sơ đồ Matchup, HLV, Inactives & Thời tiết)...';
-            recon = await runLiveGoogleSearchReconV501(models, clientApiKey, slateDateVal, gamesArr, compactLegs);
+            recon = await runLiveGoogleSearchReconV501(models, clientApiKey, slateDateVal, gamesArr, compactLegs, activeAiAbortCtrlV88);
             searchMeta = {
               usedSearch: recon.usedSearch,
               queries: recon.queries || [],
@@ -11111,7 +11202,7 @@
           };
 
           const jsonTimeoutMs = compactLegs.length >= 12 ? 17000 : 13500;
-          const outJson = await runStructuredHomeworkJsonV501(models, clientApiKey, sys, payloadObj, jsonTimeoutMs);
+          const outJson = await runStructuredHomeworkJsonV501(models, clientApiKey, sys, payloadObj, jsonTimeoutMs, activeAiAbortCtrlV88);
           aiData = outJson.data;
           usedModelLabel = outJson.modelUsed + (recon.usedSearch ? ' + Google Search Live' : '');
         } catch (cErr) {
@@ -11376,12 +11467,22 @@
     } finally {
       clearInterval(tickTimer);
       aiInFlight = false;
+      activeAiAbortCtrlV88 = null;
+      setComputeBusyV88(false);
       refreshAiChip('');
       setCopyButtonsLockState(false);
       if (progPill) progPill.style.display = 'none';
       if (btn) {
         btn.textContent = oldText;
         btn.disabled = false;
+      }
+      if (manualClick && queuedOpenSlipAfterAiV88 && window.CheckKeoSimulator && window.CheckKeoSimulator.openFromScannedSlip) {
+        queuedOpenSlipAfterAiV88 = false;
+        setTimeout(() => {
+          if (!aiInFlight && window.CheckKeoSimulator && window.CheckKeoSimulator.openFromScannedSlip) {
+            window.CheckKeoSimulator.openFromScannedSlip({ manual: true });
+          }
+        }, 160);
       }
     }
   }
@@ -12348,11 +12449,17 @@
       ctx.restore();
     };
 
-    const step = () => {
-      if (document.body.classList.contains('no-motion') || document.visibilityState === 'hidden') {
+    let lastDrawMsV88 = 0;
+    const step = (nowMs) => {
+      if (document.body.classList.contains('no-motion') || document.body.classList.contains('busy-compute') || document.visibilityState === 'hidden') {
         taiLocAnimIdV85 = 0;
         return;
       }
+      if (w < 640 && nowMs && (nowMs - lastDrawMsV88) < 40) {
+        taiLocAnimIdV85 = requestAnimationFrame(step);
+        return;
+      }
+      lastDrawMsV88 = nowMs || performance.now();
       ctx.clearRect(0, 0, w, h);
 
       // A0. Warm sunlight metallic sheen sweeping across the 24K $100 gold bills
@@ -12419,15 +12526,12 @@
           } else if (p.isStar) {
             drawStar(p.x, p.y, p.r, p.color, alpha, p.phase * 0.25);
           } else {
-            ctx.save();
             ctx.globalAlpha = alpha;
             ctx.fillStyle = p.color;
-            ctx.shadowColor = '#fef08a';
-            ctx.shadowBlur = 8;
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
             ctx.fill();
-            ctx.restore();
+            ctx.globalAlpha = 1;
           }
         }
 
@@ -12470,9 +12574,14 @@
     escapeHtml: (s) => escapeHtml(s),
     norm: (s) => norm(s),
     canonicalPlayerKey: (s) => canonicalPlayerKeyV88(s),
-    canonTeamAbbr: (lg, ab) => canonTeamAbbr(lg, ab)
+    canonTeamAbbr: (lg, ab) => canonTeamAbbr(lg, ab),
+    isAiRunning: () => !!aiInFlight,
+    isSlipQueuedAfterAi: () => !!queuedOpenSlipAfterAiV88,
+    queueOpenSlipAfterAi: () => { queuedOpenSlipAfterAiV88 = true; },
+    abortAiAndRunSim: () => abortActiveAiAndRunSimV88(),
+    setComputeBusy: (on) => setComputeBusyV88(on)
   };
 </script>
-<script src="./simulator.js?v=88p20"></script>
+<script src="./simulator.js?v=88p21"></script>
 </body>
 </html>
