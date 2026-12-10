@@ -6997,10 +6997,10 @@
           [gameObj.homeAbbr]: homeOutMapV504.byPos
         };
 
-        // v5.0.13 QB HABIT ENGINE (FIXED): Quét toàn bộ QB khỏe mạnh (bỏ cắt slice(0,3)), đối chiếu trực tiếp teamSched.last5List + ngày đá gần nhất + ưu tiên QB đang có kèo Passing trên vé!
-        const detectActiveQbHabitV509 = async (rosterMap, outsRaw, teamSched) => {
+        // v8.8-p16 QB HABIT ENGINE (DEPTH-CHART LOCKED): Ưu tiên tuyệt đối QB #1 khỏe mạnh trên ESPN Depth Chart & lọc trận đá cho ĐÚNG ĐỘI HIỆN TẠI (chặn bẫy Daniel Jones mới ký đè Andy Dalton!)
+        const detectActiveQbHabitV509 = async (rosterMap, outsRaw, teamSched, depthChart) => {
           if (!isFootballLgV503 || !rosterMap) return null;
-          const outSet = new Set((outsRaw || []).map(o => norm(o.name)));
+          const outSet = new Set((outsRaw || []).flatMap(o => [norm(o.name), stripSuffixTokens(norm(o.name)).join(' ')]).filter(Boolean));
           const seenIds = new Set();
           const qbCands = [];
           Object.values(rosterMap).forEach(r => {
@@ -7009,57 +7009,67 @@
             const nFull = norm(r.name);
             const nBase = stripSuffixTokens(nFull).join(' ');
             if (String(r.pos || '').toUpperCase() === 'QB' && !outSet.has(nFull) && !outSet.has(nBase)) {
-              qbCands.push(r);
+              const dcHit = depthChart ? resolveDepthChartPlayerV516(r.name, depthChart) : null;
+              const dcRank = (dcHit && dcHit.posGroup === 'QB') ? Number(dcHit.rank || 9) : 9;
+              qbCands.push({ ...r, dcRank });
             }
           });
           if (!qbCands.length) return null;
+          qbCands.sort((a, b) => a.dcRank - b.dcRank);
 
-          // Quét đủ tối đa 6 QB khỏe mạnh trên Roster (không bỏ sót QB1 nếu đội giữ 4 QB)
-          const profs = await Promise.all(qbCands.slice(0, 6).map(q => getAthleteSeasonProfileV37(lg, q.name, rosterMap).catch(() => null)));
+          const profs = await Promise.all(qbCands.slice(0, 6).map(async (q) => ({
+            cand: q,
+            pr: await getAthleteSeasonProfileV37(lg, q.name, rosterMap).catch(() => null)
+          })));
           const last5TeamEvs = (teamSched && Array.isArray(teamSched.last5List)) ? teamSched.last5List : [];
+          const teamAllEvs = (teamSched && teamSched.allSet && teamSched.allSet.size >= 3) ? teamSched.allSet : null;
+          const minHealthyDcRank = Math.min(...qbCands.map(q => q.dcRank));
           let best = null;
 
-          for (const pr of profs) {
-            if (!pr || !pr.logs || !pr.logs.length) continue;
-            // Lọc sạch các trận thực sự đá chính ném bóng (loại trận vào sân dự bị / 0 yards cameo)
-            const starterLogs = pr.logs.filter(g => (g.passAtt || 0) >= 8 || (g.passYds || 0) >= 50);
-            const evalLogs = starterLogs.length ? starterLogs : pr.logs;
+          for (const { cand, pr } of profs) {
+            const isTopHealthyDc = (minHealthyDcRank <= 2 && cand.dcRank === minHealthyDcRank);
+            const rawLogs = (pr && Array.isArray(pr.logs)) ? pr.logs : [];
+            if (!rawLogs.length && !isTopHealthyDc) continue;
+
+            const starterLogs = rawLogs.filter(g => (g.passAtt || 0) >= 8 || (g.passYds || 0) >= 50);
+            const teamStarterLogs = teamAllEvs ? starterLogs.filter(g => teamAllEvs.has(String(g.evId || ''))) : starterLogs;
+            const evalLogs = teamStarterLogs.length ? teamStarterLogs : (starterLogs.length ? starterLogs : rawLogs);
             const recent = evalLogs.slice(0, 5);
-            if (!recent.length) continue;
-
             const n = recent.length;
-            const avgPassAtt = recent.reduce((s, g) => s + (g.passAtt || 0), 0) / n;
-            const avgPassYds = recent.reduce((s, g) => s + (g.passYds || 0), 0) / n;
-            const avgRushAtt = recent.reduce((s, g) => s + (g.rushAtt || 0), 0) / n;
-            const avgRushYds = recent.reduce((s, g) => s + (g.rushYds || 0), 0) / n;
 
-            // Trọng số độ mới theo lịch thực tế của đội (last5List[0] = trận gần nhất!)
+            const avgPassAtt = n ? (recent.reduce((s, g) => s + (g.passAtt || 0), 0) / n) : 29.0;
+            const avgPassYds = n ? (recent.reduce((s, g) => s + (g.passYds || 0), 0) / n) : 205.0;
+            const avgRushAtt = n ? (recent.reduce((s, g) => s + (g.rushAtt || 0), 0) / n) : 2.5;
+            const avgRushYds = n ? (recent.reduce((s, g) => s + (g.rushYds || 0), 0) / n) : 10.0;
+
             const starterEvIds = new Set(starterLogs.map(g => String(g.evId || '')).filter(Boolean));
             const startedLast1 = !!(last5TeamEvs[0] && starterEvIds.has(last5TeamEvs[0]));
             const startedLast2 = !!(last5TeamEvs[1] && starterEvIds.has(last5TeamEvs[1]));
             const startedLast3 = !!(last5TeamEvs[2] && starterEvIds.has(last5TeamEvs[2]));
             const startsInL5 = last5TeamEvs.filter(id => starterEvIds.has(id)).length;
 
-            // Trọng số độ mới theo ngày thi đấu (xử lý đội nghỉ Bye week 14 ngày & phạt nặng QB dự bị đá thay từ 4–6 tuần trước)
-            const lastStartDateStr = isoToCstDateV37(recent[0].gameDate || '');
+            const lastStartDateStr = (recent[0] && recent[0].gameDate) ? isoToCstDateV37(recent[0].gameDate) : '';
             const daysSinceStart = (lastStartDateStr && gDate)
               ? Math.max(0, (new Date(gDate).getTime() - new Date(lastStartDateStr).getTime()) / 86400000)
               : null;
             let dateRecencyPts = 0;
-            if (daysSinceStart !== null) {
-              if (daysSinceStart <= 10) dateRecencyPts = 90;
-              else if (daysSinceStart <= 18) dateRecencyPts = 55;
+            if (daysSinceStart !== null && (!teamAllEvs || teamStarterLogs.length > 0)) {
+              if (daysSinceStart <= 10) dateRecencyPts = 85;
+              else if (daysSinceStart <= 18) dateRecencyPts = 50;
               else if (daysSinceStart <= 26) dateRecencyPts = 15;
-              else dateRecencyPts = -95;
+              else dateRecencyPts = -90;
             }
 
-            // Đồng bộ với chân QB Passing trên vé người dùng (nếu có và QB khỏe mạnh)
-            const nFull = norm(pr.name);
+            const dispName = (pr && pr.name) || cand.name;
+            const nFull = norm(dispName);
             const nBase = stripSuffixTokens(nFull).join(' ');
             const isOnSlipPassProp = activeSlipQbNames.has(nFull) || activeSlipQbNames.has(nBase);
 
-            const schedPts = (startedLast1 ? 220 : 0) + (startedLast2 ? 90 : 0) + (startedLast3 ? 40 : 0) + (startsInL5 * 28);
-            const rankScore = schedPts + dateRecencyPts + (starterLogs.length * 6) + (avgPassAtt * 1.2) + (isOnSlipPassProp ? 180 : 0);
+            const depthPts = isTopHealthyDc ? 420 : (cand.dcRank === 2 ? 35 : (cand.dcRank >= 3 && cand.dcRank < 9 ? -120 : 0));
+            const foreignTeamPenalty = (teamAllEvs && teamStarterLogs.length === 0 && !isTopHealthyDc) ? -200 : 0;
+            const schedPts = (startedLast1 ? 240 : 0) + (startedLast2 ? 95 : 0) + (startedLast3 ? 40 : 0) + (startsInL5 * 30);
+            const teamExpPts = Math.min(10, teamStarterLogs.length) * 14;
+            const rankScore = depthPts + schedPts + teamExpPts + dateRecencyPts + foreignTeamPenalty + (avgPassAtt * 0.9) + (isOnSlipPassProp ? 180 : 0);
 
             if (!best || rankScore > best.rankScore) {
               const isRusher = (avgRushAtt >= 5.0 || avgRushYds >= 28.0);
@@ -7070,7 +7080,7 @@
                 : (isLowPassVol ? 'QB ném ít (trần thấp cho WR/TE Rec Over)' : 'QB đứng pocket phân phối bóng');
               best = {
                 rankScore,
-                name: pr.name,
+                name: dispName,
                 sampleN: n,
                 avgPassAtt: Math.round(avgPassAtt * 10) / 10,
                 avgPassYds: Math.round(avgPassYds * 10) / 10,
@@ -7080,7 +7090,7 @@
                 isRusher,
                 isLowPassVol,
                 startedLastGame: startedLast1,
-                summary: `${pr.name} (L${n} đá chính: ${avgPassAtt.toFixed(1)} att / ${avgPassYds.toFixed(0)} pass yds · ${avgRushAtt.toFixed(1)} car / ${avgRushYds.toFixed(1)} rush yds — ${styleVi})`
+                summary: `${dispName} (${n ? `L${n} đá chính` : 'QB #1 Depth Chart'}: ${avgPassAtt.toFixed(1)} att / ${avgPassYds.toFixed(0)} pass yds · ${avgRushAtt.toFixed(1)} car / ${avgRushYds.toFixed(1)} rush yds — ${styleVi})`
               };
             }
           }
@@ -7088,8 +7098,8 @@
         };
         const [awayQbHabitV509, homeQbHabitV509] = isFootballLgV503
           ? await Promise.all([
-              detectActiveQbHabitV509(awayCtx.roster, awayOutsRaw, awayCtx.sched),
-              detectActiveQbHabitV509(homeCtx.roster, homeOutsRaw, homeCtx.sched)
+              detectActiveQbHabitV509(awayCtx.roster, awayOutsRaw, awayCtx.sched, awayCtx.depthChart),
+              detectActiveQbHabitV509(homeCtx.roster, homeOutsRaw, homeCtx.sched, homeCtx.depthChart)
             ])
           : [null, null];
         const teamQbHabitMap = {
@@ -11504,7 +11514,9 @@
   function toExactHalfPoint(rawLine) {
     let s = rawLine.replace(/\([+-]\d{3,4}\)/g, '').replace(/\([1-9]\d?\.\d{2}\)/g, '').replace(/\s+[+-]\d{3,4}$/, '').trim();
     if (/anytime\s+(?:td|touchdown)/i.test(s)) {
-      const pSubj = s.split(/—|:/)[0].replace(/anytime.*/i, '').trim();
+      const multiTd = s.match(/^(.*?)\s+(Over|Under)\s+([1-9]\d*\.5)\s+anytime\s+(?:td|touchdown)/i);
+      if (multiTd) return `${multiTd[1].trim()} ${multiTd[2]} ${multiTd[3]} Touchdowns`;
+      const pSubj = s.split(/—|:/)[0].replace(/(?:over\s+0\.5\s+)?anytime.*/i, '').trim();
       return `${pSubj} Anytime Touchdown Scorer`;
     }
     if (/anytime\s+goal(?:scorer)?/i.test(s)) {
@@ -12419,6 +12431,6 @@
     canonTeamAbbr: (lg, ab) => canonTeamAbbr(lg, ab)
   };
 </script>
-<script src="./simulator.js?v=88p15"></script>
+<script src="./simulator.js?v=88p16"></script>
 </body>
 </html>

@@ -47,6 +47,17 @@
     GAME_TOTAL: 'Game Total', TEAM_TOTAL: 'Team Total'
   };
 
+  function formatGamblyMetricLabel(metric, lineVal) {
+    const ln = Number(lineVal);
+    if (metric === 'ANYTIME_TD') {
+      return (Number.isFinite(ln) && ln >= 1.5) ? 'Touchdowns' : 'Anytime TD';
+    }
+    if (metric === 'ANYTIME_GOAL' || metric === 'GOALS') {
+      return (Number.isFinite(ln) && ln >= 1.5) ? 'Goals' : (METRIC_LABELS[metric] || 'Goals');
+    }
+    return METRIC_LABELS[metric] || metric;
+  }
+
   const SHORT_METRIC = {
     PTS: 'PTS', REB: 'REB', AST: 'AST', '3PM': '3PM', BLK: 'BLK', STL: 'STL', SB: 'S+B',
     PRA: 'PRA', PR: 'P+R', PA: 'P+A', RA: 'R+A',
@@ -67,7 +78,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-p15-nflfix';
+  const SIM_ENGINE_TAG = 'v8.8-p16-nflpro';
 
   function canonName(s) {
     const b = bridge();
@@ -1669,6 +1680,8 @@
     simState.tuners.weatherPassMult = (p37 && p37.weather && p37.weather.passMult) ? p37.weather.passMult : 1.0;
     simState.tuners.weatherRushMult = (p37 && p37.weather && p37.weather.rushMult) ? p37.weather.rushMult : 1.0;
     simState.tuners.weatherLabel = (p37 && p37.weather && p37.weather.compactTag) ? p37.weather.compactTag : '';
+    simState.tuners.nflOlCrisisAway = (sport === 'NFL') && roomAlerts.some(a => a.team === gameObj.awayAbbr && a.tag === 'NFL_OL_CRISIS');
+    simState.tuners.nflOlCrisisHome = (sport === 'NFL') && roomAlerts.some(a => a.team === gameObj.homeAbbr && a.tag === 'NFL_OL_CRISIS');
 
     // Build visible Homework Factor Chips
     const factors = [];
@@ -1819,9 +1832,30 @@
       }
 
       // B. Verified Starters / Depth Chart / NHL Lines from hubDB (strictly skipping Goalies & traded players!)
-      const verifiedNflQbName = (sport === 'NFL' && p37 && p37.teamQbHabitMap && p37.teamQbHabitMap[teamAbbr] && p37.teamQbHabitMap[teamAbbr].name)
+      const dcObjPre = (sport === 'NFL' && p37 && p37.teamDepthCharts) ? p37.teamDepthCharts[teamAbbr] : null;
+      const dcHealthyQb1 = (() => {
+        if (!dcObjPre) return '';
+        const qList = [];
+        const seenQ = new Set();
+        const pushQ = (s) => {
+          if (!s || !s.name || normNflPos(s.posGroup || s.slotPos) !== 'QB') return;
+          const qk = normStr(s.name);
+          const qck = canonName(s.name);
+          if (!qk || seenQ.has(qck || qk)) return;
+          seenQ.add(qck || qk);
+          if (outSet.has(qk) || (qck && outSet.has(qck))) return;
+          if (!isOnLiveActiveRoster(s.name)) return;
+          qList.push({ name: s.name, rank: Number(s.rank || 9) });
+        };
+        (dcObjPre.offStarters || []).forEach(pushQ);
+        Object.values(dcObjPre.byName || {}).forEach(pushQ);
+        qList.sort((a, b) => a.rank - b.rank);
+        return (qList[0] && qList[0].rank <= 2) ? qList[0].name : '';
+      })();
+      const habitNflQbName = (sport === 'NFL' && p37 && p37.teamQbHabitMap && p37.teamQbHabitMap[teamAbbr] && p37.teamQbHabitMap[teamAbbr].name)
         ? p37.teamQbHabitMap[teamAbbr].name
         : '';
+      const verifiedNflQbName = dcHealthyQb1 || habitNflQbName;
       if (sport === 'NBA' && hub.nbaStarters) {
         Object.values(hub.nbaStarters).filter(s => s && canonTeam('NBA', s.team) === canonTeam('NBA', teamAbbr)).forEach(s => {
           if (!isOnLiveActiveRoster(s.name)) return;
@@ -2053,6 +2087,7 @@
         collected = [...pickF, ...pickD, ...extras];
       } else if (sport === 'NFL') {
         // v8.8-p15 NFL POSITIONAL QUOTA: 1 Starting QB + 2 RBs + 3 WRs + 2 TEs + max 2 DEF (LB/S/CB) = 10 true active players!
+        const dcQb1Canon = dcHealthyQb1 ? (canonName(dcHealthyQb1) || normStr(dcHealthyQb1)) : '';
         const qbHabitCanon = verifiedNflQbName ? (canonName(verifiedNflQbName) || normStr(verifiedNflQbName)) : '';
         const qbs = collected.filter(p => normNflPos(p.pos) === 'QB');
         const rbs = collected.filter(p => normNflPos(p.pos) === 'RB');
@@ -2061,8 +2096,10 @@
         const defs = collected.filter(p => isNflDefTacklerPos(p.pos));
 
         const qbScore = (p) => {
-          const isHabitQb = qbHabitCanon && (canonName(p.name) || normStr(p.name)) === qbHabitCanon;
-          return (isHabitQb ? 500 : 0) + (p.starter ? 80 : 0) + (p.hasRealStats ? 40 : 0) + ((p.basePassAtt || 0) >= 10 ? 90 : 0) + (p.playedInL5 || 0) * 18 + (p.basePassYds || 0) * 0.6 + (p.baseRushYds || 0) * 0.4;
+          const pck = canonName(p.name) || normStr(p.name);
+          const isDc1 = dcQb1Canon && pck === dcQb1Canon;
+          const isHabitQb = qbHabitCanon && pck === qbHabitCanon;
+          return (isDc1 ? 700 : 0) + (isHabitQb ? 500 : 0) + (p.starter ? 80 : 0) + (p.hasRealStats ? 40 : 0) + ((p.basePassAtt || 0) >= 10 ? 90 : 0) + (p.playedInL5 || 0) * 22 + (p.basePassYds || 0) * 0.45 + (p.baseRushYds || 0) * 0.3;
         };
         const rbScore = (p) =>
           (p.starter ? 35 : 0) + (p.hasRealStats ? 30 : 0) + (p.playedInL5 || 0) * 10 + (p.baseRushYds || 0) * 1.2 + (p.baseRushAtt || 0) * 3.5 + (p.baseRecYds || 0) * 0.9 + (p.baseTd || 0) * 25;
@@ -2856,6 +2893,11 @@
               (p.baseAst || 0) >= 5.5 ||
               (p.starter && /^(PG|G)$/i.test(p.pos || '') && ((p.baseAst || 0) >= 4.8 || (st.mean || 0) >= 4.8))
             )) return;
+            // v8.8-p16 NFL DEEP-THREAT / WR1 UNDER-REC-YDS GUARD: Cấm tự sinh UNDER Rec Yds cho WR đánh biên sâu hoặc WR1 dễ nổ bom dài (tránh bẫy Odunze 5/129 & Burks 2/76)!
+            if (sp === 'NFL' && metricKey === 'REC_YDS') {
+              const yprBase = (p.baseRec || 0) >= 1.0 ? ((p.baseRecYds || 0) / p.baseRec) : 0;
+              if (yprBase >= 14.8 || (p.baseTd || 0) >= 0.45 || (p.baseRecYds || 0) >= 62.0) return;
+            }
             const oppDefVal = sd === 'away' ? simState.tuners.homeDef : simState.tuners.awayDef;
             const realBlowoutTailwind = !!(simState.tuners.blowoutQ4 && p.starter && (simSpreadAbsNow >= 8.5 || simBlowoutPctNow >= 22.0));
             const defUnderTailwind = (metricKey !== 'REB') && (oppDefVal >= 1.03);
@@ -2904,7 +2946,13 @@
               evalCandidate('SOG', 'sog', 1, 1.5, 2.1);
             }
           } else if (sp === 'NFL') {
-            if (p.pos === 'QB') { evalCandidate('PASS_YDS', 'passYds', 5, null, 180); evalUnderCandidate('PASS_YDS', 'passYds', 5, 165); }
+            const teamOlCrisis = sd === 'away' ? !!simState.tuners.nflOlCrisisAway : !!simState.tuners.nflOlCrisisHome;
+            const wxPassM = simState.tuners.weatherPassMult || 1.0;
+            const blockQbPassOver = (wxPassM <= 0.85) || (wxPassM <= 0.92 && teamOlCrisis);
+            if (p.pos === 'QB') {
+              if (!blockQbPassOver) evalCandidate('PASS_YDS', 'passYds', 5, null, 180);
+              evalUnderCandidate('PASS_YDS', 'passYds', 5, 165);
+            }
             if (p.pos === 'RB') { evalCandidate('RUSH_YDS', 'rushYds', 5, null, 48); evalCandidate('RUSH_REC_YDS', 'rushRecYds', 5, null, 60); evalUnderCandidate('RUSH_YDS', 'rushYds', 5, 38); }
             if (p.pos === 'WR' || p.pos === 'TE') { evalCandidate('REC_YDS', 'recYds', 5, null, 38); evalCandidate('REC', 'rec', 1, null, 3.8); evalUnderCandidate('REC_YDS', 'recYds', 5, 32); }
           }
@@ -5375,7 +5423,7 @@
       if (!mc || !mc.props.length) return;
       const lines = mc.props.map(p => {
         const dirWord = p.dir === 'UNDER' ? 'Under' : 'Over';
-        const mLbl = METRIC_LABELS[p.metric] || p.metric;
+        const mLbl = formatGamblyMetricLabel(p.metric, p.line);
         return `- ${p.player} ${dirWord} ${p.line} ${mLbl}`;
       });
       const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${lines.join('\n')}`;
@@ -5473,7 +5521,7 @@
       const b = bridge();
       const arr = lottoBasketBySport[simState.sport] || [];
       if (!arr.length) return;
-      const lines = arr.map(p => `- ${p.player} Over ${p.line} ${METRIC_LABELS[p.metric] || p.metric}`);
+      const lines = arr.map(p => `- ${p.player} Over ${p.line} ${formatGamblyMetricLabel(p.metric, p.line)}`);
       const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${lines.join('\n')}`;
       if (b && b.copyText) b.copyText(out, `⚡ Đã copy Vé Loto ${lines.length} chân (.5 chuẩn Gambly)!`);
     },
@@ -5496,7 +5544,7 @@
         const dupTag = (gcRep[it.gameKey || it.matchup || ''] || 0) >= 2 ? ' [⚠️ Trùng trận]' : '';
         const tierTag = it.lottoTier === 'bomb' ? ' [💣 Bom Tấn]' : '';
         const p90Part = (it.lottoTier === 'bomb' && it.p90 !== undefined) ? ` · P90:${it.p90}` : '';
-        return `${i + 1}. ${it.player} (${it.matchup})${tierTag}${dupTag} OVER ${it.line} ${METRIC_LABELS[it.metric] || it.metric} | Sim TB: ${it.mean} (${it.p20}-${it.p80}${p90Part}) · Xác suất Sim: ${it.hitPct}% (Fair ${it.fairOdd})${evTxt}`;
+        return `${i + 1}. ${it.player} (${it.matchup})${tierTag}${dupTag} OVER ${it.line} ${formatGamblyMetricLabel(it.metric, it.line)} | Sim TB: ${it.mean} (${it.p20}-${it.p80}${p90Part}) · Xác suất Sim: ${it.hitPct}% (Fair ${it.fairOdd})${evTxt}`;
       });
       const out = [
         `CHECK KÈO ${SIM_VERSION} · VÉ LOTO${hasBombLeg ? ' BOM TẤN' : ''} ĐA TRẬN [${sp}] (${arr.length} chân)`,
@@ -5504,7 +5552,7 @@
         ...rows,
         '',
         'EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:',
-        ...arr.map(p => `- ${p.player} Over ${p.line} ${METRIC_LABELS[p.metric] || p.metric}`)
+        ...arr.map(p => `- ${p.player} Over ${p.line} ${formatGamblyMetricLabel(p.metric, p.line)}`)
       ].join('\n');
       if (b && b.copyText) b.copyText(out, `📋 Đã copy Báo Cáo Vé Loto ${arr.length} chân gửi Gemini!`);
     },
