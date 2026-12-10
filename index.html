@@ -464,8 +464,8 @@
 
     /* ====== RESULTS: AI BANNER, 13-BOX, KPI, TABLE, LEG CARDS ====== */
     .ai-progress-pill { display: none; align-items: center; gap: 8px; margin-bottom: 12px; padding: 10px 13px; border-radius: 14px; background: rgba(112, 18, 22, 0.82); border: 1.5px solid #fef08a; color: #fef08a; font-size: 12.5px; font-weight: 800; backdrop-filter: blur(12px); }
-    .ai-overview-banner { display: none; margin-bottom: 12px; padding: 13px 15px; border-radius: var(--radius-lg); background: rgba(108, 16, 20, 0.84); border: 1.5px solid var(--border); font-size: 12.8px; color: #ffffff; line-height: 1.5; backdrop-filter: blur(14px); }
-    .game-hw-panel { display: none; background: var(--card-solid); border: 1.5px solid var(--border); border-radius: var(--radius-xl); padding: 15px; margin-bottom: 13px; box-shadow: var(--shadow-card); backdrop-filter: blur(14px); }
+    .ai-overview-banner { display: none; margin-bottom: 12px; padding: 13px 15px; border-radius: var(--radius-lg); background: rgba(108, 16, 20, 0.84); border: 1.5px solid var(--border); font-size: 12.8px; color: #ffffff; line-height: 1.5; }
+    .game-hw-panel { display: none; background: var(--card-solid); border: 1.5px solid var(--border); border-radius: var(--radius-xl); padding: 15px; margin-bottom: 13px; box-shadow: var(--shadow-card); }
     .game-hw-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .game-hw-panel-head h2 { margin: 0; font-size: 13.5px; font-weight: 900; color: #fef08a; }
     .search-live-pill { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(251, 191, 36, 0.24); color: #fef08a; border: 1px solid var(--border); }
@@ -479,7 +479,7 @@
     .grounding-chip { display: inline-block; margin: 2px 4px 2px 0; padding: 3px 8px; border-radius: 999px; background: rgba(96, 14, 18, 0.78); border: 1px solid var(--border-soft); color: #fef08a; text-decoration: none; font-size: 10.5px; }
 
     .summary-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 13px; }
-    .sum-pill { position: relative; overflow: hidden; background: var(--card-solid); border: 1.4px solid var(--border); border-radius: 16px; padding: 12px 8px 10px; text-align: center; font-weight: 900; font-size: 21px; line-height: 1.15; box-shadow: var(--shadow-card); backdrop-filter: blur(14px); }
+    .sum-pill { position: relative; overflow: hidden; background: var(--card-solid); border: 1.4px solid var(--border); border-radius: 16px; padding: 12px 8px 10px; text-align: center; font-weight: 900; font-size: 21px; line-height: 1.15; box-shadow: var(--shadow-card); }
     .sum-pill::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
     .sum-pill span { display: block; font-size: 11px; font-weight: 700; color: #fef3c7; margin-top: 3px; }
     .sum-g { border-color: rgba(74, 222, 128, 0.65); color: #86efac; }
@@ -489,7 +489,7 @@
     .sum-r { border-color: rgba(252, 165, 165, 0.65); color: #fecaca; }
     .sum-r::before { background: #f87171; }
 
-    .master-table-box { display: none; background: var(--card-solid); border: 1.5px solid var(--border); border-radius: var(--radius-xl); padding: 15px; margin-bottom: 14px; box-shadow: var(--shadow-card); backdrop-filter: blur(15px); }
+    .master-table-box { display: none; background: var(--card-solid); border: 1.5px solid var(--border); border-radius: var(--radius-xl); padding: 15px; margin-bottom: 14px; box-shadow: var(--shadow-card); }
     .master-table-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .master-table-head h2 { margin: 0; font-size: 14px; font-weight: 900; color: #fef08a; }
     .master-table-head p { margin: 3px 0 0; font-size: 11.5px; color: #fde68a; }
@@ -512,7 +512,7 @@
     .score-pill { display: inline-block; margin-top: 4px; padding: 2px 7.5px; border-radius: 7px; font-weight: 800; font-size: 11px; background: rgba(251, 191, 36, 0.26); color: #fef08a; border: 1px solid var(--border); white-space: nowrap; }
     .min-pill { display: inline-block; margin-top: 4px; padding: 2px 7.5px; border-radius: 7px; font-weight: 800; font-size: 10.6px; background: rgba(255, 255, 255, 0.14); color: #fffbeb; border: 1px solid var(--border-soft); }
 
-    .leg-card { background: var(--card-solid); border: 1.5px solid var(--border); border-radius: var(--radius-xl); padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow-card); backdrop-filter: blur(14px); }
+    .leg-card { background: rgba(94, 14, 18, 0.92); border: 1.5px solid var(--border); border-radius: var(--radius-xl); padding: 15px; margin-bottom: 12px; box-shadow: 0 8px 20px rgba(60, 6, 8, 0.35), inset 0 1px 0 rgba(254, 249, 195, 0.28); contain: content; }
     .leg-card.green { border-color: #4ade80; }
     .leg-card.yellow { border-color: #fde047; }
     .leg-card.red { border-color: #fca5a5; }
@@ -549,7 +549,7 @@
     .script-fit-bad { background: rgba(239, 68, 68, 0.32); color: #fecaca; border: 1px solid #f87171; }
 
     /* ====== EXPORT DOCK ====== */
-    .action-dock { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 14px; padding: 15px; border-radius: var(--radius-xl); background: var(--card-solid); border: 1.5px solid var(--border); box-shadow: var(--shadow-card); backdrop-filter: blur(14px); }
+    .action-dock { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 14px; padding: 15px; border-radius: var(--radius-xl); background: var(--card-solid); border: 1.5px solid var(--border); box-shadow: var(--shadow-card); }
     .dock-heading { font-size: 11px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; color: #fef08a; }
     .btn-gemini { background: var(--gold-btn); color: var(--crimson-ink); font-size: 13.5px; font-weight: 900; padding: 12px 14px; border-radius: 12px; border: 1px solid #fef9c3; }
     .btn-gambly { background: linear-gradient(135deg, #dc2626, #ea580c); color: #ffffff; font-size: 13.5px; font-weight: 900; padding: 12px 14px; border-radius: 12px; border: 1px solid #fef08a; }
@@ -899,15 +899,8 @@
     /* ====== DAZZLING SUNLIT 24K GOLD ANIMATED BORDER RIMS ON ALL FRAMES ====== */
     .v8-topbar::before,
     .sport-switcher-v8::before,
-    .subnav-btn::before,
     .box::before,
-    .master-table-box::before,
-    .leg-card::before,
-    .game-hw-panel::before,
-    .action-dock::before,
-    .btn-scan::before,
-    .intel-card::before,
-    .slate-item::before {
+    .btn-scan::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -985,7 +978,6 @@
     .slate-item {
       position: relative;
       overflow: hidden;
-      animation: cardRiseV86 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .sum-pill {
       animation: cardRiseV86 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -1216,7 +1208,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v8.8 · p19</span>
+          <span class="ver-badge">v8.8 · p20</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -3800,10 +3792,10 @@
     if (!id.startsWith('gemini-')) return -999;
     // v5.0.13 ZERO-404 RANKER: Ưu tiên các bản Flash chính thức mới nhất (2.5 / latest / 3.x), đẩy các bản -lite xuống cuối vì dễ 404 hoặc thiếu Google Search!
     if (/tts|image|imagen|veo|embedding|aqa|robotics|computer-use|audio|learnlm|gemma|bisheng|thinking|\bpro\b|-pro|gemini-1\.5|gemini-1\.0|8b|live|native-audio/.test(id)) return -999;
-    if (id === 'gemini-2.5-flash') return 265;
-    if (id === 'gemini-flash-latest') return 260;
-    if (id === 'gemini-3-flash' || id === 'gemini-3.0-flash') return 258;
-    if (/^gemini-3.*flash(?!-lite)/.test(id)) return 252;
+    if (id === 'gemini-2.5-flash') return 268;
+    if (id === 'gemini-3-flash' || id === 'gemini-3.0-flash') return 264;
+    if (/^gemini-3.*flash(?!-lite)/.test(id)) return 262;
+    if (id === 'gemini-flash-latest') return 250;
     if (/^gemini-2\.5-flash(?!-lite)/.test(id) && !/exp/.test(id)) return 242;
     if (id === 'gemini-2.0-flash') return 228;
     if (/^gemini-2\.0-flash(?!-lite)/.test(id) && !/exp/.test(id)) return 215;
@@ -5147,8 +5139,19 @@
       else if (lineVal !== null && lineVal >= 3.0) sportHint = 'NBA';
     }
 
+    let periodScope = '';
+    if (/\b(?:1st|first)\s*(?:quarter|qtr)\b|\b(?:q1|1q)\b/i.test(body)) periodScope = 'Q1';
+    else if (/\b(?:2nd|second)\s*(?:quarter|qtr)\b|\b(?:q2|2q)\b/i.test(body)) periodScope = 'Q2';
+    else if (/\b(?:3rd|third)\s*(?:quarter|qtr)\b|\b(?:q3|3q)\b/i.test(body)) periodScope = 'Q3';
+    else if (/\b(?:4th|fourth)\s*(?:quarter|qtr)\b|\b(?:q4|4q)\b/i.test(body)) periodScope = 'Q4';
+    else if (/\b(?:1st|first)\s*half\b|\b(?:1h|h1)\b/i.test(body)) periodScope = 'H1';
+    else if (/\b(?:2nd|second)\s*half\b|\b(?:2h|h2)\b/i.test(body)) periodScope = 'H2';
+    else if (/\b(?:1st|first)\s*period\b|\b(?:p1|1p)\b/i.test(body)) periodScope = 'P1';
+
     let subject = body
       .replace(/—.*$/, '')
+      .replace(/\b(?:1st|first|2nd|second|3rd|third|4th|fourth)\s*(?:quarter|qtr|half|period)\b/ig, ' ')
+      .replace(/\b(?:q[1-4]|[1-4]q|[12]h|h[12]|p[1-3]|[1-3]p)\b/ig, ' ')
       .replace(/:\s*(?:yes|no)\b.*$/i, '')
       .replace(/\beither\s+to\s+score\s+first\b|\bto\s+score\s+first\b|\bscore\s+first\b/ig, '')
       .replace(/\bto\s+score\s+the\s+(?:1st|first)\s+(?:touchdown|td)\b|\bscore\s+the\s+(?:1st|first)\s+(?:touchdown|td)\b/ig, '')
@@ -5235,7 +5238,7 @@
       subjects: splitInfo.subjects,
       isMultiPlayer: splitInfo.isMultiPlayer,
       multiMode: splitInfo.multiMode,
-      dir, totalDir, lineVal, isMilestonePlus, isVoided: !!oddsInfo.isVoided, metric, inferredSport: sportHint || '', sportHint: activeSportV8, odds,
+      dir, totalDir, lineVal, periodScope, isMilestonePlus, isVoided: !!oddsInfo.isVoided, metric, inferredSport: sportHint || '', sportHint: activeSportV8, odds,
       gameKey: '', gameKeys: [], teamAbbr: '', resolvedNames: [], playersBrief: [],
       spreadNum: null, hardRedLock: false, yellowCapLock: false, isCushionSafe: false, safeRoleGreen: false, roleProtectedFromRed: false,
       status: 'yellow', reasons: [], statSummary: '', newsSummary: '',
@@ -8510,7 +8513,11 @@
         renderLegs();
         await triggerDeepAiAudit(false);
         if (myToken === activeScanToken && wantAutoSim && window.CheckKeoSimulator && window.CheckKeoSimulator.openFromScannedSlip) {
-          window.CheckKeoSimulator.openFromScannedSlip({ autoTriggered: true });
+          setTimeout(() => {
+            if (myToken === activeScanToken && window.CheckKeoSimulator && window.CheckKeoSimulator.openFromScannedSlip) {
+              window.CheckKeoSimulator.openFromScannedSlip({ autoTriggered: true });
+            }
+          }, 80);
         }
       } else {
         aiStatusMeta = { state: 'warn', label: '⚡ Đã chốt bằng Engine v5.0.13 Script+Role+Coach (RV + On/Off + Totals + NHL Points)' };
@@ -9646,12 +9653,15 @@
           ? (woyLogs.slice(0, evalSample.length).reduce((a, b) => a + b.min, 0) / evalSample.length)
           : (extracted.mins.length ? (extracted.mins.slice(0, 5).reduce((a, b) => a + b, 0) / Math.min(5, extracted.mins.length)) : null);
 
-        const sortedS = [...evalSample].sort((a, b) => a - b);
+        const pMultPreV88 = !leg.periodScope ? 1.0 : (/^Q[1-4]$/.test(leg.periodScope) ? (extracted.league === 'NBA' && isNbaStarter === true ? 0.295 : 0.24) : (/^H[12]$/.test(leg.periodScope) ? 0.51 : 0.34));
+        const evalSampleAdj = pMultPreV88 < 0.99 ? evalSample.map(v => +(v * pMultPreV88).toFixed(2)) : evalSample;
+        const evalL10Adj = pMultPreV88 < 0.99 ? evalL10.map(v => +(v * pMultPreV88).toFixed(2)) : evalL10;
+        const sortedS = [...evalSampleAdj].sort((a, b) => a - b);
         const medianS = sortedS[Math.floor(sortedS.length / 2)];
-        const hitsS = evalSample.filter(v => leg.dir === 'UNDER' ? v < leg.lineVal : v > leg.lineVal).length;
-        const hits10 = evalL10.filter(v => leg.dir === 'UNDER' ? v < leg.lineVal : v > leg.lineVal).length;
-        const hitRateS = hitsS / evalSample.length;
-        const hitRate10 = hits10 / Math.max(1, evalL10.length);
+        const hitsS = evalSampleAdj.filter(v => leg.dir === 'UNDER' ? v < leg.lineVal : v > leg.lineVal).length;
+        const hits10 = evalL10Adj.filter(v => leg.dir === 'UNDER' ? v < leg.lineVal : v > leg.lineVal).length;
+        const hitRateS = hitsS / evalSampleAdj.length;
+        const hitRate10 = hits10 / Math.max(1, evalL10Adj.length);
 
         const rsInfo = computeRoleScriptProjectionV40({
           extracted,
@@ -9681,8 +9691,23 @@
         }
         const rsProj = rsInfo.roleScriptProj;
 
-        // v5.0.13 KHÓA NHẤT QUÁN TUYỆT ĐỐI: Số Dự phóng hiển thị bao nhiêu thì % Đệm tính trực tiếp từ đúng con số đó so với mốc Line!
-        const finalProj = (rsProj !== null && !Number.isNaN(rsProj)) ? rsProj : medianS;
+        // v8.8-p20 PERIOD-SCOPE SCALING (1st Quarter / 1st Half / 1st Period)
+        const getPeriodMultV88 = (pScope, lgCode, isSt, avgM) => {
+          if (!pScope) return 1.0;
+          if (/^Q[1-4]$/.test(pScope)) {
+            if (lgCode === 'NBA') {
+              if (pScope === 'Q1') return isSt === true ? 0.295 : (isSt === false ? (avgM >= 22 ? 0.21 : 0.16) : 0.26);
+              return 0.25;
+            }
+            return 0.25;
+          }
+          if (/^H[12]$/.test(pScope)) return 0.51;
+          if (pScope === 'P1') return 0.34;
+          return 1.0;
+        };
+        const periodMultV88 = getPeriodMultV88(leg.periodScope, extracted.league, isNbaStarter, avgMin);
+        const fullGameProj = (rsProj !== null && !Number.isNaN(rsProj)) ? rsProj : medianS;
+        const finalProj = periodMultV88 < 0.99 ? Math.round(fullGameProj * periodMultV88 * 100) / 100 : fullGameProj;
         const effectiveCushionPct = leg.dir === 'UNDER'
           ? (leg.lineVal > 0 ? ((leg.lineVal - finalProj) / leg.lineVal) * 100 : -50)
           : (finalProj > 0 ? ((finalProj - leg.lineVal) / finalProj) * 100 : -50);
@@ -10492,8 +10517,9 @@
 
         const dispCush = Math.round(effectiveCushionPct);
         const dispProj = finalProj;
+        const periodTagV88 = leg.periodScope ? ` · [${leg.periodScope}]` : '';
         const archLabelV70 = rsInfo.archetypeInfo ? ` · ${rsInfo.archetypeInfo.archetypeVi}` : '';
-        leg.statSummary = `📊 [${isRoleShiftUpV70 ? 'LANE 2 ROLE-SHIFT' : 'LANE 1 ROLE-FIRST'} v7.1 · ${cProfV71.label}${archLabelV70}${leg.onOffTag ? ' · ' + leg.onOffTag : ''}] Kỳ vọng Rate×Role: ~${dispProj} · Đệm: ${dispCush >= 0 ? '+' : ''}${dispCush}% · Đối chiếu ${sampleLabel} (TV L5: ${medianS} · ${hitsS}/${evalSample.length} mẫu, ${hits10}/${evalL10.length} L10)${h2hTagStr}${rsInfo.projMin ? ` · Phút Role ~${rsInfo.projMin}p` : ''}`;
+        leg.statSummary = `📊 [${isRoleShiftUpV70 ? 'LANE 2 ROLE-SHIFT' : 'LANE 1 ROLE-FIRST'} v7.1 · ${cProfV71.label}${archLabelV70}${leg.onOffTag ? ' · ' + leg.onOffTag : ''}] Kỳ vọng Rate×Role${periodTagV88}: ~${dispProj} · Đệm: ${dispCush >= 0 ? '+' : ''}${dispCush}% · Đối chiếu ${sampleLabel} (TV L5: ${medianS} · ${hitsS}/${evalSample.length} mẫu, ${hits10}/${evalL10.length} L10)${h2hTagStr}${rsInfo.projMin ? ` · Phút Role ~${rsInfo.projMin}p` : ''}`;
 
         // v5.0.13 UPGRADE 1: Ưu tiên đề xuất gộp thẳng sang QB Alt Passing Yards nếu là WR/TE phụ bị nén target hoặc QB Pass Attempts cửa trên!
         if (preferQbAggregatorV506 && score === 'yellow' && !injHit && !leg.hardRedLock) {
@@ -12447,6 +12473,6 @@
     canonTeamAbbr: (lg, ab) => canonTeamAbbr(lg, ab)
   };
 </script>
-<script src="./simulator.js?v=88p19"></script>
+<script src="./simulator.js?v=88p20"></script>
 </body>
 </html>

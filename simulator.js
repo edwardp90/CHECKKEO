@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-p19-autoslip';
+  const SIM_ENGINE_TAG = 'v8.8-p20-autoslip';
 
   function canonName(s) {
     const b = bridge();
@@ -2282,7 +2282,7 @@
 
     simState.autoSourceTag = `✅ Đã nạp ${simState.realStatsCount} cầu thủ chỉ số thật ESPN/NHL + Homework (${gameObj.awayAbbr} @ ${gameObj.homeAbbr})`;
     simState.loadingRoster = false;
-    runMonteCarlo(3000, true);
+    runMonteCarlo(3000, true, 0, !!opts.batchMode);
     if (!opts.batchMode) {
       resetLiveGame();
       renderAll();
@@ -2771,7 +2771,7 @@
     return `${SIM_VERSION}|${simState.sport}|${g.awayAbbr}@${g.homeAbbr}|${g.gameDate || ''}|p=${t.pace}|ad=${t.awayDef}|hd=${t.homeDef}|bz=${t.blitzStar}|bq=${t.blowoutQ4 ? 1 : 0}|tr=${t.tightRef ? 1 : 0}|${statusSig}|s=${salt}`;
   }
 
-  function runMonteCarlo(nSims = 3000, silent = false, seedSalt = 0) {
+  function runMonteCarlo(nSims = 3000, silent = false, seedSalt = 0, skipSave = false) {
     if (!simState.activeGame) return;
     const effSims = Math.max(1000, Number(nSims) || 3000);
     const sp = simState.sport;
@@ -3554,7 +3554,7 @@
         props: propSummary
       };
 
-      if (effSims >= 1000 && simState.activeGame && !simState.activeGame._isDemo) {
+      if (!skipSave && effSims >= 1000 && simState.activeGame && !simState.activeGame._isDemo) {
         saveSimSnapshotToStorage(false);
       }
       if (!silent) {
@@ -4616,7 +4616,8 @@
     if (sLeg.metric === 'TEAM_TOTAL') {
       return `Team Tot ${sLeg.dir} ${sLeg.line}`;
     }
-    return `${sLeg.dir} ${sLeg.line} ${SHORT_METRIC[sLeg.metric] || sLeg.metric}`;
+    const pPre = sLeg.periodScope ? `${sLeg.periodScope} ` : '';
+    return `${pPre}${sLeg.dir} ${sLeg.line} ${SHORT_METRIC[sLeg.metric] || sLeg.metric}`;
   }
 
   function formatSlipLegGambly(sLeg, sp) {
@@ -4640,7 +4641,9 @@
     }
     const dirW = sLeg.dir === 'UNDER' ? 'Under' : 'Over';
     const mLbl = formatGamblyMetricLabel(sLeg.metric, sLeg.line);
-    return `${sLeg.player} ${dirW} ${sLeg.line} ${mLbl}`;
+    const pMap = { Q1: '1st Quarter ', Q2: '2nd Quarter ', Q3: '3rd Quarter ', Q4: '4th Quarter ', H1: '1st Half ', H2: '2nd Half ', P1: '1st Period ' };
+    const pTxt = sLeg.periodScope ? (pMap[sLeg.periodScope] || `${sLeg.periodScope} `) : '';
+    return `${sLeg.player} ${dirW} ${sLeg.line} ${pTxt}${mLbl}`;
   }
 
   function convertCheckKeoLegToSimLeg(l, allGames, sp) {
@@ -4721,6 +4724,7 @@
       teamAbbr,
       teamName,
       side,
+      periodScope: l.periodScope || '',
       isVoided: !!l.isVoided,
       isMultiPlayer: !!l.isMultiPlayer,
       unmapped: false,
@@ -4941,7 +4945,30 @@
     const stKey = metricToBoxStatKey(sLeg.metric);
     const stObj = stKey ? bfRow.stats[stKey] : null;
     if (stObj && Array.isArray(stObj.arr) && stObj.arr.length) {
-      sLeg.vals = stObj.arr.slice();
+      if (sLeg.periodScope) {
+        const isStP = !!(foundRosterP && foundRosterP.starter);
+        const pShare = /^Q[1-4]$/.test(sLeg.periodScope)
+          ? (sp === 'NBA' ? (sLeg.periodScope === 'Q1' ? (isStP ? 0.295 : 0.20) : 0.25) : 0.25)
+          : (/^H[12]$/.test(sLeg.periodScope) ? 0.51 : (sLeg.periodScope === 'P1' ? 0.34 : 1.0));
+        const pRng = makeMulberry32(hashSeedStr(`${sLeg.player}|${sLeg.metric}|${sLeg.periodScope}`));
+        sLeg.vals = stObj.arr.map(fullV => {
+          const fv = Math.max(0, Math.round(fullV || 0));
+          if (fv === 0) return 0;
+          if (fv <= 25) {
+            let cnt = 0;
+            for (let k = 0; k < fv; k++) { if (pRng() < pShare) cnt++; }
+            return cnt;
+          }
+          const sdP = Math.sqrt(fv * pShare * (1 - pShare));
+          let u1 = 0, u2 = 0;
+          while (u1 <= 1e-12) u1 = pRng();
+          while (u2 <= 1e-12) u2 = pRng();
+          const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+          return Math.max(0, Math.min(fv, Math.round(fv * pShare + z * sdP)));
+        });
+      } else {
+        sLeg.vals = stObj.arr.slice();
+      }
     } else {
       sLeg.unmapped = true;
       sLeg.unmappedReason = `Chưa có mô phỏng chỉ số ${SHORT_METRIC[sLeg.metric] || sLeg.metric} cho ${sLeg.player}`;
@@ -5332,6 +5359,8 @@
       audit.progressText = `Đang chạy 3,000 Sims (${gi + 1}/${uniqueGameKeys.length} trận: ${gObj.awayAbbr} @ ${gObj.homeAbbr})...`;
       renderMcTab();
 
+      await new Promise(r => setTimeout(r, 25));
+      if (mySeq !== slipAuditSeq) return;
       simState.selectedGameKey = gk;
       simState.activeGame = gObj;
       await hydrateGameData(gObj, rawLegs, gamesHw, { batchMode: true });
@@ -5356,6 +5385,9 @@
           extractValsForSlipLeg(sl, mc, simState.rosters, gObj, sp);
           scoreSlipLegFromVals(sl, cProf, sp);
         });
+      }
+      if (gi > 0 && simState.mcResults) {
+        simState.mcResults._rawScores = null;
       }
       if (gi === 0) {
         primaryStateBackup = {
@@ -5881,7 +5913,7 @@
       <div class="sim-shell-v88">
         <div class="box" style="margin-bottom:0;">
           <div class="box-label" style="margin-bottom:8px;">
-            <span>🎮 DỰ BÁO &amp; CHẤM TOÀN VÉ 3,000 SIMS · ${esc(sp)} · ${SIM_VERSION} (p19)</span>
+            <span>🎮 DỰ BÁO &amp; CHẤM TOÀN VÉ 3,000 SIMS · ${esc(sp)} · ${SIM_VERSION} (p20)</span>
             <span style="font-size:10.3px;color:#fef3c7;text-transform:none;">Homework → 3,000 Sims Chuẩn</span>
           </div>
 
