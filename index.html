@@ -12489,7 +12489,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-p7-final';
+  const SIM_ENGINE_TAG = 'v8.8-p8-final';
 
   function canonName(s) {
     const b = bridge();
@@ -15006,11 +15006,11 @@
               projMinMean < 27.5 ||
               (projMinMean >= 28.0 && (/^C$/i.test(p.pos || '') || (p.baseReb || 0) >= 8.0))
             )) return;
-            // STARTING CENTER / FRONTCOURT & BIG-OUT UNDER-REB GUARD: Cấm tự sinh UNDER REB cho Trung phong/Frontcourt xuất phát đánh >=28p có baseReb >= 7.0 (chặn cả nhãn C như Bam lẫn nhãn F như Okongwu), Frontcourt khi đội mất Big trụ cột, hoặc Starter đánh >=32p có Mismatch!
+            // HIGH-REB & MISMATCH UNDER-REB GUARD: Cấm tự sinh UNDER REB cho mọi cầu thủ đánh >=28p có baseReb >= 7.0 (chặn cả C/F như Bam, Okongwu lẫn G·S như Dyson Daniels), Frontcourt khi đội mất Big trụ cột, hoặc cầu thủ có nhãn 🔥 Mismatch đánh >=26p (chặn cả Champagnie)!
             if (sp === 'NBA' && metricKey === 'REB' && (
-              (p.starter && projMinMean >= 28.0 && /^(C|PF|F)$/i.test(p.pos || '') && (p.baseReb || 0) >= 7.0) ||
+              (projMinMean >= 28.0 && (p.baseReb || 0) >= 7.0) ||
               (teamHasBigOut && (p.bigOutRebRole || /^(C|PF|F)$/i.test(p.pos || '')) && (p.starter || projMinMean >= 22.0)) ||
-              (hasMismatchTag && p.starter && projMinMean >= 32.0)
+              (hasMismatchTag && projMinMean >= 26.0)
             )) return;
             // PRIMARY PG UNDER-AST GUARD: Cấm tự sinh UNDER AST cho PG/Nhạc trưởng chính (đồng bộ ELITE_PLAYMAKER_DECOUPLED — tránh bẫy FVV & Trae Young)!
             if (sp === 'NBA' && metricKey === 'AST' && (
@@ -15019,7 +15019,11 @@
             )) return;
             const oppDefVal = sd === 'away' ? simState.tuners.homeDef : simState.tuners.awayDef;
             const realBlowoutTailwind = !!(simState.tuners.blowoutQ4 && p.starter && (simSpreadAbsNow >= 8.5 || simBlowoutPctNow >= 22.0));
-            const envUnderTailwind = (simState.tuners.pace <= 0.98) || (oppDefVal >= 1.03) || realBlowoutTailwind || (simState.tuners.weatherPassMult <= 0.92);
+            const defUnderTailwind = (metricKey !== 'REB') && (oppDefVal >= 1.03);
+            const paceUnderTailwind = (metricKey === 'REB')
+              ? (simState.tuners.pace <= 0.94 && oppDefVal < 1.03)
+              : (simState.tuners.pace <= 0.98);
+            const envUnderTailwind = paceUnderTailwind || defUnderTailwind || realBlowoutTailwind || (simState.tuners.weatherPassMult <= 0.92);
             const underMult = cProf.mode === 'safe' ? 1.24 : 1.15;
             const rawUnderTarget = st.mean * underMult;
             let line = step === 5
