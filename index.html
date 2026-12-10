@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
   <meta name="theme-color" content="#b91c1c" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v8.8 — Khóa Khung Toàn Cảnh Không Zoom · Hũ Vàng, Đồng Vàng & Mai Vàng Lấp Lánh 24K</title>
+  <title>Check Kèo v8.9.1 — Khóa Khung Toàn Cảnh Không Zoom · Hũ Vàng, Đồng Vàng & Mai Vàng Lấp Lánh 24K</title>
   <style>
     :root {
       --bg: #b91c1c;
@@ -1216,7 +1216,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v8.8</span>
+          <span class="ver-badge">v8.9.1</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1389,14 +1389,14 @@
     <div class="master-table-box" id="masterTableBox">
       <div class="master-table-head">
         <div>
-          <h2 id="v8TableTitle">📊 BẢNG THẨM ĐỊNH NBA · v8.8</h2>
+          <h2 id="v8TableTitle">📊 BẢNG THẨM ĐỊNH NBA · v8.9.1</h2>
           <p id="masterTableMeta">Chuyên khoa riêng biệt — không trộn dữ liệu môn khác</p>
           <div id="aiTableStatusBadge" class="ai-done-badge ok">✅ Sẵn sàng</div>
         </div>
         <button type="button" class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)">🧠 Chấm lại AI</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:8px;">
-        <button type="button" class="btn-copy-table" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.8 GỬI GEMINI</button>
+        <button type="button" class="btn-copy-table" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.9.1 GỬI GEMINI</button>
         <button type="button" class="btn-sync" style="padding:10px 11px;font-size:12.5px;" title="Share iOS" onclick="copyForGemini(true)">📤</button>
       </div>
       <button type="button" class="sim-btn-open-inline" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromHomework({ subTab: 'mc' })">🎮 MỞ GAMECAST ĐỘNG &amp; CHẠY 1,000 SIMS (AUTO-HOMEWORK)</button>
@@ -1423,7 +1423,7 @@
       <div class="dock-heading">⚡ Xuất bảng, Giả lập & Copy sang Gambly</div>
       <button type="button" class="sim-btn-open-inline" style="margin-bottom:0;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromHomework({ subTab: 'live' })">🎮 CHẠY GAMECAST ĐỘNG 60FPS + 1,000 SIMS</button>
       <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-        <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.8 GỬI GEMINI</button>
+        <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.9.1 GỬI GEMINI</button>
         <button type="button" class="btn-sync" style="padding:10px 12px;" onclick="copyForGemini(true)">📤</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
@@ -1542,7 +1542,7 @@
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v8.8...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v8.9.1...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -1730,7 +1730,7 @@
     setTxt('v8OvSportHint', meta.name);
     setTxt('v8SampleBtn', `🧪 Test mẫu ${meta.name}`);
     setTxt('v8GameHwTitle', `📘 MASTER HOMEWORK 13 BOX · ${meta.name}`);
-    setTxt('v8TableTitle', `📊 BẢNG THẨM ĐỊNH ${meta.name} · v8.8`);
+    setTxt('v8TableTitle', `📊 BẢNG THẨM ĐỊNH ${meta.name} · v8.9.1`);
     setTxt('v8IntelTitle', `🧠 BỘ NHỚ 5 HỘC & SOCIAL · ${meta.name}`);
     setTxt('v8AddSportBadge', meta.name);
     setTxt('v8SlateTitle', `📅 LỊCH THI ĐẤU & CHẤN THƯƠNG · ${meta.name}`);
@@ -2992,7 +2992,7 @@
     const items = getRelevantIntelMemoryV76(currentLegs, []);
     const allFallback = items.length ? items : intelRadarStateV76.items.filter(x => !x.archived).slice(0, 24);
     if (!allFallback.length) { showToast('Bộ nhớ 5 Hộc đang trống — bấm Quét Sâu Live trước!'); return; }
-    const txt = `=== CHECK KÈO v8.8 [${activeSportV8}] BỘ NHỚ 5 HỘC HOMEWORK (${allFallback.length} TIN) ===\n${formatIntelMemoryBlockTextV76(allFallback)}`;
+    const txt = `=== CHECK KÈO v8.9.1 [${activeSportV8}] BỘ NHỚ 5 HỘC HOMEWORK (${allFallback.length} TIN) ===\n${formatIntelMemoryBlockTextV76(allFallback)}`;
     copyText(txt, `📋 Đã copy ${allFallback.length} tin từ Bộ Nhớ 5 Hộc!`);
   }
 
@@ -3608,7 +3608,7 @@
             window.CheckKeoSimulator.syncFromCheckKeo({ background: !opts.manual, manual: !!opts.manual });
           }
           syncLiveIntelRadar({ fresh: !!opts.manual, manual: false });
-          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Bộ Nhớ 5 Hộc + Role-First (v8.8)!');
+          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Bộ Nhớ 5 Hộc + Role-First (v8.9.1)!');
           return true;
         }
       } catch (e) {
@@ -5455,7 +5455,7 @@
     rick: 'richard', ricky: 'richard', rich: 'richard',
     ed: 'edward', eddie: 'edward', fred: 'frederick', freddie: 'frederick',
     vince: 'vincent', ollie: 'oliver', wes: 'wesley', tre: 'trey',
-    mo: 'moritz', lukas: 'lucas', matias: 'mattias', bub: 'carlton'
+    mo: 'moritz', moe: 'moritz', gg: 'gregory', lukas: 'lucas', matias: 'mattias', bub: 'carlton'
   };
 
   function canonicalPlayerKeyV88(rawName) {
@@ -6891,7 +6891,7 @@
           });
         }
 
-        // v5.0.13 ROSTER FIREWALL + DEDUPE BY ATHLETE_ID: Lọc sạch cầu thủ sai đội & khử trùng tên OUT (VD: Jimmy Butler + Jimmy Butler III) để chống trừ đúp RV!
+        // v8.9 STRICT TRADE-SYNC ROSTER FIREWALL + DEDUPE BY ATHLETE_ID: Loại thẳng cầu thủ đã trade khỏi đội cũ & khử trùng tên OUT để chống trừ đúp RV!
         const filterAndDedupeInjV5011 = (list, rosterMap, expectedAbbr) => {
           const hasRoster = !!(rosterMap && Object.keys(rosterMap).length >= 8);
           const seenKeys = new Set();
@@ -6901,6 +6901,8 @@
             if (!item || !item.name) continue;
             const rHit = hasRoster ? resolveRosterPlayerV37(item.name, rosterMap) : null;
             if (item.team && expectedAbbr && canonTeamAbbr(lg, item.team) !== canonTeamAbbr(lg, expectedAbbr)) continue;
+            // v8.9 HARD TRADE FIREWALL: Khi đã có ESPN active roster chuẩn (>=8 người), loại bỏ cầu thủ không còn trong danh sách đội (trừ Manual Override)!
+            if (hasRoster && !rHit && !item._manual) continue;
             const dispName = rHit ? rHit.name : item.name;
             const cKey = canonicalPlayerKeyV88(dispName);
             const dedupeKey = (rHit && rHit.athleteId) ? `id:${rHit.athleteId}` : `nm:${cKey}`;
@@ -8369,13 +8371,13 @@
       b1.classList.remove('locked');
       b1.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI đang chạy ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v8.8 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v8.9.1 GỬI GEMINI';
     }
     if (b2) {
       b2.classList.remove('locked');
       b2.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v8.8 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v8.9.1 GỬI GEMINI';
     }
     if (badge) {
       if (isAiRunning) {
@@ -10999,7 +11001,7 @@
 
           const sportPromptBlocksV8 = {
             NBA: [
-              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NBA v8.8 (CHỈ XỬ LÝ NBA, CẤM NHẮC NFL/QB/NHL/SOG).',
+              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NBA v8.9.1 (CHỈ XỬ LÝ NBA, CẤM NHẮC NFL/QB/NHL/SOG).',
               'GIAI ĐOẠN 1 (`gamesHomework`): Dựng 13 BOX cho từng trận NBA từ dữ liệu thực tế + Google Search + Bộ Nhớ 5 Hộc NBA:',
               '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương OUT/GTD sát giờ (ưu tiên tuyệt đối `manualInjuryOverrides`), B2B, phòng vị trí rỗng (`positionalRoomAlerts`: NBA_BIG_WIPEOUT / NBA_GUARD_THIN / NBA_WING_THIN).',
               '  * `boxSchemeMatchup` (BOX 5-8): Sơ đồ phòng ngự đối thủ (Drop/Switch, bảo vệ sơn, thả 3PT góc) & `comparableOpponents` (2–3 đối thủ cùng hồ sơ).',
@@ -11013,7 +11015,7 @@
               '  * BỘ NHỚ 5 HỘC NBA (`liveIntelMemory` & `matchedIntelMemory`): Đối chiếu Injury, Coach Quote (tách ROLE THẬT vs BẪY COACHSPEAK), Rotation Habit, Starter/Role và PG/Usage.'
             ],
             NHL: [
-              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NHL v8.8 (CHỈ XỬ LÝ NHL, CẤM NHẮC NBA/3PA/NFL/QB).',
+              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NHL v8.9.1 (CHỈ XỬ LÝ NHL, CẤM NHẮC NBA/3PA/NFL/QB).',
               'GIAI ĐOẠN 1 (`gamesHomework`): Dựng 13 BOX cho từng trận NHL từ dữ liệu thực tế + Google Search + Bộ Nhớ 5 Hộc NHL:',
               '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương OUT/LTIR/Scratched sát giờ (ưu tiên tuyệt đối `manualInjuryOverrides`), B2B, Starting Goalie SV%, phòng vị trí rỗng (`positionalRoomAlerts`: NHL_DEFENSE_THIN_SOG / NHL_TOP6_ELEVATION / NHL_GOALIE_INJURY).',
               '  * `boxSchemeMatchup` (BOX 5-8): Sơ đồ công-thủ 5v5, đối đầu PP% vs PK%, phễu sút khung thành & `h2hVsOpponent` / `comparableOpponents`.',
@@ -11025,7 +11027,7 @@
               '  * BỘ NHỚ 5 HỘC NHL (`liveIntelMemory` & `matchedIntelMemory`): Đối chiếu Morning Skate, Line Rush, PP1, Starting Goalie và tin chấn thương.'
             ],
             NFL: [
-              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NFL v8.8 (CHỈ XỬ LÝ NFL, CẤM NHẮC NBA/NHL/SOG).',
+              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NFL v8.9.1 (CHỈ XỬ LÝ NFL, CẤM NHẮC NBA/NHL/SOG).',
               'GIAI ĐOẠN 1 (`gamesHomework`): Dựng 13 BOX cho từng trận NFL từ dữ liệu thực tế + Google Search + Bộ Nhớ 5 Hộc NFL:',
               '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương OUT/IR/DNP/Did Not Travel (ưu tiên tuyệt đối `manualInjuryOverrides`), phòng vị trí rỗng tính cả IR (`positionalRoomAlerts`: NFL_TE_WIPEOUT_VULTURE, NFL_OL_CRISIS, NFL_WR_DEPLETED, NFL_INTERIOR_RUN_FUNNEL, NFL_MIDDLE_CHECKDOWN_FUNNEL), và BẮT BUỘC dùng đúng `verifiedStadiumWeather` (Open-Meteo — cấm bịa mưa gió ở sân Dome kín!).',
               '  * `boxSchemeMatchup` (BOX 5-8): Phễu phòng ngự theo vị trí (mở WR biên vs Slot vs TE vs RB checkdown vs Run D) & `comparableOpponents`.',
@@ -11667,7 +11669,7 @@
       : '';
     const cProfExp = getCushionProfileV71();
     return [
-      `CHECK KÈO v8.8 [${activeSportV8}] (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · ${cProfExp.shortTag} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
+      `CHECK KÈO v8.9.1 [${activeSportV8}] (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · ${cProfExp.shortTag} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
       manualOvExport ? `⚡ Ghi đè chấn thương sát giờ: ${manualOvExport}` : '',
       hw ? `📝 Ghi chú: ${hw}` : '',
       slipAiOverview ? `🧠 Tổng kết: ${clipClean(slipAiOverview, 240)}` : '',
@@ -11678,7 +11680,7 @@
       ...mdRows,
       urgentNews.length ? `\n📰 TIN NÓNG 24H:\n${urgentNews.join('\n')}` : '',
       redCompactNote,
-      `\n👉 Double-Check Lưỡng Viện v8.8 (${cProfExp.label} · Role-First 2-Lane): bám Role/Workload thật + Funnel + H2H; ${cProfExp.mode === 'mainline' ? 'giữ thẳng 🟢 mốc Mainline khi đệm ≥ 10% (không hạ sâu mất odd), đổi ngang Combo cho 🟡' : 'giữ 🟢, chỉnh/pivot 🟡 về đệm 18–25%'}, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
+      `\n👉 Double-Check Lưỡng Viện v8.9.1 (${cProfExp.label} · Role-First 2-Lane): bám Role/Workload thật + Funnel + H2H; ${cProfExp.mode === 'mainline' ? 'giữ thẳng 🟢 mốc Mainline khi đệm ≥ 10% (không hạ sâu mất odd), đổi ngang Combo cho 🟡' : 'giữ 🟢, chỉnh/pivot 🟡 về đệm 18–25%'}, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
     ].filter(Boolean).join('\n');
   }
 
@@ -11687,8 +11689,8 @@
       if (!currentLegs.length) { showToast('Chưa có chân kèo nào để copy!'); return; }
       const out = buildGeminiExportText(false);
       const msg = aiInFlight
-        ? '⚡ Đã copy ngay bảng gọn v8.8!'
-        : '📋 Đã copy bảng gọn v8.8 gửi Gemini!';
+        ? '⚡ Đã copy ngay bảng gọn v8.9.1!'
+        : '📋 Đã copy bảng gọn v8.9.1 gửi Gemini!';
       if (forceOpenModal) {
         openCopyModal(out, msg);
         return;
@@ -12424,7 +12426,7 @@
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v8.8';
+  const SIM_VERSION = 'v8.9.1';
 
   const TEAM_COLORS = {
     NBA: {
@@ -12487,7 +12489,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-dyn11';
+  const SIM_ENGINE_TAG = 'v8.9.1-nba-audit';
 
   function canonName(s) {
     const b = bridge();
@@ -13495,6 +13497,7 @@
       const oppBigWipeout = oppAlerts.some(a => a.tag === 'NBA_BIG_WIPEOUT');
       const oppGuardThin = oppAlerts.some(a => a.tag === 'NBA_GUARD_THIN');
       const oppWingThin = oppAlerts.some(a => a.tag === 'NBA_WING_THIN');
+      const ownBigOut = outs.some(o => /^(C|PF)$/i.test(o.pos || '') || (o.baseReb || 0) >= 6.0);
 
       // Step 1: Compute raw projected minutes & enforce NBA 240-Minute Conservation Law (STARTER-PROTECTED!)
       actives.forEach(p => {
@@ -13558,6 +13561,12 @@
 
         const minScale = clamp(p.min / Math.max(12, p.baseMin || 20), 0.72, 1.24);
         let mmPts = 1.0, mmReb = 1.0, mmAst = 1.0;
+        const isSmallBallFrontcourt = ownBigOut && (isBig || (/^F$/i.test(p.pos || '') && p.starter && (p.baseReb || 0) >= 4.2));
+        p.bigOutRebRole = !!isSmallBallFrontcourt;
+        if (isSmallBallFrontcourt && vacReb < 1.8) {
+          mmReb *= 1.11;
+          if (p.starter) p.tags.push('🛡️ Gánh Board (Big OUT)');
+        }
         if (oppBigWipeout && isBig) { mmPts *= 1.06; mmReb *= 1.07; p.tags.push('🔥 Mismatch Big'); }
         if (oppGuardThin && isGuardPos) { mmPts *= 1.04; mmAst *= 1.05; p.tags.push('🔥 Mismatch Guard'); }
         if (oppWingThin && isWingPos) { mmPts *= 1.04; p.tags.push('🔥 Mismatch Wing'); }
@@ -13706,7 +13715,12 @@
       if (!res.ok) return null;
       const j = await res.json();
       if (j && j.ok && (Array.isArray(j.players) || Array.isArray(j.goalies))) {
-        return { players: Array.isArray(j.players) ? j.players : [], goalies: Array.isArray(j.goalies) ? j.goalies : [] };
+        return {
+          players: Array.isArray(j.players) ? j.players : [],
+          goalies: Array.isArray(j.goalies) ? j.goalies : [],
+          verifiedActiveRoster: !!j.verifiedActiveRoster,
+          activeRosterNames: Array.isArray(j.activeRosterNames) ? j.activeRosterNames : []
+        };
       }
     } catch (e) {} finally {
       if (t) clearTimeout(t);
@@ -13833,9 +13847,26 @@
       });
     });
 
-    // Calibrate Team-Level Homework Tuners
+    // v8.9 INDEPENDENT SIMULATOR ROSTER & GOALIE PRE-FETCH (tách lớp kiểm định khỏi cache Master Homework!)
+    let awayApiBundlePre = null;
+    let homeApiBundlePre = null;
+    if (hub.backendOnline && !gameObj._isDemo) {
+      try {
+        [awayApiBundlePre, homeApiBundlePre] = await Promise.all([
+          fetchBackendSimRoster(sport, gameObj.awayAbbr),
+          fetchBackendSimRoster(sport, gameObj.homeAbbr)
+        ]);
+      } catch (e) {}
+    }
+    if (seq !== simState.hydrateSeq) return;
+
+    // Calibrate Team-Level Homework Tuners (with Independent Market/League Sanity Guard!)
     const lgAvg = sport === 'NBA' ? 227.6 : (sport === 'NHL' ? 6.16 : 44.8);
-    const modTot = (p37 && p37.modelTotal) || gameObj.totalNum || lgAvg;
+    const mktTot = (gameObj.totalNum && gameObj.totalNum > 0) ? Number(gameObj.totalNum) : lgAvg;
+    const rawModTot = (p37 && p37.modelTotal && Number.isFinite(p37.modelTotal)) ? Number(p37.modelTotal) : mktTot;
+    const minTotBound = sport === 'NBA' ? 190 : (sport === 'NHL' ? 4.4 : 30);
+    const maxTotBound = sport === 'NBA' ? 265 : (sport === 'NHL' ? 8.2 : 64);
+    const modTot = clamp(rawModTot, minTotBound, maxTotBound);
     simState.tuners.pace = clamp(+(modTot / lgAvg).toFixed(2), 0.86, 1.15);
     simState.tuners.basePace = simState.tuners.pace;
     const std = (hub.espnStandings && hub.espnStandings[sport] && hub.espnStandings[sport].data) || {};
@@ -13845,8 +13876,12 @@
     simState.tuners.baseAwayDef = simState.tuners.awayDef;
     simState.tuners.homeDef = clamp(+((lgAvg / 2) / Math.max(1, hOppg)).toFixed(2), 0.88, 1.14);
     simState.tuners.baseHomeDef = simState.tuners.homeDef;
-    simState.tuners.awayTargetPts = (p37 && p37.adjAway) || (modTot / 2);
-    simState.tuners.homeTargetPts = (p37 && p37.adjHome) || (modTot / 2);
+    const sideMin = sport === 'NBA' ? 88 : (sport === 'NHL' ? 1.65 : 10);
+    const sideMax = sport === 'NBA' ? 142 : (sport === 'NHL' ? 4.85 : 40);
+    const rawAwayTgt = (p37 && Number.isFinite(p37.adjAway) && p37.adjAway > 0) ? p37.adjAway : (modTot / 2);
+    const rawHomeTgt = (p37 && Number.isFinite(p37.adjHome) && p37.adjHome > 0) ? p37.adjHome : (modTot / 2);
+    simState.tuners.awayTargetPts = clamp(rawAwayTgt, sideMin, sideMax);
+    simState.tuners.homeTargetPts = clamp(rawHomeTgt, sideMin, sideMax);
     simState.tuners.baseAwayTargetPts = simState.tuners.awayTargetPts;
     simState.tuners.baseHomeTargetPts = simState.tuners.homeTargetPts;
     simState.tuners.rvDeltaAway = 0;
@@ -13854,16 +13889,30 @@
     simState.tuners.blowoutQ4 = sport === 'NHL'
       ? true
       : (!!(p37 && p37.blowoutLevel === 'HIGH') || (gameObj.spreadAbs >= 8.5));
-    simState.tuners.awayGoalie = {
-      name: (hw.awayGoalie && hw.awayGoalie.goalie) || '',
-      svPct: (p37 && p37.awayGoalieSvPct) || null,
-      gaa: null
+
+    const reconcileNhlGoalieSlot = (hwGoalie, p37SvPct, apiBundle) => {
+      const slot = { name: (hwGoalie && hwGoalie.goalie) || '', svPct: p37SvPct || null, gaa: null };
+      const apiG = (apiBundle && Array.isArray(apiBundle.goalies)) ? apiBundle.goalies : [];
+      if (apiG.length) {
+        const matched = slot.name
+          ? apiG.find(gx => (canonName(gx.name) || normStr(gx.name)) === (canonName(slot.name) || normStr(slot.name)))
+          : null;
+        // Nếu thủ môn trong Homework đã bị trade khỏi đội (không có trên NHL.com /current) -> tự chuyển sang thủ môn active #1!
+        const picked = matched || ((apiBundle.verifiedActiveRoster && slot.name) ? apiG[0] : (slot.name ? null : apiG[0]));
+        if (picked) {
+          slot.name = picked.name;
+          if (picked.svPct) slot.svPct = picked.svPct;
+          if (picked.gaa) slot.gaa = picked.gaa;
+        }
+      }
+      return slot;
     };
-    simState.tuners.homeGoalie = {
-      name: (hw.homeGoalie && hw.homeGoalie.goalie) || '',
-      svPct: (p37 && p37.homeGoalieSvPct) || null,
-      gaa: null
-    };
+    simState.tuners.awayGoalie = sport === 'NHL'
+      ? reconcileNhlGoalieSlot(hw.awayGoalie, p37 && p37.awayGoalieSvPct, awayApiBundlePre)
+      : { name: '', svPct: null, gaa: null };
+    simState.tuners.homeGoalie = sport === 'NHL'
+      ? reconcileNhlGoalieSlot(hw.homeGoalie, p37 && p37.homeGoalieSvPct, homeApiBundlePre)
+      : { name: '', svPct: null, gaa: null };
     simState.tuners.awayGoalieInjury = roomAlerts.some(a => a.team === gameObj.awayAbbr && a.tag === 'NHL_GOALIE_INJURY');
     simState.tuners.homeGoalieInjury = roomAlerts.some(a => a.team === gameObj.homeAbbr && a.tag === 'NHL_GOALIE_INJURY');
     if (sport === 'NHL') {
@@ -13915,11 +13964,30 @@
     simState.hwNotesText = hwLines.join(' | ');
 
     // 2. Fetch REAL stats for EVERY rotation player on both sides in parallel!
-    const buildRealSide = async (side, teamAbbr, oppAbbr, outsArr, qArr, targetPts) => {
+    const buildRealSide = async (side, teamAbbr, oppAbbr, outsArr, qArr, targetPts, preApiBundle = null) => {
+      const rosterMap = (p37 && p37.teamRosters && p37.teamRosters[teamAbbr]) || null;
+      const apiBundle = preApiBundle || ((hub.backendOnline && !gameObj._isDemo) ? await fetchBackendSimRoster(sport, teamAbbr) : null);
+      const apiVerifiedRoster = !!(apiBundle && apiBundle.verifiedActiveRoster && Array.isArray(apiBundle.activeRosterNames) && apiBundle.activeRosterNames.length >= 8);
+      const apiActiveSet = new Set(
+        (apiBundle && Array.isArray(apiBundle.activeRosterNames) ? apiBundle.activeRosterNames : [])
+          .flatMap(nm => [normStr(nm), canonName(nm)])
+          .filter(Boolean)
+      );
+      const hasEspnActiveRoster = !!(rosterMap && Object.keys(rosterMap).length >= 10);
+      const isOnApiActiveRoster = (nm) => !apiVerifiedRoster || apiActiveSet.has(normStr(nm)) || apiActiveSet.has(canonName(nm));
+      const isOnEspnRoster = (nm) => !hasEspnActiveRoster || !!resolveRosterPlayerV37(nm, rosterMap);
+      // v8.9 DUAL-LAYER LIVE ACTIVE ROSTER FIREWALL: ưu tiên NHL.com /current hoặc ESPN live roster để chặn sạch cầu thủ đã trade!
+      const isOnLiveActiveRoster = (nm) => {
+        if (apiVerifiedRoster) return isOnApiActiveRoster(nm);
+        if (hasEspnActiveRoster) return isOnEspnRoster(nm);
+        return true;
+      };
+
       const dedupeArrByCanon = (arr) => {
         const sc = new Set();
         return (arr || []).filter(x => {
           if (!x || !x.name) return false;
+          if (!x._manual && !isOnLiveActiveRoster(x.name)) return false;
           const ck = canonName(x.name) || normStr(x.name);
           if (!ck || sc.has(ck)) return false;
           sc.add(ck);
@@ -13930,7 +13998,6 @@
       const cleanQArr = dedupeArrByCanon(qArr);
       const outSet = new Set(cleanOutsArr.flatMap(x => [normStr(x.name), canonName(x.name)]).filter(Boolean));
       const gtdSet = new Set(cleanQArr.flatMap(x => [normStr(x.name), canonName(x.name)]).filter(Boolean));
-      const rosterMap = (p37 && p37.teamRosters && p37.teamRosters[teamAbbr]) || null;
       const candMap = new Map(); // canonKey -> { name, pos, starter, line, pp1, apiAvgs, status }
 
       const upsertCand = (name, info = {}) => {
@@ -13943,17 +14010,23 @@
         if (!prev) {
           candMap.set(ck, {
             name,
+            team: info.team || teamAbbr,
             pos: info.pos || '',
             starter: !!info.starter,
+            confirmed: !!info.confirmed,
             line: info.line || '',
             pp1: !!info.pp1,
             verifiedActiveRoster: !!info.verifiedActiveRoster,
+            newlyAcquired: !!info.newlyAcquired,
             apiAvgs: info.apiAvgs || null,
             status: isOutHit ? 'OUT' : (isGtdHit ? 'GTD' : (info.status || 'ACTIVE'))
           });
         } else {
           if (info.starter) prev.starter = true;
+          if (info.confirmed) prev.confirmed = true;
           if (info.verifiedActiveRoster) prev.verifiedActiveRoster = true;
+          if (info.newlyAcquired) prev.newlyAcquired = true;
+          if (info.team) prev.team = info.team;
           if (info.pos && !prev.pos) prev.pos = info.pos;
           if (info.line && !prev.line) prev.line = info.line;
           if (info.pp1) prev.pp1 = true;
@@ -13961,27 +14034,24 @@
         }
       };
 
-      const hasEspnActiveRoster = !!(rosterMap && Object.keys(rosterMap).length >= 10);
-      const isOnEspnRoster = (nm) => !hasEspnActiveRoster || !!resolveRosterPlayerV37(nm, rosterMap);
       const isNhlGoalieCand = (nm, posStr) => {
         if (sport !== 'NHL') return false;
         if (String(posStr || '').toUpperCase() === 'G') return true;
         const rHit = rosterMap ? resolveRosterPlayerV37(nm, rosterMap) : null;
         if (rHit && String(rHit.pos || '').toUpperCase() === 'G') return true;
-        const listedG = side === 'away' ? hw.awayGoalie?.goalie : hw.homeGoalie?.goalie;
+        const listedG = side === 'away' ? (simState.tuners.awayGoalie?.name || hw.awayGoalie?.goalie) : (simState.tuners.homeGoalie?.name || hw.homeGoalie?.goalie);
         if (listedG && normStr(listedG) === normStr(nm)) return true;
         return false;
       };
 
-      // A. Players & Goalies from backend /api/sim-roster (filtered against NHL.com /current active roster!)
-      if (hub.backendOnline && !gameObj._isDemo) {
-        const apiBundle = await fetchBackendSimRoster(sport, teamAbbr);
-        const apiPlayers = Array.isArray(apiBundle) ? apiBundle : (apiBundle && Array.isArray(apiBundle.players) ? apiBundle.players : []);
-        const apiGoalies = (apiBundle && Array.isArray(apiBundle.goalies)) ? apiBundle.goalies : [];
+      // A. Players & Goalies from backend /api/sim-roster (filtered against live NHL.com/ESPN active roster!)
+      if (apiBundle) {
+        const apiPlayers = Array.isArray(apiBundle) ? apiBundle : (Array.isArray(apiBundle.players) ? apiBundle.players : []);
+        const apiGoalies = Array.isArray(apiBundle.goalies) ? apiBundle.goalies : [];
         if (sport === 'NHL' && apiGoalies.length) {
           const gSlot = side === 'away' ? simState.tuners.awayGoalie : simState.tuners.homeGoalie;
           const matchedG = (gSlot && gSlot.name)
-            ? (apiGoalies.find(gx => normStr(gx.name) === normStr(gSlot.name)) || apiGoalies[0])
+            ? (apiGoalies.find(gx => (canonName(gx.name) || normStr(gx.name)) === (canonName(gSlot.name) || normStr(gSlot.name))) || apiGoalies[0])
             : apiGoalies[0];
           if (matchedG && gSlot) {
             if (!gSlot.name) gSlot.name = matchedG.name;
@@ -13991,11 +14061,14 @@
         }
         apiPlayers.forEach(rp => {
           if (isNhlGoalieCand(rp.name, rp.pos)) return;
-          // Double-layer trade guard: if backend didn't verify against NHL.com /current, cross-check ESPN active roster!
-          if (!rp.verifiedActiveRoster && !isOnEspnRoster(rp.name)) return;
+          if (rp.team && canonTeam(sport, rp.team) !== canonTeam(sport, teamAbbr)) return;
+          // Double-layer trade guard: if backend didn't verify against live active roster, cross-check ESPN active roster!
+          if (!rp.verifiedActiveRoster && !isOnLiveActiveRoster(rp.name)) return;
           upsertCand(rp.name, {
-            pos: rp.pos, starter: !!rp.starter, line: rp.line, pp1: !!rp.pp1,
+            team: rp.team || teamAbbr,
+            pos: rp.pos, starter: !!rp.starter, confirmed: !!rp.confirmed, line: rp.line, pp1: !!rp.pp1,
             verifiedActiveRoster: !!rp.verifiedActiveRoster,
+            newlyAcquired: !!rp.newlyAcquired,
             apiAvgs: (rp.avgs && Object.keys(rp.avgs).length) ? rp.avgs : null
           });
         });
@@ -14003,19 +14076,20 @@
 
       // B. Verified Starters / Depth Chart / NHL Lines from hubDB (strictly skipping Goalies & traded players!)
       if (sport === 'NBA' && hub.nbaStarters) {
-        Object.values(hub.nbaStarters).filter(s => s && s.team === teamAbbr).forEach(s => {
-          if (!isOnEspnRoster(s.name)) return;
-          upsertCand(s.name, { pos: s.pos || 'F', starter: true });
+        Object.values(hub.nbaStarters).filter(s => s && canonTeam('NBA', s.team) === canonTeam('NBA', teamAbbr)).forEach(s => {
+          if (!isOnLiveActiveRoster(s.name)) return;
+          upsertCand(s.name, { team: teamAbbr, pos: s.pos || 'F', starter: true, confirmed: !!s.confirmed });
         });
       } else if (sport === 'NHL' && hub.nhlLines) {
         Object.values(hub.nhlLines).filter(s => s && canonTeam('NHL', s.team) === canonTeam('NHL', teamAbbr) && /^(L1|L2|L3|D1|D2)$/.test(s.line || '') && !isNhlGoalieCand(s.name, s.pos)).slice(0, 14).forEach(s => {
-          if (!isOnEspnRoster(s.name)) return;
+          if (!isOnLiveActiveRoster(s.name)) return;
           const isPp1Hit = !!(hub.nhlPP1 && (hub.nhlPP1[normStr(s.name)] || hub.nhlPP1[canonName(s.name)]));
-          upsertCand(s.name, { pos: s.pos || 'F', starter: /^(L1|L2|D1)$/.test(s.line || ''), line: s.line, pp1: isPp1Hit });
+          upsertCand(s.name, { team: teamAbbr, pos: s.pos || 'F', starter: /^(L1|L2|D1)$/.test(s.line || ''), line: s.line, pp1: isPp1Hit });
         });
       } else if (sport === 'NFL' && p37 && p37.teamDepthCharts && p37.teamDepthCharts[teamAbbr]) {
         (p37.teamDepthCharts[teamAbbr].offStarters || []).slice(0, 7).forEach(s => {
-          upsertCand(s.name, { pos: s.posGroup || s.slotPos, starter: true });
+          if (!isOnLiveActiveRoster(s.name)) return;
+          upsertCand(s.name, { team: teamAbbr, pos: s.posGroup || s.slotPos, starter: true });
         });
       }
 
@@ -14034,11 +14108,12 @@
           seenIds.add(r.athleteId);
           uniqueRoster.push(r);
         });
-        const maxCands = sport === 'NBA' ? 18 : (sport === 'NHL' ? 22 : 13);
+        const maxCands = sport === 'NBA' ? 22 : (sport === 'NHL' ? 22 : 15);
         for (const r of uniqueRoster) {
           if (candMap.size >= maxCands) break;
           const rk = normStr(r.name);
-          if (outSet.has(rk)) continue;
+          const rck = canonName(r.name);
+          if (outSet.has(rk) || (rck && outSet.has(rck))) continue;
           if (sport === 'NHL' && String(r.pos || '').toUpperCase() === 'G') continue;
           if (sport === 'NFL' && !/^(QB|RB|WR|TE|LB|ILB|OLB|MLB|S|CB)$/i.test(String(r.pos || ''))) continue;
           upsertCand(r.name, { pos: r.pos || '', starter: false });
@@ -14048,10 +14123,10 @@
       // E. Fetch REAL ESPN gamelog profiles in parallel & filter strictly by L5 Active Rotation Recency!
       const teamSched = (p37 && p37.teamSchedules && p37.teamSchedules[teamAbbr]) || null;
       const last5Ids = (teamSched && Array.isArray(teamSched.last5List)) ? teamSched.last5List : [];
-      const activeCands = [...candMap.values()].filter(c => c.status !== 'OUT').slice(0, sport === 'NHL' ? 20 : (sport === 'NBA' ? 18 : 16));
+      const activeCands = [...candMap.values()].filter(c => c.status !== 'OUT').slice(0, sport === 'NHL' ? 20 : (sport === 'NBA' ? 22 : 16));
       const profResults = await Promise.all(activeCands.map(async (c) => {
         if (c.apiAvgs && (c.apiAvgs.sog > 0 || c.apiAvgs.ppg > 0)) {
-          return { cand: c, prof: { name: c.name, pos: c.pos, avgs: c.apiAvgs, logs: [], fromApiAvgs: true } };
+          return { cand: c, prof: { name: c.name, pos: c.pos, teamAbbr: c.team || teamAbbr, avgs: c.apiAvgs, logs: [], fromApiAvgs: true } };
         }
         if (b && b.getAthleteSeasonProfileV37 && !gameObj._isDemo) {
           try {
@@ -14070,17 +14145,30 @@
       profResults.forEach(({ cand, prof }) => {
         let playedInL5 = cand.starter ? 5 : 0;
         let hasRecencyEvidence = false;
+        let recentPersonalGame = false;
+        let lastGameDaysAgo = null;
         if (prof && !prof.fromApiAvgs) {
-          if (last5Ids.length >= 3 && prof.playedEvIds && prof.playedEvIds.size > 0) {
-            playedInL5 = last5Ids.filter(id => prof.playedEvIds.has(id)).length;
-            hasRecencyEvidence = true;
-          } else if (prof.logs && prof.logs.length > 0 && prof.logs[0].gameDate) {
+          if (prof.logs && prof.logs.length > 0 && prof.logs[0].gameDate) {
             const lastMs = new Date(prof.logs[0].gameDate).getTime();
             if (!Number.isNaN(lastMs)) {
               const daysAgo = (refDateMs - lastMs) / 86400000;
-              playedInL5 = daysAgo <= 11 ? Math.min(5, prof.logs.length) : (daysAgo <= 16 ? 1 : 0);
-              hasRecencyEvidence = true;
+              lastGameDaysAgo = daysAgo;
+              if (daysAgo <= 12) recentPersonalGame = true;
+              if (last5Ids.length >= 3 && prof.playedEvIds && prof.playedEvIds.size > 0) {
+                playedInL5 = last5Ids.filter(id => prof.playedEvIds.has(id)).length;
+                // v8.9.1 TRADE-SYNC: Cầu thủ vừa trade về đội mới chưa kịp có evId trùng lịch đội mới nhưng vẫn đá trong 12 ngày qua -> giữ lại!
+                if (playedInL5 === 0 && recentPersonalGame && (cand.verifiedActiveRoster || cand.newlyAcquired || isOnLiveActiveRoster(cand.name))) {
+                  playedInL5 = 3;
+                }
+                hasRecencyEvidence = true;
+              } else {
+                playedInL5 = daysAgo <= 11 ? Math.min(5, prof.logs.length) : (daysAgo <= 16 ? 1 : 0);
+                hasRecencyEvidence = true;
+              }
             }
+          } else if (last5Ids.length >= 3 && prof.playedEvIds && prof.playedEvIds.size > 0) {
+            playedInL5 = last5Ids.filter(id => prof.playedEvIds.has(id)).length;
+            hasRecencyEvidence = true;
           }
         } else if (prof && prof.fromApiAvgs) {
           playedInL5 = 4;
@@ -14093,18 +14181,24 @@
           if (pPosCheck === 'G' || hasGoalieLog || isNhlGoalieCand(cand.name, pPosCheck)) return;
         }
 
-        // Hard Traded-Player Firewall: Reject any player whose live profile belongs to a DIFFERENT team (e.g. Larkin DET->MTL!)
-        if (prof && prof.teamAbbr && canonTeam(sport, prof.teamAbbr) !== canonTeam(sport, teamAbbr)) return;
+        // Hard Traded-Player Firewall (applies to BOTH gamelog AND apiAvgs!): Reject anyone belonging to a DIFFERENT team!
+        if (!cand.verifiedActiveRoster && !isOnLiveActiveRoster(cand.name)) return;
+        if (prof && prof.teamAbbr && canonTeam(sport, prof.teamAbbr) !== canonTeam(sport, teamAbbr)) {
+          if (!cand.verifiedActiveRoster && !cand.newlyAcquired) return;
+        }
 
-        // Drop players who have NOT appeared in the team's last 5 games (even stale starters if not on verified active roster!)
-        if (hasRecencyEvidence && playedInL5 === 0) {
-          if (!cand.starter || (!cand.verifiedActiveRoster && !isOnEspnRoster(cand.name))) return;
+        // v8.9.1 LONG-TERM ABSENCE FIREWALL (chặn lỗi Norman Powell nghỉ >12 ngày vẫn lọt Active Starter!):
+        if (hasRecencyEvidence && playedInL5 === 0 && !cand.newlyAcquired) {
+          if (sport === 'NBA' && lastGameDaysAgo !== null && lastGameDaysAgo > 12 && !cand.confirmed) return;
+          if (!cand.starter || (!cand.verifiedActiveRoster && !isOnLiveActiveRoster(cand.name))) return;
         }
 
         const spObj = profileToSimPlayer(sport, cand.name, cand.pos, prof, {
           starter: cand.starter, line: cand.line, pp1: cand.pp1, status: cand.status
         });
         spObj.playedInL5 = playedInL5;
+        spObj.confirmed = !!cand.confirmed;
+        spObj.lowRecencyBench = !!(sport === 'NBA' && !cand.starter && !cand.newlyAcquired && hasRecencyEvidence && playedInL5 <= 1 && (lastGameDaysAgo === null || lastGameDaysAgo > 6));
 
         // Skip deep garbage-time players (<10.5 MPG in NBA) unless they are confirmed starters
         if (sport === 'NBA' && spObj.hasRealStats && !spObj.starter && spObj.baseMin < 10.5) return;
@@ -14140,9 +14234,17 @@
         const extras = remSlots > 0 ? [...fwds.slice(pickF.length), ...defs.slice(pickD.length)].slice(0, remSlots) : [];
         collected = [...pickF, ...pickD, ...extras];
       } else {
+        if (sport === 'NBA') {
+          const regularCount = collected.filter(p => !p.lowRecencyBench && (p.playedInL5 || 0) >= 2).length;
+          if (regularCount >= 8) {
+            collected = collected.filter(p => !(p.lowRecencyBench && !p.starter && (p.baseMin || 0) < 18));
+          }
+        }
         collected.sort((a, b) =>
           (b.starter ? 1 : 0) - (a.starter ? 1 : 0) ||
           ((b.playedInL5 || 0) >= 2 ? 1 : 0) - ((a.playedInL5 || 0) >= 2 ? 1 : 0) ||
+          (a.lowRecencyBench ? 1 : 0) - (b.lowRecencyBench ? 1 : 0) ||
+          ((b.playedInL5 || 0) >= 3 ? 1 : 0) - ((a.playedInL5 || 0) >= 3 ? 1 : 0) ||
           (b.hasRealStats ? 1 : 0) - (a.hasRealStats ? 1 : 0) ||
           (b.baseMin || 0) - (a.baseMin || 0) ||
           (b.playedInL5 || 0) - (a.playedInL5 || 0)
@@ -14181,8 +14283,8 @@
     };
 
     const [awayRoster, homeRoster] = await Promise.all([
-      buildRealSide('away', gameObj.awayAbbr, gameObj.homeAbbr, hw.awayOut, hw.awayQ, simState.tuners.awayTargetPts),
-      buildRealSide('home', gameObj.homeAbbr, gameObj.awayAbbr, hw.homeOut, hw.homeQ, simState.tuners.homeTargetPts)
+      buildRealSide('away', gameObj.awayAbbr, gameObj.homeAbbr, hw.awayOut, hw.awayQ, simState.tuners.awayTargetPts, awayApiBundlePre),
+      buildRealSide('home', gameObj.homeAbbr, gameObj.awayAbbr, hw.homeOut, hw.homeQ, simState.tuners.homeTargetPts, homeApiBundlePre)
     ]);
     if (seq !== simState.hydrateSeq) return;
 
@@ -14356,7 +14458,7 @@
         if (activeRng() < 0.5) awayScore += 3; else homeScore += 3;
       }
     } else if (sp === 'NHL') {
-      // NHL 3-Period Fat-Tail Engine v8.8-dyn7: Goal-Coupled Assist Conservation + Elite Goalie Steal/Shutout + No Double-Count Meltdown
+      // NHL 2-Stage Real Period + Fat-Tail Blowout Engine v8.9: Correlated Game Dominance + True P1/P2 -> P3 Score Coupling + Uncompressed Goalie Meltdown
       const hasRealAwaySv = !!(t.awayGoalie && t.awayGoalie.svPct);
       const hasRealHomeSv = !!(t.homeGoalie && t.homeGoalie.svPct);
       const awayGoalieSv = hasRealAwaySv ? t.awayGoalie.svPct : (t.awayGoalieInjury ? 0.892 : 0.903);
@@ -14365,17 +14467,19 @@
 
       const calcGoalieFinish = (oppSv, hasRealSv, oppInjFlag, oppDefVal) => {
         const diff = 0.903 - oppSv;
-        const slope = oppSv >= 0.908 ? 6.0 : 4.0;
+        const slope = oppSv >= 0.908 ? 5.4 : 4.0;
         const eliteDefSynergy = (oppSv >= 0.908 && oppDefVal >= 1.06) ? (1.0 - Math.min(0.08, (oppDefVal - 1.04) * 0.55)) : 1.0;
         const injMult = (!hasRealSv && oppInjFlag) ? 1.07 : 1.0;
-        return clamp((1.0 + diff * slope) * eliteDefSynergy * injMult, 0.68, 1.25);
+        return clamp((1.0 + diff * slope) * eliteDefSynergy * injMult, 0.70, 1.26);
       };
       const awayFinishVsHomeG = calcGoalieFinish(homeGoalieSv, hasRealHomeSv, !!t.homeGoalieInjury, t.homeDef || 1.0);
       const homeFinishVsAwayG = calcGoalieFinish(awayGoalieSv, hasRealAwaySv, !!t.awayGoalieInjury, t.awayDef || 1.0);
       const goalGap = (t.homeTargetPts || 3.1) - (t.awayTargetPts || 3.1);
       const meltdownOn = t.blowoutQ4 !== false;
 
-      // Pass 1: Simulate P1+P2 (67%) Goals & Shot Environment so P3 Blowout Shot Decay responds to REAL score state!
+      // Correlated game-level dominance swing (+ favors home, - favors away) so real 4-1 / 5-1 / 5-2 blowouts emerge naturally!
+      const gameDomSwing = meltdownOn ? clamp(randNorm(0, 0.125), -0.40, 0.40) : 0;
+
       const sideMeta = {};
       ['away', 'home'].forEach(sd => {
         const oppGoalieFinish = sd === 'away' ? awayFinishVsHomeG : homeFinishVsAwayG;
@@ -14384,25 +14488,27 @@
         const oppDefVal = sd === 'away' ? (t.homeDef || 1.0) : (t.awayDef || 1.0);
         const oppSv = sd === 'away' ? homeGoalieSv : awayGoalieSv;
         const myAdv = sd === 'away' ? -goalGap : goalGap;
-        let finishingSwing = clamp(randNorm(1.0, 0.24), 0.48, 1.72);
+        const domDir = sd === 'away' ? -gameDomSwing : gameDomSwing;
+
+        let finishingSwing = clamp(randNorm(0.95 + domDir * 0.34, 0.21), 0.46, 1.76);
         let goalieMeltdown = false;
         let goalieSteal = false;
         if (meltdownOn) {
-          const weakGoalieBoost = ((!oppHasRealSv && oppGoalieInj) ? 0.07 : 0) + (oppSv < 0.898 ? (0.898 - oppSv) * 2.4 : 0);
+          const weakGoalieBoost = ((!oppHasRealSv && oppGoalieInj) ? 0.08 : 0) + (oppSv < 0.898 ? (0.898 - oppSv) * 2.6 : 0);
           const eliteDefBonus = (oppDefVal >= 1.06 && oppSv >= 0.908) ? Math.min(0.08, (oppDefVal - 1.04) * 0.60) : 0;
-          const eliteGoalieBoost = (oppSv >= 0.908 ? (oppSv - 0.905) * 6.5 : 0) + eliteDefBonus;
-          const meltdownProb = clamp(0.08 + Math.max(0, myAdv) * 0.08 + weakGoalieBoost, 0.05, 0.28);
-          const hotGoalieStealProb = clamp(0.09 + Math.max(0, -myAdv) * 0.05 + eliteGoalieBoost, 0.07, 0.34);
+          const eliteGoalieBoost = (oppSv >= 0.908 ? (oppSv - 0.905) * 6.2 : 0) + eliteDefBonus;
+          const meltdownProb = clamp(0.09 + Math.max(0, myAdv) * 0.085 + Math.max(0, domDir) * 0.14 + weakGoalieBoost, 0.05, 0.30);
+          const hotGoalieStealProb = clamp(0.10 + Math.max(0, -myAdv) * 0.055 + Math.max(0, -domDir) * 0.10 + eliteGoalieBoost, 0.07, 0.34);
           const tailRoll = activeRng();
           if (tailRoll < meltdownProb) {
-            finishingSwing *= (1.28 + activeRng() * 0.32);
+            finishingSwing *= (1.26 + activeRng() * 0.34);
             goalieMeltdown = true;
           } else if (tailRoll > (1 - hotGoalieStealProb)) {
-            finishingSwing *= (oppSv >= 0.910 ? (0.36 + activeRng() * 0.24) : (0.55 + activeRng() * 0.18));
+            finishingSwing *= (oppSv >= 0.910 ? (0.36 + activeRng() * 0.24) : (0.52 + activeRng() * 0.18));
             goalieSteal = true;
           }
         }
-        const shotVolSwing = clamp(randNorm(1.0, 0.12), 0.74, 1.30);
+        const shotVolSwing = clamp(randNorm(1.0 + domDir * 0.22, 0.12), 0.72, 1.34);
         const lineSwings = {
           L1: clamp(randNorm(1.0, 0.15), 0.70, 1.38),
           L2: clamp(randNorm(1.0, 0.15), 0.70, 1.38),
@@ -14412,13 +14518,13 @@
         };
         const actives = simState.rosters[sd].filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, 'NHL'));
         const targetGoalsSide = (sd === 'away' ? t.awayTargetPts : t.homeTargetPts) * sideDelta[sd];
-        const p12Goals = randPoisson(Math.max(0.18, targetGoalsSide * 0.67 * finishingSwing * oppGoalieFinish));
-        sideMeta[sd] = { oppGoalieFinish, finishingSwing, goalieMeltdown, goalieSteal, shotVolSwing, lineSwings, actives, targetGoalsSide, p12Goals };
+        sideMeta[sd] = {
+          oppGoalieFinish, finishingSwing, goalieMeltdown, goalieSteal, shotVolSwing, lineSwings, actives, targetGoalsSide,
+          p12Goals: 0, baseGoalsSum: 0, goalScorers: [], p12PlayerState: {}
+        };
       });
 
-      const p12DiffHome = sideMeta.home.p12Goals - sideMeta.away.p12Goals;
-
-      // Helper: Allocate 0/1/2 assists physically per goal (v8.8-dyn8: Line-Chemistry Affinity + Non-PP1 D Discount + Depth Retention)
+      // Helper: Allocate 0/1/2 assists physically per goal (Line-Chemistry Affinity + Non-PP1 D Discount + Depth Retention)
       const allocateNhlAssistsForGoal = (sd, scorerMeta, candWeights, depthSinkW) => {
         const rA = activeRng();
         const nAst = rA < 0.08 ? 0 : (rA < 0.30 ? 1 : 2);
@@ -14444,7 +14550,7 @@
           }
           if (totW <= 0) break;
           let rollW = activeRng() * totW;
-          if (rollW < depthSinkW) continue; // Assisted by bottom-6 / D3 depth skater outside top-9
+          if (rollW < depthSinkW) continue;
           rollW -= depthSinkW;
           for (let ci = 0; ci < candWeights.length; ci++) {
             const cw = candWeights[ci];
@@ -14460,78 +14566,108 @@
         }
       };
 
-      const sideAssistMeta = {};
-
-      // Pass 2: Distribute Skater SOG & Goals with P3 Blowout Shot Decay, then allocate Line-Aware Goal-Coupled Assists!
+      // Stage 1: Simulate ACTUAL Period 1 + Period 2 (67%) shots & goals onto the live scoreboard!
       ['away', 'home'].forEach(sd => {
         const sm = sideMeta[sd];
-        const myP12Lead = sd === 'home' ? p12DiffHome : -p12DiffHome;
         let baseGoalsSum = 0;
-        const goalScorers = [];
-        const candWeights = [];
-
         sm.actives.forEach(p => {
           const lSw = sm.lineSwings[p.line] || 1.0;
           const isD = String(p.pos || '').toUpperCase() === 'D';
-          const isL1 = !isD && (p.line === 'L1');
           baseGoalsSum += (p.goals || 0.2) * sideDelta[sd];
 
           const baseSogLambda = Math.max(0.25, (p.sog || 2.0) * sideDelta[sd] * sm.shotVolSwing * Math.pow(lSw, 0.40));
+          const sog12 = randPoisson(Math.max(0.14, baseSogLambda * 0.67));
+          const rawShPct = (p.goals || 0.20) / Math.max(0.8, p.sog || 2.0);
+          const shLo = sm.goalieSteal ? 0.012 : (isD ? 0.02 : 0.03);
+          const shHi = isD ? (sm.goalieMeltdown ? 0.15 : 0.105) : (sm.goalieMeltdown ? 0.32 : 0.225);
+          const effShPct = clamp(rawShPct * sm.finishingSwing * sm.oppGoalieFinish * Math.pow(lSw, 0.5), shLo, shHi);
+
+          let goals12 = 0;
+          for (let sIdx = 0; sIdx < sog12; sIdx++) {
+            if (activeRng() < effShPct) goals12 += 1;
+          }
+          const hasPp1Role = !!(p.pp1 || isNhlOffPp1D(p));
+          const scMeta = { name: p.name, isD, pp1: hasPp1Role, line: p.line || '' };
+          for (let gIdx = 0; gIdx < goals12; gIdx++) sm.goalScorers.push(scMeta);
+          sm.p12PlayerState[p.name] = { baseSogLambda, sog12, goals12, rawShPct, shLo, shHi, lSw, isD, hasPp1Role, scMeta };
+          sm.p12Goals += goals12;
+        });
+        sm.baseGoalsSum = baseGoalsSum;
+        const remGoals = clamp(sm.targetGoalsSide - baseGoalsSum, 0.08, 1.85);
+        const bGoals12 = randPoisson(Math.max(0.03, remGoals * 0.67 * sm.finishingSwing * sm.oppGoalieFinish));
+        for (let bIdx = 0; bIdx < bGoals12; bIdx++) sm.goalScorers.push(null);
+        sm.p12Goals += bGoals12;
+        if (sd === 'away') awayScore += sm.p12Goals; else homeScore += sm.p12Goals;
+      });
+
+      const p12DiffHome = sideMeta.home.p12Goals - sideMeta.away.p12Goals;
+      const sideAssistMeta = {};
+
+      // Stage 2: Simulate Period 3 (33%) conditioned on the REAL P1+P2 score state + Goalie Rattle + Assists!
+      ['away', 'home'].forEach(sd => {
+        const sm = sideMeta[sd];
+        const myP12Lead = sd === 'home' ? p12DiffHome : -p12DiffHome;
+        // If opposing goalie already gave up 3+ goals in P1+P2, allow realistic rattle / backup pull variance in P3!
+        const rattleMult = (meltdownOn && sm.p12Goals >= 3) ? 1.09 : 1.0;
+        const candWeights = [];
+
+        sm.actives.forEach(p => {
+          const st = sm.p12PlayerState[p.name];
+          const isD = st.isD;
+          const isL1 = !isD && (p.line === 'L1');
           let p3SogMult = 1.0;
           let blowoutToiMult = 1.0;
           if (myP12Lead >= 3) {
-            p3SogMult = isL1 ? 0.52 : (isD ? 0.86 : 0.80);
-            blowoutToiMult = isL1 ? 0.80 : (isD ? 0.94 : 0.88);
+            p3SogMult = isL1 ? 0.68 : (isD ? 0.90 : 0.84);
+            blowoutToiMult = isL1 ? 0.84 : (isD ? 0.95 : 0.90);
           } else if (myP12Lead <= -3) {
-            p3SogMult = isD ? 1.18 : (isL1 ? 0.84 : 0.94);
-            blowoutToiMult = isD ? 0.96 : (isL1 ? 0.88 : 0.92);
+            p3SogMult = isD ? 1.16 : (isL1 ? 0.92 : 1.02);
+            blowoutToiMult = isD ? 0.97 : (isL1 ? 0.91 : 0.94);
+          } else if (myP12Lead <= -1) {
+            p3SogMult = 1.08;
           }
+
           const simToi = clamp(randNorm((p.min || 17) * blowoutToiMult, 1.35), 8.5, 28.5);
-          const adjSogLambda = baseSogLambda * (0.67 + 0.33 * p3SogMult);
-          const rawSog = randPoisson(Math.max(0.20, adjSogLambda));
+          const sog3 = randPoisson(Math.max(0.06, st.baseSogLambda * 0.33 * p3SogMult));
+          const effShPct3 = clamp(st.rawShPct * sm.finishingSwing * sm.oppGoalieFinish * Math.pow(st.lSw, 0.5) * rattleMult, st.shLo, st.shHi);
 
-          // Bayesian Shooting % cap by position (allows true Shutout / Steal floor down to 1.2% when elite goalie steals game)
-          const rawShPct = (p.goals || 0.20) / Math.max(0.8, p.sog || 2.0);
-          const shLo = sm.goalieSteal ? 0.012 : (isD ? 0.02 : 0.03);
-          const shHi = isD ? (sm.goalieMeltdown ? 0.12 : 0.09) : (sm.goalieMeltdown ? 0.25 : 0.19);
-          const effShPct = clamp(rawShPct * sm.finishingSwing * sm.oppGoalieFinish * Math.pow(lSw, 0.5), shLo, shHi);
-
-          let goals = 0;
-          for (let sIdx = 0; sIdx < rawSog; sIdx++) {
-            if (activeRng() < effShPct) goals += 1;
+          let goals3 = 0;
+          for (let sIdx = 0; sIdx < sog3; sIdx++) {
+            if (activeRng() < effShPct3) goals3 += 1;
           }
-          const sog = Math.max(goals, rawSog);
-          box[sd][p.name] = { min: +simToi.toFixed(1), sog, goals, ast: 0, pts: goals };
-          const hasPp1Role = !!(p.pp1 || isNhlOffPp1D(p));
-          const scMeta = { name: p.name, isD, pp1: hasPp1Role, line: p.line || '' };
-          for (let gIdx = 0; gIdx < goals; gIdx++) goalScorers.push(scMeta);
+          for (let gIdx = 0; gIdx < goals3; gIdx++) sm.goalScorers.push(st.scMeta);
+
+          const totalGoals = st.goals12 + goals3;
+          const totalSog = Math.max(totalGoals, st.sog12 + sog3);
+          box[sd][p.name] = { min: +simToi.toFixed(1), sog: totalSog, goals: totalGoals, ast: 0, pts: totalGoals };
+
           const roleAstMult = isD
-            ? (hasPp1Role ? 1.06 : (p.line === 'D2' || p.line === 'D3' ? 0.50 : 0.66))
-            : (hasPp1Role ? 1.16 : ((p.line === 'L1' || p.line === 'L2') ? 1.04 : 0.88));
-          const astW = Math.max(0.02, (p.ast || 0.15) * blowoutToiMult * lSw * roleAstMult);
-          candWeights.push({ name: p.name, w: astW, isD, pp1: hasPp1Role, line: p.line || '' });
-          if (sd === 'away') awayScore += goals; else homeScore += goals;
+            ? (st.hasPp1Role ? 1.06 : (p.line === 'D2' || p.line === 'D3' ? 0.50 : 0.66))
+            : (st.hasPp1Role ? 1.16 : ((p.line === 'L1' || p.line === 'L2') ? 1.04 : 0.88));
+          const astW = Math.max(0.02, (p.ast || 0.15) * blowoutToiMult * st.lSw * roleAstMult);
+          candWeights.push({ name: p.name, w: astW, isD, pp1: st.hasPp1Role, line: p.line || '' });
+          if (sd === 'away') awayScore += goals3; else homeScore += goals3;
         });
 
-        const remGoals = clamp(sm.targetGoalsSide - baseGoalsSum, 0.08, 1.85);
-        const bGoals = randPoisson(Math.max(0.04, remGoals * sm.finishingSwing * sm.oppGoalieFinish));
-        for (let bIdx = 0; bIdx < bGoals; bIdx++) goalScorers.push(null);
-        if (sd === 'away') awayScore += bGoals; else homeScore += bGoals;
+        const remGoals = clamp(sm.targetGoalsSide - sm.baseGoalsSum, 0.08, 1.85);
+        const bGoals3 = randPoisson(Math.max(0.02, remGoals * 0.33 * sm.finishingSwing * sm.oppGoalieFinish * rattleMult));
+        for (let bIdx = 0; bIdx < bGoals3; bIdx++) sm.goalScorers.push(null);
+        if (sd === 'away') awayScore += bGoals3; else homeScore += bGoals3;
 
         const sumCandW = candWeights.reduce((s, x) => s + x.w, 0) || 1;
         const depthSinkTop9 = sumCandW * (sm.actives.length >= 10 ? 0.13 : 0.15);
         const depthSinkBench = sumCandW * 1.15;
         sideAssistMeta[sd] = { candWeights, depthSinkTop9 };
 
-        for (let gIdx = 0; gIdx < goalScorers.length; gIdx++) {
-          const scMeta = goalScorers[gIdx];
+        for (let gIdx = 0; gIdx < sm.goalScorers.length; gIdx++) {
+          const scMeta = sm.goalScorers[gIdx];
           allocateNhlAssistsForGoal(sd, scMeta, candWeights, scMeta ? depthSinkTop9 : depthSinkBench);
         }
       });
 
       const preEnDiff = awayScore - homeScore;
       if (meltdownOn && (Math.abs(preEnDiff) === 1 || Math.abs(preEnDiff) === 2)) {
-        const enProb = Math.abs(preEnDiff) === 2 ? 0.32 : 0.20;
+        const enProb = Math.abs(preEnDiff) === 2 ? 0.35 : 0.24;
         if (activeRng() < enProb) {
           const enSide = preEnDiff > 0 ? 'away' : 'home';
           if (enSide === 'away') awayScore += 1; else homeScore += 1;
@@ -14778,9 +14914,12 @@
             }
           };
 
+          const teamHasBigOut = sp === 'NBA' && simState.rosters[sd].some(op => op.status === 'OUT' && (/^(C|PF)$/i.test(op.pos || '') || (op.baseReb || 0) >= 6.0));
           const evalUnderCandidate = (metricKey, statKey, step = 1, minMean = 4.0) => {
             const st = stats[statKey];
             if (!st || st.mean < minMean || !st.arr.length) return;
+            // v8.9.1 BIG-OUT UNDER-REB GUARD: Cấm tự sinh UNDER REB cho cầu thủ Frontcourt (PF/C/F) khi đội đang mất Big chủ lực (tránh bẫy Draymond Green khi Porzingis OUT)!
+            if (sp === 'NBA' && metricKey === 'REB' && teamHasBigOut && (p.bigOutRebRole || /^(C|PF|F)$/i.test(p.pos || '')) && (p.starter || (stats.min?.mean || 0) >= 22.0)) return;
             const oppDefVal = sd === 'away' ? simState.tuners.homeDef : simState.tuners.awayDef;
             const envUnderTailwind = (simState.tuners.pace <= 0.98) || (oppDefVal >= 1.03) || (simState.tuners.blowoutQ4 && p.starter) || (simState.tuners.weatherPassMult <= 0.92);
             const underMult = cProf.mode === 'safe' ? 1.24 : 1.15;
@@ -16833,7 +16972,7 @@
         });
       }
 
-      lines.push('', `👉 Hết trận chấm đối chiếu thực tế vs bảng Giả Lập v8.8 này: sai số tỉ số, cầu thủ nào nổ đúng khung P20–P80 hay lệch mạnh (tìm nguyên nhân chấn thương/phút/pace) để chỉnh lại trọng số cho trận sau.`);
+      lines.push('', `👉 Hết trận chấm đối chiếu thực tế vs bảng Giả Lập v8.9.1 này: sai số tỉ số, cầu thủ nào nổ đúng khung P20–P80 hay lệch mạnh (tìm nguyên nhân chấn thương/phút/pace) để chỉnh lại trọng số cho trận sau.`);
 
       const outText = lines.filter(x => x !== '').join('\n');
       const okMsg = `📋 Đã copy Báo Cáo Dự Báo & Full Boxscore ${g.awayAbbr} @ ${g.homeAbbr} gửi Gemini chấm!`;
