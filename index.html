@@ -12487,7 +12487,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-dyn6';
+  const SIM_ENGINE_TAG = 'v8.8-dyn7';
 
   function canonName(s) {
     const b = bridge();
@@ -13632,7 +13632,7 @@
         skatersOnly.forEach(p => {
           const isStayHomeD = String(p.pos || '').toUpperCase() === 'D' && !p.pp1;
           const gExp = isStayHomeD ? 0.55 : 1.0;
-          const aExp = isStayHomeD ? 0.45 : 0.88;
+          const aExp = isStayHomeD ? 0.30 : 0.45;
           p.goals = +(p.goals * Math.pow(gScale, gExp)).toFixed(2);
           p.ast = +(p.ast * Math.pow(gScale, aExp)).toFixed(2);
           p.pts = +(p.goals + p.ast).toFixed(2);
@@ -13856,10 +13856,12 @@
     simState.tuners.awayGoalieInjury = roomAlerts.some(a => a.team === gameObj.awayAbbr && a.tag === 'NHL_GOALIE_INJURY');
     simState.tuners.homeGoalieInjury = roomAlerts.some(a => a.team === gameObj.homeAbbr && a.tag === 'NHL_GOALIE_INJURY');
     if (sport === 'NHL') {
-      const aSv = simState.tuners.awayGoalie.svPct || 0.903;
-      const hSv = simState.tuners.homeGoalie.svPct || 0.903;
-      const aPen = simState.tuners.awayGoalieInjury ? -0.05 : 0;
-      const hPen = simState.tuners.homeGoalieInjury ? -0.05 : 0;
+      const aHasRealSv = !!(simState.tuners.awayGoalie && simState.tuners.awayGoalie.svPct);
+      const hHasRealSv = !!(simState.tuners.homeGoalie && simState.tuners.homeGoalie.svPct);
+      const aSv = aHasRealSv ? simState.tuners.awayGoalie.svPct : 0.903;
+      const hSv = hHasRealSv ? simState.tuners.homeGoalie.svPct : 0.903;
+      const aPen = (!aHasRealSv && simState.tuners.awayGoalieInjury) ? -0.05 : 0;
+      const hPen = (!hHasRealSv && simState.tuners.homeGoalieInjury) ? -0.05 : 0;
       simState.tuners.awayDef = clamp(+(simState.tuners.awayDef + (aSv - 0.903) * 2.2 + aPen).toFixed(2), 0.84, 1.16);
       simState.tuners.homeDef = clamp(+(simState.tuners.homeDef + (hSv - 0.903) * 2.2 + hPen).toFixed(2), 0.84, 1.16);
       simState.tuners.baseAwayDef = simState.tuners.awayDef;
@@ -14140,7 +14142,7 @@
 
       // Add key OUT players (deduped by canonicalPlayerKey & skipping Goalies in NHL skater table!)
       const outProfs = (p37 && p37.outProfilesByTeam && p37.outProfilesByTeam[teamAbbr]) || [];
-      cleanOutsArr.slice(0, 6).forEach(o => {
+      cleanOutsArr.slice(0, 12).forEach(o => {
         const oCanon = canonName(o.name) || normStr(o.name);
         const op = outProfs.find(x => (canonName(x.name) || normStr(x.name)) === oCanon);
         const oPos = String(o.pos || (op && op.pos) || '').toUpperCase();
@@ -14341,12 +14343,22 @@
         if (activeRng() < 0.5) awayScore += 3; else homeScore += 3;
       }
     } else if (sp === 'NHL') {
-      // NHL 3-Period Fat-Tail Engine: Goalie Quality Modifier (SV% + NHL_GOALIE_INJURY) + Meltdown + P3 Blowout Shot Decay
-      const awayGoalieSv = (t.awayGoalie && t.awayGoalie.svPct) || (t.awayGoalieInjury ? 0.892 : 0.903);
-      const homeGoalieSv = (t.homeGoalie && t.homeGoalie.svPct) || (t.homeGoalieInjury ? 0.892 : 0.903);
+      // NHL 3-Period Fat-Tail Engine v8.8-dyn7: Goal-Coupled Assist Conservation + Elite Goalie Steal/Shutout + No Double-Count Meltdown
+      const hasRealAwaySv = !!(t.awayGoalie && t.awayGoalie.svPct);
+      const hasRealHomeSv = !!(t.homeGoalie && t.homeGoalie.svPct);
+      const awayGoalieSv = hasRealAwaySv ? t.awayGoalie.svPct : (t.awayGoalieInjury ? 0.892 : 0.903);
+      const homeGoalieSv = hasRealHomeSv ? t.homeGoalie.svPct : (t.homeGoalieInjury ? 0.892 : 0.903);
       const svGapHome = homeGoalieSv - awayGoalieSv;
-      const awayFinishVsHomeG = clamp((1.0 + (0.903 - homeGoalieSv) * 4.8) * (t.homeGoalieInjury ? 1.09 : 1.0), 0.74, 1.32);
-      const homeFinishVsAwayG = clamp((1.0 + (0.903 - awayGoalieSv) * 4.8) * (t.awayGoalieInjury ? 1.09 : 1.0), 0.74, 1.32);
+
+      const calcGoalieFinish = (oppSv, hasRealSv, oppInjFlag, oppDefVal) => {
+        const diff = 0.903 - oppSv;
+        const slope = oppSv >= 0.908 ? 6.0 : 4.0;
+        const eliteDefSynergy = (oppSv >= 0.908 && oppDefVal >= 1.06) ? (1.0 - Math.min(0.08, (oppDefVal - 1.04) * 0.55)) : 1.0;
+        const injMult = (!hasRealSv && oppInjFlag) ? 1.07 : 1.0;
+        return clamp((1.0 + diff * slope) * eliteDefSynergy * injMult, 0.68, 1.25);
+      };
+      const awayFinishVsHomeG = calcGoalieFinish(homeGoalieSv, hasRealHomeSv, !!t.homeGoalieInjury, t.homeDef || 1.0);
+      const homeFinishVsAwayG = calcGoalieFinish(awayGoalieSv, hasRealAwaySv, !!t.awayGoalieInjury, t.awayDef || 1.0);
       const goalGap = (t.homeTargetPts || 3.1) - (t.awayTargetPts || 3.1);
       const meltdownOn = t.blowoutQ4 !== false;
 
@@ -14355,21 +14367,26 @@
       ['away', 'home'].forEach(sd => {
         const oppGoalieFinish = sd === 'away' ? awayFinishVsHomeG : homeFinishVsAwayG;
         const oppGoalieInj = sd === 'away' ? !!t.homeGoalieInjury : !!t.awayGoalieInjury;
+        const oppHasRealSv = sd === 'away' ? hasRealHomeSv : hasRealAwaySv;
+        const oppDefVal = sd === 'away' ? (t.homeDef || 1.0) : (t.awayDef || 1.0);
         const oppSv = sd === 'away' ? homeGoalieSv : awayGoalieSv;
         const myAdv = sd === 'away' ? -goalGap : goalGap;
-        let finishingSwing = clamp(randNorm(1.0, 0.25), 0.50, 1.78);
+        let finishingSwing = clamp(randNorm(1.0, 0.24), 0.48, 1.72);
         let goalieMeltdown = false;
+        let goalieSteal = false;
         if (meltdownOn) {
-          const weakGoalieBoost = (oppGoalieInj ? 0.09 : 0) + (oppSv < 0.898 ? (0.898 - oppSv) * 3.0 : 0);
-          const eliteGoalieBoost = (oppSv >= 0.915 ? (oppSv - 0.910) * 3.5 : 0);
-          const meltdownProb = clamp(0.10 + Math.max(0, myAdv) * 0.10 + weakGoalieBoost, 0.06, 0.36);
-          const hotGoalieStealProb = clamp(0.09 + Math.max(0, -myAdv) * 0.05 + eliteGoalieBoost, 0.06, 0.24);
+          const weakGoalieBoost = ((!oppHasRealSv && oppGoalieInj) ? 0.07 : 0) + (oppSv < 0.898 ? (0.898 - oppSv) * 2.4 : 0);
+          const eliteDefBonus = (oppDefVal >= 1.06 && oppSv >= 0.908) ? Math.min(0.08, (oppDefVal - 1.04) * 0.60) : 0;
+          const eliteGoalieBoost = (oppSv >= 0.908 ? (oppSv - 0.905) * 6.5 : 0) + eliteDefBonus;
+          const meltdownProb = clamp(0.08 + Math.max(0, myAdv) * 0.08 + weakGoalieBoost, 0.05, 0.28);
+          const hotGoalieStealProb = clamp(0.09 + Math.max(0, -myAdv) * 0.05 + eliteGoalieBoost, 0.07, 0.34);
           const tailRoll = activeRng();
           if (tailRoll < meltdownProb) {
-            finishingSwing *= (1.32 + activeRng() * 0.36);
+            finishingSwing *= (1.28 + activeRng() * 0.32);
             goalieMeltdown = true;
           } else if (tailRoll > (1 - hotGoalieStealProb)) {
-            finishingSwing *= (0.60 + activeRng() * 0.15);
+            finishingSwing *= (oppSv >= 0.910 ? (0.36 + activeRng() * 0.24) : (0.55 + activeRng() * 0.18));
+            goalieSteal = true;
           }
         }
         const shotVolSwing = clamp(randNorm(1.0, 0.12), 0.74, 1.30);
@@ -14377,21 +14394,58 @@
           L1: clamp(randNorm(1.0, 0.15), 0.70, 1.38),
           L2: clamp(randNorm(1.0, 0.15), 0.70, 1.38),
           L3: clamp(randNorm(1.0, 0.12), 0.74, 1.28),
-          D1: clamp(randNorm(1.0, 0.12), 0.76, 1.28)
+          D1: clamp(randNorm(1.0, 0.12), 0.76, 1.28),
+          D2: clamp(randNorm(1.0, 0.12), 0.76, 1.28)
         };
         const actives = simState.rosters[sd].filter(p => p.status !== 'OUT' && !isNhlGoalieObj(p, 'NHL'));
         const targetGoalsSide = (sd === 'away' ? t.awayTargetPts : t.homeTargetPts) * sideDelta[sd];
-        const p12Goals = randPoisson(Math.max(0.25, targetGoalsSide * 0.67 * finishingSwing * oppGoalieFinish));
-        sideMeta[sd] = { oppGoalieFinish, finishingSwing, goalieMeltdown, shotVolSwing, lineSwings, actives, targetGoalsSide, p12Goals };
+        const p12Goals = randPoisson(Math.max(0.18, targetGoalsSide * 0.67 * finishingSwing * oppGoalieFinish));
+        sideMeta[sd] = { oppGoalieFinish, finishingSwing, goalieMeltdown, goalieSteal, shotVolSwing, lineSwings, actives, targetGoalsSide, p12Goals };
       });
 
       const p12DiffHome = sideMeta.home.p12Goals - sideMeta.away.p12Goals;
 
-      // Pass 2: Distribute Skater SOG/G/A with P3 Blowout Shot Decay (Lead 3+: L1 -32% P3 SOG; Trail 3+: D +18% P3 SOG)
+      // Helper: Allocate 0/1/2 assists physically per goal (NHL avg ~1.64 A/G; never self-assist; includes depth pool so top-9 doesn't swallow 100%)
+      const allocateNhlAssistsForGoal = (sd, scorerName, candWeights, depthSinkW) => {
+        const rA = activeRng();
+        const nAst = rA < 0.06 ? 0 : (rA < 0.30 ? 1 : 2);
+        if (nAst === 0) return;
+        const picked = new Set();
+        if (scorerName) picked.add(scorerName);
+        for (let aSlot = 0; aSlot < nAst; aSlot++) {
+          let totW = depthSinkW;
+          for (let ci = 0; ci < candWeights.length; ci++) {
+            const cw = candWeights[ci];
+            if (!picked.has(cw.name)) totW += cw.w;
+          }
+          if (totW <= 0) break;
+          let rollW = activeRng() * totW;
+          if (rollW < depthSinkW) continue; // Assisted by bottom-6 / D3 depth skater outside top-9
+          rollW -= depthSinkW;
+          for (let ci = 0; ci < candWeights.length; ci++) {
+            const cw = candWeights[ci];
+            if (picked.has(cw.name)) continue;
+            rollW -= cw.w;
+            if (rollW <= 0) {
+              picked.add(cw.name);
+              const row = box[sd][cw.name];
+              if (row) { row.ast += 1; row.pts += 1; }
+              break;
+            }
+          }
+        }
+      };
+
+      const sideAssistMeta = {};
+
+      // Pass 2: Distribute Skater SOG & Goals with P3 Blowout Shot Decay, then allocate Goal-Coupled Assists!
       ['away', 'home'].forEach(sd => {
         const sm = sideMeta[sd];
         const myP12Lead = sd === 'home' ? p12DiffHome : -p12DiffHome;
         let baseGoalsSum = 0;
+        const goalScorers = [];
+        const candWeights = [];
+
         sm.actives.forEach(p => {
           const lSw = sm.lineSwings[p.line] || 1.0;
           const isD = String(p.pos || '').toUpperCase() === 'D';
@@ -14402,11 +14456,9 @@
           let p3SogMult = 1.0;
           let blowoutToiMult = 1.0;
           if (myP12Lead >= 3) {
-            // Leading 3+ goals after P2: L1 rests heavily in P3 (e.g. Jack Hughes 21p -> 15.7p!)
             p3SogMult = isL1 ? 0.52 : (isD ? 0.86 : 0.80);
             blowoutToiMult = isL1 ? 0.80 : (isD ? 0.94 : 0.88);
           } else if (myP12Lead <= -3) {
-            // Trailing 3+ goals after P2: trailing top forwards lose late shifts while D fires from blue line
             p3SogMult = isD ? 1.18 : (isL1 ? 0.84 : 0.94);
             blowoutToiMult = isD ? 0.96 : (isL1 ? 0.88 : 0.92);
           }
@@ -14414,10 +14466,10 @@
           const adjSogLambda = baseSogLambda * (0.67 + 0.33 * p3SogMult);
           const rawSog = randPoisson(Math.max(0.20, adjSogLambda));
 
-          // Bayesian Shooting % cap by position (Forwards 3-18%, Defensemen 2-9%; relaxed slightly on Meltdown)
+          // Bayesian Shooting % cap by position (allows true Shutout / Steal floor down to 1.2% when elite goalie steals game)
           const rawShPct = (p.goals || 0.20) / Math.max(0.8, p.sog || 2.0);
-          const shLo = isD ? 0.02 : 0.03;
-          const shHi = isD ? (sm.goalieMeltdown ? 0.13 : 0.09) : (sm.goalieMeltdown ? 0.26 : 0.20);
+          const shLo = sm.goalieSteal ? 0.012 : (isD ? 0.02 : 0.03);
+          const shHi = isD ? (sm.goalieMeltdown ? 0.12 : 0.09) : (sm.goalieMeltdown ? 0.25 : 0.19);
           const effShPct = clamp(rawShPct * sm.finishingSwing * sm.oppGoalieFinish * Math.pow(lSw, 0.5), shLo, shHi);
 
           let goals = 0;
@@ -14425,20 +14477,46 @@
             if (activeRng() < effShPct) goals += 1;
           }
           const sog = Math.max(goals, rawSog);
-          const ast = randPoisson(Math.max(0.03, (p.ast || 0.30) * sideDelta[sd] * blowoutToiMult * Math.pow(sm.finishingSwing * sm.oppGoalieFinish, 0.88) * lSw));
-          box[sd][p.name] = { min: +simToi.toFixed(1), sog, goals, ast, pts: goals + ast };
+          box[sd][p.name] = { min: +simToi.toFixed(1), sog, goals, ast: 0, pts: goals };
+          for (let gIdx = 0; gIdx < goals; gIdx++) goalScorers.push(p.name);
+          const astW = Math.max(0.05, (p.ast || 0.22) * blowoutToiMult * lSw * (p.pp1 ? 1.10 : 1.0));
+          candWeights.push({ name: p.name, w: astW });
           if (sd === 'away') awayScore += goals; else homeScore += goals;
         });
+
         const remGoals = clamp(sm.targetGoalsSide - baseGoalsSum, 0.08, 1.85);
-        const bGoals = randPoisson(Math.max(0.05, remGoals * sm.finishingSwing * sm.oppGoalieFinish));
+        const bGoals = randPoisson(Math.max(0.04, remGoals * sm.finishingSwing * sm.oppGoalieFinish));
+        for (let bIdx = 0; bIdx < bGoals; bIdx++) goalScorers.push(null);
         if (sd === 'away') awayScore += bGoals; else homeScore += bGoals;
+
+        const sumCandW = candWeights.reduce((s, x) => s + x.w, 0) || 1;
+        const depthSinkTop9 = sumCandW * 0.14;
+        const depthSinkBench = sumCandW * 0.42;
+        sideAssistMeta[sd] = { candWeights, depthSinkTop9 };
+
+        for (let gIdx = 0; gIdx < goalScorers.length; gIdx++) {
+          const scName = goalScorers[gIdx];
+          allocateNhlAssistsForGoal(sd, scName, candWeights, scName ? depthSinkTop9 : depthSinkBench);
+        }
       });
 
       const preEnDiff = awayScore - homeScore;
       if (meltdownOn && (Math.abs(preEnDiff) === 1 || Math.abs(preEnDiff) === 2)) {
-        const enProb = Math.abs(preEnDiff) === 2 ? 0.34 : 0.22;
+        const enProb = Math.abs(preEnDiff) === 2 ? 0.32 : 0.20;
         if (activeRng() < enProb) {
-          if (preEnDiff > 0) awayScore += 1; else homeScore += 1;
+          const enSide = preEnDiff > 0 ? 'away' : 'home';
+          if (enSide === 'away') awayScore += 1; else homeScore += 1;
+          const enAct = sideMeta[enSide].actives;
+          if (enAct && enAct.length) {
+            const enScorer = weightedPick(enAct, p => (String(p.pos || '').toUpperCase() === 'D' ? 0.25 : 1.0) * ((p.goals || 0.2) + 0.15), activeRng);
+            if (enScorer && box[enSide][enScorer.name]) {
+              box[enSide][enScorer.name].goals += 1;
+              box[enSide][enScorer.name].sog += 1;
+              box[enSide][enScorer.name].pts += 1;
+              const am = sideAssistMeta[enSide];
+              if (am) allocateNhlAssistsForGoal(enSide, enScorer.name, am.candWeights, am.depthSinkTop9);
+            }
+          }
         }
       }
       if (awayScore === homeScore) {
