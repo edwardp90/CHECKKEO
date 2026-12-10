@@ -1216,7 +1216,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v8.8</span>
+          <span class="ver-badge">v8.8 · p19</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -3711,7 +3711,7 @@
         ${roomAlertLine}
         ${goalieLine}
         ${hw.scriptRead ? `<div style="color:#fde68a;margin-top:3px;">📖 ${escapeHtml(hw.scriptRead)}</div>` : ''}
-        <button type="button" class="sim-slate-mini-btn" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromHomework({ subTab: 'live', gameKey: '${g.league}:${g.awayAbbr}@${g.homeAbbr}' })">🎮 Giả Lập Trận Này (60FPS + 1,000 Sims)</button>
+        <button type="button" class="sim-slate-mini-btn" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromHomework({ subTab: 'live', gameKey: '${g.league}:${g.awayAbbr}@${g.homeAbbr}' })">🎮 Giả Lập Trận Này (60FPS + 3,000 Sims)</button>
       </div>`;
     }).join('');
   }
@@ -12447,6 +12447,6 @@
     canonTeamAbbr: (lg, ab) => canonTeamAbbr(lg, ab)
   };
 </script>
-<script src="./simulator.js?v=88p18"></script>
+<script src="./simulator.js?v=88p19"></script>
 </body>
 </html>

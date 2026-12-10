@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-p18-autoslip';
+  const SIM_ENGINE_TAG = 'v8.8-p19-autoslip';
 
   function canonName(s) {
     const b = bridge();
@@ -2006,13 +2006,15 @@
       // E. Fetch REAL ESPN gamelog profiles in parallel & filter strictly by L5 Active Rotation Recency!
       const teamSched = (p37 && p37.teamSchedules && p37.teamSchedules[teamAbbr]) || null;
       const last5Ids = (teamSched && Array.isArray(teamSched.last5List)) ? teamSched.last5List : [];
-      const allActiveCandVals = [...candMap.values()].filter(c => c.status !== 'OUT');
+      const allActiveCandVals = [...candMap.values()]
+        .filter(c => c.status !== 'OUT')
+        .sort((a, b) => (b.fromSlip ? 1 : 0) - (a.fromSlip ? 1 : 0) || (b.starter ? 1 : 0) - (a.starter ? 1 : 0));
       const activeCands = sport === 'NFL'
         ? [
-            ...allActiveCandVals.filter(c => isNflOffSkillPos(c.pos)).slice(0, 19),
-            ...allActiveCandVals.filter(c => isNflDefTacklerPos(c.pos)).slice(0, 5)
+            ...allActiveCandVals.filter(c => c.fromSlip || isNflOffSkillPos(c.pos)).slice(0, 22),
+            ...allActiveCandVals.filter(c => !c.fromSlip && isNflDefTacklerPos(c.pos)).slice(0, 5)
           ]
-        : allActiveCandVals.slice(0, sport === 'NHL' ? 20 : 22);
+        : allActiveCandVals.slice(0, sport === 'NHL' ? 22 : 24);
       const profResults = await Promise.all(activeCands.map(async (c) => {
         const hasUsefulApiAvgs = c.apiAvgs && (
           sport === 'NFL'
@@ -2176,11 +2178,11 @@
         if (sport === 'NBA') {
           const realLoggedCount = collected.filter(p => p.hasRealStats).length;
           if (realLoggedCount >= 7) {
-            collected = collected.filter(p => p.hasRealStats || p.starter);
+            collected = collected.filter(p => p.hasRealStats || p.starter || p.fromSlip);
           }
           const regularCount = collected.filter(p => !p.lowRecencyBench && (p.playedInL5 || 0) >= 2).length;
           if (regularCount >= 8) {
-            collected = collected.filter(p => !(p.lowRecencyBench && !p.starter && (p.baseMin || 0) < 18));
+            collected = collected.filter(p => p.fromSlip || !(p.lowRecencyBench && !p.starter && (p.baseMin || 0) < 18));
           }
         }
         collected.sort((a, b) =>
@@ -4586,7 +4588,7 @@
       SOG: 'sog', GOALS: 'goals', ANYTIME_GOAL: 'goals',
       PASS_YDS: 'passYds', PASS_TD: 'passTd', PASS_COMP: 'passComp', PASS_ATT: 'passAtt',
       RUSH_ATT: 'rushAtt', RUSH_YDS: 'rushYds', REC: 'rec', REC_YDS: 'recYds',
-      RUSH_REC_YDS: 'rushRecYds', ANYTIME_TD: 'td', TACKLES: 'tackles'
+      RUSH_REC_YDS: 'rushRecYds', YDS: 'recYds', ANYTIME_TD: 'td', TACKLES: 'tackles'
     };
     return map[metric] || '';
   }
@@ -4660,6 +4662,32 @@
           (ns.length >= 4 && (normStr(g.awayName).includes(ns) || normStr(g.homeName).includes(ns)))
         );
         if (bySubj) return bySubj;
+      }
+      // Fallback: search active starters / lines / cached teamRosters by player name
+      const pCheckName = (l.playersBrief && l.playersBrief[0] ? l.playersBrief[0].split(' (')[0] : l.subject) || '';
+      const pCheckNorm = normStr(pCheckName);
+      const pCheckCanon = canonName(pCheckName);
+      if (pCheckNorm.length >= 4) {
+        const bRef = bridge();
+        const hubRef = (bRef && bRef.getHubDB) ? bRef.getHubDB() : {};
+        if (sp === 'NBA' && hubRef.nbaStarters) {
+          const stHit = Object.values(hubRef.nbaStarters).find(s => s && (normStr(s.name) === pCheckNorm || (pCheckCanon && canonName(s.name) === pCheckCanon)));
+          if (stHit && stHit.team) {
+            const cAb = canonTeam(sp, stHit.team);
+            const gHit = allGames.find(g => canonTeam(sp, g.awayAbbr) === cAb || canonTeam(sp, g.homeAbbr) === cAb);
+            if (gHit) return gHit;
+          }
+        }
+        for (const g of allGames) {
+          const rm = g._v37Proj && g._v37Proj.teamRosters;
+          if (!rm) continue;
+          for (const ab of [g.awayAbbr, g.homeAbbr]) {
+            const sideMap = rm[ab];
+            if (sideMap && (sideMap[pCheckNorm] || Object.values(sideMap).some(r => r && (normStr(r.name) === pCheckNorm || (pCheckCanon && canonName(r.name) === pCheckCanon))))) {
+              return g;
+            }
+          }
+        }
       }
       return null;
     };
@@ -5271,6 +5299,7 @@
 
     const audit = {
       sport: sp,
+      slipSig: rawLegs.map(l => l && l.id).filter(Boolean).join(','),
       running: true,
       progressText: `Đang chạy 3,000 Sims cho ${simLegs.length} chân (${uniqueGameKeys.length} trận)...`,
       gamesDone: 0,
@@ -5394,7 +5423,7 @@
     const g = simState.activeGame;
     const sp = simState.sport;
     if (!mc) {
-      host.innerHTML = `<button type="button" class="btn-scan" onclick="window.CheckKeoSimulator.runMonteCarlo(3000)">🎲 CHẠY DỰ BÁO 1,000 TRẬN TỪ HOMEWORK</button>`;
+      host.innerHTML = `<button type="button" class="btn-scan" onclick="window.CheckKeoSimulator.runMonteCarlo(3000)">🎲 CHẠY DỰ BÁO 3,000 TRẬN TỪ HOMEWORK</button>`;
       return;
     }
 
@@ -5852,7 +5881,7 @@
       <div class="sim-shell-v88">
         <div class="box" style="margin-bottom:0;">
           <div class="box-label" style="margin-bottom:8px;">
-            <span>🎮 DỰ BÁO TRẬN ĐẤU &amp; LÊN KÈO · ${esc(sp)} · ${SIM_VERSION}</span>
+            <span>🎮 DỰ BÁO &amp; CHẤM TOÀN VÉ 3,000 SIMS · ${esc(sp)} · ${SIM_VERSION} (p19)</span>
             <span style="font-size:10.3px;color:#fef3c7;text-transform:none;">Homework → 3,000 Sims Chuẩn</span>
           </div>
 
@@ -6165,6 +6194,13 @@
         injectStyles();
         const b = bridge();
         const sp = (b && b.getActiveSport) ? b.getActiveSport() : 'NBA';
+        const curLegsNow = (b && b.getLegs) ? b.getLegs() : [];
+        const slipSigNow = curLegsNow.map(l => l && l.id).filter(Boolean).join(',');
+        const curAuditNow = slipAuditBySport[sp];
+        if (curLegsNow.length > 0 && (!curAuditNow || curAuditNow.slipSig !== slipSigNow)) {
+          openFromScannedSlip({ autoTriggered: true });
+          return;
+        }
         const liveCnt = (b && b.getSportGames) ? ((b.getSportGames(sp).all || []).length) : 0;
         if (!simState.mounted || !simState.activeGame || (simState.activeGame._isDemo && liveCnt > 0)) {
           // If reloading PWA, first try restoring the latest saved snapshot for this sport if slate not ready yet!

@@ -24,10 +24,27 @@
       "dest": "/backend.js"
     },
     {
+      "src": "/(index\\.html)?$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "dest": "/index.html"
+    },
+    {
+      "src": "/simulator\\.js",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "dest": "/simulator.js"
+    },
+    {
       "handle": "filesystem"
     },
     {
       "src": "/(.*)",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
       "dest": "/index.html"
     }
   ]
