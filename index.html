@@ -12487,7 +12487,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-dyn10';
+  const SIM_ENGINE_TAG = 'v8.8-dyn11';
 
   function canonName(s) {
     const b = bridge();
@@ -13509,7 +13509,7 @@
       });
 
       // Cap total active rotation minutes inside 240.0 NBA game minutes — trim Bench (slots 6-9) FIRST to protect Starters (32-36p)!
-      const rotMinTarget = actives.length >= 9 ? 232.0 : (actives.length === 8 ? 222.0 : Math.min(208.0, actives.length * 31.0));
+      const rotMinTarget = actives.length >= 10 ? 236.0 : (actives.length === 9 ? 232.0 : (actives.length === 8 ? 222.0 : Math.min(208.0, actives.length * 31.0)));
       let sumRawMin = actives.reduce((s, p) => s + (p.min || 0), 0);
       if (sumRawMin > rotMinTarget) {
         let excess = sumRawMin - rotMinTarget;
@@ -13552,27 +13552,28 @@
         const wMin = Math.max(8, p.min || 18) / (actives.reduce((s, x) => s + Math.max(8, x.min || 18), 0) || 1);
         const wUsage = Math.max(3, p.baseFga || 8) / totFga;
         const isBig = /^(C|PF)$/i.test(p.pos || '') || (p.baseReb || 0) >= 8.2;
-        const isGuard = /^(PG|SG|G)$/i.test(p.pos || '') || (p.baseAst || 0) >= 4.8;
-        const isWing = !isBig && !isGuard;
+        const isGuardPos = /^(PG|SG|G)$/i.test(p.pos || '');
+        const isPlaymaker = isGuardPos || (p.baseAst || 0) >= 4.8;
+        const isWingPos = !isBig && !isGuardPos;
 
         const minScale = clamp(p.min / Math.max(12, p.baseMin || 20), 0.72, 1.24);
         let mmPts = 1.0, mmReb = 1.0, mmAst = 1.0;
         if (oppBigWipeout && isBig) { mmPts *= 1.06; mmReb *= 1.07; p.tags.push('🔥 Mismatch Big'); }
-        if (oppGuardThin && isGuard) { mmPts *= 1.04; mmAst *= 1.05; p.tags.push('🔥 Mismatch Guard'); }
-        if (oppWingThin && isWing) { mmPts *= 1.04; p.tags.push('🔥 Mismatch Wing'); }
+        if (oppGuardThin && isGuardPos) { mmPts *= 1.04; mmAst *= 1.05; p.tags.push('🔥 Mismatch Guard'); }
+        if (oppWingThin && isWingPos) { mmPts *= 1.04; p.tags.push('🔥 Mismatch Wing'); }
 
         const ptsVac = vacPts * wUsage * 0.30;
         const rebVac = vacReb * (isBig ? wMin * 0.85 : wMin * 0.25);
-        const astVac = vacAst * (isGuard ? wMin * 0.85 : wMin * 0.22);
+        const astVac = vacAst * (isPlaymaker ? wMin * 0.85 : wMin * 0.22);
 
         p.pts = +(((p.basePts * minScale) + ptsVac) * gtdMult * intelMod.roleBoost * mmPts).toFixed(1);
         p.reb = +(((p.baseReb * minScale) + rebVac) * gtdMult * mmReb).toFixed(1);
         p.ast = +(((p.baseAst * minScale) + astVac) * gtdMult * intelMod.roleBoost * mmAst).toFixed(1);
       });
 
-      // Step 3: HARD NBA TEAM CONSERVATION LAWS (PTS -> Model Target, REB -> ~43.8*pace, AST -> ~25.8*scoring)
+      // Step 3: HARD NBA TEAM CONSERVATION LAWS (PTS -> Model Target, REB -> ~45.2*pace*brickBoost, AST -> ~25.8*scoring)
       const activePtsSum = actives.reduce((s, p) => s + (p.pts || 0), 0);
-      const rotPtsShare = actives.length >= 9 ? 0.955 : (actives.length === 8 ? 0.915 : 0.87);
+      const rotPtsShare = actives.length >= 10 ? 0.97 : (actives.length === 9 ? 0.955 : (actives.length === 8 ? 0.915 : 0.87));
       const effTargetPts = targetPts >= 88 ? targetPts : 112.0;
       const rotPtsTarget = effTargetPts * rotPtsShare;
       if (activePtsSum > 20) {
@@ -13581,8 +13582,10 @@
       }
 
       const activeRebSum = actives.reduce((s, p) => s + (p.reb || 0), 0);
-      const teamRebTarget = 43.8 * (0.65 + 0.35 * paceEnv);
-      const rotRebTarget = teamRebTarget * (actives.length >= 9 ? 0.95 : 0.90);
+      const defAvgEnv = (((simState.tuners && simState.tuners.awayDef) || 1.0) + ((simState.tuners && simState.tuners.homeDef) || 1.0)) / 2;
+      const brickBoost = 1 + Math.max(0, defAvgEnv - 1.0) * 0.25;
+      const teamRebTarget = 45.2 * (0.85 + 0.15 * paceEnv) * brickBoost;
+      const rotRebTarget = teamRebTarget * (actives.length >= 10 ? 0.97 : (actives.length === 9 ? 0.95 : 0.90));
       if (activeRebSum > rotRebTarget * 1.04 || activeRebSum < rotRebTarget * 0.82) {
         const rebScale = clamp(rotRebTarget / Math.max(10, activeRebSum), 0.58, 1.18);
         actives.forEach(p => { p.reb = +(p.reb * rebScale).toFixed(1); });
@@ -13590,7 +13593,7 @@
 
       const activeAstSum = actives.reduce((s, p) => s + (p.ast || 0), 0);
       const teamAstTarget = 25.8 * clamp(effTargetPts / 113.8, 0.82, 1.18);
-      const rotAstTarget = teamAstTarget * (actives.length >= 9 ? 0.95 : 0.90);
+      const rotAstTarget = teamAstTarget * (actives.length >= 10 ? 0.97 : (actives.length === 9 ? 0.95 : 0.90));
       if (activeAstSum > rotAstTarget * 1.05 || activeAstSum < rotAstTarget * 0.80) {
         const astScale = clamp(rotAstTarget / Math.max(6, activeAstSum), 0.58, 1.18);
         actives.forEach(p => { p.ast = +(p.ast * astScale).toFixed(1); });
@@ -14031,7 +14034,7 @@
           seenIds.add(r.athleteId);
           uniqueRoster.push(r);
         });
-        const maxCands = sport === 'NBA' ? 16 : (sport === 'NHL' ? 22 : 13);
+        const maxCands = sport === 'NBA' ? 18 : (sport === 'NHL' ? 22 : 13);
         for (const r of uniqueRoster) {
           if (candMap.size >= maxCands) break;
           const rk = normStr(r.name);
@@ -14045,7 +14048,7 @@
       // E. Fetch REAL ESPN gamelog profiles in parallel & filter strictly by L5 Active Rotation Recency!
       const teamSched = (p37 && p37.teamSchedules && p37.teamSchedules[teamAbbr]) || null;
       const last5Ids = (teamSched && Array.isArray(teamSched.last5List)) ? teamSched.last5List : [];
-      const activeCands = [...candMap.values()].filter(c => c.status !== 'OUT').slice(0, sport === 'NHL' ? 20 : 16);
+      const activeCands = [...candMap.values()].filter(c => c.status !== 'OUT').slice(0, sport === 'NHL' ? 20 : (sport === 'NBA' ? 18 : 16));
       const profResults = await Promise.all(activeCands.map(async (c) => {
         if (c.apiAvgs && (c.apiAvgs.sog > 0 || c.apiAvgs.ppg > 0)) {
           return { cand: c, prof: { name: c.name, pos: c.pos, avgs: c.apiAvgs, logs: [], fromApiAvgs: true } };
@@ -14141,11 +14144,12 @@
           (b.starter ? 1 : 0) - (a.starter ? 1 : 0) ||
           ((b.playedInL5 || 0) >= 2 ? 1 : 0) - ((a.playedInL5 || 0) >= 2 ? 1 : 0) ||
           (b.hasRealStats ? 1 : 0) - (a.hasRealStats ? 1 : 0) ||
-          (b.playedInL5 || 0) - (a.playedInL5 || 0) ||
-          (b.baseMin || 0) - (a.baseMin || 0)
+          (b.baseMin || 0) - (a.baseMin || 0) ||
+          (b.playedInL5 || 0) - (a.playedInL5 || 0)
         );
-        if (collected.length > 9) {
-          collected = collected.slice(0, 9);
+        const maxRot = sport === 'NBA' ? 10 : 9;
+        if (collected.length > maxRot) {
+          collected = collected.slice(0, maxRot);
         }
       }
 
