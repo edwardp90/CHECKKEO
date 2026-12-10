@@ -1,4 +1,4 @@
-// Multi-Source Master Homework, 5-Bucket Memory & Social Media Radar Backend v8.9.1 (Trade-Sync 3-Sport Roster + NBA Alias/Rotation Audit + NHL Blowout Calibrated) (AI X+ · 22+ Social Channels · 3-Sport Isolated) (Strict 3-Sport Isolation: NBA · NHL · NFL) (Vercel Serverless Function)
+// Multi-Source Master Homework, 5-Bucket Memory & Social Media Radar Backend v8.8 (Trade-Sync 3-Sport Roster + NBA Alias/Rotation Audit + NHL Blowout Calibrated) (AI X+ · 22+ Social Channels · 3-Sport Isolated) (Strict 3-Sport Isolation: NBA · NHL · NFL) (Vercel Serverless Function)
 // v7.6 Additions: Deep /api/intel-radar (ESPN + RotoWire + PFT + CBS Sports + Targeted Coach/Role/QB Google News RSS), 5-Bucket Homework Classifier (INJURY / COACH_QUOTE / COACH_HABIT / APPOINTED_ROLE / QB_HABIT), /api/intel-distill AI auto-distiller, and v7.6 AI Homework Memory injection.
 // Upgrades in v7.4:
 // 1. Separated 3-Sport Positional Room Scanners (NBA / NFL / NHL) including full IR/OUT depth-chart wipeouts (TE 13-personnel vulture, OL crisis, DL run funnel, NBA Big/Guard wipeout, NHL D/F thin rooms).
@@ -2841,7 +2841,7 @@ module.exports = async (req, res) => {
       const sp = String(parsedUrl.searchParams.get('sport') || 'NBA').toUpperCase();
       const team = canonTeamAbbr(sp, parsedUrl.searchParams.get('team') || '');
       const date = parsedUrl.searchParams.get('date') || getCstDateIso();
-      const simCacheKey = `sim_roster_v891_bal:${sp}:${team}:${date}`;
+      const simCacheKey = `sim_roster_v88_p3_bal:${sp}:${team}:${date}`;
       const simHit = CACHE.get(simCacheKey);
       if (!forceFresh && simHit && Date.now() - simHit.ts < 5 * 60 * 1000) {
         res.statusCode = 200;
@@ -3311,14 +3311,14 @@ module.exports = async (req, res) => {
         }
       }
 
-      const payload = { ok: true, version: 'v8.9.1', sport: sp, team, players, goalies, verifiedActiveRoster, activeRosterNames };
+      const payload = { ok: true, version: 'v8.8', sport: sp, team, players, goalies, verifiedActiveRoster, activeRosterNames };
       if (players.length || goalies.length) CACHE.set(simCacheKey, { ts: Date.now(), data: payload });
       res.statusCode = 200;
       return res.end(JSON.stringify(payload));
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v8.9.1', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v8.8', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));

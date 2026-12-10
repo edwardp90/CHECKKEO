@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
   <meta name="theme-color" content="#b91c1c" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v8.9.1 — Khóa Khung Toàn Cảnh Không Zoom · Hũ Vàng, Đồng Vàng & Mai Vàng Lấp Lánh 24K</title>
+  <title>Check Kèo v8.8 — Khóa Khung Toàn Cảnh Không Zoom · Hũ Vàng, Đồng Vàng & Mai Vàng Lấp Lánh 24K</title>
   <style>
     :root {
       --bg: #b91c1c;
@@ -1216,7 +1216,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v8.9.1</span>
+          <span class="ver-badge">v8.8</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1389,14 +1389,14 @@
     <div class="master-table-box" id="masterTableBox">
       <div class="master-table-head">
         <div>
-          <h2 id="v8TableTitle">📊 BẢNG THẨM ĐỊNH NBA · v8.9.1</h2>
+          <h2 id="v8TableTitle">📊 BẢNG THẨM ĐỊNH NBA · v8.8</h2>
           <p id="masterTableMeta">Chuyên khoa riêng biệt — không trộn dữ liệu môn khác</p>
           <div id="aiTableStatusBadge" class="ai-done-badge ok">✅ Sẵn sàng</div>
         </div>
         <button type="button" class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)">🧠 Chấm lại AI</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:8px;">
-        <button type="button" class="btn-copy-table" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.9.1 GỬI GEMINI</button>
+        <button type="button" class="btn-copy-table" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.8 GỬI GEMINI</button>
         <button type="button" class="btn-sync" style="padding:10px 11px;font-size:12.5px;" title="Share iOS" onclick="copyForGemini(true)">📤</button>
       </div>
       <button type="button" class="sim-btn-open-inline" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromHomework({ subTab: 'mc' })">🎮 MỞ GAMECAST ĐỘNG &amp; CHẠY 1,000 SIMS (AUTO-HOMEWORK)</button>
@@ -1423,7 +1423,7 @@
       <div class="dock-heading">⚡ Xuất bảng, Giả lập & Copy sang Gambly</div>
       <button type="button" class="sim-btn-open-inline" style="margin-bottom:0;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromHomework({ subTab: 'live' })">🎮 CHẠY GAMECAST ĐỘNG 60FPS + 1,000 SIMS</button>
       <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-        <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.9.1 GỬI GEMINI</button>
+        <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.8 GỬI GEMINI</button>
         <button type="button" class="btn-sync" style="padding:10px 12px;" onclick="copyForGemini(true)">📤</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
@@ -1542,7 +1542,7 @@
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v8.9.1...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v8.8...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -1730,7 +1730,7 @@
     setTxt('v8OvSportHint', meta.name);
     setTxt('v8SampleBtn', `🧪 Test mẫu ${meta.name}`);
     setTxt('v8GameHwTitle', `📘 MASTER HOMEWORK 13 BOX · ${meta.name}`);
-    setTxt('v8TableTitle', `📊 BẢNG THẨM ĐỊNH ${meta.name} · v8.9.1`);
+    setTxt('v8TableTitle', `📊 BẢNG THẨM ĐỊNH ${meta.name} · v8.8`);
     setTxt('v8IntelTitle', `🧠 BỘ NHỚ 5 HỘC & SOCIAL · ${meta.name}`);
     setTxt('v8AddSportBadge', meta.name);
     setTxt('v8SlateTitle', `📅 LỊCH THI ĐẤU & CHẤN THƯƠNG · ${meta.name}`);
@@ -2992,7 +2992,7 @@
     const items = getRelevantIntelMemoryV76(currentLegs, []);
     const allFallback = items.length ? items : intelRadarStateV76.items.filter(x => !x.archived).slice(0, 24);
     if (!allFallback.length) { showToast('Bộ nhớ 5 Hộc đang trống — bấm Quét Sâu Live trước!'); return; }
-    const txt = `=== CHECK KÈO v8.9.1 [${activeSportV8}] BỘ NHỚ 5 HỘC HOMEWORK (${allFallback.length} TIN) ===\n${formatIntelMemoryBlockTextV76(allFallback)}`;
+    const txt = `=== CHECK KÈO v8.8 [${activeSportV8}] BỘ NHỚ 5 HỘC HOMEWORK (${allFallback.length} TIN) ===\n${formatIntelMemoryBlockTextV76(allFallback)}`;
     copyText(txt, `📋 Đã copy ${allFallback.length} tin từ Bộ Nhớ 5 Hộc!`);
   }
 
@@ -3608,7 +3608,7 @@
             window.CheckKeoSimulator.syncFromCheckKeo({ background: !opts.manual, manual: !!opts.manual });
           }
           syncLiveIntelRadar({ fresh: !!opts.manual, manual: false });
-          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Bộ Nhớ 5 Hộc + Role-First (v8.9.1)!');
+          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Bộ Nhớ 5 Hộc + Role-First (v8.8)!');
           return true;
         }
       } catch (e) {
@@ -8371,13 +8371,13 @@
       b1.classList.remove('locked');
       b1.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI đang chạy ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v8.9.1 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v8.8 GỬI GEMINI';
     }
     if (b2) {
       b2.classList.remove('locked');
       b2.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v8.9.1 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v8.8 GỬI GEMINI';
     }
     if (badge) {
       if (isAiRunning) {
@@ -11001,7 +11001,7 @@
 
           const sportPromptBlocksV8 = {
             NBA: [
-              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NBA v8.9.1 (CHỈ XỬ LÝ NBA, CẤM NHẮC NFL/QB/NHL/SOG).',
+              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NBA v8.8 (CHỈ XỬ LÝ NBA, CẤM NHẮC NFL/QB/NHL/SOG).',
               'GIAI ĐOẠN 1 (`gamesHomework`): Dựng 13 BOX cho từng trận NBA từ dữ liệu thực tế + Google Search + Bộ Nhớ 5 Hộc NBA:',
               '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương OUT/GTD sát giờ (ưu tiên tuyệt đối `manualInjuryOverrides`), B2B, phòng vị trí rỗng (`positionalRoomAlerts`: NBA_BIG_WIPEOUT / NBA_GUARD_THIN / NBA_WING_THIN).',
               '  * `boxSchemeMatchup` (BOX 5-8): Sơ đồ phòng ngự đối thủ (Drop/Switch, bảo vệ sơn, thả 3PT góc) & `comparableOpponents` (2–3 đối thủ cùng hồ sơ).',
@@ -11015,7 +11015,7 @@
               '  * BỘ NHỚ 5 HỘC NBA (`liveIntelMemory` & `matchedIntelMemory`): Đối chiếu Injury, Coach Quote (tách ROLE THẬT vs BẪY COACHSPEAK), Rotation Habit, Starter/Role và PG/Usage.'
             ],
             NHL: [
-              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NHL v8.9.1 (CHỈ XỬ LÝ NHL, CẤM NHẮC NBA/3PA/NFL/QB).',
+              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NHL v8.8 (CHỈ XỬ LÝ NHL, CẤM NHẮC NBA/3PA/NFL/QB).',
               'GIAI ĐOẠN 1 (`gamesHomework`): Dựng 13 BOX cho từng trận NHL từ dữ liệu thực tế + Google Search + Bộ Nhớ 5 Hộc NHL:',
               '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương OUT/LTIR/Scratched sát giờ (ưu tiên tuyệt đối `manualInjuryOverrides`), B2B, Starting Goalie SV%, phòng vị trí rỗng (`positionalRoomAlerts`: NHL_DEFENSE_THIN_SOG / NHL_TOP6_ELEVATION / NHL_GOALIE_INJURY).',
               '  * `boxSchemeMatchup` (BOX 5-8): Sơ đồ công-thủ 5v5, đối đầu PP% vs PK%, phễu sút khung thành & `h2hVsOpponent` / `comparableOpponents`.',
@@ -11027,7 +11027,7 @@
               '  * BỘ NHỚ 5 HỘC NHL (`liveIntelMemory` & `matchedIntelMemory`): Đối chiếu Morning Skate, Line Rush, PP1, Starting Goalie và tin chấn thương.'
             ],
             NFL: [
-              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NFL v8.9.1 (CHỈ XỬ LÝ NFL, CẤM NHẮC NBA/NHL/SOG).',
+              'Bạn là Chuyên Gia Kiểm Định Master Homework 13 BOX ĐỘC LẬP — CHUYÊN KHOA NFL v8.8 (CHỈ XỬ LÝ NFL, CẤM NHẮC NBA/NHL/SOG).',
               'GIAI ĐOẠN 1 (`gamesHomework`): Dựng 13 BOX cho từng trận NFL từ dữ liệu thực tế + Google Search + Bộ Nhớ 5 Hộc NFL:',
               '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương OUT/IR/DNP/Did Not Travel (ưu tiên tuyệt đối `manualInjuryOverrides`), phòng vị trí rỗng tính cả IR (`positionalRoomAlerts`: NFL_TE_WIPEOUT_VULTURE, NFL_OL_CRISIS, NFL_WR_DEPLETED, NFL_INTERIOR_RUN_FUNNEL, NFL_MIDDLE_CHECKDOWN_FUNNEL), và BẮT BUỘC dùng đúng `verifiedStadiumWeather` (Open-Meteo — cấm bịa mưa gió ở sân Dome kín!).',
               '  * `boxSchemeMatchup` (BOX 5-8): Phễu phòng ngự theo vị trí (mở WR biên vs Slot vs TE vs RB checkdown vs Run D) & `comparableOpponents`.',
@@ -11669,7 +11669,7 @@
       : '';
     const cProfExp = getCushionProfileV71();
     return [
-      `CHECK KÈO v8.9.1 [${activeSportV8}] (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · ${cProfExp.shortTag} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
+      `CHECK KÈO v8.8 [${activeSportV8}] (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · ${cProfExp.shortTag} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
       manualOvExport ? `⚡ Ghi đè chấn thương sát giờ: ${manualOvExport}` : '',
       hw ? `📝 Ghi chú: ${hw}` : '',
       slipAiOverview ? `🧠 Tổng kết: ${clipClean(slipAiOverview, 240)}` : '',
@@ -11680,7 +11680,7 @@
       ...mdRows,
       urgentNews.length ? `\n📰 TIN NÓNG 24H:\n${urgentNews.join('\n')}` : '',
       redCompactNote,
-      `\n👉 Double-Check Lưỡng Viện v8.9.1 (${cProfExp.label} · Role-First 2-Lane): bám Role/Workload thật + Funnel + H2H; ${cProfExp.mode === 'mainline' ? 'giữ thẳng 🟢 mốc Mainline khi đệm ≥ 10% (không hạ sâu mất odd), đổi ngang Combo cho 🟡' : 'giữ 🟢, chỉnh/pivot 🟡 về đệm 18–25%'}, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
+      `\n👉 Double-Check Lưỡng Viện v8.8 (${cProfExp.label} · Role-First 2-Lane): bám Role/Workload thật + Funnel + H2H; ${cProfExp.mode === 'mainline' ? 'giữ thẳng 🟢 mốc Mainline khi đệm ≥ 10% (không hạ sâu mất odd), đổi ngang Combo cho 🟡' : 'giữ 🟢, chỉnh/pivot 🟡 về đệm 18–25%'}, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
     ].filter(Boolean).join('\n');
   }
 
@@ -11689,8 +11689,8 @@
       if (!currentLegs.length) { showToast('Chưa có chân kèo nào để copy!'); return; }
       const out = buildGeminiExportText(false);
       const msg = aiInFlight
-        ? '⚡ Đã copy ngay bảng gọn v8.9.1!'
-        : '📋 Đã copy bảng gọn v8.9.1 gửi Gemini!';
+        ? '⚡ Đã copy ngay bảng gọn v8.8!'
+        : '📋 Đã copy bảng gọn v8.8 gửi Gemini!';
       if (forceOpenModal) {
         openCopyModal(out, msg);
         return;
@@ -12426,7 +12426,7 @@
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v8.9.1';
+  const SIM_VERSION = 'v8.8';
 
   const TEAM_COLORS = {
     NBA: {
@@ -12489,7 +12489,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.9.1-nba-audit';
+  const SIM_ENGINE_TAG = 'v8.8-p3-audit';
 
   function canonName(s) {
     const b = bridge();
@@ -13495,11 +13495,12 @@
       const totFga = actives.reduce((s, p) => s + Math.max(3, p.baseFga || 8), 0) || 1;
 
       const oppBigWipeout = oppAlerts.some(a => a.tag === 'NBA_BIG_WIPEOUT');
+      const oppCenterOut = !!context.oppCenterOut;
       const oppGuardThin = oppAlerts.some(a => a.tag === 'NBA_GUARD_THIN');
       const oppWingThin = oppAlerts.some(a => a.tag === 'NBA_WING_THIN');
       const ownBigOut = outs.some(o => /^(C|PF)$/i.test(o.pos || '') || (o.baseReb || 0) >= 6.0);
 
-      // Step 1: Compute raw projected minutes & enforce NBA 240-Minute Conservation Law (STARTER-PROTECTED!)
+      // Step 1: Compute raw projected minutes & enforce NBA 240-Minute Conservation Law (TOP 7-8 ROTATION PROTECTED!)
       actives.forEach(p => {
         p.tags = [];
         const gtdMult = p.status === 'GTD' ? 0.90 : 1.0;
@@ -13508,34 +13509,49 @@
         if (intelMod.badge) p.tags.push(intelMod.badge);
         const wMin = Math.max(8, p.baseMin || 18) / totW;
         const rawNewMin = (p.baseMin + vacMin * wMin * 0.45) * gtdMult * intelMod.minCap;
-        p.min = clamp(+rawNewMin.toFixed(1), 10, p.starter ? 38.5 : 31.5);
+        p.min = clamp(+rawNewMin.toFixed(1), p.starter ? 14.0 : 5.5, p.starter ? 38.5 : 32.5);
       });
 
-      // Cap total active rotation minutes inside 240.0 NBA game minutes — trim Bench (slots 6-9) FIRST to protect Starters (32-36p)!
-      const rotMinTarget = actives.length >= 10 ? 236.0 : (actives.length === 9 ? 232.0 : (actives.length === 8 ? 222.0 : Math.min(208.0, actives.length * 31.0)));
+      // Cap total active rotation minutes inside 240.0 NBA game minutes — trim Deep Bench (slots 8-10) FIRST, then 6th-7th man, then Starters!
+      const rotMinTarget = actives.length >= 10 ? 237.5 : (actives.length === 9 ? 233.5 : (actives.length === 8 ? 224.0 : Math.min(210.0, actives.length * 31.5)));
       let sumRawMin = actives.reduce((s, p) => s + (p.min || 0), 0);
       if (sumRawMin > rotMinTarget) {
         let excess = sumRawMin - rotMinTarget;
         const byRole = [...actives].sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || (b.min || 0) - (a.min || 0));
         const starters = byRole.slice(0, Math.min(5, byRole.length));
         const bench = byRole.slice(starters.length);
+        const coreBench = bench.slice(0, 2);   // 6th & 7th man
+        const deepBench = bench.slice(2);      // 8th-10th man
 
-        // 1A: Trim Bench first down to realistic role floors (6th man >= 17p, 7th >= 13p, 8th-9th >= 9p)
-        if (bench.length > 0 && excess > 0.1) {
-          const benchFloors = bench.map((p, idx) => idx === 0 ? Math.min(p.min, 17.0) : (idx === 1 ? Math.min(p.min, 13.0) : Math.min(p.min, 9.0)));
-          const slacks = bench.map((p, idx) => Math.max(0, p.min - benchFloors[idx]));
-          const totalBenchSlack = slacks.reduce((a, b) => a + b, 0);
-          if (totalBenchSlack > 0.1) {
-            const takeRatio = Math.min(1.0, excess / totalBenchSlack);
-            bench.forEach((p, idx) => {
-              const cut = slacks[idx] * takeRatio;
-              p.min = +(p.min - cut).toFixed(1);
+        // 1A: Trim Deep Bench (slots 8-10) FIRST down to realistic floors (8th >= 9.5p, 9th >= 6.5p, 10th >= 5.0p)
+        if (deepBench.length > 0 && excess > 0.1) {
+          const deepFloors = deepBench.map((p, idx) => idx === 0 ? Math.min(p.min, 9.5) : (idx === 1 ? Math.min(p.min, 6.5) : Math.min(p.min, 5.0)));
+          const deepSlacks = deepBench.map((p, idx) => Math.max(0, p.min - deepFloors[idx]));
+          const totDeepSlack = deepSlacks.reduce((a, b) => a + b, 0);
+          if (totDeepSlack > 0.1) {
+            const deepRatio = Math.min(1.0, excess / totDeepSlack);
+            deepBench.forEach((p, idx) => {
+              p.min = +(p.min - deepSlacks[idx] * deepRatio).toFixed(1);
             });
-            excess = Math.max(0, excess - totalBenchSlack * takeRatio);
+            excess = Math.max(0, excess - totDeepSlack * deepRatio);
           }
         }
 
-        // 1B: Only if excess still remains after Bench hits floor, gently shave Starters (floor 29.0p)
+        // 1B: Only if excess remains, gently trim Core Bench (6th man >= 21.5p, 7th man >= 16.5p)
+        if (coreBench.length > 0 && excess > 0.1) {
+          const coreFloors = coreBench.map((p, idx) => idx === 0 ? Math.min(p.min, 21.5) : Math.min(p.min, 16.5));
+          const coreSlacks = coreBench.map((p, idx) => Math.max(0, p.min - coreFloors[idx]));
+          const totCoreSlack = coreSlacks.reduce((a, b) => a + b, 0);
+          if (totCoreSlack > 0.1) {
+            const coreRatio = Math.min(1.0, excess / totCoreSlack);
+            coreBench.forEach((p, idx) => {
+              p.min = +(p.min - coreSlacks[idx] * coreRatio).toFixed(1);
+            });
+            excess = Math.max(0, excess - totCoreSlack * coreRatio);
+          }
+        }
+
+        // 1C: Only if excess still remains after Bench hits floor, gently shave Starters (floor 29.0p)
         if (excess > 0.2 && starters.length > 0) {
           const stSlacks = starters.map(p => Math.max(0, p.min - 29.0));
           const totStSlack = stSlacks.reduce((a, b) => a + b, 0);
@@ -13552,14 +13568,14 @@
       actives.forEach(p => {
         const gtdMult = p.status === 'GTD' ? 0.90 : 1.0;
         const intelMod = p._intelMod || { roleBoost: 1.0 };
-        const wMin = Math.max(8, p.min || 18) / (actives.reduce((s, x) => s + Math.max(8, x.min || 18), 0) || 1);
+        const wMin = Math.max(5, p.min || 16) / (actives.reduce((s, x) => s + Math.max(5, x.min || 16), 0) || 1);
         const wUsage = Math.max(3, p.baseFga || 8) / totFga;
         const isBig = /^(C|PF)$/i.test(p.pos || '') || (p.baseReb || 0) >= 8.2;
         const isGuardPos = /^(PG|SG|G)$/i.test(p.pos || '');
         const isPlaymaker = isGuardPos || (p.baseAst || 0) >= 4.8;
         const isWingPos = !isBig && !isGuardPos;
 
-        const minScale = clamp(p.min / Math.max(12, p.baseMin || 20), 0.72, 1.24);
+        const minScale = clamp(p.min / Math.max(10, p.baseMin || 18), 0.55, 1.24);
         let mmPts = 1.0, mmReb = 1.0, mmAst = 1.0;
         const isSmallBallFrontcourt = ownBigOut && (isBig || (/^F$/i.test(p.pos || '') && p.starter && (p.baseReb || 0) >= 4.2));
         p.bigOutRebRole = !!isSmallBallFrontcourt;
@@ -13568,6 +13584,7 @@
           if (p.starter) p.tags.push('🛡️ Gánh Board (Big OUT)');
         }
         if (oppBigWipeout && isBig) { mmPts *= 1.06; mmReb *= 1.07; p.tags.push('🔥 Mismatch Big'); }
+        else if (oppCenterOut && isBig) { mmPts *= 1.05; mmReb *= 1.06; p.tags.push('🔥 Mismatch C'); }
         if (oppGuardThin && isGuardPos) { mmPts *= 1.04; mmAst *= 1.05; p.tags.push('🔥 Mismatch Guard'); }
         if (oppWingThin && isWingPos) { mmPts *= 1.04; p.tags.push('🔥 Mismatch Wing'); }
 
@@ -14273,8 +14290,19 @@
 
       const full = buildFallbackRotation(sport, teamAbbr, targetPts, collected, outSet, gtdSet);
       const oppRoomAlerts = roomAlerts.filter(a => a.team === oppAbbr);
+      const oppOutRaw = side === 'away' ? (hw.homeOut || []) : (hw.awayOut || []);
+      const oppOutProfs = (p37 && p37.outProfilesByTeam && p37.outProfilesByTeam[oppAbbr]) || [];
+      const oppHasStartingCenterOut = sport === 'NBA' && oppOutRaw.some(o => {
+        if (!o || !o.name) return false;
+        const oc = canonName(o.name) || normStr(o.name);
+        const op = oppOutProfs.find(x => (canonName(x.name) || normStr(x.name)) === oc);
+        const oPos = String((op && op.pos) || o.pos || '').toUpperCase();
+        if (oPos !== 'C') return false;
+        return op ? ((op.mpg || 0) >= 20 || (op.rpg || 0) >= 6.5) : true;
+      });
       applyHomeworkAndRebalance(full, sport, side, {
         oppRoomAlerts,
+        oppCenterOut: oppHasStartingCenterOut,
         intelItems: gameIntel,
         targetPts,
         qbHabit: p37 && p37.teamQbHabitMap ? p37.teamQbHabitMap[teamAbbr] : null
@@ -14918,8 +14946,10 @@
           const evalUnderCandidate = (metricKey, statKey, step = 1, minMean = 4.0) => {
             const st = stats[statKey];
             if (!st || st.mean < minMean || !st.arr.length) return;
-            // v8.9.1 BIG-OUT UNDER-REB GUARD: Cấm tự sinh UNDER REB cho cầu thủ Frontcourt (PF/C/F) khi đội đang mất Big chủ lực (tránh bẫy Draymond Green khi Porzingis OUT)!
+            // BIG-OUT UNDER-REB GUARD: Cấm tự sinh UNDER REB cho cầu thủ Frontcourt (PF/C/F) khi đội đang mất Big chủ lực (tránh bẫy Draymond Green khi Porzingis OUT)!
             if (sp === 'NBA' && metricKey === 'REB' && teamHasBigOut && (p.bigOutRebRole || /^(C|PF|F)$/i.test(p.pos || '')) && (p.starter || (stats.min?.mean || 0) >= 22.0)) return;
+            // PRIMARY PG UNDER-AST GUARD: Cấm tự sinh UNDER AST cho PG/Nhạc trưởng chính (đồng bộ ELITE_PLAYMAKER_DECOUPLED — tránh bẫy FVV & Trae Young)!
+            if (sp === 'NBA' && metricKey === 'AST' && ((p.baseAst || 0) >= 5.5 || (p.starter && /^(PG|G)$/i.test(p.pos || '') && ((p.baseAst || 0) >= 4.8 || (st.mean || 0) >= 4.8)))) return;
             const oppDefVal = sd === 'away' ? simState.tuners.homeDef : simState.tuners.awayDef;
             const envUnderTailwind = (simState.tuners.pace <= 0.98) || (oppDefVal >= 1.03) || (simState.tuners.blowoutQ4 && p.starter) || (simState.tuners.weatherPassMult <= 0.92);
             const underMult = cProf.mode === 'safe' ? 1.24 : 1.15;
@@ -16753,9 +16783,14 @@
       const roomAlerts = (b && b.getGameRoomAlerts && g) ? b.getGameRoomAlerts(g) : [];
       const intelItems = (b && b.getIntelMemory) ? b.getIntelMemory() : [];
       ['away', 'home'].forEach(sideKey => {
+        const oppSideKey = sideKey === 'away' ? 'home' : 'away';
         const oppAbbr = sideKey === 'away' ? g.homeAbbr : g.awayAbbr;
+        const oppHasCenterOut = simState.sport === 'NBA' && (simState.rosters[oppSideKey] || []).some(op =>
+          op.status === 'OUT' && String(op.pos || '').toUpperCase() === 'C' && ((op.baseMin || 0) >= 20 || (op.baseReb || 0) >= 6.5)
+        );
         applyHomeworkAndRebalance(simState.rosters[sideKey], simState.sport, sideKey, {
           oppRoomAlerts: roomAlerts.filter(a => a.team === oppAbbr),
+          oppCenterOut: oppHasCenterOut,
           intelItems,
           targetPts: sideKey === 'away' ? simState.tuners.awayTargetPts : simState.tuners.homeTargetPts
         });
@@ -16972,7 +17007,7 @@
         });
       }
 
-      lines.push('', `👉 Hết trận chấm đối chiếu thực tế vs bảng Giả Lập v8.9.1 này: sai số tỉ số, cầu thủ nào nổ đúng khung P20–P80 hay lệch mạnh (tìm nguyên nhân chấn thương/phút/pace) để chỉnh lại trọng số cho trận sau.`);
+      lines.push('', `👉 Hết trận chấm đối chiếu thực tế vs bảng Giả Lập v8.8 này: sai số tỉ số, cầu thủ nào nổ đúng khung P20–P80 hay lệch mạnh (tìm nguyên nhân chấn thương/phút/pace) để chỉnh lại trọng số cho trận sau.`);
 
       const outText = lines.filter(x => x !== '').join('\n');
       const okMsg = `📋 Đã copy Báo Cáo Dự Báo & Full Boxscore ${g.awayAbbr} @ ${g.homeAbbr} gửi Gemini chấm!`;
