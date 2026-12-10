@@ -61,8 +61,10 @@
   const SHORT_METRIC = {
     PTS: 'PTS', REB: 'REB', AST: 'AST', '3PM': '3PM', BLK: 'BLK', STL: 'STL', SB: 'S+B',
     PRA: 'PRA', PR: 'P+R', PA: 'P+A', RA: 'R+A',
-    SOG: 'SOG', GOALS: 'G', PASS_YDS: 'Pass Yds', RUSH_YDS: 'Rush Yds', REC_YDS: 'Rec Yds',
-    RUSH_REC_YDS: 'Rush+Rec', REC: 'Rec', RUSH_ATT: 'Carries', PASS_TD: 'Pass TD', TACKLES: 'Tackles',
+    SOG: 'SOG', GOALS: 'G', ANYTIME_GOAL: 'Goal',
+    PASS_YDS: 'Pass Yds', RUSH_YDS: 'Rush Yds', REC_YDS: 'Rec Yds',
+    RUSH_REC_YDS: 'Rush+Rec', REC: 'Rec', RUSH_ATT: 'Carries', PASS_TD: 'Pass TD',
+    PASS_COMP: 'Comp', PASS_ATT: 'Pass Att', TACKLES: 'Tackles', SACKS: 'Sacks', ANYTIME_TD: 'TD',
     GAME_TOTAL: 'Total', TEAM_TOTAL: 'Team Tot'
   };
 
@@ -78,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-p16-nflpro';
+  const SIM_ENGINE_TAG = 'v8.8-p17-nflcal';
 
   function canonName(s) {
     const b = bridge();
@@ -1397,28 +1399,33 @@
         });
       }
     } else {
-      // NFL
+      // NFL (v8.8-p17: WR-Depleted QB Brake + Team RB Rush Yards Conservation Law!)
       const vacRush = Math.min(70, outs.filter(o => o.pos === 'RB').reduce((s, p) => s + (p.baseRushYds || 0) * (p.outWeight ?? 0.25), 0));
       const vacRec = Math.min(85, outs.filter(o => o.pos === 'WR' || o.pos === 'TE').reduce((s, p) => s + (p.baseRecYds || 0) * (p.outWeight ?? 0.25), 0));
       const activeRbs = actives.filter(p => p.pos === 'RB');
       const activeCatchers = actives.filter(p => p.pos === 'WR' || p.pos === 'TE');
+      const ownAlerts = context.ownRoomAlerts || [];
+      const ownWrDepleted = ownAlerts.some(a => a.tag === 'NFL_WR_DEPLETED') || outs.filter(o => normNflPos(o.pos) === 'WR').length >= 2;
       const oppRunFunnel = oppAlerts.some(a => a.tag === 'NFL_INTERIOR_RUN_FUNNEL');
       const oppCheckdownFunnel = oppAlerts.some(a => a.tag === 'NFL_MIDDLE_CHECKDOWN_FUNNEL');
       const myQbHabit = context.qbHabit || null;
+      const qbWrDepMult = ownWrDepleted ? 0.87 : 1.0;
 
       actives.forEach(p => {
         p.tags = [];
         const gtdMult = p.status === 'GTD' ? 0.88 : 1.0;
         const intelMod = checkIntelMod(p.name);
         if (intelMod.badge) p.tags.push(intelMod.badge);
+        if (ownWrDepleted && p.pos === 'QB') p.tags.push('⚠️ Thiếu WR');
 
-        p.passYds = +((p.basePassYds || 0) * gtdMult * intelMod.roleBoost).toFixed(1);
-        p.passTd = +((p.basePassTd || 0) * gtdMult * intelMod.roleBoost).toFixed(2);
-        p.passAtt = +((p.basePassAtt || 0) * gtdMult).toFixed(1);
-        p.passComp = +((p.basePassComp || 0) * gtdMult).toFixed(1);
+        p.passYds = +((p.basePassYds || 0) * gtdMult * intelMod.roleBoost * qbWrDepMult).toFixed(1);
+        p.passTd = +((p.basePassTd || 0) * gtdMult * intelMod.roleBoost * qbWrDepMult).toFixed(2);
+        p.passAtt = +((p.basePassAtt || 0) * gtdMult * (ownWrDepleted ? 0.91 : 1.0)).toFixed(1);
+        p.passComp = +((p.basePassComp || 0) * gtdMult * (ownWrDepleted ? 0.90 : 1.0)).toFixed(1);
 
         let rushMm = 1.0, recMm = 1.0;
         if (oppRunFunnel && p.pos === 'RB') { rushMm *= 1.09; p.tags.push('🔥 Run Funnel'); }
+        if (ownWrDepleted && p.pos === 'RB' && p.starter) { rushMm *= 1.06; }
         if (oppCheckdownFunnel && (p.pos === 'TE' || p.pos === 'RB')) { recMm *= 1.09; p.tags.push('🔥 Checkdown Funnel'); }
         if (myQbHabit && myQbHabit.isRusher && p.pos === 'RB') { rushMm *= 0.93; p.tags.push('⚠️ QB Tự Chạy'); }
 
@@ -1431,6 +1438,33 @@
         p.td = +(((p.baseTd || 0) + (rbBoost + recBoost) / 150) * gtdMult * intelMod.roleBoost).toFixed(2);
         p.tackles = +((p.baseTackles || 0) * gtdMult).toFixed(1);
       });
+
+      // NFL Team RB Rush Yards Conservation Law (chặn phình tổng RB1+RB2 lên 165+ yds ở trận Pace chậm!)
+      if (activeRbs.length > 0) {
+        const effTgtPts = targetPts >= 10 ? targetPts : 21.5;
+        const rbRoomCap = clamp(
+          (106 + Math.max(0, effTgtPts - 18) * 2.3) * (0.84 + 0.16 * paceEnv) * (oppRunFunnel ? 1.08 : 1.0) * (ownWrDepleted ? 1.06 : 1.0),
+          88,
+          144
+        );
+        const activeRbRushSum = activeRbs.reduce((s, r) => s + (r.rushYds || 0), 0);
+        if (activeRbRushSum > rbRoomCap) {
+          const sortedRbs = [...activeRbs].sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || (b.baseRushYds || 0) - (a.baseRushYds || 0));
+          const rbScale = clamp(rbRoomCap / activeRbRushSum, 0.54, 1.0);
+          sortedRbs.forEach((rb, idx) => {
+            const extraRb2Trim = (idx >= 1 && sortedRbs[0].status === 'ACTIVE' && (sortedRbs[0].baseRushYds || 0) >= 62) ? 0.80 : 1.0;
+            const effSc = clamp(rbScale * extraRb2Trim, 0.44, 1.0);
+            rb.rushYds = +(rb.rushYds * effSc).toFixed(1);
+            rb.rushAtt = +(rb.rushAtt * effSc).toFixed(1);
+          });
+          const newRbSum = sortedRbs.reduce((s, r) => s + (r.rushYds || 0), 0);
+          if (newRbSum < rbRoomCap * 0.96 && sortedRbs[0]) {
+            const leadBump = Math.min(rbRoomCap - newRbSum, sortedRbs[0].rushYds * 0.14);
+            sortedRbs[0].rushYds = +(sortedRbs[0].rushYds + leadBump).toFixed(1);
+            sortedRbs[0].rushAtt = +(sortedRbs[0].rushAtt + leadBump / 4.4).toFixed(1);
+          }
+        }
+      }
     }
 
     // Sort so starters & highest-impact active stars appear right at the top
@@ -1682,6 +1716,8 @@
     simState.tuners.weatherLabel = (p37 && p37.weather && p37.weather.compactTag) ? p37.weather.compactTag : '';
     simState.tuners.nflOlCrisisAway = (sport === 'NFL') && roomAlerts.some(a => a.team === gameObj.awayAbbr && a.tag === 'NFL_OL_CRISIS');
     simState.tuners.nflOlCrisisHome = (sport === 'NFL') && roomAlerts.some(a => a.team === gameObj.homeAbbr && a.tag === 'NFL_OL_CRISIS');
+    simState.tuners.nflWrDepletedAway = (sport === 'NFL') && roomAlerts.some(a => a.team === gameObj.awayAbbr && a.tag === 'NFL_WR_DEPLETED');
+    simState.tuners.nflWrDepletedHome = (sport === 'NFL') && roomAlerts.some(a => a.team === gameObj.homeAbbr && a.tag === 'NFL_WR_DEPLETED');
 
     // Build visible Homework Factor Chips
     const factors = [];
@@ -2176,6 +2212,7 @@
         return op ? ((op.mpg || 0) >= 20 || (op.rpg || 0) >= 6.5) : true;
       });
       applyHomeworkAndRebalance(full, sport, side, {
+        ownRoomAlerts: roomAlerts.filter(a => a.team === teamAbbr),
         oppRoomAlerts,
         oppCenterOut: oppHasStartingCenterOut,
         intelItems: gameIntel,
@@ -2917,6 +2954,7 @@
             if (hitPct >= (envUnderTailwind ? 65 : 70) && cushPct >= 10 && cushPct <= 27) {
               autoPicksCandidates.push({
                 player: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
+                playerLine: p.line || '', playerPos: p.pos || '',
                 metric: metricKey, dir: 'UNDER', line, mean: st.mean, p20: st.p20, p80: st.p80,
                 hitPct, cushPct, tags: p.tags || [], score: hitPct + (envUnderTailwind ? 3.5 : 0)
               });
@@ -2947,8 +2985,10 @@
             }
           } else if (sp === 'NFL') {
             const teamOlCrisis = sd === 'away' ? !!simState.tuners.nflOlCrisisAway : !!simState.tuners.nflOlCrisisHome;
+            const teamWrDepleted = (sd === 'away' ? !!simState.tuners.nflWrDepletedAway : !!simState.tuners.nflWrDepletedHome)
+              || simState.rosters[sd].filter(op => op.status === 'OUT' && normNflPos(op.pos) === 'WR').length >= 2;
             const wxPassM = simState.tuners.weatherPassMult || 1.0;
-            const blockQbPassOver = (wxPassM <= 0.85) || (wxPassM <= 0.92 && teamOlCrisis);
+            const blockQbPassOver = teamWrDepleted || (wxPassM <= 0.85) || (wxPassM <= 0.92 && teamOlCrisis);
             if (p.pos === 'QB') {
               if (!blockQbPassOver) evalCandidate('PASS_YDS', 'passYds', 5, null, 180);
               evalUnderCandidate('PASS_YDS', 'passYds', 5, 165);
@@ -3333,10 +3373,19 @@
       const overCands = autoPicksCandidates.filter(c => c.dir === 'OVER').sort((a, b) => b.score - a.score || b.hitPct - a.hitPct);
       const underCands = autoPicksCandidates.filter(c => c.dir === 'UNDER').sort((a, b) => b.score - a.score || b.hitPct - a.hitPct);
       const seenAutoP = new Set();
+      const nflRbOverTeams = new Set();
+      const nflQbPassOverTeams = new Set();
       const autoPicks = [];
       for (const c of overCands) {
         const k = normStr(c.player);
         if (seenAutoP.has(k)) continue;
+        if (sp === 'NFL' && normNflPos(c.playerPos) === 'RB' && ['RUSH_YDS', 'RUSH_REC_YDS'].includes(c.metric)) {
+          if (nflRbOverTeams.has(c.teamAbbr)) continue;
+          nflRbOverTeams.add(c.teamAbbr);
+        }
+        if (sp === 'NFL' && c.metric === 'PASS_YDS') {
+          nflQbPassOverTeams.add(c.teamAbbr);
+        }
         seenAutoP.add(k);
         autoPicks.push(c);
         if (autoPicks.length >= 6) break;
@@ -3345,6 +3394,7 @@
       for (const c of underCands) {
         const k = normStr(c.player);
         if (seenAutoP.has(k)) continue;
+        if (sp === 'NFL' && ['REC_YDS', 'REC'].includes(c.metric) && nflQbPassOverTeams.has(c.teamAbbr)) continue;
         seenAutoP.add(k);
         autoPicks.push(c);
         underCount++;
@@ -5326,7 +5376,9 @@
         const oppHasCenterOut = simState.sport === 'NBA' && (simState.rosters[oppSideKey] || []).some(op =>
           op.status === 'OUT' && String(op.pos || '').toUpperCase() === 'C' && ((op.baseMin || 0) >= 20 || (op.baseReb || 0) >= 6.5)
         );
+        const ownAbbrCyc = sideKey === 'away' ? g.awayAbbr : g.homeAbbr;
         applyHomeworkAndRebalance(simState.rosters[sideKey], simState.sport, sideKey, {
+          ownRoomAlerts: roomAlerts.filter(a => a.team === ownAbbrCyc),
           oppRoomAlerts: roomAlerts.filter(a => a.team === oppAbbr),
           oppCenterOut: oppHasCenterOut,
           intelItems,
