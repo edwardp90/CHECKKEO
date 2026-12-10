@@ -8,12 +8,23 @@
     {
       "src": "index.html",
       "use": "@vercel/static"
+    },
+    {
+      "src": "simulator.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "bg-tailoc.jpg",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
     {
       "src": "/api/(.*)",
       "dest": "/backend.js"
+    },
+    {
+      "handle": "filesystem"
     },
     {
       "src": "/(.*)",
