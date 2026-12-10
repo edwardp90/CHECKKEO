@@ -12489,7 +12489,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-p6-dec3cal';
+  const SIM_ENGINE_TAG = 'v8.8-p7-final';
 
   function canonName(s) {
     const b = bridge();
@@ -13496,9 +13496,11 @@
       const totFga = actives.reduce((s, p) => s + Math.max(3, p.baseFga || 8), 0) || 1;
 
       const isBigProfile = (p) => {
-        const r36 = ((p.baseReb || 0) / Math.max(10, p.baseMin || 18)) * 36;
-        const b36 = ((p.baseBlk || 0) / Math.max(10, p.baseMin || 18)) * 36;
-        return /^(C|PF)$/i.test(p.pos || '') || (p.baseReb || 0) >= 7.8 || (/^F$/i.test(p.pos || '') && (r36 >= 9.0 || (r36 >= 7.8 && b36 >= 0.85)));
+        const bMin = p.baseMin || 0;
+        const bReb = p.baseReb || 0;
+        const r36 = (bReb / Math.max(10, bMin || 18)) * 36;
+        const b36 = ((p.baseBlk || 0) / Math.max(10, bMin || 18)) * 36;
+        return /^(C|PF)$/i.test(p.pos || '') || bReb >= 7.8 || (/^F$/i.test(p.pos || '') && bMin >= 16.0 && bReb >= 5.2 && (r36 >= 9.0 || (r36 >= 7.8 && b36 >= 0.85)));
       };
       const oppBigWipeout = oppAlerts.some(a => a.tag === 'NBA_BIG_WIPEOUT');
       const oppCenterOut = !!context.oppCenterOut;
@@ -14991,15 +14993,22 @@
           const teamOutCount = teamOutsNba.length;
           const teamHasBigOut = teamOutsNba.some(op => (/^(C|PF)$/i.test(op.pos || '') && ((op.baseMin || 0) >= 22.0 || (op.baseReb || 0) >= 6.5)) || (op.baseReb || 0) >= 7.2);
           const hasMismatchTag = (p.tags || []).some(tg => /Mismatch/i.test(String(tg || '')));
+          const simBlowoutPctNow = (blowouts / effSims) * 100;
+          const simSpreadAbsNow = Math.abs((sumA - sumH) / effSims);
           const evalUnderCandidate = (metricKey, statKey, step = 1, minMean = 4.0) => {
             const st = stats[statKey];
             if (!st || st.mean < minMean || !st.arr.length) return;
             const projMinMean = stats.min?.mean || p.min || 0;
-            // DEPLETED-TEAM LOW-MIN STARTER GUARD: Khi đội mất >=4 người, cấm tự sinh UNDER PRA/PTS cho Starter bị dự báo thiếu phút (<27.5p — tránh bẫy Trey Lyles)!
-            if (sp === 'NBA' && teamOutCount >= 4 && p.starter && projMinMean < 27.5 && (metricKey === 'PRA' || metricKey === 'PTS')) return;
-            // STARTING CENTER & BIG-OUT UNDER-REB GUARD: Cấm tự sinh UNDER REB cho Trung phong chính đánh >=28p (tránh bẫy Bam Adebayo 13 REB), Frontcourt khi đội mất Big trụ cột (Draymond Green), hoặc Starter đánh >=32p có Mismatch Wing (Camara 8 REB)!
+            // MISMATCH UNDER-SCORING GUARD: Cấm tự sinh UNDER PTS/PRA cho cầu thủ đang có nhãn 🔥 Mismatch (tránh bẫy Klay Thompson 7/16 3PT = 31 PRA)!
+            if (sp === 'NBA' && hasMismatchTag && (metricKey === 'PTS' || metricKey === 'PRA')) return;
+            // DEPLETED-TEAM STARTER GUARD: Khi đội mất >=4 người, cấm tự sinh UNDER PRA/PTS cho Starter thiếu phút (<27.5p — Trey Lyles) hoặc Trung phong xuất phát đánh >=28p (tránh bẫy Rudy Gobert 15 FGA / 28 PRA)!
+            if (sp === 'NBA' && teamOutCount >= 4 && p.starter && (metricKey === 'PRA' || metricKey === 'PTS') && (
+              projMinMean < 27.5 ||
+              (projMinMean >= 28.0 && (/^C$/i.test(p.pos || '') || (p.baseReb || 0) >= 8.0))
+            )) return;
+            // STARTING CENTER / FRONTCOURT & BIG-OUT UNDER-REB GUARD: Cấm tự sinh UNDER REB cho Trung phong/Frontcourt xuất phát đánh >=28p có baseReb >= 7.0 (chặn cả nhãn C như Bam lẫn nhãn F như Okongwu), Frontcourt khi đội mất Big trụ cột, hoặc Starter đánh >=32p có Mismatch!
             if (sp === 'NBA' && metricKey === 'REB' && (
-              (/^C$/i.test(p.pos || '') && p.starter && projMinMean >= 28.0 && (p.baseReb || 0) >= 7.5) ||
+              (p.starter && projMinMean >= 28.0 && /^(C|PF|F)$/i.test(p.pos || '') && (p.baseReb || 0) >= 7.0) ||
               (teamHasBigOut && (p.bigOutRebRole || /^(C|PF|F)$/i.test(p.pos || '')) && (p.starter || projMinMean >= 22.0)) ||
               (hasMismatchTag && p.starter && projMinMean >= 32.0)
             )) return;
@@ -15009,7 +15018,8 @@
               (p.starter && /^(PG|G)$/i.test(p.pos || '') && ((p.baseAst || 0) >= 4.8 || (st.mean || 0) >= 4.8))
             )) return;
             const oppDefVal = sd === 'away' ? simState.tuners.homeDef : simState.tuners.awayDef;
-            const envUnderTailwind = (simState.tuners.pace <= 0.98) || (oppDefVal >= 1.03) || (simState.tuners.blowoutQ4 && p.starter) || (simState.tuners.weatherPassMult <= 0.92);
+            const realBlowoutTailwind = !!(simState.tuners.blowoutQ4 && p.starter && (simSpreadAbsNow >= 8.5 || simBlowoutPctNow >= 22.0));
+            const envUnderTailwind = (simState.tuners.pace <= 0.98) || (oppDefVal >= 1.03) || realBlowoutTailwind || (simState.tuners.weatherPassMult <= 0.92);
             const underMult = cProf.mode === 'safe' ? 1.24 : 1.15;
             const rawUnderTarget = st.mean * underMult;
             let line = step === 5
