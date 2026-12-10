@@ -12487,7 +12487,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-dyn7';
+  const SIM_ENGINE_TAG = 'v8.8-dyn8';
 
   function canonName(s) {
     const b = bridge();
@@ -13618,10 +13618,12 @@
         const w = (p.baseMin || 15) / totW;
         const sogMm = (oppThinD && p.starter) ? 1.07 : 1.0;
         if (oppThinD && p.starter) p.tags.push('🔥 Thủ Đối Thủ Mỏng');
+        const isStayHomeD = String(p.pos || '').toUpperCase() === 'D' && !p.pp1;
+        const vacOffShare = isStayHomeD ? 0.25 : 1.0;
         p.min = clamp(+((p.baseMin + (vacSog > 1 ? 0.9 * w * 5 : 0)) * gtdMult * intelMod.minCap).toFixed(1), 9, 25.5);
-        p.sog = +((p.baseSog + vacSog * w * 0.35) * gtdMult * intelMod.roleBoost * sogMm).toFixed(2);
-        p.goals = +((p.baseGoals + vacPts * w * 0.14) * gtdMult * intelMod.roleBoost).toFixed(2);
-        p.ast = +((p.baseAst + vacPts * w * 0.20) * gtdMult * intelMod.roleBoost).toFixed(2);
+        p.sog = +((p.baseSog + vacSog * w * 0.35 * (isStayHomeD ? 0.50 : 1.0)) * gtdMult * intelMod.roleBoost * sogMm).toFixed(2);
+        p.goals = +((p.baseGoals + vacPts * w * 0.14 * vacOffShare) * gtdMult * intelMod.roleBoost).toFixed(2);
+        p.ast = +((p.baseAst + vacPts * w * 0.20 * vacOffShare) * gtdMult * intelMod.roleBoost).toFixed(2);
         p.pts = +(p.goals + p.ast).toFixed(2);
       });
 
@@ -14405,18 +14407,29 @@
 
       const p12DiffHome = sideMeta.home.p12Goals - sideMeta.away.p12Goals;
 
-      // Helper: Allocate 0/1/2 assists physically per goal (NHL avg ~1.64 A/G; never self-assist; includes depth pool so top-9 doesn't swallow 100%)
-      const allocateNhlAssistsForGoal = (sd, scorerName, candWeights, depthSinkW) => {
+      // Helper: Allocate 0/1/2 assists physically per goal (v8.8-dyn8: Line-Chemistry Affinity + Non-PP1 D Discount + Depth Retention)
+      const allocateNhlAssistsForGoal = (sd, scorerMeta, candWeights, depthSinkW) => {
         const rA = activeRng();
-        const nAst = rA < 0.06 ? 0 : (rA < 0.30 ? 1 : 2);
+        const nAst = rA < 0.08 ? 0 : (rA < 0.30 ? 1 : 2);
         if (nAst === 0) return;
         const picked = new Set();
-        if (scorerName) picked.add(scorerName);
+        if (scorerMeta && scorerMeta.name) picked.add(scorerMeta.name);
+        const effWeight = (cw) => {
+          let w = cw.w;
+          if (scorerMeta) {
+            if (!scorerMeta.isD && !cw.isD && scorerMeta.line && cw.line === scorerMeta.line) w *= 1.38;
+            if (scorerMeta.pp1 && cw.pp1) w *= 1.18;
+            if (!scorerMeta.isD && cw.isD && !cw.pp1) w *= 0.78;
+          } else if (cw.isD && !cw.pp1) {
+            w *= 0.85;
+          }
+          return w;
+        };
         for (let aSlot = 0; aSlot < nAst; aSlot++) {
           let totW = depthSinkW;
           for (let ci = 0; ci < candWeights.length; ci++) {
             const cw = candWeights[ci];
-            if (!picked.has(cw.name)) totW += cw.w;
+            if (!picked.has(cw.name)) totW += effWeight(cw);
           }
           if (totW <= 0) break;
           let rollW = activeRng() * totW;
@@ -14425,7 +14438,7 @@
           for (let ci = 0; ci < candWeights.length; ci++) {
             const cw = candWeights[ci];
             if (picked.has(cw.name)) continue;
-            rollW -= cw.w;
+            rollW -= effWeight(cw);
             if (rollW <= 0) {
               picked.add(cw.name);
               const row = box[sd][cw.name];
@@ -14438,7 +14451,7 @@
 
       const sideAssistMeta = {};
 
-      // Pass 2: Distribute Skater SOG & Goals with P3 Blowout Shot Decay, then allocate Goal-Coupled Assists!
+      // Pass 2: Distribute Skater SOG & Goals with P3 Blowout Shot Decay, then allocate Line-Aware Goal-Coupled Assists!
       ['away', 'home'].forEach(sd => {
         const sm = sideMeta[sd];
         const myP12Lead = sd === 'home' ? p12DiffHome : -p12DiffHome;
@@ -14478,9 +14491,13 @@
           }
           const sog = Math.max(goals, rawSog);
           box[sd][p.name] = { min: +simToi.toFixed(1), sog, goals, ast: 0, pts: goals };
-          for (let gIdx = 0; gIdx < goals; gIdx++) goalScorers.push(p.name);
-          const astW = Math.max(0.05, (p.ast || 0.22) * blowoutToiMult * lSw * (p.pp1 ? 1.10 : 1.0));
-          candWeights.push({ name: p.name, w: astW });
+          const scMeta = { name: p.name, isD, pp1: !!p.pp1, line: p.line || '' };
+          for (let gIdx = 0; gIdx < goals; gIdx++) goalScorers.push(scMeta);
+          const roleAstMult = isD
+            ? (p.pp1 ? 1.06 : (p.line === 'D2' || p.line === 'D3' ? 0.50 : 0.66))
+            : (p.pp1 ? 1.16 : ((p.line === 'L1' || p.line === 'L2') ? 1.04 : 0.88));
+          const astW = Math.max(0.02, (p.ast || 0.15) * blowoutToiMult * lSw * roleAstMult);
+          candWeights.push({ name: p.name, w: astW, isD, pp1: !!p.pp1, line: p.line || '' });
           if (sd === 'away') awayScore += goals; else homeScore += goals;
         });
 
@@ -14490,13 +14507,13 @@
         if (sd === 'away') awayScore += bGoals; else homeScore += bGoals;
 
         const sumCandW = candWeights.reduce((s, x) => s + x.w, 0) || 1;
-        const depthSinkTop9 = sumCandW * 0.14;
-        const depthSinkBench = sumCandW * 0.42;
+        const depthSinkTop9 = sumCandW * 0.15;
+        const depthSinkBench = sumCandW * 1.15;
         sideAssistMeta[sd] = { candWeights, depthSinkTop9 };
 
         for (let gIdx = 0; gIdx < goalScorers.length; gIdx++) {
-          const scName = goalScorers[gIdx];
-          allocateNhlAssistsForGoal(sd, scName, candWeights, scName ? depthSinkTop9 : depthSinkBench);
+          const scMeta = goalScorers[gIdx];
+          allocateNhlAssistsForGoal(sd, scMeta, candWeights, scMeta ? depthSinkTop9 : depthSinkBench);
         }
       });
 
@@ -14514,7 +14531,10 @@
               box[enSide][enScorer.name].sog += 1;
               box[enSide][enScorer.name].pts += 1;
               const am = sideAssistMeta[enSide];
-              if (am) allocateNhlAssistsForGoal(enSide, enScorer.name, am.candWeights, am.depthSinkTop9);
+              if (am) {
+                const enMeta = { name: enScorer.name, isD: String(enScorer.pos || '').toUpperCase() === 'D', pp1: !!enScorer.pp1, line: enScorer.line || '' };
+                allocateNhlAssistsForGoal(enSide, enMeta, am.candWeights, am.depthSinkTop9);
+              }
             }
           }
         }
@@ -15482,7 +15502,9 @@
         if (activeSide === 'away') lv.awayScore += 1; else lv.homeScore += 1;
         const helper = weightedPick(skatersOff.filter(p => p.name !== shooter.name), p => {
           const r = lv.box[activeSide][p.name] || { ast: 0 };
-          const muA = Math.max(0.15, p.ast || 0.30);
+          const isDHelper = String(p.pos || '').toUpperCase() === 'D';
+          const roleMult = isDHelper ? (p.pp1 ? 1.05 : (p.line === 'D2' ? 0.50 : 0.65)) : ((!isDShooter && p.line === shooter.line) ? 1.35 : 1.05);
+          const muA = Math.max(0.08, (p.ast || 0.20) * roleMult);
           return muA * dynReversionMult(r.ast, progressP * muA, muA, 0.40, false);
         }, lrng);
         let aTxt = '';
