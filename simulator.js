@@ -67,7 +67,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-p12-lotto4';
+  const SIM_ENGINE_TAG = 'v8.8-p13-lotto5';
 
   function canonName(s) {
     const b = bridge();
@@ -2753,6 +2753,30 @@
                   warnTag = `⚠️ Dự bị (${p.baseMin || 0}p gốc)`;
                 }
               }
+              if (metricKey === 'REB') {
+                const pfVal = p.pfRate || 0;
+                if (pfVal >= 3.3) return;
+                if (pfVal >= 2.8) {
+                  roleBonus -= 7;
+                  warnTag = `⚠️ Dễ dính lỗi (${pfVal} PF)`;
+                }
+                const activeMates = simState.rosters[sd].filter(op => op.status !== 'OUT' && op.name !== p.name);
+                const alphaGlass = activeMates.filter(op => (op.baseReb || 0) >= 9.0);
+                const strongRebMates = activeMates.filter(op => (op.baseReb || 0) >= 6.8);
+                const isTopBoard = activeMates.every(op => (op.baseReb || 0) <= (p.baseReb || 0) + 0.5);
+                if (p.bigOutRebRole || teamHasBigOut) {
+                  roleBonus += 6;
+                } else if (!isTopBoard && alphaGlass.length >= 1) {
+                  if (strongRebMates.length >= 2 && line >= 7.5) {
+                    if (hitPct < 26.0) return;
+                    roleBonus -= 10;
+                    warnTag = `⚠️ ${shortLastName(alphaGlass[0].name)} hút Board`;
+                  } else if (line >= 7.5) {
+                    roleBonus -= 6;
+                    if (!warnTag) warnTag = `⚠️ Cạnh tranh Board (${shortLastName(alphaGlass[0].name)})`;
+                  }
+                }
+              }
             }
 
             const p80Score = p80Over ? (14 + (p80Gap >= 1.5 ? 5 : 0)) : (isDiscreteSmall ? 2 : -8);
@@ -2784,15 +2808,16 @@
 
           if (sp === 'NBA' && (stats.min?.mean || 0) >= 22.0) {
             const isGuardOrWing = /^(PG|SG|G|SF|F)$/i.test(p.pos || '');
-            // 1. Guard/Wing 6+ REB & Wing/Big 8+/10+ REB Loto (exact archetype of Maxey/Curry 6+ REB!)
-            if (isGuardOrWing && (stats.reb?.mean || 0) >= 2.6 && (stats.reb?.mean || 0) <= 5.6) {
-              evalLotto('REB', 'REB', 'reb', 5.5, 14.0, 44.0, 12, 'Guard/Wing 6+ REB');
+            const hasRebTailwind = !!(teamHasBigOut || p.bigOutRebRole || hasMismatchTag || (simState.tuners && simState.tuners.pace >= 1.03));
+            // 1. Guard/Wing 6+ REB & Wing/Big 8+/10+ REB Loto (v8.8-p13: PF guard + Teammate Board Cannibalization + Tailwind priority)
+            if (isGuardOrWing && (stats.reb?.mean || 0) >= 3.8 && (stats.reb?.mean || 0) <= 5.6) {
+              evalLotto('REB', 'REB', 'reb', 5.5, hasRebTailwind ? 20.0 : 23.0, 44.0, hasRebTailwind ? 11 : 5, hasRebTailwind ? '🔥 Guard/Wing 6+ REB' : 'Guard/Wing 6+ REB');
             }
-            if ((stats.reb?.mean || 0) >= 5.2 && (stats.reb?.mean || 0) < 8.0) {
-              evalLotto('REB', 'REB', 'reb', 7.5, 14.0, 40.0, 5, '8+ REB Trần');
+            if ((stats.reb?.mean || 0) >= 5.5 && (stats.reb?.mean || 0) < 8.0) {
+              evalLotto('REB', 'REB', 'reb', 7.5, 22.0, 40.0, 5, '8+ REB Trần');
             }
-            if ((stats.reb?.mean || 0) >= 7.5 && (stats.reb?.mean || 0) < 10.5) {
-              evalLotto('REB', 'REB', 'reb', 9.5, 15.0, 40.0, 5, '10+ REB Nổ');
+            if ((stats.reb?.mean || 0) >= 7.8 && (stats.reb?.mean || 0) < 10.5) {
+              evalLotto('REB', 'REB', 'reb', 9.5, 22.0, 40.0, 5, '10+ REB Nổ');
             }
             // 2. AST & 3PM Booms (v8.8-p12: Starter >=28p for 4+/5+ 3PM; true baseTpa >=6.5; AST blowout guard >=26%)
             if (p.starter && (p.baseMin || 0) >= 26.5 && (stats.min?.mean || 0) >= 26.5) {
@@ -4300,7 +4325,7 @@
 
     host.innerHTML = `
       <div style="padding:8px 10px;border-radius:11px;background:rgba(74,10,14,0.78);border:1px solid rgba(254,240,138,0.52);margin-bottom:9px;font-size:11.2px;color:#fef3c7;line-height:1.42;">
-        🎰 <strong style="color:#fef08a;">SĂN VÉ LOTO ĐA TRẬN (${esc(sp)} · Ưu tiên Trần P80 &gt; Line):</strong> Lọc chân nổ trần từ 3,000 Sims (3PM khóa <strong>3PA gốc ≥ 6.5 &amp; ≥25p</strong> · AST khóa <strong>Starter ≥26.5p &amp; ≥24%</strong> · lọc PF). Gom <strong>1 chân/trận</strong> vào Giỏ Loto!
+        🎰 <strong style="color:#fef08a;">SĂN VÉ LOTO ĐA TRẬN (${esc(sp)} · Ưu tiên Trần P80 &gt; Line):</strong> Lọc chân nổ trần từ 3,000 Sims (3PM khóa <strong>3PA gốc ≥ 6.5</strong> · AST khóa <strong>Starter ≥26.5p</strong> · REB lọc <strong>PF &amp; hút Board</strong>). Gom <strong>1 chân/trận</strong> vào Giỏ Loto!
       </div>
 
       <div class="sim-lotto-pills">
