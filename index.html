@@ -5701,14 +5701,14 @@
         let icon = '☀️';
         let impactNote = 'Thời tiết ngoài trời thuận lợi, không cản trở đường ném';
 
-        if (windMph >= 20 || gustMph >= 32 || precipIn3h >= 0.25 || snowIn3h >= 0.28 || (windMph >= 16 && precipIn3h >= 0.12) || (precipProb >= 80 && precipIn3h >= 0.20 && gustMph >= 28)) {
+        if (windMph >= 20 || (gustMph >= 34 && windMph >= 14) || precipIn3h >= 0.25 || snowIn3h >= 0.28 || (windMph >= 16 && precipIn3h >= 0.12) || (precipProb >= 80 && precipIn3h >= 0.20 && gustMph >= 28)) {
           impactTier = 'SEVERE_IMPACT';
           totalPtsAdj = -8.0;
           passMult = 0.80;
           rushMult = 1.10;
           icon = '⛈️';
           impactNote = 'BÁO ĐỘNG GIÓ LỐC / MƯA TUYẾT NẶNG (-8.0đ tổng): Cản trở mạnh ném xa & FG — Ưu tiên Under Pass/Total & Over RB Rush Attempts';
-        } else if (windMph >= 15 || gustMph >= 25 || precipIn3h >= 0.10 || snowIn3h >= 0.10 || tempF <= 26) {
+        } else if (windMph >= 15 || (gustMph >= 28 && windMph >= 12) || precipIn3h >= 0.10 || snowIn3h >= 0.10 || tempF <= 26) {
           impactTier = 'MODERATE_IMPACT';
           totalPtsAdj = -3.5;
           passMult = 0.91;
@@ -6031,7 +6031,7 @@
           const p = String(rawPos || '').toUpperCase().trim();
           if (/^QB/.test(p)) return 'QB';
           if (/^(RB|HB|FB)/.test(p)) return 'RB';
-          if (/WR$/.test(p) || p === 'WR') return 'WR';
+          if (/WR/.test(p)) return 'WR';
           if (/^TE/.test(p)) return 'TE';
           if (/LB$/.test(p) || p === 'LB') return 'LB';
           if (/^(CB|LCB|RCB|NB)/.test(p)) return 'CB';
@@ -12419,6 +12419,6 @@
     canonTeamAbbr: (lg, ab) => canonTeamAbbr(lg, ab)
   };
 </script>
-<script src="./simulator.js?v=88p14"></script>
+<script src="./simulator.js?v=88p15"></script>
 </body>
 </html>

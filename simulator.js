@@ -67,7 +67,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-p14-lotto6';
+  const SIM_ENGINE_TAG = 'v8.8-p15-nflfix';
 
   function canonName(s) {
     const b = bridge();
@@ -95,6 +95,29 @@
     if (!p || String(p.pos || '').toUpperCase() !== 'D') return false;
     if (p.pp1) return true;
     return p.line === 'D1' && (p.baseSog || 0) >= 2.4 && (p.basePts || 0) >= 0.65;
+  }
+
+  function normNflPos(rawPos) {
+    const p = String(rawPos || '').toUpperCase().trim();
+    if (!p) return '';
+    if (/^QB/.test(p)) return 'QB';
+    if (/^(RB|HB|FB)/.test(p)) return 'RB';
+    if (/WR/.test(p)) return 'WR';
+    if (/^TE/.test(p)) return 'TE';
+    if (/LB$|^(LB|ILB|OLB|MLB|EDGE)/.test(p)) return 'LB';
+    if (/^(FS|SS|S)$/.test(p)) return 'S';
+    if (/^(CB|LCB|RCB|NB|DB)/.test(p)) return 'CB';
+    return p;
+  }
+
+  function isNflOffSkillPos(rawPos) {
+    const p = normNflPos(rawPos);
+    return p === 'QB' || p === 'RB' || p === 'WR' || p === 'TE';
+  }
+
+  function isNflDefTacklerPos(rawPos) {
+    const p = normNflPos(rawPos);
+    return p === 'LB' || p === 'S' || p === 'CB';
   }
 
   function sanitizeRosterSide(arr, sport) {
@@ -884,7 +907,7 @@
   function profileToSimPlayer(sport, rawName, pos, prof, extra = {}) {
     const a = (prof && prof.avgs) || {};
     const allLogs = (prof && Array.isArray(prof.logs)) ? prof.logs : [];
-    const hasRealLogs = allLogs.length >= 2 || (a.mpg > 0 && (a.ppg > 0 || a.sog > 0 || a.passYds > 0 || a.rushYds > 0 || a.recYds > 0));
+    const hasRealLogs = (sport === 'NFL') ? (allLogs.length >= 1 || (a.passYds || 0) > 0 || (a.rushYds || 0) > 0 || (a.recYds || 0) > 0 || (a.tackles || 0) > 0) : (allLogs.length >= 2 || (a.mpg > 0 && (a.ppg > 0 || a.sog > 0)));
 
     if (sport === 'NBA') {
       const cleanLogs = allLogs.filter(g => (g.min || 0) >= 12);
@@ -965,25 +988,38 @@
       };
     }
 
-    // NFL
-    const pUp = String((prof && prof.pos) || pos || 'WR').toUpperCase();
+    // NFL (v8.8-p15: normalized positions + zero-log backup guard so true starters & active skill players always lead!)
+    const pUp = normNflPos((prof && prof.pos) || pos || 'WR') || 'WR';
+    const isSt = extra.starter === true;
     const qbLogs = pUp === 'QB' ? allLogs.filter(g => (g.passAtt || 0) >= 8 || (g.passYds || 0) >= 50) : allLogs;
-    const uLogs = qbLogs.length >= 2 ? qbLogs : allLogs;
-    const passYds = blendRecentSeason(uLogs, g => g.passYds, a.passYds || (pUp === 'QB' ? 225 : 0));
-    const passTd = blendRecentSeason(uLogs, g => g.passTd, pUp === 'QB' ? 1.5 : 0);
-    const passAtt = blendRecentSeason(uLogs, g => g.passAtt, pUp === 'QB' ? 32 : 0);
-    const passComp = blendRecentSeason(uLogs, g => g.passComp, pUp === 'QB' ? 21 : 0);
-    const rushAtt = blendRecentSeason(uLogs, g => g.rushAtt, pUp === 'RB' ? 14 : (pUp === 'QB' ? 4 : 0));
-    const rushYds = blendRecentSeason(uLogs, g => g.rushYds, a.rushYds || (pUp === 'RB' ? 62 : (pUp === 'QB' ? 18 : 0)));
-    const rec = blendRecentSeason(uLogs, g => g.rec, (pUp === 'WR' || pUp === 'TE') ? 4.4 : (pUp === 'RB' ? 2.4 : 0));
-    const recYds = blendRecentSeason(uLogs, g => g.recYds, a.recYds || ((pUp === 'WR' || pUp === 'TE') ? 54 : (pUp === 'RB' ? 19 : 0)));
-    const td = blendRecentSeason(uLogs, g => g.anytimeTd, ['RB', 'WR', 'TE'].includes(pUp) ? 0.42 : 0.08);
-    const tackles = blendRecentSeason(uLogs, g => g.tackles, a.tackles || (['LB', 'DB', 'S', 'CB'].includes(pUp) ? 7.5 : 0));
+    const uLogs = qbLogs.length >= 1 ? qbLogs : allLogs;
+    const fbPassYds = a.passYds || ((pUp === 'QB' && isSt) ? 215 : 0);
+    const fbPassTd = (pUp === 'QB' && isSt) ? 1.4 : 0;
+    const fbPassAtt = (pUp === 'QB' && isSt) ? 31 : 0;
+    const fbPassComp = (pUp === 'QB' && isSt) ? 20 : 0;
+    const fbRushAtt = (pUp === 'RB' && isSt) ? 13 : ((pUp === 'QB' && isSt) ? 3.5 : 0);
+    const fbRushYds = a.rushYds || ((pUp === 'RB' && isSt) ? 56 : ((pUp === 'QB' && isSt) ? 15 : 0));
+    const fbRec = ((pUp === 'WR' || pUp === 'TE') && isSt) ? 3.8 : ((pUp === 'RB' && isSt) ? 2.1 : 0);
+    const fbRecYds = a.recYds || (((pUp === 'WR' || pUp === 'TE') && isSt) ? 46 : ((pUp === 'RB' && isSt) ? 16 : 0));
+    const fbTd = (['RB', 'WR', 'TE'].includes(pUp) && isSt) ? 0.36 : ((pUp === 'QB' && isSt) ? 0.12 : 0);
+    const fbTackles = a.tackles || ((isNflDefTacklerPos(pUp) && isSt) ? 6.5 : 0);
+
+    const passYds = blendRecentSeason(uLogs, g => g.passYds, fbPassYds);
+    const passTd = blendRecentSeason(uLogs, g => g.passTd, fbPassTd);
+    const passAtt = blendRecentSeason(uLogs, g => g.passAtt, fbPassAtt);
+    const passComp = blendRecentSeason(uLogs, g => g.passComp, fbPassComp);
+    const rushAtt = blendRecentSeason(uLogs, g => g.rushAtt, fbRushAtt);
+    const rushYds = blendRecentSeason(uLogs, g => g.rushYds, fbRushYds);
+    const rec = blendRecentSeason(uLogs, g => g.rec, fbRec);
+    const recYds = blendRecentSeason(uLogs, g => g.recYds, fbRecYds);
+    const td = blendRecentSeason(uLogs, g => g.anytimeTd, fbTd);
+    const tackles = blendRecentSeason(uLogs, g => g.tackles, fbTackles);
     return {
       name: (prof && prof.name) || rawName,
       pos: pUp,
-      starter: extra.starter !== false,
+      starter: isSt,
       hasRealStats: hasRealLogs,
+      baseMin: 1, min: 1,
       basePassYds: +passYds.toFixed(1), passYds: +passYds.toFixed(1),
       basePassTd: +passTd.toFixed(2), passTd: +passTd.toFixed(2),
       basePassAtt: +passAtt.toFixed(1), passAtt: +passAtt.toFixed(1),
@@ -1391,7 +1427,17 @@
       if ((a.status === 'OUT') !== (b.status === 'OUT')) return a.status === 'OUT' ? 1 : -1;
       if (sport === 'NBA') return (b.pts + b.reb * 0.8 + b.ast * 1.1) - (a.pts + a.reb * 0.8 + a.ast * 1.1);
       if (sport === 'NHL') return (b.sog * 1.4 + b.pts * 3) - (a.sog * 1.4 + a.pts * 3);
-      return ((b.passYds * 0.4) + b.rushYds + b.recYds + b.tackles * 4) - ((a.passYds * 0.4) + a.rushYds + a.recYds + a.tackles * 4);
+      const nflPosOrd = (p) => {
+        const up = normNflPos(p.pos);
+        if (up === 'QB') return 0;
+        if (up === 'RB') return 1;
+        if (up === 'WR') return 2;
+        if (up === 'TE') return 3;
+        return 4;
+      };
+      const oDiff = nflPosOrd(a) - nflPosOrd(b);
+      if (oDiff !== 0) return oDiff;
+      return ((b.passYds * 0.5) + b.rushYds + b.recYds + b.tackles * 5) - ((a.passYds * 0.5) + a.rushYds + a.recYds + a.tackles * 5);
     });
   }
 
@@ -1577,9 +1623,7 @@
     simState.tuners.baseHomeTargetPts = simState.tuners.homeTargetPts;
     simState.tuners.rvDeltaAway = 0;
     simState.tuners.rvDeltaHome = 0;
-    simState.tuners.blowoutQ4 = (sport === 'NHL' || sport === 'NBA')
-      ? true
-      : (!!(p37 && p37.blowoutLevel === 'HIGH') || (gameObj.spreadAbs >= 8.5));
+    simState.tuners.blowoutQ4 = true;
 
     const reconcileNhlGoalieSlot = (hwGoalie, p37SvPct, apiBundle) => {
       const slot = { name: (hwGoalie && hwGoalie.goalie) || '', svPct: p37SvPct || null, gaa: null };
@@ -1750,14 +1794,23 @@
             if (matchedG.gaa) gSlot.gaa = matchedG.gaa;
           }
         }
-        apiPlayers.forEach(rp => {
+        let nflApiDefCnt = 0;
+        const orderedApiPlayers = sport === 'NFL'
+          ? [...apiPlayers.filter(rp => isNflOffSkillPos(rp.pos)), ...apiPlayers.filter(rp => isNflDefTacklerPos(rp.pos))]
+          : apiPlayers;
+        orderedApiPlayers.forEach(rp => {
           if (isNhlGoalieCand(rp.name, rp.pos)) return;
+          if (sport === 'NFL' && isNflDefTacklerPos(rp.pos)) {
+            if (nflApiDefCnt >= 4) return;
+            nflApiDefCnt += 1;
+          }
           if (rp.team && canonTeam(sport, rp.team) !== canonTeam(sport, teamAbbr)) return;
           // Double-layer trade guard: if backend didn't verify against live active roster, cross-check ESPN active roster!
           if (!rp.verifiedActiveRoster && !isOnLiveActiveRoster(rp.name)) return;
           upsertCand(rp.name, {
             team: rp.team || teamAbbr,
-            pos: rp.pos, starter: !!rp.starter, confirmed: !!rp.confirmed, line: rp.line, pp1: !!rp.pp1,
+            pos: sport === 'NFL' ? normNflPos(rp.pos) : rp.pos,
+            starter: !!rp.starter, confirmed: !!rp.confirmed, line: rp.line, pp1: !!rp.pp1,
             verifiedActiveRoster: !!rp.verifiedActiveRoster,
             newlyAcquired: !!rp.newlyAcquired,
             apiAvgs: (rp.avgs && Object.keys(rp.avgs).length) ? rp.avgs : null
@@ -1766,6 +1819,9 @@
       }
 
       // B. Verified Starters / Depth Chart / NHL Lines from hubDB (strictly skipping Goalies & traded players!)
+      const verifiedNflQbName = (sport === 'NFL' && p37 && p37.teamQbHabitMap && p37.teamQbHabitMap[teamAbbr] && p37.teamQbHabitMap[teamAbbr].name)
+        ? p37.teamQbHabitMap[teamAbbr].name
+        : '';
       if (sport === 'NBA' && hub.nbaStarters) {
         Object.values(hub.nbaStarters).filter(s => s && canonTeam('NBA', s.team) === canonTeam('NBA', teamAbbr)).forEach(s => {
           if (!isOnLiveActiveRoster(s.name)) return;
@@ -1777,11 +1833,33 @@
           const isPp1Hit = !!(hub.nhlPP1 && (hub.nhlPP1[normStr(s.name)] || hub.nhlPP1[canonName(s.name)]));
           upsertCand(s.name, { team: teamAbbr, pos: s.pos || 'F', starter: /^(L1|L2|D1)$/.test(s.line || ''), line: s.line, pp1: isPp1Hit });
         });
-      } else if (sport === 'NFL' && p37 && p37.teamDepthCharts && p37.teamDepthCharts[teamAbbr]) {
-        (p37.teamDepthCharts[teamAbbr].offStarters || []).slice(0, 7).forEach(s => {
-          if (!isOnLiveActiveRoster(s.name)) return;
-          upsertCand(s.name, { team: teamAbbr, pos: s.posGroup || s.slotPos, starter: true });
-        });
+      } else if (sport === 'NFL') {
+        if (verifiedNflQbName && isOnLiveActiveRoster(verifiedNflQbName)) {
+          upsertCand(verifiedNflQbName, { team: teamAbbr, pos: 'QB', starter: true, confirmed: true });
+        }
+        const dcObj = p37 && p37.teamDepthCharts && p37.teamDepthCharts[teamAbbr];
+        if (dcObj) {
+          (dcObj.offStarters || []).slice(0, 10).forEach(s => {
+            if (!isOnLiveActiveRoster(s.name)) return;
+            upsertCand(s.name, { team: teamAbbr, pos: normNflPos(s.posGroup || s.slotPos), starter: true });
+          });
+          // Also include rank-2 RB/WR/TE & top rank-1 LB/S from depth chart so RB2/WR3/TE2 & MLB are guaranteed!
+          const seenDc = new Set();
+          let dcDefCnt = 0;
+          Object.values(dcObj.byName || {}).forEach(s => {
+            if (!s || !s.name) return;
+            const dck = canonName(s.name) || normStr(s.name);
+            if (!dck || seenDc.has(dck) || !isOnLiveActiveRoster(s.name)) return;
+            seenDc.add(dck);
+            const gPos = normNflPos(s.posGroup || s.slotPos);
+            if (isNflOffSkillPos(gPos) && s.rank <= 2) {
+              upsertCand(s.name, { team: teamAbbr, pos: gPos, starter: s.rank === 1 });
+            } else if (isNflDefTacklerPos(gPos) && s.rank === 1 && dcDefCnt < 4) {
+              dcDefCnt += 1;
+              upsertCand(s.name, { team: teamAbbr, pos: gPos, starter: true });
+            }
+          });
+        }
       }
 
       // C. Any players on user's scanned slip
@@ -1790,7 +1868,7 @@
         upsertCand(pName, { starter: true });
       });
 
-      // D. Scan full active ESPN roster (up to 16 players) so we NEVER miss real bench regulars (like Stewart / Pippen Jr.)!
+      // D. Scan full active ESPN roster (v8.8-p15: NFL strictly separates Offense Skill pass BEFORE Defense so LB/S/CB NEVER crowd out QB/RB/WR/TE!)
       if (rosterMap) {
         const seenIds = new Set();
         const uniqueRoster = [];
@@ -1799,24 +1877,69 @@
           seenIds.add(r.athleteId);
           uniqueRoster.push(r);
         });
-        const maxCands = sport === 'NBA' ? 22 : (sport === 'NHL' ? 22 : 15);
-        for (const r of uniqueRoster) {
-          if (candMap.size >= maxCands) break;
-          const rk = normStr(r.name);
-          const rck = canonName(r.name);
-          if (outSet.has(rk) || (rck && outSet.has(rck))) continue;
-          if (sport === 'NHL' && String(r.pos || '').toUpperCase() === 'G') continue;
-          if (sport === 'NFL' && !/^(QB|RB|WR|TE|LB|ILB|OLB|MLB|S|CB)$/i.test(String(r.pos || ''))) continue;
-          upsertCand(r.name, { pos: r.pos || '', starter: false });
+        if (sport === 'NFL') {
+          const nflPosCaps = { QB: 3, RB: 4, WR: 6, TE: 3 };
+          const nflPosCnt = { QB: 0, RB: 0, WR: 0, TE: 0 };
+          for (const cVal of candMap.values()) {
+            const np = normNflPos(cVal.pos);
+            if (nflPosCnt[np] !== undefined && cVal.status !== 'OUT') nflPosCnt[np] += 1;
+          }
+          // Pass 1: Offense Skill (QB, RB, WR, TE)
+          for (const r of uniqueRoster) {
+            const rk = normStr(r.name);
+            const rck = canonName(r.name);
+            if (outSet.has(rk) || (rck && outSet.has(rck))) continue;
+            const np = normNflPos(r.pos);
+            if (nflPosCaps[np] !== undefined && nflPosCnt[np] < nflPosCaps[np]) {
+              if (!candMap.has(rck || rk)) {
+                upsertCand(r.name, { pos: np, starter: false });
+                nflPosCnt[np] += 1;
+              }
+            }
+          }
+          // Pass 2: Defense Tacklers (LB/S/CB — strictly capped at 4 total)
+          let defTotal = [...candMap.values()].filter(c => c.status !== 'OUT' && isNflDefTacklerPos(c.pos)).length;
+          for (const r of uniqueRoster) {
+            if (defTotal >= 4) break;
+            const rk = normStr(r.name);
+            const rck = canonName(r.name);
+            if (outSet.has(rk) || (rck && outSet.has(rck))) continue;
+            const np = normNflPos(r.pos);
+            if (isNflDefTacklerPos(np) && !candMap.has(rck || rk)) {
+              upsertCand(r.name, { pos: np, starter: false });
+              defTotal += 1;
+            }
+          }
+        } else {
+          const maxCands = 22;
+          for (const r of uniqueRoster) {
+            if (candMap.size >= maxCands) break;
+            const rk = normStr(r.name);
+            const rck = canonName(r.name);
+            if (outSet.has(rk) || (rck && outSet.has(rck))) continue;
+            if (sport === 'NHL' && String(r.pos || '').toUpperCase() === 'G') continue;
+            upsertCand(r.name, { pos: r.pos || '', starter: false });
+          }
         }
       }
 
       // E. Fetch REAL ESPN gamelog profiles in parallel & filter strictly by L5 Active Rotation Recency!
       const teamSched = (p37 && p37.teamSchedules && p37.teamSchedules[teamAbbr]) || null;
       const last5Ids = (teamSched && Array.isArray(teamSched.last5List)) ? teamSched.last5List : [];
-      const activeCands = [...candMap.values()].filter(c => c.status !== 'OUT').slice(0, sport === 'NHL' ? 20 : (sport === 'NBA' ? 22 : 16));
+      const allActiveCandVals = [...candMap.values()].filter(c => c.status !== 'OUT');
+      const activeCands = sport === 'NFL'
+        ? [
+            ...allActiveCandVals.filter(c => isNflOffSkillPos(c.pos)).slice(0, 19),
+            ...allActiveCandVals.filter(c => isNflDefTacklerPos(c.pos)).slice(0, 5)
+          ]
+        : allActiveCandVals.slice(0, sport === 'NHL' ? 20 : 22);
       const profResults = await Promise.all(activeCands.map(async (c) => {
-        if (c.apiAvgs && (c.apiAvgs.sog > 0 || c.apiAvgs.ppg > 0)) {
+        const hasUsefulApiAvgs = c.apiAvgs && (
+          sport === 'NFL'
+            ? ((c.apiAvgs.passYds || 0) > 0 || (c.apiAvgs.rushYds || 0) > 0 || (c.apiAvgs.recYds || 0) > 0 || (c.apiAvgs.tackles || 0) > 0)
+            : (c.apiAvgs.sog > 0 || c.apiAvgs.ppg > 0)
+        );
+        if (hasUsefulApiAvgs) {
           return { cand: c, prof: { name: c.name, pos: c.pos, teamAbbr: c.team || teamAbbr, avgs: c.apiAvgs, logs: [], fromApiAvgs: true } };
         }
         if (b && b.getAthleteSeasonProfileV37 && !gameObj._isDemo) {
@@ -1878,10 +2001,14 @@
           if (!cand.verifiedActiveRoster && !cand.newlyAcquired) return;
         }
 
-        // v8.9.1 LONG-TERM ABSENCE FIREWALL (chặn lỗi Norman Powell nghỉ >12 ngày vẫn lọt Active Starter!):
+        // v8.9.1 LONG-TERM ABSENCE FIREWALL (chặn lỗi Norman Powell nghỉ >12 ngày vẫn lọt Active Starter; nới 18 ngày cho Bye week NFL!):
         if (hasRecencyEvidence && playedInL5 === 0 && !cand.newlyAcquired) {
           if (sport === 'NBA' && lastGameDaysAgo !== null && lastGameDaysAgo > 12 && !cand.confirmed) return;
-          if (!cand.starter || (!cand.verifiedActiveRoster && !isOnLiveActiveRoster(cand.name))) return;
+          if (sport === 'NFL' && lastGameDaysAgo !== null && lastGameDaysAgo <= 18) {
+            playedInL5 = 2;
+          } else if (!cand.starter || (!cand.verifiedActiveRoster && !isOnLiveActiveRoster(cand.name))) {
+            return;
+          }
         }
 
         const spObj = profileToSimPlayer(sport, cand.name, cand.pos, prof, {
@@ -1924,6 +2051,39 @@
         const remSlots = Math.max(0, 10 - (pickF.length + pickD.length));
         const extras = remSlots > 0 ? [...fwds.slice(pickF.length), ...defs.slice(pickD.length)].slice(0, remSlots) : [];
         collected = [...pickF, ...pickD, ...extras];
+      } else if (sport === 'NFL') {
+        // v8.8-p15 NFL POSITIONAL QUOTA: 1 Starting QB + 2 RBs + 3 WRs + 2 TEs + max 2 DEF (LB/S/CB) = 10 true active players!
+        const qbHabitCanon = verifiedNflQbName ? (canonName(verifiedNflQbName) || normStr(verifiedNflQbName)) : '';
+        const qbs = collected.filter(p => normNflPos(p.pos) === 'QB');
+        const rbs = collected.filter(p => normNflPos(p.pos) === 'RB');
+        const wrs = collected.filter(p => normNflPos(p.pos) === 'WR');
+        const tes = collected.filter(p => normNflPos(p.pos) === 'TE');
+        const defs = collected.filter(p => isNflDefTacklerPos(p.pos));
+
+        const qbScore = (p) => {
+          const isHabitQb = qbHabitCanon && (canonName(p.name) || normStr(p.name)) === qbHabitCanon;
+          return (isHabitQb ? 500 : 0) + (p.starter ? 80 : 0) + (p.hasRealStats ? 40 : 0) + ((p.basePassAtt || 0) >= 10 ? 90 : 0) + (p.playedInL5 || 0) * 18 + (p.basePassYds || 0) * 0.6 + (p.baseRushYds || 0) * 0.4;
+        };
+        const rbScore = (p) =>
+          (p.starter ? 35 : 0) + (p.hasRealStats ? 30 : 0) + (p.playedInL5 || 0) * 10 + (p.baseRushYds || 0) * 1.2 + (p.baseRushAtt || 0) * 3.5 + (p.baseRecYds || 0) * 0.9 + (p.baseTd || 0) * 25;
+        const recScore = (p) =>
+          (p.starter ? 30 : 0) + (p.hasRealStats ? 30 : 0) + (p.playedInL5 || 0) * 10 + (p.baseRecYds || 0) * 1.3 + (p.baseRec || 0) * 7.0 + (p.baseTd || 0) * 25;
+        const defScore = (p) =>
+          (p.starter ? 15 : 0) + (p.hasRealStats ? 20 : 0) + (p.playedInL5 || 0) * 6 + (p.baseTackles || 0) * 8.0;
+
+        qbs.sort((a, b) => qbScore(b) - qbScore(a));
+        rbs.sort((a, b) => rbScore(b) - rbScore(a));
+        wrs.sort((a, b) => recScore(b) - recScore(a));
+        tes.sort((a, b) => recScore(b) - recScore(a));
+        defs.sort((a, b) => defScore(b) - defScore(a));
+
+        const pickQb = qbs.slice(0, 1);
+        if (pickQb[0]) pickQb[0].starter = true;
+        const pickRb = rbs.filter(p => p.hasRealStats || p.starter).slice(0, 2);
+        const pickWr = wrs.filter(p => p.hasRealStats || p.starter).slice(0, 3);
+        const pickTe = tes.filter(p => p.hasRealStats || p.starter).slice(0, 2);
+        const pickDef = defs.filter(p => (p.baseTackles || 0) >= 2.5).slice(0, 2);
+        collected = [...pickQb, ...pickRb, ...pickWr, ...pickTe, ...pickDef];
       } else {
         if (sport === 'NBA') {
           const realLoggedCount = collected.filter(p => p.hasRealStats).length;
@@ -2402,44 +2562,90 @@
       }
       isBlowout = Math.abs(awayScore - homeScore) >= 3;
     } else {
-      // NFL with true QB -> WR/TE/RB Passing Correlation!
+      // NFL v8.8-p15: Correlated Game Script + Turnover Blowout Tail + True QB -> WR/TE/RB Coupling!
       const wxPass = t.weatherPassMult || 1.0;
       const wxRush = t.weatherRushMult || 1.0;
-      ['away', 'home'].forEach(sd => {
-        const teamPerf = clamp(randNorm(1.0, 0.14), 0.68, 1.38);
-        const targetPtsSide = (sd === 'away' ? t.awayTargetPts : t.homeTargetPts) * sideDelta[sd];
-        const actives = simState.rosters[sd].filter(p => p.status !== 'OUT');
+      const awayTarget = (t.awayTargetPts || 21.5) * sideDelta.away;
+      const homeTarget = (t.homeTargetPts || 22.5) * sideDelta.home;
 
-        // Pass 1: Simulate QB first so receiving corps correlates directly to QB's passing output!
+      // Stage 1: Correlated team scores with true NFL spread SD (~13.2 pts) & turnover collapse tail!
+      const gameMarginSwing = randNorm(0, 8.2); // + favors away, - favors home
+      const paceTotalSwing = clamp(randNorm(1.0, 0.13), 0.70, 1.35);
+      let awayToShift = 0, homeToShift = 0;
+      if (t.blowoutQ4 !== false) {
+        const toRoll = activeRng();
+        if (toRoll < 0.09) {
+          // Away turnovers (e.g. 2 INT / pick-six) swing momentum to Home
+          const sw = 5.5 + activeRng() * 5.0;
+          homeToShift += sw;
+          awayToShift -= sw * 0.55;
+        } else if (toRoll > 0.91) {
+          // Home turnovers swing momentum to Away
+          const sw = 5.5 + activeRng() * 5.0;
+          awayToShift += sw;
+          homeToShift -= sw * 0.55;
+        }
+      }
+
+      const rawAwayPts = awayTarget * paceTotalSwing + gameMarginSwing * 0.68 + awayToShift + randNorm(0, 4.2);
+      const rawHomePts = homeTarget * paceTotalSwing - gameMarginSwing * 0.68 + homeToShift + randNorm(0, 4.2);
+      const quantizeNflPts = (val) => {
+        const v = Math.round(clamp(val, 3, 52));
+        if (v === 4 || v === 5) return 3;
+        return v;
+      };
+      awayScore = quantizeNflPts(rawAwayPts);
+      homeScore = quantizeNflPts(rawHomePts);
+      if (awayScore === homeScore) {
+        const otHomeProb = clamp(0.5 + (homeTarget - awayTarget) * 0.025, 0.35, 0.65);
+        const otAdd = activeRng() < 0.55 ? 3 : 6;
+        if (activeRng() < otHomeProb) homeScore += otAdd; else awayScore += otAdd;
+      }
+      isBlowout = Math.abs(awayScore - homeScore) >= 17;
+
+      // Stage 2: Simulate players coupled to the ACTUAL score & run/pass game script!
+      ['away', 'home'].forEach(sd => {
+        const simPts = sd === 'away' ? awayScore : homeScore;
+        const targetPtsSide = sd === 'away' ? awayTarget : homeTarget;
+        const myLead = sd === 'away' ? (awayScore - homeScore) : (homeScore - awayScore);
+        const scoreFactor = clamp(simPts / Math.max(10, targetPtsSide), 0.48, 1.72);
+        const teamPerf = clamp(Math.pow(scoreFactor, 0.52) * randNorm(1.0, 0.08), 0.64, 1.44);
+
+        // Leading big -> clock-kill run script; Trailing big -> pass-heavy catch-up script!
+        const scriptRushMult = myLead >= 14 ? 1.18 : (myLead >= 7 ? 1.09 : (myLead <= -14 ? 0.78 : (myLead <= -7 ? 0.90 : 1.0)));
+        const scriptPassMult = myLead <= -14 ? 1.18 : (myLead <= -7 ? 1.09 : (myLead >= 14 ? 0.84 : (myLead >= 7 ? 0.93 : 1.0)));
+
+        const actives = simState.rosters[sd].filter(p => p.status !== 'OUT');
         let qbSimPassYds = 0, qbBasePassYds = 220, qbPassFactor = 1.0;
-        const qb = actives.find(p => p.pos === 'QB');
+        const qb = actives.find(p => normNflPos(p.pos) === 'QB');
         if (qb) {
-          qbBasePassYds = Math.max(120, (qb.passYds || 225) * sideDelta[sd] * wxPass);
-          qbSimPassYds = Math.max(60, Math.round(randNorm(qbBasePassYds * teamPerf, 44)));
-          qbPassFactor = clamp(qbSimPassYds / qbBasePassYds, 0.58, 1.48);
+          qbBasePassYds = Math.max(115, (qb.passYds || 215) * sideDelta[sd] * wxPass * scriptPassMult);
+          qbSimPassYds = Math.max(65, Math.round(randNorm(qbBasePassYds * Math.pow(teamPerf, 0.75), 42)));
+          qbPassFactor = clamp(qbSimPassYds / Math.max(115, (qb.passYds || 215) * sideDelta[sd]), 0.55, 1.52);
         }
 
-        let teamTds = 0;
         const rawRecMap = {};
         let rawRecYdsSum = 0;
 
         actives.forEach(p => {
+          const pPos = normNflPos(p.pos);
           const passYds = (p === qb) ? qbSimPassYds : 0;
-          const passAtt = (p === qb) ? Math.max(14, Math.round(randNorm((p.passAtt || 32) * paceDelta * wxPass * Math.pow(qbPassFactor, 0.35), 4.8))) : 0;
-          const passComp = (p === qb) ? clamp(Math.round(passAtt * clamp(randNorm(0.65 * Math.pow(qbPassFactor, 0.18), 0.055), 0.45, 0.84)), 6, passAtt) : 0;
-          const passTd = (p === qb) ? randPoisson(Math.max(0.3, (p.passTd || 1.5) * sideDelta[sd] * wxPass * Math.pow(qbPassFactor, 0.75))) : 0;
-          const rushAtt = (p.rushAtt || 0) > 0 ? Math.max(0, Math.round(randNorm((p.rushAtt || 0) * wxRush * teamPerf, Math.max(1.5, (p.rushAtt || 1) * 0.25)))) : 0;
-          const rushYds = (p.rushYds || 0) > 0 ? Math.max(0, Math.round(randNorm((p.rushYds || 0) * sideDelta[sd] * wxRush * teamPerf, Math.max(10, (p.rushYds || 10) * 0.36)))) : 0;
+          const passAtt = (p === qb) ? Math.max(14, Math.round(randNorm((p.passAtt || 31) * paceDelta * wxPass * scriptPassMult * Math.pow(qbPassFactor, 0.30), 4.6))) : 0;
+          const passComp = (p === qb) ? clamp(Math.round(passAtt * clamp(randNorm(0.65 * Math.pow(qbPassFactor, 0.16), 0.055), 0.45, 0.84)), 6, passAtt) : 0;
+          const passTd = (p === qb) ? randPoisson(Math.max(0.25, (p.passTd || 1.4) * sideDelta[sd] * wxPass * Math.pow(scoreFactor, 0.65) * Math.pow(qbPassFactor, 0.45))) : 0;
+          const rushAtt = (p.rushAtt || 0) > 0 ? Math.max(0, Math.round(randNorm((p.rushAtt || 0) * wxRush * scriptRushMult * Math.pow(teamPerf, 0.45), Math.max(1.5, (p.rushAtt || 1) * 0.25)))) : 0;
+          const rushYds = (p.rushYds || 0) > 0 ? Math.max(0, Math.round(randNorm((p.rushYds || 0) * sideDelta[sd] * wxRush * scriptRushMult * teamPerf, Math.max(10, (p.rushYds || 10) * 0.36)))) : 0;
           const recCorr = Math.pow(qbPassFactor, 0.72);
           const rec = (p.rec || 0) > 0 ? randPoisson(Math.max(0.2, (p.rec || 0) * sideDelta[sd] * wxPass * recCorr)) : 0;
           const ypr = (p.rec || 0) > 0 ? ((p.recYds || 20) / Math.max(1, p.rec)) : 11;
           const recYdsRaw = rec > 0 ? Math.max(0, randNorm(rec * ypr * wxPass * Math.pow(qbPassFactor, 0.28), Math.max(7, rec * 3.4))) : 0;
           rawRecMap[p.name] = recYdsRaw;
           rawRecYdsSum += recYdsRaw;
-          const td = randPoisson(Math.max(0.02, (p.td || 0) * sideDelta[sd] * (p.pos === 'RB' ? teamPerf : Math.pow(qbPassFactor, 0.65))));
-          const tackles = (p.tackles || 0) > 0 ? randPoisson(Math.max(1, (p.tackles || 0) * paceDelta)) : 0;
+          const tdDriveMult = pPos === 'RB' ? (Math.pow(scoreFactor, 0.72) * Math.pow(scriptRushMult, 0.5)) : (Math.pow(scoreFactor, 0.65) * Math.pow(qbPassFactor, 0.45));
+          const td = (p.td || 0) > 0 ? randPoisson(Math.max(0.02, (p.td || 0) * sideDelta[sd] * tdDriveMult)) : 0;
+          const defPlayMult = myLead <= -7 ? 1.10 : (myLead >= 10 ? 0.90 : 1.0);
+          const tackles = (p.tackles || 0) > 0 ? randPoisson(Math.max(1, (p.tackles || 0) * paceDelta * defPlayMult)) : 0;
           box[sd][p.name] = { passYds, passAtt, passComp, passTd, rushAtt, rushYds, rec, recYds: Math.round(recYdsRaw), td, tackles };
-          teamTds += td;
         });
 
         // Softly reconcile team receiving yards toward QB's simulated passing yards (prevents QB 160 vs WRs 250!)
@@ -2452,13 +2658,7 @@
             }
           });
         }
-
-        const fgs = randPoisson(1.7);
-        const rawPts = Math.round(teamTds * 7 + fgs * 3);
-        const blendedPts = Math.max(3, Math.min(48, Math.round(0.45 * rawPts + 0.55 * randNorm(targetPtsSide * teamPerf, 4.5))));
-        if (sd === 'away') awayScore = blendedPts; else homeScore = blendedPts;
       });
-      isBlowout = Math.abs(awayScore - homeScore) >= 17;
     }
 
     return { awayScore, homeScore, isBlowout, box };
