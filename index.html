@@ -1276,6 +1276,10 @@
       <input type="checkbox" id="autoScanPasteToggle" checked onchange="saveHwNotes()" />
       Tự động quét ngay khi dán (Paste) kèo vào ô chữ
     </label>
+    <label style="display:flex;align-items:center;gap:7px;margin-top:6px;font-size:12px;color:#bbf7d0;font-weight:700;cursor:pointer;">
+      <input type="checkbox" id="autoSimSlipToggle" checked onchange="saveHwNotes()" />
+      🎮 Tự mở Giả Lập &amp; chạy 3,000 Sims chấm hết các chân ngay sau khi quét
+    </label>
     <label style="display:flex;align-items:center;gap:7px;margin-top:6px;font-size:12px;color:#fef08a;font-weight:700;cursor:pointer;">
       <input type="checkbox" id="motionToggleV85" checked onchange="toggleLivingMotionV85()" />
       ✨ Bật hiệu ứng động Chói Nắng 24K (Viền vàng · Hũ Lộc & $100 vàng lấp lánh)
@@ -1399,7 +1403,7 @@
         <button type="button" class="btn-copy-table" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.8 GỬI GEMINI</button>
         <button type="button" class="btn-sync" style="padding:10px 11px;font-size:12.5px;" title="Share iOS" onclick="copyForGemini(true)">📤</button>
       </div>
-      <button type="button" class="sim-btn-open-inline" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromHomework({ subTab: 'mc' })">🎮 MỞ GAMECAST ĐỘNG &amp; CHẠY 1,000 SIMS (AUTO-HOMEWORK)</button>
+      <button type="button" class="sim-btn-open-inline" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromScannedSlip({ manual: true })">🎮 MỞ GIẢ LẬP &amp; CHẠY 3,000 SIMS CHẤM TOÀN BỘ VÉ</button>
       <div class="table-scroll">
         <table class="master-table">
           <thead>
@@ -1421,7 +1425,7 @@
 
     <div class="action-dock" id="actionDock" style="display:none;">
       <div class="dock-heading">⚡ Xuất bảng, Giả lập & Copy sang Gambly</div>
-      <button type="button" class="sim-btn-open-inline" style="margin-bottom:0;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromHomework({ subTab: 'live' })">🎮 CHẠY GAMECAST ĐỘNG 60FPS + 1,000 SIMS</button>
+      <button type="button" class="sim-btn-open-inline" style="margin-bottom:0;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromScannedSlip({ manual: true })">🎮 CHẤM TOÀN VÉ 3,000 SIMS &amp; CHỈNH LINE NHANH</button>
       <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
         <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.8 GỬI GEMINI</button>
         <button type="button" class="btn-sync" style="padding:10px 12px;" onclick="copyForGemini(true)">📤</button>
@@ -2020,6 +2024,8 @@
       if (savedSearch !== null && document.getElementById('liveSearchToggle')) document.getElementById('liveSearchToggle').checked = (savedSearch === '1');
       const savedAutoPaste = localStorage.getItem('mh_auto_paste_scan');
       if (savedAutoPaste !== null) document.getElementById('autoScanPasteToggle').checked = (savedAutoPaste === '1');
+      const savedAutoSim = localStorage.getItem('mh_auto_sim_slip');
+      if (savedAutoSim !== null && document.getElementById('autoSimSlipToggle')) document.getElementById('autoSimSlipToggle').checked = (savedAutoSim === '1');
       ['NBA', 'NHL', 'NFL'].forEach(sp => {
         const dSp = localStorage.getItem('mh_v8_ov_date_' + sp);
         const vSp = localStorage.getItem('mh_v8_ov_' + sp);
@@ -4052,6 +4058,7 @@
       if (document.getElementById('liveSearchToggle')) localStorage.setItem('mh_live_search', document.getElementById('liveSearchToggle').checked ? '1' : '0');
       localStorage.setItem('mh_auto_ai', document.getElementById('autoRunAiToggle').checked ? '1' : '0');
       localStorage.setItem('mh_auto_paste_scan', document.getElementById('autoScanPasteToggle').checked ? '1' : '0');
+      if (document.getElementById('autoSimSlipToggle')) localStorage.setItem('mh_auto_sim_slip', document.getElementById('autoSimSlipToggle').checked ? '1' : '0');
     } catch (e) {}
     refreshAiChip();
     showToast('Đã lưu cài đặt & ghi chú!');
@@ -8496,15 +8503,24 @@
       const autoAi = document.getElementById('autoRunAiToggle').checked;
       const hasAnyAi = hubDB.aiServerReady || !!(document.getElementById('geminiApiKey').value || '').trim();
 
+      const autoSimEl = document.getElementById('autoSimSlipToggle');
+      const wantAutoSim = !autoSimEl || autoSimEl.checked;
       if (autoAi && hasAnyAi && currentLegs.length > 0) {
         aiStatusMeta = { state: 'run', label: '⏳ Chuyên Gia AI đang chốt...' };
         renderLegs();
         await triggerDeepAiAudit(false);
+        if (myToken === activeScanToken && wantAutoSim && window.CheckKeoSimulator && window.CheckKeoSimulator.openFromScannedSlip) {
+          window.CheckKeoSimulator.openFromScannedSlip({ autoTriggered: true });
+        }
       } else {
         aiStatusMeta = { state: 'warn', label: '⚡ Đã chốt bằng Engine v5.0.13 Script+Role+Coach (RV + On/Off + Totals + NHL Points)' };
         renderLegs();
         setCopyButtonsLockState(false);
-        if (window.CheckKeoSimulator) window.CheckKeoSimulator.syncFromCheckKeo({ background: true });
+        if (myToken === activeScanToken && wantAutoSim && currentLegs.length > 0 && window.CheckKeoSimulator && window.CheckKeoSimulator.openFromScannedSlip) {
+          window.CheckKeoSimulator.openFromScannedSlip({ autoTriggered: true });
+        } else if (window.CheckKeoSimulator) {
+          window.CheckKeoSimulator.syncFromCheckKeo({ background: true });
+        }
       }
     } finally {
       if (myToken === activeScanToken) {
@@ -12431,6 +12447,6 @@
     canonTeamAbbr: (lg, ab) => canonTeamAbbr(lg, ab)
   };
 </script>
-<script src="./simulator.js?v=88p17"></script>
+<script src="./simulator.js?v=88p18"></script>
 </body>
 </html>
