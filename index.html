@@ -12489,7 +12489,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-p3-audit';
+  const SIM_ENGINE_TAG = 'v8.8-p5-verified';
 
   function canonName(s) {
     const b = bridge();
@@ -13253,11 +13253,12 @@
     if (sport === 'NBA') {
       const cleanLogs = allLogs.filter(g => (g.min || 0) >= 12);
       const useLogs = cleanLogs.length >= 3 ? cleanLogs : allLogs;
-      const mpg = blendRecentSeason(useLogs, g => g.min, a.mpg || extra.min || (extra.starter ? 30.5 : 21.0));
-      const ppg = blendRecentSeason(useLogs, g => g.pts, a.ppg || extra.pts || (extra.starter ? 14.5 : 8.8));
-      const rpg = blendRecentSeason(useLogs, g => g.reb, a.rpg || extra.reb || (/^(C|PF)$/i.test(pos) ? 7.6 : 4.0));
-      const apg = blendRecentSeason(useLogs, g => g.ast, a.apg || extra.ast || (/^(PG|G)$/i.test(pos) ? 5.2 : 2.3));
-      const tpm = blendRecentSeason(useLogs, g => g.tpm, extra.tpm || 1.3);
+      const mpg = blendRecentSeason(useLogs, g => g.min, a.mpg || extra.min || (extra.starter ? 28.5 : 8.5));
+      const ppg = blendRecentSeason(useLogs, g => g.pts, a.ppg || extra.pts || (extra.starter ? 13.5 : 3.4));
+      const rpg = blendRecentSeason(useLogs, g => g.reb, a.rpg || extra.reb || (/^(C|PF)$/i.test(pos) ? (extra.starter ? 6.8 : 2.6) : (extra.starter ? 3.8 : 1.5)));
+      const apg = blendRecentSeason(useLogs, g => g.ast, a.apg || extra.ast || (/^(PG|G)$/i.test(pos) ? (extra.starter ? 4.8 : 1.1) : (extra.starter ? 2.1 : 0.7)));
+      const defaultTpm = /^C$/i.test(pos || '') ? 0.15 : 1.0;
+      const tpm = blendRecentSeason(useLogs, g => g.tpm, extra.tpm !== undefined ? extra.tpm : defaultTpm);
       const tpa = blendRecentSeason(useLogs, g => g.tpa, +(tpm * 2.75).toFixed(1));
       const fga = blendRecentSeason(useLogs, g => g.fga, a.fga || +(ppg * 0.78).toFixed(1));
       const fta = blendRecentSeason(useLogs, g => g.fta, +(ppg * 0.24).toFixed(1));
@@ -13498,7 +13499,7 @@
       const oppCenterOut = !!context.oppCenterOut;
       const oppGuardThin = oppAlerts.some(a => a.tag === 'NBA_GUARD_THIN');
       const oppWingThin = oppAlerts.some(a => a.tag === 'NBA_WING_THIN');
-      const ownBigOut = outs.some(o => /^(C|PF)$/i.test(o.pos || '') || (o.baseReb || 0) >= 6.0);
+      const ownBigOut = outs.some(o => (/^(C|PF)$/i.test(o.pos || '') && ((o.baseMin || 0) >= 20.0 || (o.baseReb || 0) >= 6.0)) || (o.baseReb || 0) >= 6.8);
 
       // Step 1: Compute raw projected minutes & enforce NBA 240-Minute Conservation Law (TOP 7-8 ROTATION PROTECTED!)
       actives.forEach(p => {
@@ -14252,6 +14253,10 @@
         collected = [...pickF, ...pickD, ...extras];
       } else {
         if (sport === 'NBA') {
+          const realLoggedCount = collected.filter(p => p.hasRealStats).length;
+          if (realLoggedCount >= 7) {
+            collected = collected.filter(p => p.hasRealStats || p.starter);
+          }
           const regularCount = collected.filter(p => !p.lowRecencyBench && (p.playedInL5 || 0) >= 2).length;
           if (regularCount >= 8) {
             collected = collected.filter(p => !(p.lowRecencyBench && !p.starter && (p.baseMin || 0) < 18));
@@ -14463,17 +14468,20 @@
           const otherExpPts = Math.max(15, sideSumBase - d.expPts);
           const teammateMakeFactor = clamp(Math.pow(otherRealPts / otherExpPts, 0.65), 0.72, 1.30);
 
-          const rebMean = Math.max(0.4, (p.reb || 3) * d.minRatio * paceDelta * (1.14 - teamPerf * 0.14));
-          const astMean = Math.max(0.3, (p.ast || 2) * d.minRatio * sideDelta[sd] * teammateMakeFactor * d.blitzAstMult);
-          const tpmMean = Math.max(0.05, (p.tpm || 1) * d.minRatio * sideDelta[sd] * teamPerf * teamShootingSwing * d.blitzPtsMult * Math.pow(d.hotHandMult, 0.75) * Math.pow(usagePull, 0.5));
-          const blkMean = Math.max(0.02, (p.blk || 0.35) * d.minRatio * paceDelta);
-          const stlMean = Math.max(0.02, (p.stl || 0.60) * d.minRatio * paceDelta);
+          const rebMean = Math.max(0.2, (p.reb ?? 3) * d.minRatio * paceDelta * (1.14 - teamPerf * 0.14));
+          const astMean = Math.max(0.1, (p.ast ?? 2) * d.minRatio * sideDelta[sd] * teammateMakeFactor * d.blitzAstMult);
+          const isNonThreeShooter = (p.tpm ?? 0) <= 0.02 || (p.hasRealStats && (p.baseTpa ?? 0) < 0.35);
+          const tpmMean = isNonThreeShooter
+            ? 0
+            : Math.max(0.02, (p.tpm ?? 0) * d.minRatio * sideDelta[sd] * teamPerf * teamShootingSwing * d.blitzPtsMult * Math.pow(d.hotHandMult, 0.75) * Math.pow(usagePull, 0.5));
+          const blkMean = (p.blk ?? 0) <= 0.01 ? 0 : Math.max(0.01, (p.blk ?? 0) * d.minRatio * paceDelta);
+          const stlMean = (p.stl ?? 0) <= 0.01 ? 0 : Math.max(0.01, (p.stl ?? 0) * d.minRatio * paceDelta);
 
           const reb = Math.max(0, Math.round(randNorm(rebMean, p.rebSd || Math.max(1.4, Math.sqrt(rebMean) * 1.05))));
           const ast = Math.max(0, Math.round(randNorm(astMean, p.astSd || Math.max(1.2, Math.sqrt(astMean) * 1.02))));
-          const tpm = Math.min(Math.floor(pts / 3), randPoisson(tpmMean));
-          const blk = randPoisson(blkMean);
-          const stl = randPoisson(stlMean);
+          const tpm = tpmMean > 0 ? Math.min(Math.floor(pts / 3), randPoisson(tpmMean)) : 0;
+          const blk = blkMean > 0 ? randPoisson(blkMean) : 0;
+          const stl = stlMean > 0 ? randPoisson(stlMean) : 0;
           box[sd][p.name] = { min: +d.min.toFixed(1), pts, reb, ast, tpm, blk, stl };
           if (sd === 'away') awayScore += pts; else homeScore += pts;
         });
@@ -14942,14 +14950,22 @@
             }
           };
 
-          const teamHasBigOut = sp === 'NBA' && simState.rosters[sd].some(op => op.status === 'OUT' && (/^(C|PF)$/i.test(op.pos || '') || (op.baseReb || 0) >= 6.0));
+          const teamOutsNba = sp === 'NBA' ? simState.rosters[sd].filter(op => op.status === 'OUT') : [];
+          const teamOutCount = teamOutsNba.length;
+          const teamHasBigOut = teamOutsNba.some(op => (/^(C|PF)$/i.test(op.pos || '') && ((op.baseMin || 0) >= 20.0 || (op.baseReb || 0) >= 6.0)) || (op.baseReb || 0) >= 6.8);
           const evalUnderCandidate = (metricKey, statKey, step = 1, minMean = 4.0) => {
             const st = stats[statKey];
             if (!st || st.mean < minMean || !st.arr.length) return;
-            // BIG-OUT UNDER-REB GUARD: Cấm tự sinh UNDER REB cho cầu thủ Frontcourt (PF/C/F) khi đội đang mất Big chủ lực (tránh bẫy Draymond Green khi Porzingis OUT)!
-            if (sp === 'NBA' && metricKey === 'REB' && teamHasBigOut && (p.bigOutRebRole || /^(C|PF|F)$/i.test(p.pos || '')) && (p.starter || (stats.min?.mean || 0) >= 22.0)) return;
+            const projMinMean = stats.min?.mean || p.min || 0;
+            // DEPLETED-TEAM LOW-MIN STARTER GUARD: Khi đội mất >=4 người, cấm tự sinh UNDER PRA/PTS cho Starter bị dự báo thiếu phút (<27.5p — tránh bẫy Trey Lyles 23.7p nhảy lên 36p thực tế; vẫn giữ nguyên UNDER hiệu suất cao 80% khi đã tính đủ 30p+ như Huerter/Robinson/Scoot/Camara)!
+            if (sp === 'NBA' && teamOutCount >= 4 && p.starter && projMinMean < 27.5 && (metricKey === 'PRA' || metricKey === 'PTS')) return;
+            // BIG-OUT UNDER-REB GUARD: Cấm tự sinh UNDER REB cho cầu thủ Frontcourt (PF/C/F) khi đội đang mất Big trụ cột (tránh bẫy Draymond Green khi Porzingis OUT)!
+            if (sp === 'NBA' && metricKey === 'REB' && teamHasBigOut && (p.bigOutRebRole || /^(C|PF|F)$/i.test(p.pos || '')) && (p.starter || projMinMean >= 22.0)) return;
             // PRIMARY PG UNDER-AST GUARD: Cấm tự sinh UNDER AST cho PG/Nhạc trưởng chính (đồng bộ ELITE_PLAYMAKER_DECOUPLED — tránh bẫy FVV & Trae Young)!
-            if (sp === 'NBA' && metricKey === 'AST' && ((p.baseAst || 0) >= 5.5 || (p.starter && /^(PG|G)$/i.test(p.pos || '') && ((p.baseAst || 0) >= 4.8 || (st.mean || 0) >= 4.8)))) return;
+            if (sp === 'NBA' && metricKey === 'AST' && (
+              (p.baseAst || 0) >= 5.5 ||
+              (p.starter && /^(PG|G)$/i.test(p.pos || '') && ((p.baseAst || 0) >= 4.8 || (st.mean || 0) >= 4.8))
+            )) return;
             const oppDefVal = sd === 'away' ? simState.tuners.homeDef : simState.tuners.awayDef;
             const envUnderTailwind = (simState.tuners.pace <= 0.98) || (oppDefVal >= 1.03) || (simState.tuners.blowoutQ4 && p.starter) || (simState.tuners.weatherPassMult <= 0.92);
             const underMult = cProf.mode === 'safe' ? 1.24 : 1.15;
@@ -15488,12 +15504,13 @@
       const tovProb = 0.115 * defFactor;
       const foulProb = (t.tightRef ? 0.145 : 0.102) * clamp((shooter.fta || 3) / 3.5, 0.72, 1.55);
 
-      // 3PA Share with Z-Score Reversion (alpha = 0.35)
-      const base3paShare = clamp((shooter.tpa || (shooter.tpm || 1) * 2.7) / Math.max(3, shooter.fga || 10), 0.06, 0.64);
+      // 3PA Share with Z-Score Reversion (alpha = 0.35) + Non-3PT Center Zero Guard
+      const isNonThreeLive = (shooter.tpm ?? 0) <= 0.02 || (shooter.hasRealStats && (shooter.baseTpa ?? shooter.tpa ?? 0) < 0.35);
       const muMinSh = Math.max(10, shooter.min || 24);
-      const mu3pa = Math.max(0.5, shooter.tpa || 2.5);
+      const mu3pa = isNonThreeLive ? 0 : Math.max(0.4, shooter.tpa ?? ((shooter.tpm ?? 0) * 2.7));
+      const base3paShare = isNonThreeLive ? 0 : clamp(mu3pa / Math.max(3, shooter.fga || 10), 0.04, 0.64);
       const exp3paSoFar = ((shooterRow.min || 0) / muMinSh) * mu3pa;
-      const tpaShare = clamp(base3paShare * dynReversionMult(shooterRow.tpa || 0, exp3paSoFar, mu3pa, 0.35, true), 0.05, 0.72);
+      const tpaShare = isNonThreeLive ? 0 : clamp(base3paShare * dynReversionMult(shooterRow.tpa || 0, exp3paSoFar, mu3pa, 0.35, true), 0.03, 0.72);
 
       if (roll < tovProb) {
         const stealer = weightedPick(defPool, p => (p.stl || 0.7) / Math.max(10, p.min || 24), lrng);
