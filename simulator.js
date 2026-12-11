@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.9.3-mainline-sgpx';
+  const SIM_ENGINE_TAG = 'v8.9.4-dir-split-mainline1';
 
   function canonName(s) {
     const b = bridge();
@@ -479,13 +479,17 @@
 
   const SIM_SGPX_BASKET_KEY = 'checkkeo_sgpx_basket_v89';
   const SIM_AUTODRAFT_MODE_KEY = 'checkkeo_autodraft_mode_v89';
+  const SIM_AUTODRAFT_DIR_KEY = 'checkkeo_autodraft_dir_v89';
   let autoDraftMode = 'mainline'; // 'mainline' (Odd Đẹp -120 -> -175) | 'safe' (An Toàn Đệm Dày)
-  let sgpxBasketBySport = { NBA: [], NHL: [], NFL: [] }; // Each entry: { gameKey, matchup, mode, legs: [...], clusterJointPct, clusterFairOdd }
+  let autoDraftDir = 'mix';       // 'mix' (Phối Hợp) | 'over' (Chỉ Over) | 'under' (Chỉ Under)
+  let sgpxBasketBySport = { NBA: [], NHL: [], NFL: [] }; // Each entry: { gameKey, matchup, mode, dir, legs: [...], clusterJointPct, clusterFairOdd }
 
   function loadSgpxAndDraftPrefs() {
     try {
       const m = localStorage.getItem(SIM_AUTODRAFT_MODE_KEY);
       if (m === 'safe' || m === 'mainline') autoDraftMode = m;
+      const d = localStorage.getItem(SIM_AUTODRAFT_DIR_KEY);
+      if (d === 'mix' || d === 'over' || d === 'under') autoDraftDir = d;
     } catch (e) {}
     try {
       const raw = JSON.parse(localStorage.getItem(SIM_SGPX_BASKET_KEY) || 'null');
@@ -508,6 +512,7 @@
   function saveAutoDraftMode() {
     try {
       localStorage.setItem(SIM_AUTODRAFT_MODE_KEY, autoDraftMode);
+      localStorage.setItem(SIM_AUTODRAFT_DIR_KEY, autoDraftDir);
     } catch (e) {}
   }
 
@@ -585,6 +590,7 @@
       autoPicks: mc.autoPicks || [],
       autoDraftSlip: mc.autoDraftSlip || null,
       autoDraftSafe: mc.autoDraftSafe || null,
+      autoDrafts: mc.autoDrafts || null,
       lottoPicks: mc.lottoPicks || [],
       lottoBombPicks: mc.lottoBombPicks || [],
       props: mc.props || []
@@ -3022,21 +3028,25 @@
     const arr = playerDist && playerDist[pk.side] && playerDist[pk.side][pk.player] && stKey
       ? playerDist[pk.side][pk.player][stKey]
       : null;
-    if (!arr || arr.length < effSims || (pk.hitPct || 0) <= 65.5) {
+    // v8.9.4: Only lift legs that are deep alt-lines (> 66.5%), capped strictly at MAX 1 STEP (prevents 0.5-unit heartbreaks on Brunson/Maxey/SGA/Black/DJJ!)
+    if (!arr || arr.length < effSims || (pk.hitPct || 0) <= 66.5) {
       return { ...pk, fairOdd: probToFairOddStr(clamp((pk.hitPct || 60) / 100, 0.01, 0.98)) };
     }
     const step = (sp === 'NFL' && /YDS/.test(pk.metric)) ? 5 : 1;
+    const isSmallCountUnder = (sp === 'NBA' && pk.dir === 'UNDER' && (pk.metric === 'AST' || pk.metric === 'REB') && pk.line <= 7.5);
+    const minHitAfterLift = isSmallCountUnder ? 63.5 : 60.0;
+    const minCushAfterLift = isSmallCountUnder ? 10 : 7;
+
     let bestLine = pk.line;
     let bestHit = pk.hitPct;
     let bestCush = pk.cushPct;
 
-    for (let s = 1; s <= 4; s++) {
-      const candLine = pk.dir === 'UNDER'
-        ? +(pk.line - s * step).toFixed(1)
-        : +(pk.line + s * step).toFixed(1);
-      if (candLine < 0.5) break;
-      if (pk.dir === 'OVER' && candLine >= pk.mean) break;
-      if (pk.dir === 'UNDER' && candLine <= pk.mean) break;
+    // Strictly max 1 step lift!
+    const candLine = pk.dir === 'UNDER'
+      ? +(pk.line - step).toFixed(1)
+      : +(pk.line + step).toFixed(1);
+    const validRange = candLine >= 0.5 && (pk.dir === 'OVER' ? candLine < pk.mean : candLine > pk.mean);
+    if (validRange) {
       let hits = 0;
       for (let i = 0; i < effSims; i++) {
         if (pk.dir === 'UNDER' ? (arr[i] < candLine) : (arr[i] > candLine)) hits++;
@@ -3045,14 +3055,10 @@
       const candCush = pk.dir === 'UNDER'
         ? (candLine > 0 ? Math.round(((candLine - pk.mean) / candLine) * 100) : 0)
         : (pk.mean > 0 ? Math.round(((pk.mean - candLine) / pk.mean) * 100) : 0);
-      // Sweet Mainline zone: >= 57.5% simulated hit rate (Fair -135 -> -190, Book ~ -120 -> -175) & >= 6% cushion!
-      if (candHit >= 57.5 && candCush >= 6) {
+      if (candHit >= minHitAfterLift && candCush >= minCushAfterLift) {
         bestLine = candLine;
         bestHit = candHit;
         bestCush = candCush;
-        if (candHit <= 64.5) break;
-      } else {
-        break;
       }
     }
     return {
@@ -3065,8 +3071,12 @@
     };
   }
 
-  function buildAutoDraftCleanSlipV89(autoPicks, playerDist, effSims, sp, activeGame, rosters, tierMode = 'safe') {
+  function buildAutoDraftCleanSlipV89(autoPicks, playerDist, effSims, sp, activeGame, rosters, tierMode = 'safe', dirFilter = 'mix') {
     if (!Array.isArray(autoPicks) || !autoPicks.length || !activeGame) return null;
+    const poolByDir = dirFilter === 'over'
+      ? autoPicks.filter(pk => pk && pk.dir === 'OVER')
+      : (dirFilter === 'under' ? autoPicks.filter(pk => pk && pk.dir === 'UNDER') : autoPicks);
+    if (!poolByDir.length) return null;
 
     const chosen = [];
     const seenPlayers = new Set();
@@ -3080,7 +3090,7 @@
     const getRosterPlayer = (sd, name) => (rosters[sd] || []).find(p => normStr(p.name) === normStr(name)) || null;
 
     // Balanced Over/Under ranking so crisp Under edges mix in cleanly without drowning in low-odd Overs
-    const ranked = [...autoPicks].sort((a, b) =>
+    const ranked = [...poolByDir].sort((a, b) =>
       ((b.dir === 'OVER' ? 1 : 0) - (a.dir === 'OVER' ? 1 : 0)) * 0.4 +
       (b.hitPct - a.hitPct) +
       ((b.score || 0) - (a.score || 0)) * 0.25
@@ -3159,8 +3169,9 @@
     });
 
     return {
-      version: 'v8.9.3',
+      version: 'v8.9.4',
       tierMode,
+      dirFilter,
       matchup: `${activeGame.awayAbbr} @ ${activeGame.homeAbbr}`,
       gameKey: `${sp}:${activeGame.awayAbbr}@${activeGame.homeAbbr}`,
       legCount: finalLegs.length,
@@ -3190,10 +3201,32 @@
     };
   }
 
-  function getActiveAutoDraft(mc) {
+  function buildAllAutoDraftsV894(draftPool, playerDist, effSims, sp, activeGame, rosters) {
+    const mkPair = (dFilter) => ({
+      mainline: buildAutoDraftCleanSlipV89(draftPool, playerDist, effSims, sp, activeGame, rosters, 'mainline', dFilter),
+      safe: buildAutoDraftCleanSlipV89(draftPool, playerDist, effSims, sp, activeGame, rosters, 'safe', dFilter)
+    });
+    return {
+      mix: mkPair('mix'),
+      over: mkPair('over'),
+      under: mkPair('under')
+    };
+  }
+
+  function getActiveAutoDraft(mc, dirOverride = null, modeOverride = null) {
     if (!mc) return null;
-    if (autoDraftMode === 'safe') return mc.autoDraftSafe || mc.autoDraftSlip || null;
-    return mc.autoDraftSlip || mc.autoDraftSafe || null;
+    const useDir = dirOverride || autoDraftDir || 'mix';
+    const useMode = modeOverride || autoDraftMode || 'mainline';
+    if (mc.autoDrafts && mc.autoDrafts[useDir]) {
+      const pair = mc.autoDrafts[useDir];
+      if (useMode === 'safe') return pair.safe || pair.mainline || null;
+      return pair.mainline || pair.safe || null;
+    }
+    if (useDir === 'mix') {
+      if (useMode === 'safe') return mc.autoDraftSafe || mc.autoDraftSlip || null;
+      return mc.autoDraftSlip || mc.autoDraftSafe || null;
+    }
+    return null;
   }
 
   function runMonteCarlo(nSims = 3000, silent = false, seedSalt = 0, skipSave = false) {
@@ -3387,11 +3420,13 @@
             const projMinMean = stats.min?.mean || p.min || 0;
             // MISMATCH UNDER-SCORING GUARD: Cấm tự sinh UNDER PTS/PRA cho cầu thủ đang có nhãn 🔥 Mismatch (tránh bẫy Klay Thompson 7/16 3PT = 31 PRA)!
             if (sp === 'NBA' && hasMismatchTag && (metricKey === 'PTS' || metricKey === 'PRA')) return;
-            // v8.9.3 SPOT-STARTER UNDER GUARD: Cấm tự sinh UNDER PTS/PRA cho cầu thủ dự bị vừa được đôn lên đá chính cày phút (tránh bẫy Landry Shamet 35p -> 23 PRA)!
-            if (sp === 'NBA' && p.starter && (metricKey === 'PTS' || metricKey === 'PRA') && (
-              (projMinMean >= 27.0 && (projMinMean - (p.baseMin || 0)) >= 4.0) ||
-              ((p.baseMin || 0) < 25.0 && projMinMean >= 25.0)
+            // v8.9.4 SPOT-STARTER & MINUTES-SURGE UNDER GUARD: Cấm tự sinh UNDER PTS/PRA cho cầu thủ dự bị được đôn lên đá chính hoặc tăng phút mạnh (tránh bẫy Landry Shamet 35p -> 23 PRA)!
+            if (sp === 'NBA' && (metricKey === 'PTS' || metricKey === 'PRA') && (
+              (p.starter && ((p.baseMin || 0) < 26.5 || (projMinMean - (p.baseMin || 0)) >= 3.5)) ||
+              ((projMinMean - (p.baseMin || 0)) >= 4.5 && projMinMean >= 24.0)
             )) return;
+            // v8.9.4 ELITE BIG ANCHOR UNDER PRA GUARD: Cấm tự sinh UNDER PRA vào trung phong/tiền phong trụ cột TB >= 29.5 PRA đang khỏe (tránh bẫy Bam Adebayo 37 PRA trong 23p)!
+            if (sp === 'NBA' && metricKey === 'PRA' && /^(C|PF)$/i.test(p.pos || '') && !p.isReturningStar && projMinMean >= 27.0 && ((p.seasonPra || ((p.basePts || 0) + (p.baseReb || 0) + (p.baseAst || 0))) >= 29.5)) return;
             // v8.9.3 L5 HOT-FORM UNDER GUARD: Cấm tự sinh UNDER PTS/PRA cho cầu thủ đang nóng tay 5 trận gần nhất vượt TB mùa >= 15% (tránh bẫy Tre Jones)!
             if (sp === 'NBA' && metricKey === 'PTS' && (p.seasonPts || 0) >= 6.0 && (p.l5Pts || 0) >= (p.seasonPts * 1.15)) return;
             if (sp === 'NBA' && metricKey === 'PRA' && (p.seasonPra || 0) >= 10.0 && (p.l5Pra || 0) >= (p.seasonPra * 1.15)) return;
@@ -3451,7 +3486,9 @@
           };
 
           if (sp === 'NBA' && (stats.min?.mean || 0) >= 22.0) {
-            if ((stats.min?.mean || 0) >= 24.0) {
+            // v8.9.4 BENCH-MINUTES FLOOR GUARD: Cấm dự bị nền thấp (<22.5p gốc, VD Ousmane Dieng 16p) lọt vào Over Auto-Picks!
+            const nbaOverMinEligible = (stats.min?.mean || 0) >= 24.0 && (p.starter || (p.baseMin || 0) >= 22.5);
+            if (nbaOverMinEligible) {
               evalCandidate('PTS', 'pts', 1, null, 12.5);
               evalCandidate('REB', 'reb', 1, null, 5.5);
               evalCandidate('AST', 'ast', 1, null, 4.5);
@@ -4007,6 +4044,40 @@
         }
       }
 
+      // Build dedicated clean pool for Auto-Draft (allows up to 6 best Overs AND up to 6 best Unders independently for Pure Over / Pure Under modes!)
+      const draftOverPool = [];
+      const seenDO = new Set();
+      for (const c of overCands) {
+        const k = normStr(c.player);
+        if (seenDO.has(k)) continue;
+        seenDO.add(k);
+        draftOverPool.push(c);
+        if (draftOverPool.length >= 6) break;
+      }
+      const draftUnderPool = [];
+      const seenDU = new Set();
+      for (const c of underCands) {
+        const k = normStr(c.player);
+        if (seenDU.has(k)) continue;
+        seenDU.add(k);
+        draftUnderPool.push(c);
+        if (draftUnderPool.length >= 6) break;
+      }
+      const allDraftsV894 = {
+        mix: {
+          mainline: buildAutoDraftCleanSlipV89(autoPicks, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'mainline', 'mix'),
+          safe: buildAutoDraftCleanSlipV89(autoPicks, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'safe', 'mix')
+        },
+        over: {
+          mainline: buildAutoDraftCleanSlipV89(draftOverPool, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'mainline', 'over'),
+          safe: buildAutoDraftCleanSlipV89(draftOverPool, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'safe', 'over')
+        },
+        under: {
+          mainline: buildAutoDraftCleanSlipV89(draftUnderPool, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'mainline', 'under'),
+          safe: buildAutoDraftCleanSlipV89(draftUnderPool, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'safe', 'under')
+        }
+      };
+
       simState.mcResults = {
         engineTag: SIM_ENGINE_TAG,
         _rawScores: { away: simAwayScores, home: simHomeScores },
@@ -4030,8 +4101,9 @@
         ),
         boxForecast,
         autoPicks,
-        autoDraftSlip: buildAutoDraftCleanSlipV89(autoPicks, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'mainline'),
-        autoDraftSafe: buildAutoDraftCleanSlipV89(autoPicks, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'safe'),
+        autoDraftSlip: allDraftsV894.mix.mainline,
+        autoDraftSafe: allDraftsV894.mix.safe,
+        autoDrafts: allDraftsV894,
         lottoPicks,
         lottoBombPicks,
         props: propSummary
@@ -4251,11 +4323,13 @@
             const projMinMean = stats.min?.mean || p.min || 0;
             // MISMATCH UNDER-SCORING GUARD: Cấm tự sinh UNDER PTS/PRA cho cầu thủ đang có nhãn 🔥 Mismatch (tránh bẫy Klay Thompson 7/16 3PT = 31 PRA)!
             if (sp === 'NBA' && hasMismatchTag && (metricKey === 'PTS' || metricKey === 'PRA')) return;
-            // v8.9.3 SPOT-STARTER UNDER GUARD: Cấm tự sinh UNDER PTS/PRA cho cầu thủ dự bị vừa được đôn lên đá chính cày phút (tránh bẫy Landry Shamet 35p -> 23 PRA)!
-            if (sp === 'NBA' && p.starter && (metricKey === 'PTS' || metricKey === 'PRA') && (
-              (projMinMean >= 27.0 && (projMinMean - (p.baseMin || 0)) >= 4.0) ||
-              ((p.baseMin || 0) < 25.0 && projMinMean >= 25.0)
+            // v8.9.4 SPOT-STARTER & MINUTES-SURGE UNDER GUARD: Cấm tự sinh UNDER PTS/PRA cho cầu thủ dự bị được đôn lên đá chính hoặc tăng phút mạnh (tránh bẫy Landry Shamet 35p -> 23 PRA)!
+            if (sp === 'NBA' && (metricKey === 'PTS' || metricKey === 'PRA') && (
+              (p.starter && ((p.baseMin || 0) < 26.5 || (projMinMean - (p.baseMin || 0)) >= 3.5)) ||
+              ((projMinMean - (p.baseMin || 0)) >= 4.5 && projMinMean >= 24.0)
             )) return;
+            // v8.9.4 ELITE BIG ANCHOR UNDER PRA GUARD: Cấm tự sinh UNDER PRA vào trung phong/tiền phong trụ cột TB >= 29.5 PRA đang khỏe (tránh bẫy Bam Adebayo 37 PRA trong 23p)!
+            if (sp === 'NBA' && metricKey === 'PRA' && /^(C|PF)$/i.test(p.pos || '') && !p.isReturningStar && projMinMean >= 27.0 && ((p.seasonPra || ((p.basePts || 0) + (p.baseReb || 0) + (p.baseAst || 0))) >= 29.5)) return;
             // v8.9.3 L5 HOT-FORM UNDER GUARD: Cấm tự sinh UNDER PTS/PRA cho cầu thủ đang nóng tay 5 trận gần nhất vượt TB mùa >= 15% (tránh bẫy Tre Jones)!
             if (sp === 'NBA' && metricKey === 'PTS' && (p.seasonPts || 0) >= 6.0 && (p.l5Pts || 0) >= (p.seasonPts * 1.15)) return;
             if (sp === 'NBA' && metricKey === 'PRA' && (p.seasonPra || 0) >= 10.0 && (p.l5Pra || 0) >= (p.seasonPra * 1.15)) return;
@@ -4315,7 +4389,9 @@
           };
 
           if (sp === 'NBA' && (stats.min?.mean || 0) >= 22.0) {
-            if ((stats.min?.mean || 0) >= 24.0) {
+            // v8.9.4 BENCH-MINUTES FLOOR GUARD: Cấm dự bị nền thấp (<22.5p gốc, VD Ousmane Dieng 16p) lọt vào Over Auto-Picks!
+            const nbaOverMinEligible = (stats.min?.mean || 0) >= 24.0 && (p.starter || (p.baseMin || 0) >= 22.5);
+            if (nbaOverMinEligible) {
               evalCandidate('PTS', 'pts', 1, null, 12.5);
               evalCandidate('REB', 'reb', 1, null, 5.5);
               evalCandidate('AST', 'ast', 1, null, 4.5);
@@ -4871,6 +4947,40 @@
         }
       }
 
+      // Build dedicated clean pool for Auto-Draft (allows up to 6 best Overs AND up to 6 best Unders independently for Pure Over / Pure Under modes!)
+      const draftOverPool = [];
+      const seenDO = new Set();
+      for (const c of overCands) {
+        const k = normStr(c.player);
+        if (seenDO.has(k)) continue;
+        seenDO.add(k);
+        draftOverPool.push(c);
+        if (draftOverPool.length >= 6) break;
+      }
+      const draftUnderPool = [];
+      const seenDU = new Set();
+      for (const c of underCands) {
+        const k = normStr(c.player);
+        if (seenDU.has(k)) continue;
+        seenDU.add(k);
+        draftUnderPool.push(c);
+        if (draftUnderPool.length >= 6) break;
+      }
+      const allDraftsV894 = {
+        mix: {
+          mainline: buildAutoDraftCleanSlipV89(autoPicks, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'mainline', 'mix'),
+          safe: buildAutoDraftCleanSlipV89(autoPicks, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'safe', 'mix')
+        },
+        over: {
+          mainline: buildAutoDraftCleanSlipV89(draftOverPool, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'mainline', 'over'),
+          safe: buildAutoDraftCleanSlipV89(draftOverPool, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'safe', 'over')
+        },
+        under: {
+          mainline: buildAutoDraftCleanSlipV89(draftUnderPool, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'mainline', 'under'),
+          safe: buildAutoDraftCleanSlipV89(draftUnderPool, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'safe', 'under')
+        }
+      };
+
       simState.mcResults = {
         engineTag: SIM_ENGINE_TAG,
         _rawScores: { away: simAwayScores, home: simHomeScores },
@@ -4894,8 +5004,9 @@
         ),
         boxForecast,
         autoPicks,
-        autoDraftSlip: buildAutoDraftCleanSlipV89(autoPicks, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'mainline'),
-        autoDraftSafe: buildAutoDraftCleanSlipV89(autoPicks, playerDist, effSims, sp, simState.activeGame, simState.rosters, 'safe'),
+        autoDraftSlip: allDraftsV894.mix.mainline,
+        autoDraftSafe: allDraftsV894.mix.safe,
+        autoDrafts: allDraftsV894,
         lottoPicks,
         lottoBombPicks,
         props: propSummary
@@ -6924,7 +7035,7 @@
           ${basket.map((gEntry, gIdx) => `
             <div style="padding:7px 8px;border-radius:10px;background:rgba(48,6,10,0.82);border:1px solid rgba(253,224,71,0.34);">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;font-size:10.8px;">
-                <strong style="color:#fef08a;">🏟️ ${esc(gEntry.matchup)} (${gEntry.legs.length} chân · ${gEntry.mode === 'safe' ? '🛡️ An Toàn' : '🎯 Mainline'})</strong>
+                <strong style="color:#fef08a;">🏟️ ${esc(gEntry.matchup)} (${gEntry.legs.length} chân · ${gEntry.dir === 'under' ? '🔽 Under' : (gEntry.dir === 'over' ? '🔼 Over' : '🔀 Mix')} · ${gEntry.mode === 'safe' ? '🛡️' : '🎯'})</strong>
                 <span style="display:flex;align-items:center;gap:5px;">
                   <span style="color:#86efac;font-weight:800;">Cụm ${gEntry.clusterJointPct}% (${esc(gEntry.clusterFairOdd || probToFairOddStr(gEntry.clusterJointPct / 100))})</span>
                   <button type="button" class="del-btn" style="padding:1px 6px;font-size:9.8px;" onclick="window.CheckKeoSimulator.removeSgpxGame(${gIdx})">✕</button>
@@ -7083,49 +7194,77 @@
         <button type="button" class="sim-btn" style="padding:9px 11px;font-size:12.5px;" title="Share iOS" onclick="window.CheckKeoSimulator.copySimReportForGemini('mc', true)">📤</button>
       </div>
 
-      <!-- 1B. v8.9.3 DUAL-TIER AUTO-DRAFT (MAINLINE ODD ĐẸP vs SAFE ĐỆM DÀY + SGPx MULTI-GAME BASKET!) -->
+      <!-- 1B. v8.9.4 DUAL-TIER + OVER/UNDER SPLIT AUTO-DRAFT + SGPx MULTI-GAME BASKET! -->
       ${(() => {
-        const activeDraft = getActiveAutoDraft(mc);
-        if (!activeDraft || !activeDraft.legs || !activeDraft.legs.length) return '';
+        const hasAnyDraft = !!(mc.autoDraftSlip || mc.autoDraftSafe || (mc.autoDrafts && (mc.autoDrafts.mix?.mainline || mc.autoDrafts.over?.mainline || mc.autoDrafts.under?.mainline)));
+        if (!hasAnyDraft) return '';
         const isMainline = autoDraftMode !== 'safe';
+        const curDir = autoDraftDir || 'mix';
+        const activeDraft = getActiveAutoDraft(mc, curDir, autoDraftMode);
+        const curMainDraft = getActiveAutoDraft(mc, curDir, 'mainline');
+        const curSafeDraft = getActiveAutoDraft(mc, curDir, 'safe');
+        const cntMix = (getActiveAutoDraft(mc, 'mix', autoDraftMode) || {}).legCount || 0;
+        const cntOver = (getActiveAutoDraft(mc, 'over', autoDraftMode) || {}).legCount || 0;
+        const cntUnder = (getActiveAutoDraft(mc, 'under', autoDraftMode) || {}).legCount || 0;
+        const dirTag = curDir === 'over' ? 'CHỈ OVER' : (curDir === 'under' ? 'CHỈ UNDER' : 'PHỐI HỢP');
+        const borderTone = curDir === 'under' ? 'rgba(56,189,248,0.78)' : 'rgba(74,222,128,0.74)';
+        const bgTone = curDir === 'under'
+          ? 'linear-gradient(180deg, rgba(12,74,110,0.40), rgba(52,6,10,0.92))'
+          : 'linear-gradient(180deg, rgba(22,101,52,0.32), rgba(52,6,10,0.90))';
         return `
-        <div style="padding:11px;border-radius:14px;margin-bottom:11px;background:linear-gradient(180deg, rgba(22,101,52,0.32), rgba(52,6,10,0.90));border:1.5px solid rgba(74,222,128,0.74);box-shadow:0 6px 18px rgba(20,5,8,0.45);">
+        <div style="padding:11px;border-radius:14px;margin-bottom:11px;background:${bgTone};border:1.5px solid ${borderTone};box-shadow:0 6px 18px rgba(20,5,8,0.45);">
           <div class="sim-panel-title" style="margin-bottom:6px;flex-wrap:wrap;">
-            <span style="color:#bbf7d0;font-size:11.5px;">🎯 VÉ NHÁP TỰ LÊN (${activeDraft.legCount} CHÂN · GUARDRAILS v8.9.3)</span>
-            <span style="font-size:10.5px;color:#fef08a;font-weight:900;">Ăn gộp ${activeDraft.jointHitPct}% · Fair ${esc(activeDraft.fairOddsStr)}</span>
+            <span style="color:${curDir === 'under' ? '#bae6fd' : '#bbf7d0'};font-size:11.4px;">🎯 VÉ NHÁP ${dirTag} (${activeDraft ? activeDraft.legCount : 0} CHÂN · v8.9.4)</span>
+            <span style="font-size:10.5px;color:#fef08a;font-weight:900;">${activeDraft ? `Ăn gộp ${activeDraft.jointHitPct}% · Fair ${esc(activeDraft.fairOddsStr)}` : 'Chưa đủ chân'}</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px;">
+            <button type="button" class="sim-lotto-pill ${curDir === 'mix' ? 'active' : ''}" style="padding:5px 4px;text-align:center;font-size:10.5px;" onclick="window.CheckKeoSimulator.setAutoDraftDir('mix')">🔀 Phối Hợp (${cntMix})</button>
+            <button type="button" class="sim-lotto-pill ${curDir === 'over' ? 'active' : ''}" style="padding:5px 4px;text-align:center;font-size:10.5px;" onclick="window.CheckKeoSimulator.setAutoDraftDir('over')">🔼 Chỉ Over (${cntOver})</button>
+            <button type="button" class="sim-lotto-pill ${curDir === 'under' ? 'active' : ''}" style="padding:5px 4px;text-align:center;font-size:10.5px;" onclick="window.CheckKeoSimulator.setAutoDraftDir('under')">🔽 Chỉ Under (${cntUnder})</button>
           </div>
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px;">
-            <button type="button" class="sim-lotto-pill ${isMainline ? 'active' : ''}" style="padding:5.5px 6px;text-align:center;" onclick="window.CheckKeoSimulator.setAutoDraftMode('mainline')">🎯 Mainline · Odd Đẹp${mc.autoDraftSlip ? ' (' + esc(mc.autoDraftSlip.fairOddsStr) + ')' : ''}</button>
-            <button type="button" class="sim-lotto-pill ${!isMainline ? 'active' : ''}" style="padding:5.5px 6px;text-align:center;" onclick="window.CheckKeoSimulator.setAutoDraftMode('safe')">🛡️ An Toàn · Đệm Dày${mc.autoDraftSafe ? ' (' + esc(mc.autoDraftSafe.fairOddsStr) + ')' : ''}</button>
+            <button type="button" class="sim-lotto-pill ${isMainline ? 'active' : ''}" style="padding:5px 6px;text-align:center;font-size:10.5px;" onclick="window.CheckKeoSimulator.setAutoDraftMode('mainline')">🎯 Mainline · Tối đa 1 nấc${curMainDraft ? ' (' + esc(curMainDraft.fairOddsStr) + ')' : ''}</button>
+            <button type="button" class="sim-lotto-pill ${!isMainline ? 'active' : ''}" style="padding:5px 6px;text-align:center;font-size:10.5px;" onclick="window.CheckKeoSimulator.setAutoDraftMode('safe')">🛡️ An Toàn · Đệm Dày${curSafeDraft ? ' (' + esc(curSafeDraft.fairOddsStr) + ')' : ''}</button>
           </div>
 
-          <div style="font-size:10.5px;color:#dcfce7;margin-bottom:7px;">
-            ${isMainline
-              ? '⚡ Đã tự đẩy mốc lên sát vùng giá Mainline (~58–65% · Fair -135→-185) để đủ Odd cho vé 1 trận. Đánh nhiều trận thì bấm gửi 2–3 chân sang Giỏ SGPx!'
-              : '🛡️ Giữ nguyên mốc đệm dày (64–73% · tỷ lệ ăn cao nhất), rất hợp để nhặt 2–3 chân/trận ghép thành xiên SGPx nhiều trận!'}
+          <div style="font-size:10.4px;color:#dcfce7;margin-bottom:7px;">
+            ${curDir === 'under'
+              ? '🔽 Chế độ Thuần Under: hợp trận chấp sâu, dễ blowout hoặc thủ cứng — miễn nhiễm với rút trụ cột hiệp 4!'
+              : (curDir === 'over'
+                ? '🔼 Chế độ Thuần Over: hợp trận cân, tổng điểm cao (đã chặn dự bị nền <22.5p) — gom 2–3 chân/trận vào Giỏ SGPx!'
+                : (isMainline
+                  ? '⚡ Mainline v8.9.4: chỉ đẩy tối đa 1 nấc (giữ sàn ≥60%, khóa chặt Under số nhỏ) — đủ Odd cho vé 1 trận & gửi Top 2–3 sang SGPx!'
+                  : '🛡️ An Toàn: giữ nguyên mốc đệm dày (64–73% · tỷ lệ ăn cao nhất), cực hợp gom SGPx nhiều trận!'))}
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:4.5px;margin-bottom:8px;">
-            ${activeDraft.legs.map((lg, idx) => `
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:5.5px 8px;border-radius:9px;background:rgba(48,6,10,0.78);border-left:3px solid ${lg.dir === 'UNDER' ? '#38bdf8' : '#4ade80'};font-size:11.2px;">
-                <span><strong>${idx + 1}. ${esc(lg.player)}</strong> <span style="color:#fde68a;font-size:10px;">(${esc(lg.teamAbbr)})</span> · <strong style="color:${lg.dir === 'UNDER' ? '#7dd3fc' : '#fef08a'};">${lg.dir} ${lg.line} ${esc(SHORT_METRIC[lg.metric] || lg.metric)}</strong></span>
-                <span style="font-size:10.2px;color:#fef3c7;">TB <strong>${lg.mean}</strong> · <strong style="color:#4ade80;">${lg.hitPct}%</strong> · Fair <strong style="color:#fde047;">${esc(lg.fairOdd || probToFairOddStr((lg.hitPct || 60) / 100))}</strong></span>
-              </div>
-            `).join('')}
-          </div>
-
-          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px;">
-            <button type="button" class="sim-btn gold" style="flex:1;padding:7px 10px;font-size:11.2px;" onclick="window.CheckKeoSimulator.copyAutoDraftGambly()">⚡ Copy Vé ${activeDraft.legCount} Chân (.5)</button>
-            <button type="button" class="sim-btn" style="padding:7px 9px;font-size:10.8px;border-color:#4ade80;color:#bbf7d0;" onclick="window.CheckKeoSimulator.loadAutoDraftToSlip()">🎫 Bộ Chỉnh</button>
-            <button type="button" class="sim-btn" style="padding:7px 9px;font-size:10.8px;" onclick="window.CheckKeoSimulator.copyAutoDraftForGemini()">📋 Gemini</button>
-          </div>
-          ${activeDraft.legCount >= 2 ? `
-            <div style="display:grid;grid-template-columns:${activeDraft.legCount >= 3 ? '1fr 1fr' : '1fr'};gap:5px;">
-              <button type="button" class="sim-btn" style="padding:6px 8px;font-size:10.8px;border-color:#fbbf24;color:#fef08a;" onclick="window.CheckKeoSimulator.addDraftToSgpx(2)">➕ Gửi 2 Chân → SGPx${activeDraft.top2Joint ? ' (' + activeDraft.top2Joint.jointHitPct + '%)' : ''}</button>
-              ${activeDraft.legCount >= 3 ? `<button type="button" class="sim-btn" style="padding:6px 8px;font-size:10.8px;border-color:#fbbf24;color:#fef08a;" onclick="window.CheckKeoSimulator.addDraftToSgpx(3)">➕ Gửi 3 Chân → SGPx${activeDraft.top3Joint ? ' (' + activeDraft.top3Joint.jointHitPct + '%)' : ''}</button>` : ''}
+          ${activeDraft && activeDraft.legs && activeDraft.legs.length ? `
+            <div style="display:flex;flex-direction:column;gap:4.5px;margin-bottom:8px;">
+              ${activeDraft.legs.map((lg, idx) => `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:5.5px 8px;border-radius:9px;background:rgba(48,6,10,0.78);border-left:3px solid ${lg.dir === 'UNDER' ? '#38bdf8' : '#4ade80'};font-size:11.2px;">
+                  <span><strong>${idx + 1}. ${esc(lg.player)}</strong> <span style="color:#fde68a;font-size:10px;">(${esc(lg.teamAbbr)})</span> · <strong style="color:${lg.dir === 'UNDER' ? '#7dd3fc' : '#fef08a'};">${lg.dir} ${lg.line} ${esc(SHORT_METRIC[lg.metric] || lg.metric)}</strong></span>
+                  <span style="font-size:10.2px;color:#fef3c7;">TB <strong>${lg.mean}</strong> · <strong style="color:#4ade80;">${lg.hitPct}%</strong> · Fair <strong style="color:#fde047;">${esc(lg.fairOdd || probToFairOddStr((lg.hitPct || 60) / 100))}</strong></span>
+                </div>
+              `).join('')}
             </div>
-          ` : ''}
+
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px;">
+              <button type="button" class="sim-btn gold" style="flex:1;padding:7px 10px;font-size:11.2px;" onclick="window.CheckKeoSimulator.copyAutoDraftGambly()">⚡ Copy Vé ${activeDraft.legCount} Chân (.5)</button>
+              <button type="button" class="sim-btn" style="padding:7px 9px;font-size:10.8px;border-color:#4ade80;color:#bbf7d0;" onclick="window.CheckKeoSimulator.loadAutoDraftToSlip()">🎫 Bộ Chỉnh</button>
+              <button type="button" class="sim-btn" style="padding:7px 9px;font-size:10.8px;" onclick="window.CheckKeoSimulator.copyAutoDraftForGemini()">📋 Gemini</button>
+            </div>
+            ${activeDraft.legCount >= 2 ? `
+              <div style="display:grid;grid-template-columns:${activeDraft.legCount >= 3 ? '1fr 1fr' : '1fr'};gap:5px;">
+                <button type="button" class="sim-btn" style="padding:6px 8px;font-size:10.8px;border-color:#fbbf24;color:#fef08a;" onclick="window.CheckKeoSimulator.addDraftToSgpx(2)">➕ Gửi 2 Chân → SGPx${activeDraft.top2Joint ? ' (' + activeDraft.top2Joint.jointHitPct + '%)' : ''}</button>
+                ${activeDraft.legCount >= 3 ? `<button type="button" class="sim-btn" style="padding:6px 8px;font-size:10.8px;border-color:#fbbf24;color:#fef08a;" onclick="window.CheckKeoSimulator.addDraftToSgpx(3)">➕ Gửi 3 Chân → SGPx${activeDraft.top3Joint ? ' (' + activeDraft.top3Joint.jointHitPct + '%)' : ''}</button>` : ''}
+              </div>
+            ` : ''}
+          ` : `
+            <div style="padding:8px;border-radius:9px;background:rgba(48,6,10,0.72);font-size:11px;color:#fde68a;text-align:center;">
+              Trận này không có chân ${dirTag} đạt chuẩn Guardrails v8.9.4 — chuyển sang tab <strong>🔀 Phối Hợp</strong> hoặc đổi chiều khác!
+            </div>
+          `}
         </div>
         `;
       })()}
@@ -8169,6 +8308,11 @@
       saveAutoDraftMode();
       renderMcTab();
     },
+    setAutoDraftDir(dir) {
+      autoDraftDir = (dir === 'over' || dir === 'under') ? dir : 'mix';
+      saveAutoDraftMode();
+      renderMcTab();
+    },
     copyAutoDraftGambly() {
       const b = bridge();
       const draft = getActiveAutoDraft(simState.mcResults);
@@ -8238,6 +8382,7 @@
         gameKey: gk,
         matchup: `${g.awayAbbr} @ ${g.homeAbbr}`,
         mode: autoDraftMode,
+        dir: autoDraftDir,
         legs: pickedLegs,
         clusterJointPct,
         clusterFairOdd
