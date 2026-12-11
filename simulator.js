@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.9-guardrails-autodraft';
+  const SIM_ENGINE_TAG = 'v8.9.2-nfl-ladder';
 
   function canonName(s) {
     const b = bridge();
@@ -2942,6 +2942,7 @@
     const rbRushPerTeam = new Set();
     const qbPassOverTeams = new Set();
     const teamOverCounts = {};
+    let nflTacklesCount = 0;
     const maxLegs = sp === 'NHL' ? 4 : 5;
 
     const getRosterPlayer = (sd, name) => (rosters[sd] || []).find(p => normStr(p.name) === normStr(name)) || null;
@@ -2984,8 +2985,13 @@
           rbRushPerTeam.add(pk.teamAbbr);
         }
         // No conflicting QB Pass Over + same-team Receiver Under
-        if (pk.dir === 'OVER' && pk.metric === 'PASS_YDS') qbPassOverTeams.add(pk.teamAbbr);
+        if (pk.dir === 'OVER' && (pk.metric === 'PASS_YDS' || pk.metric === 'PASS_COMP')) qbPassOverTeams.add(pk.teamAbbr);
         if (pk.dir === 'UNDER' && isRecMkt && qbPassOverTeams.has(pk.teamAbbr)) continue;
+        // Keep Auto-Draft offense-first: max 1 Tackles leg per ticket
+        if (pk.metric === 'TACKLES') {
+          if (nflTacklesCount >= 1) continue;
+          nflTacklesCount++;
+        }
       }
 
       // NBA Cap: max 3 Over legs per team to prevent usage cannibalization
@@ -2997,8 +3003,8 @@
       // NHL Rule: strictly Over 1.5 SOG only
       if (sp === 'NHL' && (pk.metric !== 'SOG' || pk.dir !== 'OVER' || pk.line > 1.6)) continue;
 
-      // Require strong simulated hit floor (>= 65%) for auto-drafted clean slip
-      if ((pk.hitPct || 0) < 64.5) continue;
+      // Require strong simulated hit floor (>= 63.5%) for auto-drafted clean slip
+      if ((pk.hitPct || 0) < 63.5) continue;
 
       seenPlayers.add(pKey);
       chosen.push(pk);
@@ -3207,24 +3213,42 @@
             if (!st || st.mean < minMean || !st.arr.length) return;
             const targetMult = cProf.mode === 'safe' ? 0.80 : 0.88;
             const rawTarget = st.mean * targetMult;
-            let line = fixedLine !== null
+            let baseLine = fixedLine !== null
               ? fixedLine
               : (step === 5 ? (Math.floor((rawTarget + 0.5) / 5) * 5 - 0.5) : (Math.floor(rawTarget - 0.45) + 0.5));
-            if (line < 0.5) line = 0.5;
-            if (line >= st.mean) line = Math.max(0.5, line - step);
-            const hits = st.arr.filter(v => v > line).length;
-            const hitPct = +(hits / effSims * 100).toFixed(1);
-            const cushPct = st.mean > 0 ? Math.round(((st.mean - line) / st.mean) * 100) : 0;
+            if (baseLine < 0.5) baseLine = 0.5;
+            if (baseLine >= st.mean) baseLine = Math.max(0.5, baseLine - step);
+
             const isNhlFixedSog = (sp === 'NHL' && metricKey === 'SOG' && fixedLine === 1.5);
-            const maxCushAllowed = isNhlFixedSog ? 85 : (cProf.mode === 'safe' ? 30 : 23);
+            const isNflSmallCount = (sp === 'NFL' && (metricKey === 'REC' || metricKey === 'TACKLES'));
+            const isNflYards = (sp === 'NFL' && step === 5);
+            const isDiscreteSmall = (step === 1 && st.mean <= 8.5);
+            const maxCushAllowed = isNhlFixedSog
+              ? 85
+              : (isNflSmallCount ? 34 : (isNflYards ? (cProf.mode === 'safe' ? 36 : 30) : (isDiscreteSmall ? 32 : (cProf.mode === 'safe' ? 30 : 24))));
             const minCushReq = isNhlFixedSog ? 25 : (cProf.mode === 'safe' ? 16 : 9);
-            if (hitPct >= 62 && cushPct >= minCushReq && cushPct <= maxCushAllowed) {
-              autoPicksCandidates.push({
-                player: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
-                playerLine: p.line || '', playerPos: p.pos || '',
-                metric: metricKey, dir: 'OVER', line, mean: st.mean, p20: st.p20, p80: st.p80,
-                hitPct, cushPct, tags: p.tags || [], score: hitPct + (isNhlFixedSog ? 6 : 0) + (p.tags.length ? 3 : 0)
-              });
+            const maxStepDowns = (fixedLine !== null) ? 0 : (isNflYards ? 3 : (sp === 'NFL' ? 1 : 0));
+
+            for (let k = 0; k <= maxStepDowns; k++) {
+              const line = +(baseLine - k * step).toFixed(1);
+              if (line < 0.5) break;
+              // Guardrails v8.9: never ladder NFL REC/REC_YDS down into low-line trap zone!
+              if (sp === 'NFL' && metricKey === 'REC' && line <= 2.5) break;
+              if (sp === 'NFL' && metricKey === 'REC_YDS' && line <= 20.5) break;
+              const hits = st.arr.filter(v => v > line).length;
+              const hitPct = +(hits / effSims * 100).toFixed(1);
+              const cushPct = st.mean > 0 ? Math.round(((st.mean - line) / st.mean) * 100) : 0;
+              if (cushPct > maxCushAllowed) break;
+              if (hitPct >= 62 && cushPct >= minCushReq) {
+                const nflRoleBonus = (sp === 'NFL' && metricKey === 'TACKLES') ? -3.5 : (sp === 'NFL' && ['REC', 'REC_YDS', 'PASS_YDS', 'RUSH_YDS', 'RUSH_REC_YDS'].includes(metricKey) ? 2.5 : 0);
+                autoPicksCandidates.push({
+                  player: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
+                  playerLine: p.line || '', playerPos: p.pos || '',
+                  metric: metricKey, dir: 'OVER', line, mean: st.mean, p20: st.p20, p80: st.p80,
+                  hitPct, cushPct, tags: p.tags || [], score: hitPct + (isNhlFixedSog ? 6 : 0) + (p.tags.length ? 3 : 0) + nflRoleBonus - k * 1.2
+                });
+                break;
+              }
             }
           };
 
@@ -3270,20 +3294,28 @@
             const envUnderTailwind = paceUnderTailwind || defUnderTailwind || realBlowoutTailwind || (simState.tuners.weatherPassMult <= 0.92);
             const underMult = cProf.mode === 'safe' ? 1.24 : 1.15;
             const rawUnderTarget = st.mean * underMult;
-            let line = step === 5
+            let baseLineU = step === 5
               ? (Math.ceil((rawUnderTarget - 0.5) / 5) * 5 - 0.5)
               : (Math.ceil(rawUnderTarget - 0.5) + 0.5);
-            if (line <= st.mean) line = step === 5 ? line + 5 : line + 1;
-            const hits = st.arr.filter(v => v < line).length;
-            const hitPct = +(hits / effSims * 100).toFixed(1);
-            const cushPct = line > 0 ? Math.round(((line - st.mean) / line) * 100) : 0;
-            if (hitPct >= (envUnderTailwind ? 65 : 70) && cushPct >= 10 && cushPct <= 27) {
-              autoPicksCandidates.push({
-                player: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
-                playerLine: p.line || '', playerPos: p.pos || '',
-                metric: metricKey, dir: 'UNDER', line, mean: st.mean, p20: st.p20, p80: st.p80,
-                hitPct, cushPct, tags: p.tags || [], score: hitPct + (envUnderTailwind ? 3.5 : 0)
-              });
+            if (baseLineU <= st.mean) baseLineU = step === 5 ? baseLineU + 5 : baseLineU + 1;
+            const maxStepsU = (sp === 'NFL' && step === 5) ? 3 : 0;
+            const maxCushU = (sp === 'NFL' && step === 5) ? 32 : 27;
+            const reqHitU = envUnderTailwind ? 65 : 70;
+            for (let k = 0; k <= maxStepsU; k++) {
+              const line = +(baseLineU + k * step).toFixed(1);
+              const hits = st.arr.filter(v => v < line).length;
+              const hitPct = +(hits / effSims * 100).toFixed(1);
+              const cushPct = line > 0 ? Math.round(((line - st.mean) / line) * 100) : 0;
+              if (cushPct > maxCushU) break;
+              if (hitPct >= reqHitU && cushPct >= 10) {
+                autoPicksCandidates.push({
+                  player: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
+                  playerLine: p.line || '', playerPos: p.pos || '',
+                  metric: metricKey, dir: 'UNDER', line, mean: st.mean, p20: st.p20, p80: st.p80,
+                  hitPct, cushPct, tags: p.tags || [], score: hitPct + (envUnderTailwind ? 3.5 : 0) - k * 1.2
+                });
+                break;
+              }
             }
           };
 
@@ -3316,10 +3348,18 @@
             const wxPassM = simState.tuners.weatherPassMult || 1.0;
             const blockQbPassOver = teamWrDepleted || (wxPassM <= 0.85) || (wxPassM <= 0.92 && teamOlCrisis);
             if (p.pos === 'QB') {
-              if (!blockQbPassOver) evalCandidate('PASS_YDS', 'passYds', 5, null, 180);
-              evalUnderCandidate('PASS_YDS', 'passYds', 5, 165);
+              if (!blockQbPassOver) {
+                evalCandidate('PASS_YDS', 'passYds', 5, null, 180);
+                evalCandidate('PASS_COMP', 'passComp', 1, null, 16.5);
+              }
+              evalUnderCandidate('PASS_YDS', 'passYds', 5, 115);
             }
-            if (p.pos === 'RB') { evalCandidate('RUSH_YDS', 'rushYds', 5, null, 48); evalCandidate('RUSH_REC_YDS', 'rushRecYds', 5, null, 60); evalUnderCandidate('RUSH_YDS', 'rushYds', 5, 38); }
+            if (p.pos === 'RB') {
+              evalCandidate('RUSH_YDS', 'rushYds', 5, null, 44);
+              evalCandidate('RUSH_REC_YDS', 'rushRecYds', 5, null, 58);
+              evalCandidate('RUSH_ATT', 'rushAtt', 1, null, 11.5);
+              evalUnderCandidate('RUSH_YDS', 'rushYds', 5, 35);
+            }
             if (p.pos === 'WR' || p.pos === 'TE') {
               // v8.9 RULE 1: Block TE2 / WR3+ low-volume secondary pass-catchers from Auto-Picks
               const sideActiveTesV89 = simState.rosters[sd].filter(op => op.status !== 'OUT' && normNflPos(op.pos) === 'TE')
@@ -3327,10 +3367,13 @@
               const isSecondaryTeV89 = (p.pos === 'TE' && sideActiveTesV89.length > 0 && normStr(sideActiveTesV89[0].name) !== normStr(p.name));
               const isLowVolCatcherV89 = (p.baseRec || p.rec || 0) < 2.8 || (p.baseRecYds || p.recYds || 0) < 32;
               if (!isSecondaryTeV89 && !isLowVolCatcherV89) {
-                evalCandidate('REC_YDS', 'recYds', 5, null, 38);
+                evalCandidate('REC_YDS', 'recYds', 5, null, 36);
                 evalCandidate('REC', 'rec', 1, null, 3.8);
               }
-              evalUnderCandidate('REC_YDS', 'recYds', 5, 32);
+              evalUnderCandidate('REC_YDS', 'recYds', 5, 28);
+            }
+            if (isNflDefTacklerPos(p.pos)) {
+              evalCandidate('TACKLES', 'tackles', 1, null, 7.0);
             }
           }
 
@@ -4025,24 +4068,42 @@
             if (!st || st.mean < minMean || !st.arr.length) return;
             const targetMult = cProf.mode === 'safe' ? 0.80 : 0.88;
             const rawTarget = st.mean * targetMult;
-            let line = fixedLine !== null
+            let baseLine = fixedLine !== null
               ? fixedLine
               : (step === 5 ? (Math.floor((rawTarget + 0.5) / 5) * 5 - 0.5) : (Math.floor(rawTarget - 0.45) + 0.5));
-            if (line < 0.5) line = 0.5;
-            if (line >= st.mean) line = Math.max(0.5, line - step);
-            const hits = st.arr.filter(v => v > line).length;
-            const hitPct = +(hits / effSims * 100).toFixed(1);
-            const cushPct = st.mean > 0 ? Math.round(((st.mean - line) / st.mean) * 100) : 0;
+            if (baseLine < 0.5) baseLine = 0.5;
+            if (baseLine >= st.mean) baseLine = Math.max(0.5, baseLine - step);
+
             const isNhlFixedSog = (sp === 'NHL' && metricKey === 'SOG' && fixedLine === 1.5);
-            const maxCushAllowed = isNhlFixedSog ? 85 : (cProf.mode === 'safe' ? 30 : 23);
+            const isNflSmallCount = (sp === 'NFL' && (metricKey === 'REC' || metricKey === 'TACKLES'));
+            const isNflYards = (sp === 'NFL' && step === 5);
+            const isDiscreteSmall = (step === 1 && st.mean <= 8.5);
+            const maxCushAllowed = isNhlFixedSog
+              ? 85
+              : (isNflSmallCount ? 34 : (isNflYards ? (cProf.mode === 'safe' ? 36 : 30) : (isDiscreteSmall ? 32 : (cProf.mode === 'safe' ? 30 : 24))));
             const minCushReq = isNhlFixedSog ? 25 : (cProf.mode === 'safe' ? 16 : 9);
-            if (hitPct >= 62 && cushPct >= minCushReq && cushPct <= maxCushAllowed) {
-              autoPicksCandidates.push({
-                player: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
-                playerLine: p.line || '', playerPos: p.pos || '',
-                metric: metricKey, dir: 'OVER', line, mean: st.mean, p20: st.p20, p80: st.p80,
-                hitPct, cushPct, tags: p.tags || [], score: hitPct + (isNhlFixedSog ? 6 : 0) + (p.tags.length ? 3 : 0)
-              });
+            const maxStepDowns = (fixedLine !== null) ? 0 : (isNflYards ? 3 : (sp === 'NFL' ? 1 : 0));
+
+            for (let k = 0; k <= maxStepDowns; k++) {
+              const line = +(baseLine - k * step).toFixed(1);
+              if (line < 0.5) break;
+              // Guardrails v8.9: never ladder NFL REC/REC_YDS down into low-line trap zone!
+              if (sp === 'NFL' && metricKey === 'REC' && line <= 2.5) break;
+              if (sp === 'NFL' && metricKey === 'REC_YDS' && line <= 20.5) break;
+              const hits = st.arr.filter(v => v > line).length;
+              const hitPct = +(hits / effSims * 100).toFixed(1);
+              const cushPct = st.mean > 0 ? Math.round(((st.mean - line) / st.mean) * 100) : 0;
+              if (cushPct > maxCushAllowed) break;
+              if (hitPct >= 62 && cushPct >= minCushReq) {
+                const nflRoleBonus = (sp === 'NFL' && metricKey === 'TACKLES') ? -3.5 : (sp === 'NFL' && ['REC', 'REC_YDS', 'PASS_YDS', 'RUSH_YDS', 'RUSH_REC_YDS'].includes(metricKey) ? 2.5 : 0);
+                autoPicksCandidates.push({
+                  player: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
+                  playerLine: p.line || '', playerPos: p.pos || '',
+                  metric: metricKey, dir: 'OVER', line, mean: st.mean, p20: st.p20, p80: st.p80,
+                  hitPct, cushPct, tags: p.tags || [], score: hitPct + (isNhlFixedSog ? 6 : 0) + (p.tags.length ? 3 : 0) + nflRoleBonus - k * 1.2
+                });
+                break;
+              }
             }
           };
 
@@ -4088,20 +4149,28 @@
             const envUnderTailwind = paceUnderTailwind || defUnderTailwind || realBlowoutTailwind || (simState.tuners.weatherPassMult <= 0.92);
             const underMult = cProf.mode === 'safe' ? 1.24 : 1.15;
             const rawUnderTarget = st.mean * underMult;
-            let line = step === 5
+            let baseLineU = step === 5
               ? (Math.ceil((rawUnderTarget - 0.5) / 5) * 5 - 0.5)
               : (Math.ceil(rawUnderTarget - 0.5) + 0.5);
-            if (line <= st.mean) line = step === 5 ? line + 5 : line + 1;
-            const hits = st.arr.filter(v => v < line).length;
-            const hitPct = +(hits / effSims * 100).toFixed(1);
-            const cushPct = line > 0 ? Math.round(((line - st.mean) / line) * 100) : 0;
-            if (hitPct >= (envUnderTailwind ? 65 : 70) && cushPct >= 10 && cushPct <= 27) {
-              autoPicksCandidates.push({
-                player: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
-                playerLine: p.line || '', playerPos: p.pos || '',
-                metric: metricKey, dir: 'UNDER', line, mean: st.mean, p20: st.p20, p80: st.p80,
-                hitPct, cushPct, tags: p.tags || [], score: hitPct + (envUnderTailwind ? 3.5 : 0)
-              });
+            if (baseLineU <= st.mean) baseLineU = step === 5 ? baseLineU + 5 : baseLineU + 1;
+            const maxStepsU = (sp === 'NFL' && step === 5) ? 3 : 0;
+            const maxCushU = (sp === 'NFL' && step === 5) ? 32 : 27;
+            const reqHitU = envUnderTailwind ? 65 : 70;
+            for (let k = 0; k <= maxStepsU; k++) {
+              const line = +(baseLineU + k * step).toFixed(1);
+              const hits = st.arr.filter(v => v < line).length;
+              const hitPct = +(hits / effSims * 100).toFixed(1);
+              const cushPct = line > 0 ? Math.round(((line - st.mean) / line) * 100) : 0;
+              if (cushPct > maxCushU) break;
+              if (hitPct >= reqHitU && cushPct >= 10) {
+                autoPicksCandidates.push({
+                  player: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr,
+                  playerLine: p.line || '', playerPos: p.pos || '',
+                  metric: metricKey, dir: 'UNDER', line, mean: st.mean, p20: st.p20, p80: st.p80,
+                  hitPct, cushPct, tags: p.tags || [], score: hitPct + (envUnderTailwind ? 3.5 : 0) - k * 1.2
+                });
+                break;
+              }
             }
           };
 
@@ -4134,10 +4203,18 @@
             const wxPassM = simState.tuners.weatherPassMult || 1.0;
             const blockQbPassOver = teamWrDepleted || (wxPassM <= 0.85) || (wxPassM <= 0.92 && teamOlCrisis);
             if (p.pos === 'QB') {
-              if (!blockQbPassOver) evalCandidate('PASS_YDS', 'passYds', 5, null, 180);
-              evalUnderCandidate('PASS_YDS', 'passYds', 5, 165);
+              if (!blockQbPassOver) {
+                evalCandidate('PASS_YDS', 'passYds', 5, null, 180);
+                evalCandidate('PASS_COMP', 'passComp', 1, null, 16.5);
+              }
+              evalUnderCandidate('PASS_YDS', 'passYds', 5, 115);
             }
-            if (p.pos === 'RB') { evalCandidate('RUSH_YDS', 'rushYds', 5, null, 48); evalCandidate('RUSH_REC_YDS', 'rushRecYds', 5, null, 60); evalUnderCandidate('RUSH_YDS', 'rushYds', 5, 38); }
+            if (p.pos === 'RB') {
+              evalCandidate('RUSH_YDS', 'rushYds', 5, null, 44);
+              evalCandidate('RUSH_REC_YDS', 'rushRecYds', 5, null, 58);
+              evalCandidate('RUSH_ATT', 'rushAtt', 1, null, 11.5);
+              evalUnderCandidate('RUSH_YDS', 'rushYds', 5, 35);
+            }
             if (p.pos === 'WR' || p.pos === 'TE') {
               // v8.9 RULE 1: Block TE2 / WR3+ low-volume secondary pass-catchers from Auto-Picks
               const sideActiveTesV89 = simState.rosters[sd].filter(op => op.status !== 'OUT' && normNflPos(op.pos) === 'TE')
@@ -4145,10 +4222,13 @@
               const isSecondaryTeV89 = (p.pos === 'TE' && sideActiveTesV89.length > 0 && normStr(sideActiveTesV89[0].name) !== normStr(p.name));
               const isLowVolCatcherV89 = (p.baseRec || p.rec || 0) < 2.8 || (p.baseRecYds || p.recYds || 0) < 32;
               if (!isSecondaryTeV89 && !isLowVolCatcherV89) {
-                evalCandidate('REC_YDS', 'recYds', 5, null, 38);
+                evalCandidate('REC_YDS', 'recYds', 5, null, 36);
                 evalCandidate('REC', 'rec', 1, null, 3.8);
               }
-              evalUnderCandidate('REC_YDS', 'recYds', 5, 32);
+              evalUnderCandidate('REC_YDS', 'recYds', 5, 28);
+            }
+            if (isNflDefTacklerPos(p.pos)) {
+              evalCandidate('TACKLES', 'tackles', 1, null, 7.0);
             }
           }
 
