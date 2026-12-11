@@ -7907,8 +7907,7 @@
         draft.gamblyText,
         '',
         '👉 Đối chiếu giá sàn thực tế & tin chấn thương sát giờ: chân nào giá xấu (≤ -250) hoặc có biến động đội hình thì cắt bỏ, còn lại giữ chốt vé.'
-      ].join('
-');
+      ].join('\n');
       if (b && b.copyText) b.copyText(txt, `📋 Đã copy Vé Nháp ${draft.legCount} chân gửi Gemini đối chiếu giá sàn!`);
     },
     setLottoMode(mode) {
