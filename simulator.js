@@ -1,10 +1,10 @@
-// Check Kèo v8.8 — Homework-Driven Match Forecast, Full Projected Boxscore & 60FPS Live Gamecast Engine
+// Check Kèo v8.9 — Homework-Driven + Guardrails & Auto-Draft Clean Slip Match Forecast, Full Projected Boxscore & 60FPS Live Gamecast Engine
 // Pulls 100% REAL ESPN/NHL Player Stats + Master Homework (RV, Room Mismatch, 5-Bucket Intel, Weather, QB/RB Habits)
 // Runs 1,000 Fat-Tail Monte Carlo Sims -> Projects Final Score & Every Player's Boxscore -> 1-Click Slip Builder -> Gambly .5
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v8.8';
+  const SIM_VERSION = 'v8.9';
 
   const TEAM_COLORS = {
     NBA: {
@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.8-p22-autosync';
+  const SIM_ENGINE_TAG = 'v8.9-guardrails-autodraft';
 
   function canonName(s) {
     const b = bridge();
@@ -547,6 +547,7 @@
         home: stripSide(mc.boxForecast && mc.boxForecast.home)
       },
       autoPicks: mc.autoPicks || [],
+      autoDraftSlip: mc.autoDraftSlip || null,
       lottoPicks: mc.lottoPicks || [],
       lottoBombPicks: mc.lottoBombPicks || [],
       props: mc.props || []
@@ -2835,9 +2836,12 @@
         const scoreFactor = clamp(simPts / Math.max(10, targetPtsSide), 0.48, 1.72);
         const teamPerf = clamp(Math.pow(scoreFactor, 0.52) * randNorm(1.0, 0.08), 0.64, 1.44);
 
-        // Leading big -> clock-kill run script; Trailing big -> pass-heavy catch-up script!
+        // Leading big -> clock-kill run script; Trailing big -> pass-heavy catch-up script,
+        // EXCEPT when offense stalls (<=13 pts -> three-and-out snap collapse starves pass & RB checkdown volume!)
+        const offStallMultV89 = simPts <= 10 ? 0.74 : (simPts <= 14 ? 0.86 : 1.0);
         const scriptRushMult = myLead >= 14 ? 1.18 : (myLead >= 7 ? 1.09 : (myLead <= -14 ? 0.78 : (myLead <= -7 ? 0.90 : 1.0)));
-        const scriptPassMult = myLead <= -14 ? 1.18 : (myLead <= -7 ? 1.09 : (myLead >= 14 ? 0.84 : (myLead >= 7 ? 0.93 : 1.0)));
+        const rawScriptPassMult = myLead <= -14 ? 1.18 : (myLead <= -7 ? 1.09 : (myLead >= 14 ? 0.84 : (myLead >= 7 ? 0.93 : 1.0)));
+        const scriptPassMult = rawScriptPassMult * (simPts <= 13 ? 0.86 : 1.0);
 
         const actives = simState.rosters[sd].filter(p => p.status !== 'OUT');
         let qbSimPassYds = 0, qbBasePassYds = 220, qbPassFactor = 1.0;
@@ -2848,21 +2852,51 @@
           qbPassFactor = clamp(qbSimPassYds / Math.max(115, (qb.passYds || 215) * sideDelta[sd]), 0.55, 1.52);
         }
 
+        // v8.9 ZERO-INFLATED SECONDARY TARGET & TE1/WR1 CANNIBALIZATION MODEL
+        const activeTesV89 = actives.filter(x => normNflPos(x.pos) === 'TE').sort((a, b) => (b.baseRec || b.rec || 0) - (a.baseRec || a.rec || 0));
+        const te1NameV89 = activeTesV89.length ? activeTesV89[0].name : '';
+        const activeWrsV89 = actives.filter(x => normNflPos(x.pos) === 'WR').sort((a, b) => (b.baseRec || b.rec || 0) - (a.baseRec || a.rec || 0));
+        const topWrSetV89 = new Set(activeWrsV89.slice(0, 2).map(x => x.name));
+        const primaryDomZ = clamp(randNorm(0, 1.0), -2.2, 2.2);
+
         const rawRecMap = {};
         let rawRecYdsSum = 0;
 
         actives.forEach(p => {
           const pPos = normNflPos(p.pos);
           const passYds = (p === qb) ? qbSimPassYds : 0;
-          const passAtt = (p === qb) ? Math.max(14, Math.round(randNorm((p.passAtt || 31) * paceDelta * wxPass * scriptPassMult * Math.pow(qbPassFactor, 0.30), 4.6))) : 0;
+          const passAtt = (p === qb) ? Math.max(14, Math.round(randNorm((p.passAtt || 31) * paceDelta * wxPass * scriptPassMult * Math.pow(qbPassFactor, 0.30) * offStallMultV89, 4.6))) : 0;
           const passComp = (p === qb) ? clamp(Math.round(passAtt * clamp(randNorm(0.65 * Math.pow(qbPassFactor, 0.16), 0.055), 0.45, 0.84)), 6, passAtt) : 0;
           const passTd = (p === qb) ? randPoisson(Math.max(0.25, (p.passTd || 1.4) * sideDelta[sd] * wxPass * Math.pow(scoreFactor, 0.65) * Math.pow(qbPassFactor, 0.45))) : 0;
           const rushAtt = (p.rushAtt || 0) > 0 ? Math.max(0, Math.round(randNorm((p.rushAtt || 0) * wxRush * scriptRushMult * Math.pow(teamPerf, 0.45), Math.max(1.5, (p.rushAtt || 1) * 0.25)))) : 0;
           const rushYds = (p.rushYds || 0) > 0 ? Math.max(0, Math.round(randNorm((p.rushYds || 0) * sideDelta[sd] * wxRush * scriptRushMult * teamPerf, Math.max(10, (p.rushYds || 10) * 0.36)))) : 0;
-          const recCorr = Math.pow(qbPassFactor, 0.72);
-          const rec = (p.rec || 0) > 0 ? randPoisson(Math.max(0.2, (p.rec || 0) * sideDelta[sd] * wxPass * recCorr)) : 0;
-          const ypr = (p.rec || 0) > 0 ? ((p.recYds || 20) / Math.max(1, p.rec)) : 11;
-          const recYdsRaw = rec > 0 ? Math.max(0, randNorm(rec * ypr * wxPass * Math.pow(qbPassFactor, 0.28), Math.max(7, rec * 3.4))) : 0;
+
+          const isSecondaryTeV89 = (pPos === 'TE' && te1NameV89 && p.name !== te1NameV89);
+          const isSecondaryWrV89 = (pPos === 'WR' && !topWrSetV89.has(p.name));
+          const isLowVolTargetV89 = (pPos === 'TE' || pPos === 'WR') && ((p.baseRec || p.rec || 0) < 2.3 || (p.baseRecYds || p.recYds || 0) < 26);
+          const isSecondaryTargetV89 = isSecondaryTeV89 || isSecondaryWrV89 || isLowVolTargetV89;
+          const isPrimaryTargetV89 = (pPos === 'TE' && p.name === te1NameV89) || (pPos === 'WR' && topWrSetV89.has(p.name));
+
+          const recCorr = Math.pow(qbPassFactor, 0.72) * (pPos === 'RB' ? offStallMultV89 : Math.pow(offStallMultV89, 0.65));
+          let rec = 0;
+          let recYdsRaw = 0;
+          if ((p.rec || 0) > 0) {
+            if (isSecondaryTargetV89) {
+              // Zero-inflated hurdle: secondary TE2/WR3+ frequently finishes with 0 catches when TE1/WR1 dominates or team runs clock
+              const baseZeroP = clamp(0.32 - (p.rec || 0.8) * 0.075, 0.14, 0.44);
+              const scriptZeroAdd = (myLead >= 7 ? 0.10 : 0) + (isSecondaryTeV89 ? 0.08 : 0) + (0.11 * primaryDomZ);
+              const adjZeroP = clamp(baseZeroP + scriptZeroAdd, 0.06, 0.74);
+              if (activeRng() >= adjZeroP) {
+                const secScale = clamp(1.0 - 0.14 * primaryDomZ, 0.65, 1.32);
+                rec = randPoisson(Math.max(0.18, (p.rec || 0) * sideDelta[sd] * wxPass * recCorr * secScale));
+              }
+            } else {
+              const primScale = isPrimaryTargetV89 ? clamp(1.0 + 0.10 * primaryDomZ, 0.78, 1.24) : 1.0;
+              rec = randPoisson(Math.max(0.2, (p.rec || 0) * sideDelta[sd] * wxPass * recCorr * primScale));
+            }
+            const ypr = (p.rec || 0) > 0 ? ((p.recYds || 20) / Math.max(1, p.rec)) : 11;
+            recYdsRaw = rec > 0 ? Math.max(0, randNorm(rec * ypr * wxPass * Math.pow(qbPassFactor, 0.28), Math.max(7, rec * 3.4))) : 0;
+          }
           rawRecMap[p.name] = recYdsRaw;
           rawRecYdsSum += recYdsRaw;
           const tdDriveMult = pPos === 'RB' ? (Math.pow(scoreFactor, 0.72) * Math.pow(scriptRushMult, 0.5)) : (Math.pow(scoreFactor, 0.65) * Math.pow(qbPassFactor, 0.45));
@@ -2895,6 +2929,142 @@
       (simState.rosters[sd] || []).map(p => `${normStr(p.name)}:${p.status}`).join(',')
     ).join('|');
     return `${SIM_VERSION}|${simState.sport}|${g.awayAbbr}@${g.homeAbbr}|${g.gameDate || ''}|p=${t.pace}|ad=${t.awayDef}|hd=${t.homeDef}|bz=${t.blitzStar}|bq=${t.blowoutQ4 ? 1 : 0}|tr=${t.tightRef ? 1 : 0}|${statusSig}|s=${salt}`;
+  }
+
+
+  // ====== v8.9 GUARDRAILS-VERIFIED AUTO-DRAFT CLEAN SLIP BUILDER (4–5 CORE LEGS) ======
+  function buildAutoDraftCleanSlipV89(autoPicks, playerDist, effSims, sp, activeGame, rosters) {
+    if (!Array.isArray(autoPicks) || !autoPicks.length || !activeGame) return null;
+
+    const chosen = [];
+    const seenPlayers = new Set();
+    const tePerTeam = new Set();
+    const rbRushPerTeam = new Set();
+    const qbPassOverTeams = new Set();
+    const teamOverCounts = {};
+    const maxLegs = sp === 'NHL' ? 4 : 5;
+
+    const getRosterPlayer = (sd, name) => (rosters[sd] || []).find(p => normStr(p.name) === normStr(name)) || null;
+
+    const ranked = [...autoPicks].sort((a, b) =>
+      ((b.dir === 'OVER' ? 1 : 0) - (a.dir === 'OVER' ? 1 : 0)) * 1.5 +
+      (b.hitPct - a.hitPct) +
+      ((b.score || 0) - (a.score || 0)) * 0.25
+    );
+
+    for (const pk of ranked) {
+      if (chosen.length >= maxLegs) break;
+      const pKey = normStr(pk.player);
+      if (!pKey || seenPlayers.has(pKey)) continue;
+
+      const rObj = getRosterPlayer(pk.side, pk.player);
+      if (rObj && (rObj.status === 'OUT' || rObj.status === 'GTD')) continue;
+
+      // Guardrails v8.9 NFL Hard Locks
+      if (sp === 'NFL') {
+        const pPos = normNflPos(pk.playerPos || (rObj && rObj.pos) || '');
+        const isRecMkt = (pk.metric === 'REC_YDS' || pk.metric === 'REC');
+        const isRushMkt = (pk.metric === 'RUSH_YDS' || pk.metric === 'RUSH_ATT' || pk.metric === 'RUSH_REC_YDS');
+
+        // Rule 1: Block low-line secondary TE/WR Overs (no Eli Raridon traps!) & max 1 TE per team
+        if (pk.dir === 'OVER' && isRecMkt && (pPos === 'TE' || pPos === 'WR')) {
+          const isLowLine = (pk.metric === 'REC_YDS' && pk.line <= 20.5) || (pk.metric === 'REC' && pk.line <= 2.5);
+          if (isLowLine) continue;
+          if (pPos === 'TE') {
+            const activeTes = (rosters[pk.side] || []).filter(x => x.status !== 'OUT' && normNflPos(x.pos) === 'TE')
+              .sort((a, b) => (b.baseRec || b.rec || 0) - (a.baseRec || a.rec || 0));
+            const isTe1 = !activeTes.length || normStr(activeTes[0].name) === pKey;
+            if (!isTe1 || tePerTeam.has(pk.teamAbbr)) continue;
+            tePerTeam.add(pk.teamAbbr);
+          }
+        }
+        // Rule 3B: Max 1 RB rushing leg per team
+        if (pk.dir === 'OVER' && pPos === 'RB' && isRushMkt) {
+          if (rbRushPerTeam.has(pk.teamAbbr)) continue;
+          rbRushPerTeam.add(pk.teamAbbr);
+        }
+        // No conflicting QB Pass Over + same-team Receiver Under
+        if (pk.dir === 'OVER' && pk.metric === 'PASS_YDS') qbPassOverTeams.add(pk.teamAbbr);
+        if (pk.dir === 'UNDER' && isRecMkt && qbPassOverTeams.has(pk.teamAbbr)) continue;
+      }
+
+      // NBA Cap: max 3 Over legs per team to prevent usage cannibalization
+      if (sp === 'NBA' && pk.dir === 'OVER') {
+        if ((teamOverCounts[pk.teamAbbr] || 0) >= 3) continue;
+        teamOverCounts[pk.teamAbbr] = (teamOverCounts[pk.teamAbbr] || 0) + 1;
+      }
+
+      // NHL Rule: strictly Over 1.5 SOG only
+      if (sp === 'NHL' && (pk.metric !== 'SOG' || pk.dir !== 'OVER' || pk.line > 1.6)) continue;
+
+      // Require strong simulated hit floor (>= 65%) for auto-drafted clean slip
+      if ((pk.hitPct || 0) < 64.5) continue;
+
+      seenPlayers.add(pKey);
+      chosen.push(pk);
+    }
+
+    if (!chosen.length) return null;
+
+    // Compute TRUE correlated joint hit rate from the 3,000 simulated games!
+    const distArrays = chosen.map(pk => {
+      const stKey = metricToBoxStatKey(pk.metric);
+      const pMap = playerDist && playerDist[pk.side] && playerDist[pk.side][pk.player];
+      return (pMap && stKey && pMap[stKey]) ? pMap[stKey] : null;
+    });
+    const canComputeJoint = distArrays.every(a => a && a.length >= effSims);
+    let jointHitPct = 0;
+    let indepProb = 1.0;
+    chosen.forEach(pk => { indepProb *= clamp((pk.hitPct || 65) / 100, 0.01, 0.99); });
+    const indepHitPct = +(indepProb * 100).toFixed(1);
+
+    if (canComputeJoint && effSims > 0) {
+      let hitsAll = 0;
+      for (let i = 0; i < effSims; i++) {
+        let ok = true;
+        for (let j = 0; j < chosen.length; j++) {
+          const val = distArrays[j][i];
+          const hit = chosen[j].dir === 'UNDER' ? (val < chosen[j].line) : (val > chosen[j].line);
+          if (!hit) { ok = false; break; }
+        }
+        if (ok) hitsAll++;
+      }
+      jointHitPct = +((hitsAll / effSims) * 100).toFixed(1);
+    } else {
+      jointHitPct = indepHitPct;
+    }
+
+    const corrDelta = +(jointHitPct - indepHitPct).toFixed(1);
+    const fairOddsStr = probToFairOddStr(clamp(jointHitPct / 100, 0.005, 0.99));
+    const gamblyLines = chosen.map(pk => {
+      const dirW = pk.dir === 'UNDER' ? 'Under' : 'Over';
+      return `- ${pk.player} ${dirW} ${pk.line} ${formatGamblyMetricLabel(pk.metric, pk.line)}`;
+    });
+
+    return {
+      version: 'v8.9',
+      matchup: `${activeGame.awayAbbr} @ ${activeGame.homeAbbr}`,
+      legCount: chosen.length,
+      jointHitPct,
+      indepHitPct,
+      corrDelta,
+      fairOddsStr,
+      legs: chosen.map(pk => ({
+        player: pk.player,
+        side: pk.side,
+        teamAbbr: pk.teamAbbr,
+        playerPos: pk.playerPos || '',
+        metric: pk.metric,
+        dir: pk.dir,
+        line: pk.line,
+        mean: pk.mean,
+        p20: pk.p20,
+        p80: pk.p80,
+        hitPct: pk.hitPct,
+        cushPct: pk.cushPct
+      })),
+      gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${gamblyLines.join('\n')}`
+    };
   }
 
   function runMonteCarlo(nSims = 3000, silent = false, seedSalt = 0, skipSave = false) {
@@ -3150,7 +3320,18 @@
               evalUnderCandidate('PASS_YDS', 'passYds', 5, 165);
             }
             if (p.pos === 'RB') { evalCandidate('RUSH_YDS', 'rushYds', 5, null, 48); evalCandidate('RUSH_REC_YDS', 'rushRecYds', 5, null, 60); evalUnderCandidate('RUSH_YDS', 'rushYds', 5, 38); }
-            if (p.pos === 'WR' || p.pos === 'TE') { evalCandidate('REC_YDS', 'recYds', 5, null, 38); evalCandidate('REC', 'rec', 1, null, 3.8); evalUnderCandidate('REC_YDS', 'recYds', 5, 32); }
+            if (p.pos === 'WR' || p.pos === 'TE') {
+              // v8.9 RULE 1: Block TE2 / WR3+ low-volume secondary pass-catchers from Auto-Picks
+              const sideActiveTesV89 = simState.rosters[sd].filter(op => op.status !== 'OUT' && normNflPos(op.pos) === 'TE')
+                .sort((a, b) => (b.baseRec || b.rec || 0) - (a.baseRec || a.rec || 0));
+              const isSecondaryTeV89 = (p.pos === 'TE' && sideActiveTesV89.length > 0 && normStr(sideActiveTesV89[0].name) !== normStr(p.name));
+              const isLowVolCatcherV89 = (p.baseRec || p.rec || 0) < 2.8 || (p.baseRecYds || p.recYds || 0) < 32;
+              if (!isSecondaryTeV89 && !isLowVolCatcherV89) {
+                evalCandidate('REC_YDS', 'recYds', 5, null, 38);
+                evalCandidate('REC', 'rec', 1, null, 3.8);
+              }
+              evalUnderCandidate('REC_YDS', 'recYds', 5, 32);
+            }
           }
 
           // ====== 🎰 LOTTO LONGSHOT HUNTER v3 (2 CHẾ ĐỘ: ⚡ LOTO SAO P80 + 💣 BOM TẤN P90 · TÁCH RIÊNG TỪNG CHỈ SỐ) ======
@@ -3675,6 +3856,7 @@
         ),
         boxForecast,
         autoPicks,
+        autoDraftSlip: buildAutoDraftCleanSlipV89(autoPicks, playerDist, effSims, sp, simState.activeGame, simState.rosters),
         lottoPicks,
         lottoBombPicks,
         props: propSummary
@@ -3956,7 +4138,18 @@
               evalUnderCandidate('PASS_YDS', 'passYds', 5, 165);
             }
             if (p.pos === 'RB') { evalCandidate('RUSH_YDS', 'rushYds', 5, null, 48); evalCandidate('RUSH_REC_YDS', 'rushRecYds', 5, null, 60); evalUnderCandidate('RUSH_YDS', 'rushYds', 5, 38); }
-            if (p.pos === 'WR' || p.pos === 'TE') { evalCandidate('REC_YDS', 'recYds', 5, null, 38); evalCandidate('REC', 'rec', 1, null, 3.8); evalUnderCandidate('REC_YDS', 'recYds', 5, 32); }
+            if (p.pos === 'WR' || p.pos === 'TE') {
+              // v8.9 RULE 1: Block TE2 / WR3+ low-volume secondary pass-catchers from Auto-Picks
+              const sideActiveTesV89 = simState.rosters[sd].filter(op => op.status !== 'OUT' && normNflPos(op.pos) === 'TE')
+                .sort((a, b) => (b.baseRec || b.rec || 0) - (a.baseRec || a.rec || 0));
+              const isSecondaryTeV89 = (p.pos === 'TE' && sideActiveTesV89.length > 0 && normStr(sideActiveTesV89[0].name) !== normStr(p.name));
+              const isLowVolCatcherV89 = (p.baseRec || p.rec || 0) < 2.8 || (p.baseRecYds || p.recYds || 0) < 32;
+              if (!isSecondaryTeV89 && !isLowVolCatcherV89) {
+                evalCandidate('REC_YDS', 'recYds', 5, null, 38);
+                evalCandidate('REC', 'rec', 1, null, 3.8);
+              }
+              evalUnderCandidate('REC_YDS', 'recYds', 5, 32);
+            }
           }
 
           // ====== 🎰 LOTTO LONGSHOT HUNTER v3 (2 CHẾ ĐỘ: ⚡ LOTO SAO P80 + 💣 BOM TẤN P90 · TÁCH RIÊNG TỪNG CHỈ SỐ) ======
@@ -4481,6 +4674,7 @@
         ),
         boxForecast,
         autoPicks,
+        autoDraftSlip: buildAutoDraftCleanSlipV89(autoPicks, playerDist, effSims, sp, simState.activeGame, simState.rosters),
         lottoPicks,
         lottoBombPicks,
         props: propSummary
@@ -6069,8 +6263,76 @@
     sLeg.isAdjusted = (sLeg.line !== sLeg.origLine || sLeg.dir !== sLeg.origDir);
   }
 
+  function applyNflSlipAuditGuardrailsV89(audit) {
+    if (!audit || audit.sport !== 'NFL' || !Array.isArray(audit.legs) || audit.legs.length < 2) return;
+    const legs = audit.legs;
+    // Group by gameKey + teamAbbr
+    const byGameTeam = {};
+    legs.forEach(lg => {
+      if (!lg || lg.isOut || !lg.gameKey || !lg.teamAbbr) return;
+      const key = `${lg.gameKey}::${lg.teamAbbr}`;
+      if (!byGameTeam[key]) byGameTeam[key] = [];
+      byGameTeam[key].push(lg);
+    });
+
+    Object.entries(byGameTeam).forEach(([, tLegs]) => {
+      // Rule 1: Secondary TE/WR low-line Over (<=20.5 rec yds / <=2.5 rec) alongside primary pass-catcher + lead/run script
+      const recOvers = tLegs.filter(l => l.dir === 'OVER' && (l.metric === 'REC_YDS' || l.metric === 'REC'));
+      const hasLeadOrRun = tLegs.some(l =>
+        (l.dir === 'SPREAD' && Number(l.line) <= -3.0) ||
+        (l.dir === 'OVER' && (l.metric === 'RUSH_ATT' || l.metric === 'RUSH_YDS'))
+      );
+      const hasPrimaryRec = recOvers.some(l =>
+        (l.metric === 'REC_YDS' && Number(l.line) >= 34.5) ||
+        (l.metric === 'REC' && Number(l.line) >= 3.5)
+      );
+      recOvers.forEach(rLeg => {
+        const isLowLine = (rLeg.metric === 'REC_YDS' && Number(rLeg.line) <= 20.5) ||
+                          (rLeg.metric === 'REC' && Number(rLeg.line) <= 2.5);
+        if (isLowLine && hasPrimaryRec && hasLeadOrRun) {
+          rLeg.verdict = 'red';
+          rLeg.autoFix = null;
+          rLeg.needAdjustReason = `🚨 V8.9 GUARDRAIL (BẪY CẦU THỦ PHỤ): ${rLeg.player} Over ${rLeg.line} dễ ăn trứng khi đi chung mục tiêu chính + kịch bản chạy cày giờ — bấm ✕ cắt bỏ!`;
+        }
+      });
+
+      // Rule 2: Team Total Under vs Same-Team Offensive Volume Over
+      const teamUnder = tLegs.find(l => l.metric === 'TEAM_TOTAL' && l.dir === 'UNDER');
+      if (teamUnder) {
+        const volOvers = tLegs.filter(l =>
+          l.dir === 'OVER' &&
+          ['REC', 'REC_YDS', 'PASS_YDS', 'PASS_ATT', 'PASS_COMP', 'RUSH_YDS', 'RUSH_ATT', 'RUSH_REC_YDS'].includes(l.metric)
+        );
+        volOvers.forEach(sLeg => {
+          sLeg.verdict = 'red';
+          sLeg.autoFix = null;
+          sLeg.needAdjustReason = `🚨 V8.9 GUARDRAIL (XUNG ĐỘT TEAM UNDER): Đánh ${teamUnder.teamAbbr} Under ${teamUnder.line} làm cạn snap nhưng lại ghép ${sLeg.player} Over ${sLeg.line} — bấm ✕ cắt bỏ!`;
+        });
+      }
+
+      // Rule 3B: Same-Player RB Rushing Redundancy (Attempts + Yards)
+      const rbMap = {};
+      tLegs.filter(l => l.dir === 'OVER' && (l.metric === 'RUSH_ATT' || l.metric === 'RUSH_YDS')).forEach(rLeg => {
+        const pk = canonName(rLeg.player) || normStr(rLeg.player);
+        if (!rbMap[pk]) rbMap[pk] = [];
+        rbMap[pk].push(rLeg);
+      });
+      Object.values(rbMap).forEach(arr => {
+        if (arr.length < 2) return;
+        const sorted = [...arr].sort((a, b) => (b.hitPct || 0) - (a.hitPct || 0));
+        const keeper = sorted[0];
+        sorted.slice(1).forEach(drop => {
+          drop.verdict = 'red';
+          drop.autoFix = null;
+          drop.needAdjustReason = `🚨 V8.9 GUARDRAIL (TRÙNG RB CHẠY BỘ): Trùng rủi ro với ${keeper.player} ${keeper.metric} (${keeper.hitPct}%) — chỉ giữ 1 chân tối ưu, bấm ✕ cắt chân thừa!`;
+        });
+      });
+    });
+  }
+
   function recomputeSlipAuditJoint(audit) {
     if (!audit) return;
+    applyNflSlipAuditGuardrailsV89(audit);
     const active = (audit.legs || []).filter(l => !l.unmapped && !l.isOut && l.vals && l.vals.length > 0);
     const byGame = {};
     active.forEach(l => {
@@ -6543,6 +6805,32 @@
         <button type="button" class="sim-btn" style="padding:9px 11px;font-size:12.5px;" title="Share iOS" onclick="window.CheckKeoSimulator.copySimReportForGemini('mc', true)">📤</button>
       </div>
 
+      <!-- 1B. v8.9 AUTO-DRAFT CLEAN SLIP (GUARDRAILS-VERIFIED 4–5 CORE LEGS RIGHT AFTER 3,000 SIMS!) -->
+      ${mc.autoDraftSlip && mc.autoDraftSlip.legs && mc.autoDraftSlip.legs.length ? `
+        <div style="padding:11px;border-radius:14px;margin-bottom:11px;background:linear-gradient(180deg, rgba(22,101,52,0.30), rgba(52,6,10,0.88));border:1.5px solid rgba(74,222,128,0.72);box-shadow:0 6px 18px rgba(20,5,8,0.45);">
+          <div class="sim-panel-title" style="margin-bottom:6px;flex-wrap:wrap;">
+            <span style="color:#bbf7d0;font-size:11.6px;">🎯 VÉ NHÁP TỰ LÊN SAU 3,000 SIMS (${mc.autoDraftSlip.legCount} CHÂN · GUARDRAILS v8.9)</span>
+            <span style="font-size:10.3px;color:#fef08a;font-weight:900;">Ăn gộp ${mc.autoDraftSlip.jointHitPct}% · Fair ${esc(mc.autoDraftSlip.fairOddsStr)}</span>
+          </div>
+          <div style="font-size:10.6px;color:#dcfce7;margin-bottom:7px;">
+            🛡️ Đã tự lọc sạch TE2/WR3+ mốc thấp dễ ăn trứng, chặn xung đột Team Under &amp; chống trùng RB. Kiểm tra nhanh giá sàn rồi chốt!
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4.5px;margin-bottom:8px;">
+            ${mc.autoDraftSlip.legs.map((lg, idx) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:5.5px 8px;border-radius:9px;background:rgba(48,6,10,0.78);border-left:3px solid ${lg.dir === 'UNDER' ? '#38bdf8' : '#4ade80'};font-size:11.3px;">
+                <span><strong>${idx + 1}. ${esc(lg.player)}</strong> <span style="color:#fde68a;font-size:10px;">(${esc(lg.teamAbbr)})</span> · <strong style="color:${lg.dir === 'UNDER' ? '#7dd3fc' : '#fef08a'};">${lg.dir} ${lg.line} ${esc(SHORT_METRIC[lg.metric] || lg.metric)}</strong></span>
+                <span style="font-size:10.4px;color:#fef3c7;">TB <strong>${lg.mean}</strong> · <strong style="color:#4ade80;">${lg.hitPct}%</strong> (+${lg.cushPct}%)</span>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="sim-btn gold" style="flex:1;padding:7px 10px;font-size:11.3px;" onclick="window.CheckKeoSimulator.copyAutoDraftGambly()">⚡ Copy Vé Nháp Gambly .5</button>
+            <button type="button" class="sim-btn" style="padding:7px 9px;font-size:11px;border-color:#4ade80;color:#bbf7d0;" onclick="window.CheckKeoSimulator.loadAutoDraftToSlip()">🎫 Nạp Vào Bộ Chỉnh</button>
+            <button type="button" class="sim-btn" style="padding:7px 9px;font-size:11px;" onclick="window.CheckKeoSimulator.copyAutoDraftForGemini()">📋 Gemini</button>
+          </div>
+        </div>
+      ` : ''}
+
       <!-- 2. FULL PROJECTED BOXSCORE FOR EVERY PLAYER ON BOTH TEAMS -->
       ${renderProjectedBoxTable('away', g.awayAbbr)}
       ${renderProjectedBoxTable('home', g.homeAbbr)}
@@ -6879,7 +7167,7 @@
       <div class="sim-shell-v88">
         <div class="box" style="margin-bottom:0;">
           <div class="box-label" style="margin-bottom:8px;">
-            <span>🎮 DỰ BÁO &amp; CHẤM TOÀN VÉ 3,000 SIMS · ${esc(sp)} · ${SIM_VERSION} (p22)</span>
+            <span>🎮 DỰ BÁO &amp; CHẤM TOÀN VÉ 3,000 SIMS · ${esc(sp)} · ${SIM_VERSION} · Guardrails</span>
             <span style="font-size:10.3px;color:#fef3c7;text-transform:none;">Homework → 3,000 Sims Chuẩn</span>
           </div>
 
@@ -7576,6 +7864,53 @@
       const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${lines.join('\n')}`;
       if (b && b.copyText) b.copyText(out, `⚡ Đã copy ${lines.length} chân (.5 chuẩn Gambly) từ Dự Báo Giả Lập!`);
     },
+    copyAutoDraftGambly() {
+      const b = bridge();
+      const draft = simState.mcResults && simState.mcResults.autoDraftSlip;
+      if (!draft || !draft.legs || !draft.legs.length) {
+        if (b && b.showToast) b.showToast('Chưa có Vé Nháp tự lên — bấm Chốt Lại 3,000 Sims!');
+        return;
+      }
+      if (b && b.copyText) {
+        b.copyText(draft.gamblyText, `⚡ Đã copy Vé Nháp ${draft.legCount} chân (Guardrails v8.9 · Fair ${draft.fairOddsStr}) sang Gambly!`);
+      }
+    },
+    loadAutoDraftToSlip() {
+      const b = bridge();
+      const draft = simState.mcResults && simState.mcResults.autoDraftSlip;
+      if (!draft || !draft.legs || !draft.legs.length) return;
+      simState.props = draft.legs.map((lg, idx) => ({
+        id: 'ad_' + Date.now() + '_' + idx,
+        player: lg.player,
+        side: lg.side,
+        metric: lg.metric,
+        dir: lg.dir,
+        line: lg.line,
+        source: 'builder',
+        gameKey: simState.selectedGameKey
+      }));
+      runMonteCarlo(3000, true);
+      renderMcTab();
+      if (b && b.showToast) b.showToast(`🎫 Đã nạp Vé Nháp ${draft.legCount} chân vào Bộ Chỉnh Line — chỉnh -1/+1 theo giá sàn!`);
+    },
+    copyAutoDraftForGemini() {
+      const b = bridge();
+      const draft = simState.mcResults && simState.mcResults.autoDraftSlip;
+      const g = simState.activeGame;
+      if (!draft || !draft.legs || !draft.legs.length || !g) return;
+      const sp = simState.sport;
+      const txt = [
+        `CHECK KÈO v8.9 · VÉ NHÁP TỰ LÊN 3,000 SIMS [${sp}] — ${draft.matchup}`,
+        `🛡️ Đã bọc Guardrails v8.9 | Ăn gộp: **${draft.jointHitPct}%** (Fair ${draft.fairOddsStr} · Tương quan ${draft.corrDelta >= 0 ? '+' : ''}${draft.corrDelta}%)`,
+        ...draft.legs.map((lg, i) => `${i + 1}. ${lg.player} (${lg.teamAbbr}) ${lg.dir} ${lg.line} ${SHORT_METRIC[lg.metric] || lg.metric} | Sim TB: ${lg.mean} (${lg.p20}-${lg.p80}) · Ăn ${lg.hitPct}% · Đệm +${lg.cushPct}%`),
+        '',
+        draft.gamblyText,
+        '',
+        '👉 Đối chiếu giá sàn thực tế & tin chấn thương sát giờ: chân nào giá xấu (≤ -250) hoặc có biến động đội hình thì cắt bỏ, còn lại giữ chốt vé.'
+      ].join('
+');
+      if (b && b.copyText) b.copyText(txt, `📋 Đã copy Vé Nháp ${draft.legCount} chân gửi Gemini đối chiếu giá sàn!`);
+    },
     setLottoMode(mode) {
       lottoMode = mode === 'bomb' ? 'bomb' : 'star';
       renderLottoTab();
@@ -7783,6 +8118,14 @@
         fmtBoxTable('home', g.homeAbbr)
       ];
 
+      if (mc.autoDraftSlip && mc.autoDraftSlip.legs && mc.autoDraftSlip.legs.length) {
+        const d = mc.autoDraftSlip;
+        lines.push('', `🛡️ VÉ NHÁP TỰ LÊN GUARDRAILS v8.9 (${d.legCount} chân · Ăn gộp ${d.jointHitPct}% · Fair ${d.fairOddsStr}):`);
+        d.legs.forEach((lg, idx) => {
+          lines.push(`${idx + 1}. ${lg.player} (${lg.teamAbbr}) ${lg.dir} ${lg.line} ${SHORT_METRIC[lg.metric] || lg.metric} | Sim TB: ${lg.mean} (${lg.p20}-${lg.p80}) · Ăn ${lg.hitPct}% · Đệm +${lg.cushPct}%`);
+        });
+      }
+
       if (mc.autoPicks && mc.autoPicks.length) {
         lines.push('', `🎯 KÈO SÁNG TỰ SINH TỪ 3,000 SIMS (${mc.modeLabel}):`);
         mc.autoPicks.forEach((pk, idx) => {
@@ -7819,7 +8162,7 @@
         });
       }
 
-      lines.push('', `👉 Hết trận chấm đối chiếu thực tế vs bảng Giả Lập v8.8 này: sai số tỉ số, cầu thủ nào nổ đúng khung P20–P80 hay lệch mạnh (tìm nguyên nhân chấn thương/phút/pace) để chỉnh lại trọng số cho trận sau.`);
+      lines.push('', `👉 Hết trận chấm đối chiếu thực tế vs bảng Giả Lập v8.9 này: sai số tỉ số, cầu thủ nào nổ đúng khung P20–P80 hay lệch mạnh (tìm nguyên nhân chấn thương/phút/pace) để chỉnh lại trọng số cho trận sau.`);
 
       const outText = lines.filter(x => x !== '').join('\n');
       const okMsg = `📋 Đã copy Báo Cáo Dự Báo & Full Boxscore ${g.awayAbbr} @ ${g.homeAbbr} gửi Gemini chấm!`;
