@@ -1,4 +1,4 @@
-// Multi-Source Master Homework, 5-Bucket Memory & Social Media Radar Backend v8.8 (Trade-Sync 3-Sport Roster + NBA Alias/Rotation Audit + NHL Blowout Calibrated) (AI X+ · 22+ Social Channels · 3-Sport Isolated) (Strict 3-Sport Isolation: NBA · NHL · NFL) (Vercel Serverless Function)
+// Multi-Source Master Homework, 5-Bucket Memory & Social Media Radar Backend v8.9 (NFL Parlay Guardrails: Zero-Inflated TE2/WR3+ · Team Under vs Skill Over · Heavy Juice Cushion · RB Rushing Dedup) (Trade-Sync 3-Sport Roster + NBA Alias/Rotation Audit + NHL Blowout Calibrated) (AI X+ · 22+ Social Channels · 3-Sport Isolated) (Strict 3-Sport Isolation: NBA · NHL · NFL) (Vercel Serverless Function)
 // v7.6 Additions: Deep /api/intel-radar (ESPN + RotoWire + PFT + CBS Sports + Targeted Coach/Role/QB Google News RSS), 5-Bucket Homework Classifier (INJURY / COACH_QUOTE / COACH_HABIT / APPOINTED_ROLE / QB_HABIT), /api/intel-distill AI auto-distiller, and v7.6 AI Homework Memory injection.
 // Upgrades in v7.4:
 // 1. Separated 3-Sport Positional Room Scanners (NBA / NFL / NHL) including full IR/OUT depth-chart wipeouts (TE 13-personnel vulture, OL crisis, DL run funnel, NBA Big/Guard wipeout, NHL D/F thin rooms).
@@ -1885,7 +1885,7 @@ async function buildUnifiedSlate(dateParam, forceFresh = false) {
 
   const out = {
     ok: true,
-    version: 'v8.8',
+    version: 'v8.9',
     date: todayIso,
     serverTs: Date.now(),
     aiServerReady: !!process.env.GEMINI_API_KEY,
@@ -2457,7 +2457,7 @@ async function buildLiveIntelRadar(sportFilter = 'ALL', forceFresh = false) {
 
   const out = {
     ok: true,
-    version: 'v8.8',
+    version: 'v8.9',
     sport: sp,
     syncedAt: new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' CST',
     sourcesOk,
@@ -2605,6 +2605,195 @@ function resolveLegMatchupV88(lp, legSport, slate) {
   return existing && !/UNMAPPED/i.test(existing) ? existing : '';
 }
 
+
+// ====== 11C. v8.9 NFL PARLAY GUARDRAILS ENGINE (POST-GAME AUDIT HARD LOCKS) ======
+function parseOddsNumV89(rawVal, betText = '') {
+  if (rawVal !== null && rawVal !== undefined && rawVal !== '' && !Number.isNaN(Number(rawVal))) {
+    return Number(rawVal);
+  }
+  const m = String(betText || '').match(/\(([+-]\d{3,4})\)|(?:^|\s)([+-]\d{3,4})(?:\s|$)/);
+  if (m) return Number(m[1] || m[2]);
+  return null;
+}
+
+function inferMetricV89(lp) {
+  const m = String(lp.metric || '').toUpperCase().trim();
+  if (m && m !== 'TEAM') return m;
+  const txt = `${lp.bet || ''}`.toLowerCase();
+  if (/\bteam\s+total\b|\btotal\s+points\b/.test(txt) && !/\bvs\.?\b|\s@\s/.test(txt)) return 'TEAM_TOTAL';
+  if (/\bspread\b/.test(txt)) return 'SPREAD';
+  if (/\brush(?:ing)?\s+attempts\b|\bcarries\b/.test(txt)) return 'RUSH_ATT';
+  if (/\brush(?:ing)?\s+(?:yards|yds)\b/.test(txt)) return 'RUSH_YDS';
+  if (/\brec(?:eiving)?\s+(?:yards|yds)\b/.test(txt)) return 'REC_YDS';
+  if (/\breceptions\b|\brec\b/.test(txt)) return 'REC';
+  if (/\bpass(?:ing)?\s+(?:yards|yds)\b/.test(txt)) return 'PASS_YDS';
+  return m || 'TEAM';
+}
+
+function inferDirV89(lp) {
+  const d = String(lp.dir || '').toUpperCase().trim();
+  if (d.includes('TEAM_TOTAL_UNDER')) return 'TEAM_TOTAL_UNDER';
+  if (d.includes('UNDER')) return 'UNDER';
+  if (d.includes('OVER')) return 'OVER';
+  const txt = String(lp.bet || '').toLowerCase();
+  if (/\bunder\b/.test(txt)) return 'UNDER';
+  if (/\bover\b|\d+\+/.test(txt)) return 'OVER';
+  return d || 'TEAM';
+}
+
+function inferLineValV89(lp) {
+  if (lp.lineVal !== null && lp.lineVal !== undefined && !Number.isNaN(Number(lp.lineVal))) {
+    return Number(lp.lineVal);
+  }
+  const txt = String(lp.bet || '');
+  const ou = txt.match(/\b(?:over|under)\s+(\d+(?:\.\d+)?)/i);
+  if (ou) return parseFloat(ou[1]);
+  const pl = txt.match(/(?:^|\s)(\d+)\+(?=\s|$)/);
+  if (pl) return parseInt(pl[1], 10) - 0.5;
+  const sp = txt.match(/(?:^|\s)([+-]\d+(?:\.\d+)?)(?=\s|$)/);
+  if (sp) return parseFloat(sp[1]);
+  return null;
+}
+
+function auditNFLParlayGuardrailsV89(rawLegs = []) {
+  const violationsByIndex = new Map();
+  const warningsByIndex = new Map();
+  const summaryAlerts = [];
+
+  const addFlag = (map, idx, obj) => {
+    if (!map.has(idx)) map.set(idx, []);
+    map.get(idx).push(obj);
+  };
+
+  const nflLegs = rawLegs.map((lp, idx) => {
+    const sport = String(lp.legSport || lp.league || lp.sport || '').toUpperCase();
+    const metric = inferMetricV89(lp);
+    const dir = inferDirV89(lp);
+    const lineVal = inferLineValV89(lp);
+    const odds = parseOddsNumV89(lp.odds, lp.raw || lp.bet || '');
+    const team = canonTeamAbbr('NFL', lp.teamAbbr || lp.team || '');
+    const subject = String(lp.subject || lp.player || '').trim();
+    const profileStr = String(lp.playersProfile || lp.predRole || '').toUpperCase();
+    const posMatch = profileStr.match(/\b(QB|RB|FB|WR|TE)\b/);
+    const pos = String(lp.pos || (posMatch ? posMatch[1] : '')).toUpperCase();
+    const depthRank = Number(lp.depthRank || (/\b(TE2|TE3|WR3|WR4|RB2)\b/.test(profileStr) ? 2 : 0)) || null;
+    const cushionPct = (lp.mathCushionPct !== null && lp.mathCushionPct !== undefined && !Number.isNaN(Number(lp.mathCushionPct)))
+      ? Number(lp.mathCushionPct)
+      : ((lp.mathProjNum !== null && lp.mathProjNum !== undefined && lineVal && lineVal > 0)
+        ? Math.round((dir === 'UNDER' ? ((lineVal - Number(lp.mathProjNum)) / lineVal) : ((Number(lp.mathProjNum) - lineVal) / Math.max(0.1, Number(lp.mathProjNum)))) * 100)
+        : null);
+    return { idx, lp, sport, metric, dir, lineVal, odds, team, subject, pos, depthRank, cushionPct };
+  }).filter(x => !x.sport || x.sport === 'NFL' || x.sport === 'NCAAF');
+
+  if (!nflLegs.length) {
+    return { violationsByIndex, warningsByIndex, summaryAlerts };
+  }
+
+  // Group by team for Rule 1 & Rule 2
+  const byTeam = {};
+  for (const x of nflLegs) {
+    if (!x.team) continue;
+    if (!byTeam[x.team]) byTeam[x.team] = [];
+    byTeam[x.team].push(x);
+  }
+
+  // RULE 1: Zero-Inflated TE2/WR3+ Cannibalization Guard
+  for (const [tm, tLegs] of Object.entries(byTeam)) {
+    const recOvers = tLegs.filter(x => x.dir === 'OVER' && (x.metric === 'REC_YDS' || x.metric === 'REC'));
+    const hasLeadRunScript = tLegs.some(x =>
+      (x.metric === 'SPREAD' && x.lineVal !== null && x.lineVal <= -3.0) ||
+      (x.dir === 'OVER' && (x.metric === 'RUSH_ATT' || x.metric === 'RUSH_YDS'))
+    );
+    const teOvers = recOvers.filter(x => x.pos === 'TE');
+    const maxTeLine = teOvers.reduce((mx, x) => Math.max(mx, x.lineVal || 0), 0);
+    const hasPrimaryTarget = recOvers.some(x =>
+      (x.metric === 'REC_YDS' && (x.lineVal || 0) >= 34.5) ||
+      (x.metric === 'REC' && (x.lineVal || 0) >= 3.5) ||
+      x.depthRank === 1
+    );
+
+    for (const x of recOvers) {
+      const isLowLine = (x.metric === 'REC_YDS' && x.lineVal !== null && x.lineVal <= 20.5) ||
+                        (x.metric === 'REC' && x.lineVal !== null && x.lineVal <= 2.5);
+      if (!isLowLine) continue;
+      const isTeCannibal = (x.pos === 'TE' && teOvers.length >= 2 && (x.lineVal || 0) < maxTeLine);
+      const isSecondarySqueeze = (x.pos === 'TE' || x.pos === 'WR' || (x.depthRank && x.depthRank >= 2)) && hasPrimaryTarget && hasLeadRunScript;
+      if (isTeCannibal || isSecondarySqueeze) {
+        const msg = `🚨 V8.9 TE_WR_CANNIBALIZATION_BAN (${tm}): Bẫy cầu thủ phụ ăn trứng (${x.subject} Over ${x.lineVal} ${x.metric}) đi chung trụ cột nhận bóng cùng đội & kịch bản chạy cày giờ — KHÓA ĐỎ CẮT BỎ!`;
+        addFlag(violationsByIndex, x.idx, { rule: 'V8.9_SECONDARY_TARGET_BAN', light: 'red', reason: msg });
+        summaryAlerts.push(msg);
+      }
+    }
+
+    // RULE 2: Team Total Under vs Same-Team Offensive Volume Over Conflict Lock
+    const teamUnderLeg = tLegs.find(x =>
+      x.dir === 'TEAM_TOTAL_UNDER' ||
+      (x.metric === 'TEAM_TOTAL' && x.dir === 'UNDER')
+    );
+    if (teamUnderLeg) {
+      const offVolOvers = tLegs.filter(x =>
+        x.dir === 'OVER' &&
+        ['REC', 'REC_YDS', 'PASS_YDS', 'PASS_ATT', 'PASS_COMP', 'RUSH_YDS', 'RUSH_ATT', 'RUSH_REC_YDS'].includes(x.metric)
+      );
+      for (const sLeg of offVolOvers) {
+        if (sLeg.odds !== null && sLeg.odds >= 100) {
+          const msg = `⚠️ V8.9 TEAM_UNDER_VS_SKILL_OVER (${tm}): Xung đột nhẹ với ${tm} Team Total Under ${teamUnderLeg.lineVal} (được bù bằng giá dương +${sLeg.odds}) — khóa trần 🟡!`;
+          addFlag(warningsByIndex, sLeg.idx, { rule: 'V8.9_TEAM_UNDER_CONFLICT', light: 'yellow', reason: msg });
+        } else {
+          const msg = `🚨 V8.9 TEAM_UNDER_VS_SKILL_OVER (${tm}): Xung đột kịch bản ẩn — đánh ${tm} Team Total Under ${teamUnderLeg.lineVal} (mong đội tắc công, tụt snap) nhưng lại ghép ${sLeg.subject} Over ${sLeg.lineVal} ${sLeg.metric}${sLeg.odds !== null ? ` (${sLeg.odds})` : ''} — KHÓA ĐỎ CẮT BỎ!`;
+          addFlag(violationsByIndex, sLeg.idx, { rule: 'V8.9_TEAM_UNDER_CONFLICT', light: 'red', reason: msg });
+          summaryAlerts.push(msg);
+        }
+      }
+    }
+  }
+
+  // RULE 3A: Heavy Juice Cushion Enforcer (-200 to -264)
+  for (const x of nflLegs) {
+    if (x.odds === null || x.odds > -200 || x.odds <= -265) continue;
+    const reqCush = x.odds <= -250 ? 25 : 20;
+    if (x.cushionPct !== null && x.cushionPct < reqCush) {
+      const severeChalk = (x.odds <= -245 && x.cushionPct < 15);
+      const msg = `${severeChalk ? '🚨' : '⚠️'} V8.9 HEAVY_JUICE_THIN_CUSHION (Odds ${x.odds}): Đệm dự phóng chỉ +${x.cushionPct}% (< ${reqCush}%) — kèo giá sâu lời ít nhưng dễ rượt sát nút cuối trận!`;
+      if (severeChalk) {
+        addFlag(violationsByIndex, x.idx, { rule: 'V8.9_HEAVY_JUICE_CUSHION', light: 'red', reason: msg });
+        summaryAlerts.push(msg);
+      } else {
+        addFlag(warningsByIndex, x.idx, { rule: 'V8.9_HEAVY_JUICE_CUSHION', light: 'yellow', reason: msg });
+      }
+    }
+  }
+
+  // RULE 3B: Same-Player RB Rushing Redundancy (Attempts + Yards)
+  const rbByPlayer = {};
+  for (const x of nflLegs) {
+    if (x.dir !== 'OVER' || (x.metric !== 'RUSH_ATT' && x.metric !== 'RUSH_YDS')) continue;
+    const pk = canonicalPlayerKey(x.subject) || norm(x.subject);
+    if (!pk) continue;
+    if (!rbByPlayer[pk]) rbByPlayer[pk] = [];
+    rbByPlayer[pk].push(x);
+  }
+  for (const arr of Object.values(rbByPlayer)) {
+    if (arr.length < 2) continue;
+    const ranked = [...arr].sort((a, b) => {
+      const probA = a.odds !== null ? (a.odds < 0 ? Math.abs(a.odds) / (Math.abs(a.odds) + 100) : 100 / (a.odds + 100)) : 0.55;
+      const probB = b.odds !== null ? (b.odds < 0 ? Math.abs(b.odds) / (Math.abs(b.odds) + 100) : 100 / (b.odds + 100)) : 0.55;
+      const scA = (a.cushionPct !== null ? a.cushionPct : 10) - probA * 40;
+      const scB = (b.cushionPct !== null ? b.cushionPct : 10) - probB * 40;
+      return scB - scA;
+    });
+    const keeper = ranked[0];
+    for (let i = 1; i < ranked.length; i++) {
+      const drop = ranked[i];
+      const msg = `🚨 V8.9 RB_RUSH_REDUNDANCY_DROP (${drop.subject}): Trùng rủi ro chạy bộ cùng 1 RB (${drop.metric}${drop.odds !== null ? ' ' + drop.odds : ''}) — cắt chân thừa, chỉ giữ 1 chân tối ưu nhất (${keeper.metric}${keeper.odds !== null ? ' ' + keeper.odds : ''})!`;
+      addFlag(violationsByIndex, drop.idx, { rule: 'V8.9_RB_RUSH_REDUNDANCY', light: 'red', reason: msg });
+      summaryAlerts.push(msg);
+    }
+  }
+
+  return { violationsByIndex, warningsByIndex, summaryAlerts };
+}
+
 async function runDeepAiHomework(payload) {
   const rawKey = (payload && payload.clientApiKey) || process.env.GEMINI_API_KEY || '';
   const apiKey = String(rawKey).replace(/\s+/g, '').trim();
@@ -2678,7 +2867,8 @@ async function runDeepAiHomework(payload) {
             'CHUYÊN BIỆT NFL (TUYỆT ĐỐI KHÔNG NHẮC NBA/NHL/SOG):',
             '- Đối chiếu QB Habit (scrambler vs pocket, Top 2 Fav Targets), RB Committee vs Bellcow, 12/13 personnel TE Vulture, phòng vị trí (TE/OL/WR/DL/LB tính cả IR).',
             '- Kiểm tra Open-Meteo Kickoff Weather (Sân mái vòm kín cấm bịa mưa gió; mưa gió nặng tách Favorite chạy đốt giờ vs Underdog buộc ném đuổi).',
-            '- QB1 OUT/IR -> cấm Đỏ mọi RB Receiving Under. Không trộn kịch bản xung đột trên NFL SGP.'
+            '- QB1 OUT/IR -> cấm Đỏ mọi RB Receiving Under. Không trộn kịch bản xung đột trên NFL SGP.',
+            '- LUẬT CHẶN CỨNG v8.9 (POST-GAME AUDIT): (1) Khóa ĐỎ mọi kèo Over nhận bóng mốc thấp (<=20.5 rec yds / <=2.5 rec) của TE2/WR3+ khi vé đã có trụ cột nhận bóng cùng đội (đặc biệt TE1+TE2) & kịch bản chạy cày giờ; (2) Khóa ĐỎ mọi xung đột ghép Team Total Under với kèo Over số lần bắt bóng/yards của cầu thủ cùng đội (trừ giá dương >= +100); (3) Chân giá sâu -200 đến -249 bắt buộc đệm >=20%, từ -250 bắt buộc >=25% và chỉ giữ tối đa 1 chân Rushing (Attempts hoặc Yards) cho cùng 1 RB.'
           ]
         : [
             'CHẾ ĐỘ ĐA MÔN (NBA / NHL / NFL — XÉT ĐÚNG `legSport` TỪNG CHÂN, TUYỆT ĐỐI KHÔNG BÁO UNMAPPED):',
@@ -2700,7 +2890,7 @@ async function runDeepAiHomework(payload) {
     }));
 
   const systemInstruction = [
-    `Bạn là Hệ Thống Kiểm Định Master Homework 13 BOX Độc Lập v8.8 — CHUYÊN KHOA ${activeSport === 'MULTI' ? 'ĐA MÔN (NBA · NHL · NFL)' : activeSport}.`,
+    `Bạn là Hệ Thống Kiểm Định Master Homework 13 BOX Độc Lập v8.9 — CHUYÊN KHOA ${activeSport === 'MULTI' ? 'ĐA MÔN (NBA · NHL · NFL)' : activeSport}.`,
     'NGUYÊN TẮC ĐỘC LẬP TUYỆT ĐỐI (ZERO-BIAS · MAINLINE 10%): Phân tích trực tiếp từ dữ liệu thực tế trong JSON, không neo theo kèo nhà cái hay chuyên gia mạng, TUYỆT ĐỐI KHÔNG tự ý gắn UNMAPPED hay khóa trần yellow cả phiếu khi đã có số liệu L5/L10/Role.',
     'QUY TRÌNH 2 GIAI ĐOẠN:',
     '1. Dựng `gamesHomework` (13 BOX theo từng trận trong `slateGames` / `legs`): chốt `predScore` thống nhất cùng `boxEnvAndInjuries`, `boxSchemeMatchup`, `boxCoachAndRotation`, `boxGameScript`.',
@@ -2748,31 +2938,43 @@ async function runDeepAiHomework(payload) {
       const j = await res.json();
       const txt = (((j.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('').trim();
       const parsed = extractJsonObject(txt);
+      const v89Audit = auditNFLParlayGuardrailsV89(rawLegs);
       if (parsed && Array.isArray(parsed.results)) {
         parsed.slipOverview = sanitizeIndependentText(parsed.slipOverview);
+        if (v89Audit.summaryAlerts.length) {
+          parsed.slipOverview = `${parsed.slipOverview ? parsed.slipOverview + ' | ' : ''}🛡️ Guardrails v8.9 đã chặn ${v89Audit.summaryAlerts.length} lỗi cấu trúc vé NFL.`;
+        }
         parsed.results = parsed.results.map(r => {
-          const origLeg = legsPayload.find(lp => (r.legId && lp.legId === r.legId) || lp.index === r.index);
-          const finalLight = (origLeg && origLeg.hardRedLock)
+          const origIdx = rawLegs.findIndex((lp, i) => (r.legId && lp.legId === r.legId) || i === r.index);
+          const origLeg = origIdx >= 0 ? legsPayload[origIdx] : legsPayload.find(lp => (r.legId && lp.legId === r.legId) || lp.index === r.index);
+          const v89Reds = origIdx >= 0 ? (v89Audit.violationsByIndex.get(origIdx) || []) : [];
+          const v89Warns = origIdx >= 0 ? (v89Audit.warningsByIndex.get(origIdx) || []) : [];
+          let finalLight = (origLeg && origLeg.hardRedLock) || v89Reds.length > 0
             ? 'red'
             : (['green', 'yellow', 'red'].includes(r.aiLight) ? r.aiLight : 'yellow');
+          if (finalLight === 'green' && v89Warns.length > 0) finalLight = 'yellow';
           const cleanMatchup = (r.matchupLabel && !/UNMAPPED|AWAY\s*@\s*HOME|UNKNOWN/i.test(r.matchupLabel))
             ? r.matchupLabel
             : ((origLeg && origLeg.matchup) || r.matchupLabel || '');
+          const actionText = v89Reds.length > 0
+            ? v89Reds[0].reason
+            : (v89Warns.length > 0 && finalLight === 'yellow' ? v89Warns[0].reason : r.aiAction);
           return {
             ...r,
             legId: r.legId || (origLeg && origLeg.legId) || '',
             matchupLabel: cleanMatchup,
             aiLight: finalLight,
+            v89GuardrailFlags: [...v89Reds, ...v89Warns].map(x => x.reason),
             predScore: sanitizeIndependentText(r.predScore),
             predScript: sanitizeIndependentText(r.predScript),
             predRole: sanitizeIndependentText(r.predRole),
             predMinutes: sanitizeIndependentText(r.predMinutes),
             blindProj: sanitizeIndependentText(r.blindProj),
-            aiAction: normalizeActionByLight(finalLight, r.aiAction)
+            aiAction: normalizeActionByLight(finalLight, actionText)
           };
         });
       }
-      return { ok: true, modelUsed: modelId, ...parsed };
+      return { ok: true, version: 'v8.9', modelUsed: modelId, nflGuardrailsSummary: v89Audit.summaryAlerts, ...parsed };
     } catch (e) {
       lastErr = `${modelId} -> ${String(e && e.message || e)}`;
     } finally {
@@ -2835,6 +3037,18 @@ module.exports = async (req, res) => {
       const out = await runDeepAiHomework(payload);
       res.statusCode = 200;
       return res.end(JSON.stringify(out));
+    }
+
+    if (path.endsWith('/api/audit-nfl-slip') && req.method === 'POST') {
+      const payload = await readJsonBody(req);
+      const legs = Array.isArray(payload && payload.legs) ? payload.legs : [];
+      const audit = auditNFLParlayGuardrailsV89(legs);
+      const violations = [];
+      const warnings = [];
+      audit.violationsByIndex.forEach((arr, idx) => arr.forEach(v => violations.push({ index: idx, ...v })));
+      audit.warningsByIndex.forEach((arr, idx) => arr.forEach(w => warnings.push({ index: idx, ...w })));
+      res.statusCode = 200;
+      return res.end(JSON.stringify({ ok: true, version: 'v8.9', approved: violations.length === 0, violations, warnings, summaryAlerts: audit.summaryAlerts }));
     }
 
     if (path.endsWith('/api/sim-roster')) {
@@ -3311,14 +3525,14 @@ module.exports = async (req, res) => {
         }
       }
 
-      const payload = { ok: true, version: 'v8.8', sport: sp, team, players, goalies, verifiedActiveRoster, activeRosterNames };
+      const payload = { ok: true, version: 'v8.9', sport: sp, team, players, goalies, verifiedActiveRoster, activeRosterNames };
       if (players.length || goalies.length) CACHE.set(simCacheKey, { ts: Date.now(), data: payload });
       res.statusCode = 200;
       return res.end(JSON.stringify(payload));
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v8.8', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v8.9', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));
