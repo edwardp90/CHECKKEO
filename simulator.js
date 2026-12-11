@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v8.9.8-lotto-sniper-3pm-ast-reb';
+  const SIM_ENGINE_TAG = 'v8.9.11-reb-big-priority';
 
   function canonName(s) {
     const b = bridge();
@@ -3292,30 +3292,36 @@
             const tpmArr = pMap.tpm;
             if (!tpmArr || tpmArr.length < effSims) return;
             const baseTpa = p.baseTpa || p.tpa || 0;
-            if (projMin < 21.5 || baseTpa < 3.2) return;
+            const baseMinReal = p.baseMin || p.min || 0;
+            // v8.9.10 3PM SNIPER FLOOR: Nâng sàn lên >= 25.0p & >= 4.5 3PA (chặn kèo ít bắn như LeBron 1-2 & guard xoay tua dễ tụt phút như Rollins!)
+            const strictPass = projMin >= 25.0 && baseTpa >= 4.5 && (p.starter || baseMinReal >= 25.5);
+            const fallbackPass = !strictPass && projMin >= 23.0 && baseTpa >= 3.8 && (p.starter || baseMinReal >= 23.5);
+            if (!strictPass && !fallbackPass) return;
 
             const meanTpm = +(tpmArr.reduce((a, b) => a + b, 0) / effSims).toFixed(1);
             const sortedTpm = new Float32Array(tpmArr).sort();
             const p20 = sortedTpm[Math.floor(effSims * 0.20)];
             const p80 = sortedTpm[Math.floor(effSims * 0.80)];
 
+            // v8.9.10 CEILING LOCK: Khóa mốc 3.5 chỉ cho siêu xạ thủ >= 10.0 3PA (tránh chết 0.5 quả kiểu MPJ 3-8 dù đá 42p OT!)
             const lineConfigs = [
-              { ln: 1.5, minTpa: 3.2 },
-              { ln: 2.5, minTpa: 5.5 },
-              { ln: 3.5, minTpa: 8.0 },
-              { ln: 4.5, minTpa: 10.0 }
+              { ln: 1.5, minTpa: 3.8 },
+              { ln: 2.5, minTpa: 6.2 },
+              { ln: 3.5, minTpa: 10.0 },
+              { ln: 4.5, minTpa: 11.5 }
             ];
             let bestCfg = null;
             let bestCfgScore = -1e9;
             for (const cfg of lineConfigs) {
               if (baseTpa < cfg.minTpa) continue;
+              if (tierMode === 'safe' && cfg.ln >= 3.5 && baseTpa < 11.0) continue;
               let hits = 0;
               for (let i = 0; i < effSims; i++) { if (tpmArr[i] > cfg.ln) hits++; }
               const hitPct = +((hits / effSims) * 100).toFixed(1);
               if (hitPct < minHit || hitPct > maxHit) continue;
               const closeness = 24 - Math.abs(hitPct - idealHit) * 1.15;
-              const volMatch = cfg.ln >= 2.5 ? Math.min(8, (baseTpa - cfg.minTpa) * 1.6) : 2;
-              const sc = closeness + volMatch + (cfg.ln === 1.5 && baseTpa < 6.5 ? 4 : 0);
+              const volMatch = cfg.ln >= 2.5 ? Math.min(8, (baseTpa - cfg.minTpa) * 1.5) : 2.5;
+              const sc = closeness + volMatch + (cfg.ln === 1.5 && baseTpa < 6.8 ? 4 : 0);
               if (sc > bestCfgScore) { bestCfgScore = sc; bestCfg = { ln: cfg.ln, hitPct }; }
             }
             if (!bestCfg) {
@@ -3330,14 +3336,17 @@
             }
             if (!bestCfg) return;
 
-            const rankScore = (bestCfg.hitPct * 0.7) + (baseTpa * 3.1) + (p.starter ? 8 : 0) + (projMin >= 28 ? 4 : 0) + (hasMm ? 5 : 0) - Math.abs(bestCfg.hitPct - idealHit) * 0.6;
+            const pfPen = (p.pfRate || 0) >= 3.1 ? 4.5 : 0;
+            const rolePen = (!p.starter && baseMinReal < 26.5) ? 5.0 : 0;
+            const tierBonus = strictPass ? 12 : 0;
+            const rankScore = tierBonus + (bestCfg.hitPct * 0.7) + (baseTpa * 3.1) + (p.starter ? 10 : 0) + (projMin >= 29 ? 4 : 0) + (hasMm ? 5 : 0) - pfPen - rolePen - Math.abs(bestCfg.hitPct - idealHit) * 0.6;
             cands.push({
               player: p.name, side: sd, teamAbbr, playerPos: p.pos || '',
               metric: '3PM', dir: 'OVER', line: bestCfg.ln, mean: meanTpm, p20, p80,
               hitPct: bestCfg.hitPct,
               cushPct: meanTpm > 0 ? Math.round(((meanTpm - bestCfg.ln) / meanTpm) * 100) : 0,
               fairOdd: probToFairOddStr(clamp(bestCfg.hitPct / 100, 0.01, 0.98)),
-              extraNote: `${baseTpa} 3PA`, rankScore
+              extraNote: `${baseTpa} 3PA${(p.pfRate || 0) >= 3.1 ? '·' + p.pfRate + 'PF' : ''}`, rankScore
             });
           } else if (effMetric === 'AST') {
             const astArr = pMap.ast;
@@ -3386,7 +3395,10 @@
             const rebArr = pMap.reb;
             if (!rebArr || rebArr.length < effSims) return;
             const baseReb = p.baseReb || p.reb || 0;
-            if (projMin < 23.0 || baseReb < 3.4 || (p.pfRate || 0) >= 3.4) return;
+            const pfNow = p.pfRate || 0;
+            const isEliteGlassStarter = !!(p.starter && baseReb >= 8.5);
+            // v8.9.11: Không cắt cứng Big chủ lực >=8.5 REB (như KAT ~3.5 PF) nhưng vẫn giữ phạt lỗi nhẹ để ưu tiên Big sạch lỗi
+            if (projMin < 23.0 || baseReb < 3.4 || pfNow >= (isEliteGlassStarter ? 3.85 : 3.4)) return;
 
             const meanReb = +(rebArr.reduce((a, b) => a + b, 0) / effSims).toFixed(1);
             const sortedReb = new Float32Array(rebArr).sort();
@@ -3415,15 +3427,20 @@
             }
             if (!bestCfg) return;
 
-            const isGlassBoss = /^(C|PF)$/i.test(p.pos || '') || baseReb >= 7.0;
-            const rankScore = (bestCfg.hitPct * 0.65) + (meanReb * 2.8) + (p.starter ? 8 : 0) + (isGlassBoss ? 6 : 0) + (hasMm ? 5 : 0) - ((p.pfRate || 0) >= 2.9 ? 5 : 0) - Math.abs(bestCfg.hitPct - idealHit) * 0.5;
+            const isFrontcourt = /^(C|PF)$/i.test(p.pos || '') || !!p.bigOutRebRole;
+            const isGuardPos = /^(PG|SG|G)$/i.test(p.pos || '');
+            const isAlphaGlass = baseReb >= 8.5 || meanReb >= 8.5;
+            const roleBonus = isAlphaGlass ? 11 : (isFrontcourt ? 8 : (baseReb >= 7.0 ? 5 : 0));
+            const guardPen = (isGuardPos && baseReb < 7.5 && !p.bigOutRebRole) ? 6 : 0;
+            const pfPen = pfNow >= 3.4 ? 5.5 : (pfNow >= 3.0 ? 3.5 : 0);
+            const rankScore = (bestCfg.hitPct * 0.65) + (meanReb * 3.2) + (p.starter ? 8 : 0) + roleBonus + (hasMm ? 5 : 0) - guardPen - pfPen - Math.abs(bestCfg.hitPct - idealHit) * 0.5;
             cands.push({
               player: p.name, side: sd, teamAbbr, playerPos: p.pos || '',
               metric: 'REB', dir: 'OVER', line: bestCfg.ln, mean: meanReb, p20, p80,
               hitPct: bestCfg.hitPct,
               cushPct: meanReb > 0 ? Math.round(((meanReb - bestCfg.ln) / meanReb) * 100) : 0,
               fairOdd: probToFairOddStr(clamp(bestCfg.hitPct / 100, 0.01, 0.98)),
-              extraNote: `${p.pos}${p.bigOutRebRole ? '·Gánh Board' : ''}`, rankScore
+              extraNote: `${p.pos}${p.bigOutRebRole ? '·Gánh Board' : ''}${pfNow >= 3.0 ? '·' + pfNow + 'PF' : ''}`, rankScore
             });
           }
         } else if (sp === 'NHL') {
@@ -3493,7 +3510,7 @@
     const gamblyLines = legs.map(pk => `- ${pk.player} Over ${pk.line} ${formatGamblyMetricLabel(pk.metric, pk.line)}`);
 
     return {
-      version: 'v8.9.8',
+      version: 'v8.9.11',
       tierMode,
       dirFilter: 'shootout',
       shootMetric: effMetric,
@@ -7401,7 +7418,6 @@
       host.innerHTML = `
         ${renderFullSlipAuditBox()}
         ${autoDraftDir === 'shootout' ? `${renderLottoSgpxBasketBox()}${renderSgpxBasketBox()}` : `${renderSgpxBasketBox()}${renderLottoSgpxBasketBox()}`}
-        ${renderLottoSgpxBasketBox()}
         <div style="padding:14px 12px;border-radius:13px;margin-bottom:10px;background:rgba(56,6,10,0.78);border:1.2px dashed rgba(254,240,138,0.52);text-align:center;">
           <div style="font-size:12.4px;font-weight:800;color:#fef08a;margin-bottom:5px;">🧹 Phiên quét Giả Lập đang trống</div>
           <div style="font-size:11.2px;color:#fef3c7;margin-bottom:10px;">Chọn trận ở thanh trên rồi bấm nút bên dưới để tải Homework &amp; chạy 3,000 Sims mới cho <strong>${esc(g.awayAbbr)} @ ${esc(g.homeAbbr)}</strong>.</div>
@@ -7559,7 +7575,7 @@
         return `
         <div style="padding:11px;border-radius:14px;margin-bottom:11px;background:${bgTone};border:1.5px solid ${borderTone};box-shadow:0 6px 18px rgba(20,5,8,0.45);">
           <div class="sim-panel-title" style="margin-bottom:6px;flex-wrap:wrap;">
-            <span style="color:${isShootout ? '#fed7aa' : (curDir === 'under' ? '#bae6fd' : '#bbf7d0')};font-size:11.4px;">🎯 VÉ NHÁP ${dirTag} (${activeDraft ? activeDraft.legCount : 0} CHÂN · v8.9.9)</span>
+            <span style="color:${isShootout ? '#fed7aa' : (curDir === 'under' ? '#bae6fd' : '#bbf7d0')};font-size:11.4px;">🎯 VÉ NHÁP ${dirTag} (${activeDraft ? activeDraft.legCount : 0} CHÂN · v8.9.11)</span>
             <span style="font-size:10.5px;color:#fef08a;font-weight:900;">${activeDraft ? `Ăn gộp ${activeDraft.jointHitPct}% · Fair ${esc(activeDraft.fairOddsStr)}` : 'Chưa đủ chân'}</span>
           </div>
 
@@ -7645,7 +7661,7 @@
         </div>
         `;
       })()}
-      ${renderSgpxBasketBox()}
+      ${autoDraftDir === 'shootout' ? `${renderLottoSgpxBasketBox()}${renderSgpxBasketBox()}` : `${renderSgpxBasketBox()}${renderLottoSgpxBasketBox()}`}
 
       <!-- 2. FULL PROJECTED BOXSCORE FOR EVERY PLAYER ON BOTH TEAMS -->
       ${renderProjectedBoxTable('away', g.awayAbbr)}
@@ -9094,7 +9110,7 @@
       });
       const gamblyLines = allLegs.map(lg => `- ${lg.player} ${lg.dir === 'UNDER' ? 'Under' : 'Over'} ${lg.line} ${formatGamblyMetricLabel(lg.metric, lg.line)}`);
       const txt = [
-        `CHECK KÈO v8.9.5 · VÉ SGPx LIÊN MÔN [${sportsSet.join(' + ')}] (${arr.length} trận · ${allLegs.length} chân)`,
+        `CHECK KÈO v8.9.11 · VÉ SGPx PROPS LIÊN MÔN [${sportsSet.join(' + ')}] (${arr.length} trận · ${allLegs.length} chân)`,
         `🧺 Xác suất ăn gộp SGPx: **${combPctStr}%** (Fair Odd ${combFairOdd})`,
         ...bodyLines,
         '',
@@ -9169,7 +9185,7 @@
       });
       const gamblyLines = allLegs.map(lg => `- ${lg.player} ${lg.dir === 'UNDER' ? 'Under' : 'Over'} ${lg.line} ${formatGamblyMetricLabel(lg.metric, lg.line)}`);
       const txt = [
-        `CHECK KÈO v8.9.9 · VÉ SGPx LOTO (1-1) RIÊNG [${sportsSet.join(' + ')}] (${arr.length} trận · ${allLegs.length} chân)`,
+        `CHECK KÈO v8.9.11 · VÉ SGPx LOTO (1-1) RIÊNG [${sportsSet.join(' + ')}] (${arr.length} trận · ${allLegs.length} chân)`,
         `🔥 Xác suất ăn gộp SGPx Loto: **${combPctStr}%** (Fair Odd ${combFairOdd})`,
         ...bodyLines,
         '',
