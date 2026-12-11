@@ -1237,7 +1237,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v8.8 · p21</span>
+          <span class="ver-badge">v8.8 · p22</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -6803,9 +6803,11 @@
 
     const injuries = [];
     const confirmedStarters = [];
+    const teamsReported = new Set();
 
     (sum.injuries || []).forEach(teamGrp => {
       const tmAbbr = canonTeamAbbr(league, (teamGrp.team && teamGrp.team.abbreviation) || '');
+      if (tmAbbr) teamsReported.add(tmAbbr);
       (teamGrp.injuries || []).forEach(it => {
         const ath = it.athlete || {};
         const pName = ath.displayName || ath.fullName || '';
@@ -6843,7 +6845,7 @@
       }
     }
 
-    const out = { injuries, confirmedStarters };
+    const out = { injuries, confirmedStarters, teamsReported: [...teamsReported] };
     hubDB.espnSummaryCache[key] = { _ts: Date.now(), data: out };
     return out;
   }
@@ -6912,9 +6914,59 @@
               if (isAwaySide) hw.awayQ.push(entry); else hw.homeQ.push(entry);
               hubDB.injuries[nKey] = entry;
               if (nBase) hubDB.injuries[nBase] = entry;
+            } else if (tier === 'IN') {
+              // v8.8-p22: Player explicitly upgraded to Available/Active/Probable -> purge stale injury from hubDB too!
+              delete hubDB.injuries[nKey];
+              if (nBase) delete hubDB.injuries[nBase];
+              if (hubDB.injuriesBySport && hubDB.injuriesBySport[lg]) {
+                delete hubDB.injuriesBySport[lg][nKey];
+                if (nBase) delete hubDB.injuriesBySport[lg][nBase];
+              }
             }
           };
           (liveSummary.injuries || []).forEach(pushLiveInj);
+
+          // v8.8-p22 AUTO-CLEAR RETURNING STARS: If ESPN live summary reported a team's injury list and a listed Starter
+          // is NO LONGER on that live injury list (e.g. Norman Powell upgraded to Available), remove stale OUT/Q immediately!
+          const repSetV22 = new Set(liveSummary.teamsReported || []);
+          const liveInjCanonByTeamV22 = {};
+          (liveSummary.injuries || []).forEach(it => {
+            const tc = canonTeamAbbr(lg, it.team || '');
+            const tier = classifyInjuryTierV62(it.status, it.comment, false);
+            if (!tc || tier === 'IN') return;
+            if (!liveInjCanonByTeamV22[tc]) liveInjCanonByTeamV22[tc] = new Set();
+            liveInjCanonByTeamV22[tc].add(stripSuffixTokens(norm(it.name)).join(' '));
+            const ck = canonicalPlayerKeyV88(it.name);
+            if (ck) liveInjCanonByTeamV22[tc].add(ck);
+          });
+          const clearClearedSideV22 = (sideArr, teamAbbr) => {
+            const tc = canonTeamAbbr(lg, teamAbbr);
+            if (!repSetV22.has(tc)) return sideArr || [];
+            const stillInj = liveInjCanonByTeamV22[tc] || new Set();
+            return (sideArr || []).filter(p => {
+              if (!p || !p.name || p._manual) return true;
+              const nFull = norm(p.name);
+              const nBase = stripSuffixTokens(nFull).join(' ');
+              const ck = canonicalPlayerKeyV88(p.name);
+              if (lookupManualOverrideV62(p.name, manualOvMapV70)) return true;
+              if (stillInj.has(nBase) || (ck && stillInj.has(ck))) return true;
+              const isProjectedStarter = (lg === 'NBA') && !!(hubDB.nbaStarters && (hubDB.nbaStarters[nFull] || hubDB.nbaStarters[nBase]));
+              if (isProjectedStarter) {
+                delete hubDB.injuries[nFull];
+                if (nBase) delete hubDB.injuries[nBase];
+                if (hubDB.injuriesBySport && hubDB.injuriesBySport[lg]) {
+                  delete hubDB.injuriesBySport[lg][nFull];
+                  if (nBase) delete hubDB.injuriesBySport[lg][nBase];
+                }
+                return false;
+              }
+              return true;
+            });
+          };
+          hw.awayOut = clearClearedSideV22(hw.awayOut, gameObj.awayAbbr);
+          hw.awayQ = clearClearedSideV22(hw.awayQ, gameObj.awayAbbr);
+          hw.homeOut = clearClearedSideV22(hw.homeOut, gameObj.homeAbbr);
+          hw.homeQ = clearClearedSideV22(hw.homeQ, gameObj.homeAbbr);
 
           // Cập nhật đội hình xuất phát Confirmed & xóa cờ OUT/Q cũ nếu cầu thủ đã chính thức ra sân!
           (liveSummary.confirmedStarters || []).forEach(st => {
@@ -12579,9 +12631,10 @@
     isSlipQueuedAfterAi: () => !!queuedOpenSlipAfterAiV88,
     queueOpenSlipAfterAi: () => { queuedOpenSlipAfterAiV88 = true; },
     abortAiAndRunSim: () => abortActiveAiAndRunSimV88(),
-    setComputeBusy: (on) => setComputeBusyV88(on)
+    setComputeBusy: (on) => setComputeBusyV88(on),
+    getManualOverrideSig: () => getManualOverrideSigV62()
   };
 </script>
-<script src="./simulator.js?v=88p21"></script>
+<script src="./simulator.js?v=88p22"></script>
 </body>
 </html>
