@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v9.6';
+  const SIM_VERSION = 'v9.6.1';
 
   const TEAM_COLORS = {
     NBA: {
@@ -8930,9 +8930,7 @@
       isZeroSgpTax,
       combPctStr,
       fairOddsStr,
-      gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:
-${gamblyLines.join('
-')}`
+      gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${gamblyLines.join('\n')}`
     };
   }
 
