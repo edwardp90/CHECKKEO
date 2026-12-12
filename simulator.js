@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v9.6.1';
+  const SIM_VERSION = 'v9.6.2';
 
   const TEAM_COLORS = {
     NBA: {
@@ -1986,6 +1986,12 @@
     simState.tuners.homeTargetPts = clamp(rawHomeTgt, sideMin, sideMax);
     simState.tuners.baseAwayTargetPts = simState.tuners.awayTargetPts;
     simState.tuners.baseHomeTargetPts = simState.tuners.homeTargetPts;
+    // v9.6.2: Công tắc Nhịp Playoff / Siết Thủ (-8% Pace + tăng 3% lực thủ cả 2 bên, không double-count basePace)
+    if (opts.playoffPace && sport === 'NBA') {
+      simState.tuners.pace = clamp(+(simState.tuners.basePace * 0.92).toFixed(2), 0.78, 1.12);
+      simState.tuners.awayDef = clamp(+(simState.tuners.baseAwayDef * 1.03).toFixed(2), 0.88, 1.20);
+      simState.tuners.homeDef = clamp(+(simState.tuners.baseHomeDef * 1.03).toFixed(2), 0.88, 1.20);
+    }
     simState.tuners.rvDeltaAway = 0;
     simState.tuners.rvDeltaHome = 0;
     simState.tuners.blowoutQ4 = true;
@@ -3362,9 +3368,10 @@
           }
         };
 
-        if ((p.baseAst || 0) >= 3.2) evalMetricQ1('AST', 'ast', [0.5, 1.5], 6, false);
-        if ((p.baseReb || 0) >= 3.4) evalMetricQ1('REB', 'reb', [0.5, 1.5, 2.5], 5, false);
-        if ((p.basePts || 0) >= 9.0) evalMetricQ1('PTS', 'pts', [1.5, 3.5, 5.5, 7.5], 4, false);
+        const isTrueQ1Creator = !!(p.isPrimaryHandler || (p.baseAst || 0) >= 5.2);
+        if (isTrueQ1Creator && (p.baseAst || 0) >= 4.5) evalMetricQ1('AST', 'ast', [1.5, 2.5], 6, false);
+        if ((p.baseReb || 0) >= 6.8) evalMetricQ1('REB', 'reb', [1.5, 2.5, 3.5], 5, false);
+        if ((p.basePts || 0) >= 13.5) evalMetricQ1('PTS', 'pts', [3.5, 5.5, 7.5], 4, false);
         if ((p.baseTpa || p.tpa || 0) >= 6.5) evalMetricQ1('3PM', 'tpm', [0.5], 2, true);
       });
     });
@@ -3413,15 +3420,16 @@
       };
     };
 
-    // Mode 1: 🎯 Q1 ODD CAO (4-5 chân, mỗi người 1 chân, bỏ mốc 1.5 PTS giá sâu -> vùng 48%–68%/chân => Fair +350 -> +800!)
+    // Mode 1: 🎯 Q1 SĂN ODD CAO v9.6.2 (4-5 chân, mỗi người 1 chân, khóa cứng 1.5 PTS giá rác -> vùng 43%–63%/chân => Fair +750 -> +1500!)
     const buildSharp = (allow3pm) => {
       const bestByPlayer = new Map();
       allRungs.forEach(r => {
         if (r.is3pm && !allow3pm) return;
-        if (r.metric === 'PTS' && r.line <= 1.6) return; // Skip -380 floor PTS
-        if (r.hitPct < 47.0 || r.hitPct > 72.0) return;
-        const ideal = 58.0;
-        const sc = (24 - Math.abs(r.hitPct - ideal) * 1.1) + r.weightBonus + (r.line >= 3.5 && r.metric === 'PTS' ? 3 : 0) + (r.metric === 'REB' && r.line >= 1.5 ? 2 : 0) + (r.metric === 'AST' && r.line >= 1.5 ? 2.5 : 0);
+        if (r.metric === 'PTS' && r.line <= 1.6) return; // v9.6.2: Cắt vĩnh viễn 1.5 1Q PTS giá rác
+        if ((r.metric === 'AST' || r.metric === 'REB') && r.line <= 0.6) return;
+        if (r.hitPct < 43.0 || r.hitPct > 63.0) return;
+        const ideal = 52.5;
+        const sc = (24 - Math.abs(r.hitPct - ideal) * 1.15) + r.weightBonus + (r.line >= 5.5 && r.metric === 'PTS' ? 3.5 : (r.line >= 3.5 && r.metric === 'PTS' ? 2 : 0)) + (r.metric === 'REB' && r.line >= 2.5 ? 3 : 1.5) + (r.metric === 'AST' && r.line >= 1.5 ? 2.5 : 0);
         const pk = normStr(r.player);
         const prev = bestByPlayer.get(pk);
         if (!prev || sc > prev.sc) bestByPlayer.set(pk, { r, sc });
@@ -4898,15 +4906,19 @@
                 }
               });
             }
-            // 3. REB
-            if (isGuardOrWing && (stats.reb?.mean || 0) >= 3.8 && (stats.reb?.mean || 0) <= 5.6) {
-              evalLotto('REB', 'REB', 'reb', 5.5, hasRebTailwind ? 20.0 : 23.0, 44.0, hasRebTailwind ? 11 : 5, hasRebTailwind ? '🔥 Guard/Wing 6+ REB' : 'Guard/Wing 6+ REB');
+            // 3. REB (v9.6.2 Guardrail: Khóa Guard/Wing REB ảo khi đội có Big chính >= 7.5 RPG & yêu cầu phút Big >= 26p cho mốc 9.5)
+            const teamHasActiveBigV962 = simState.rosters[sd].some(op => op.status !== 'OUT' && op.name !== p.name && ((op.baseReb || 0) >= 7.5));
+            const baseRebNow = p.baseReb || 0;
+            if (isGuardOrWing && !teamHasActiveBigV962 && (!isGuardOnly || p.bigOutRebRole || baseRebNow >= 4.8) && (stats.reb?.mean || 0) >= 3.8 && (stats.reb?.mean || 0) <= 5.6) {
+              evalLotto('REB', 'REB', 'reb', 5.5, hasRebTailwind ? 20.0 : 23.0, 44.0, hasRebTailwind ? 9 : 4, hasRebTailwind ? '🔥 Wing 6+ REB' : 'Wing 6+ REB');
             }
             if ((stats.reb?.mean || 0) >= 5.5 && (stats.reb?.mean || 0) < 8.0) {
-              evalLotto('REB', 'REB', 'reb', 7.5, 22.0, 40.0, 5, '8+ REB Trần');
+              const block75Reb = (isGuardOnly && baseRebNow < 6.5) || (!isBigOnly && teamHasActiveBigV962 && baseRebNow < 6.5);
+              if (!block75Reb) evalLotto('REB', 'REB', 'reb', 7.5, 22.0, 40.0, 5, '8+ REB Trần');
             }
-            if ((stats.reb?.mean || 0) >= 7.8 && (stats.reb?.mean || 0) < 10.5) {
-              evalLotto('REB', 'REB', 'reb', 9.5, 22.0, 40.0, 5, '10+ REB Nổ');
+            if ((stats.reb?.mean || 0) >= 7.8 && (stats.reb?.mean || 0) < 10.5 && simMinMeanNow >= 26.0 && realBaseMin >= 24.0) {
+              const block95Reb = (isGuardOnly && baseRebNow < 8.0) || (!isBigOnly && teamHasActiveBigV962 && baseRebNow < 7.5);
+              if (!block95Reb) evalLotto('REB', 'REB', 'reb', 9.5, 22.0, 40.0, 5, '10+ REB Nổ');
             }
             // 4. BLK (v9.0.1: Săn Chặn Bóng — ưu tiên Big/Wing có nền >= 1.1 BPG)
             const blkM = stats.blk?.mean || 0;
@@ -4956,17 +4968,21 @@
                   evalBomb('AST', 'AST', 'ast', ln, 7.0, 19.5, 4, `💣 Nhạc trưởng ${Math.ceil(ln)}+ AST`, false);
                 }
               });
-              // 3. REB Bom Tấn (v9.6 Guardrail: Chặn PG/SG mốc >= 7.5 REB khi cùng đội có Alpha Big >= 8.5 RPG như Wemby!)
+              // 3. REB Bom Tấn (v9.6.2 Guardrail: Khóa Guard/Wing REB ảo khi đội có Big chính + Khóa 11.5+ REB yêu cầu Big >= 28 phút!)
               const rebM = stats.reb?.mean || 0;
-              const teamHasActiveAlphaBigV96 = simState.rosters[sd].some(op => op.status !== 'OUT' && op.name !== p.name && ((op.baseReb || 0) >= 8.5));
-              if (isGuardOnly && !teamHasActiveAlphaBigV96 && rebM >= 2.5 && rebM <= 4.3 && (p.starter || simMinMeanNow >= 26.0)) {
-                evalBomb('REB', 'REB', 'reb', 5.5, 7.5, 20.5, 6, '🎯 Guard trái kèo 6+ REB', true);
+              const teamHasActiveAlphaBigV96 = teamHasActiveBigV962;
+              if (isGuardOnly && !teamHasActiveAlphaBigV96 && p.bigOutRebRole && baseRebNow >= 4.5 && rebM >= 2.8 && rebM <= 4.3 && (p.starter || simMinMeanNow >= 28.0)) {
+                evalBomb('REB', 'REB', 'reb', 5.5, 7.5, 20.5, 4, '🎯 Guard trái kèo 6+ REB (Big OUT)', true);
               }
               [7.5, 9.5, 11.5, 13.5].forEach(ln => {
-                if (isGuardOnly && (teamHasActiveAlphaBigV96 || !p.bigOutRebRole) && (p.baseReb || 0) < 6.0) return;
+                if (isGuardOnly && baseRebNow < 6.5) return; // Chặn Castle 9.5 REB / Kyrie 5.5 REB
+                if (isGuardOnly && ln >= 9.5 && baseRebNow < 8.0) return;
+                if (!isBigOnly && teamHasActiveAlphaBigV96 && baseRebNow < 6.5) return; // Chặn Paul George 7.5 REB khi có Big chính
+                if (ln >= 9.5 && (simMinMeanNow < 26.0 || realBaseMin < 24.0)) return;
+                if (ln >= 11.5 && (!isBigOnly || simMinMeanNow < 28.0 || realBaseMin < 26.5)) return; // Chặn Center xoay tua 20-25p lên mốc 11.5!
                 if (rebM >= (ln - 3.8) && rebM <= (ln - 1.6)) {
                   const isOff = isGuardOrWing && ln <= 7.5;
-                  evalBomb('REB', 'REB', 'reb', ln, 7.0, 19.5, isOff ? 5 : 4, isOff ? `🎯 Wing ${Math.ceil(ln)}+ REB` : `💣 Trần ${Math.ceil(ln)}+ REB`, isOff);
+                  evalBomb('REB', 'REB', 'reb', ln, 7.0, 19.5, isOff ? 4 : 4, isOff ? `🎯 Wing ${Math.ceil(ln)}+ REB` : `💣 Trần ${Math.ceil(ln)}+ REB`, isOff);
                 }
               });
               // 4. BLK Bom Tấn (v9.0.1: Săn trần 3+/4+/5+/6+ BLK như Wemby/Chet/Kessler)
@@ -4990,30 +5006,30 @@
                 });
               }
             }
-            // --- C. 🏀 BACKUP BIG BOARD HUNTER v9.4 (22–25p Big có REB/36 >= 11.5 -> 10+/12+ REB kiểu Wolf/Mara!) ---
+            // --- C. 🏀 BACKUP BIG BOARD HUNTER v9.6.2 (22–26p Big: CẮT HẲN mốc 11.5 REB, chỉ mở 7.5/9.5 khi có Big OUT hoặc Blowout >= 22%!) ---
             if (isBigOnly && simMinMeanNow < 26.0) {
               const rebM2 = stats.reb?.mean || 0;
               const rebPer36 = (rebM2 / Math.max(12, simMinMeanNow)) * 36;
-              if (rebPer36 >= 11.5 && rebM2 >= 5.5) {
-                const boBonus = simBlowoutPctNow >= 18.0 ? 9 : (teamHasBigOut || hasMismatchTag ? 7 : 3);
-                [9.5, 11.5].forEach(ln => {
-                  if (rebM2 >= (ln - 4.4) && rebM2 <= (ln - 1.2)) {
-                    evalBomb('REB', 'REB', 'reb', ln, 5.5, 24.5, 8 + boBonus, `🏀 Big Trần Board (${rebPer36.toFixed(1)} REB/36)`, true);
+              if (rebPer36 >= 12.2 && rebM2 >= 6.0 && (teamHasBigOut || simBlowoutPctNow >= 22.0)) {
+                const boBonus = teamHasBigOut ? 5 : 3;
+                [7.5, 9.5].forEach(ln => {
+                  if (rebM2 >= (ln - 3.6) && rebM2 <= (ln - 1.2)) {
+                    evalBomb('REB', 'REB', 'reb', ln, 7.5, 24.5, 4 + boBonus, `🏀 Big Xoay Tua (${rebPer36.toFixed(1)} REB/36)`, true);
                   }
                 });
               }
             }
-          } else if (sp === 'NBA' && (stats.min?.mean || 0) >= 15.0 && (stats.min?.mean || 0) < 22.0) {
-            // --- C2. 🏀 BACKUP BIG BOARD HUNTER v9.4 (15–22p Backup C/PF như Robert Williams III / Aday Mara!) ---
+          } else if (sp === 'NBA' && (stats.min?.mean || 0) >= 18.0 && (stats.min?.mean || 0) < 22.0) {
+            // --- C2. 🏀 BACKUP BIG BOARD HUNTER v9.6.2 (18–22p Bench C/PF: KHÓA CỨNG mốc 9.5/11.5 — chỉ tối đa 7.5 REB khi có Big OUT hoặc Blowout >= 24%!) ---
             const isBigBench = /^(C|PF)$/i.test(p.pos || '');
             const simMinBench = stats.min?.mean || 0;
             const rebBenchM = stats.reb?.mean || 0;
             const rebPer36Bench = (rebBenchM / Math.max(12, simMinBench)) * 36;
-            if (isBigBench && rebPer36Bench >= 11.5 && rebBenchM >= 4.8) {
-              const boBonus = simBlowoutPctNow >= 18.0 ? 11 : (teamHasBigOut || hasMismatchTag ? 8 : 4);
-              [7.5, 9.5, 11.5].forEach(ln => {
-                if (rebBenchM >= (ln - 4.5) && rebBenchM <= (ln - 1.3)) {
-                  evalBomb('REB', 'REB', 'reb', ln, 5.5, 24.5, 9 + boBonus, `🏀 Backup Big (${rebPer36Bench.toFixed(1)} REB/36${simBlowoutPctNow >= 18 ? ' · Blowout Q4' : ''})`, true);
+            if (isBigBench && rebPer36Bench >= 12.5 && rebBenchM >= 5.5 && (teamHasBigOut || simBlowoutPctNow >= 24.0)) {
+              const boBonus = teamHasBigOut ? 5 : 3;
+              [7.5].forEach(ln => {
+                if (rebBenchM >= (ln - 3.2) && rebBenchM <= (ln - 1.2)) {
+                  evalBomb('REB', 'REB', 'reb', ln, 8.0, 24.5, 4 + boBonus, `🏀 Backup Big (${rebPer36Bench.toFixed(1)} REB/36${simBlowoutPctNow >= 24 ? ' · Blowout Q4' : ''})`, true);
                 }
               });
             }
@@ -5916,15 +5932,19 @@
                 }
               });
             }
-            // 3. REB
-            if (isGuardOrWing && (stats.reb?.mean || 0) >= 3.8 && (stats.reb?.mean || 0) <= 5.6) {
-              evalLotto('REB', 'REB', 'reb', 5.5, hasRebTailwind ? 20.0 : 23.0, 44.0, hasRebTailwind ? 11 : 5, hasRebTailwind ? '🔥 Guard/Wing 6+ REB' : 'Guard/Wing 6+ REB');
+            // 3. REB (v9.6.2 Guardrail: Khóa Guard/Wing REB ảo khi đội có Big chính >= 7.5 RPG & yêu cầu phút Big >= 26p cho mốc 9.5)
+            const teamHasActiveBigV962 = simState.rosters[sd].some(op => op.status !== 'OUT' && op.name !== p.name && ((op.baseReb || 0) >= 7.5));
+            const baseRebNow = p.baseReb || 0;
+            if (isGuardOrWing && !teamHasActiveBigV962 && (!isGuardOnly || p.bigOutRebRole || baseRebNow >= 4.8) && (stats.reb?.mean || 0) >= 3.8 && (stats.reb?.mean || 0) <= 5.6) {
+              evalLotto('REB', 'REB', 'reb', 5.5, hasRebTailwind ? 20.0 : 23.0, 44.0, hasRebTailwind ? 9 : 4, hasRebTailwind ? '🔥 Wing 6+ REB' : 'Wing 6+ REB');
             }
             if ((stats.reb?.mean || 0) >= 5.5 && (stats.reb?.mean || 0) < 8.0) {
-              evalLotto('REB', 'REB', 'reb', 7.5, 22.0, 40.0, 5, '8+ REB Trần');
+              const block75Reb = (isGuardOnly && baseRebNow < 6.5) || (!isBigOnly && teamHasActiveBigV962 && baseRebNow < 6.5);
+              if (!block75Reb) evalLotto('REB', 'REB', 'reb', 7.5, 22.0, 40.0, 5, '8+ REB Trần');
             }
-            if ((stats.reb?.mean || 0) >= 7.8 && (stats.reb?.mean || 0) < 10.5) {
-              evalLotto('REB', 'REB', 'reb', 9.5, 22.0, 40.0, 5, '10+ REB Nổ');
+            if ((stats.reb?.mean || 0) >= 7.8 && (stats.reb?.mean || 0) < 10.5 && simMinMeanNow >= 26.0 && realBaseMin >= 24.0) {
+              const block95Reb = (isGuardOnly && baseRebNow < 8.0) || (!isBigOnly && teamHasActiveBigV962 && baseRebNow < 7.5);
+              if (!block95Reb) evalLotto('REB', 'REB', 'reb', 9.5, 22.0, 40.0, 5, '10+ REB Nổ');
             }
             // 4. BLK (v9.0.1: Săn Chặn Bóng — ưu tiên Big/Wing có nền >= 1.1 BPG)
             const blkM = stats.blk?.mean || 0;
@@ -5974,17 +5994,21 @@
                   evalBomb('AST', 'AST', 'ast', ln, 7.0, 19.5, 4, `💣 Nhạc trưởng ${Math.ceil(ln)}+ AST`, false);
                 }
               });
-              // 3. REB Bom Tấn (v9.6 Guardrail: Chặn PG/SG mốc >= 7.5 REB khi cùng đội có Alpha Big >= 8.5 RPG như Wemby!)
+              // 3. REB Bom Tấn (v9.6.2 Guardrail: Khóa Guard/Wing REB ảo khi đội có Big chính + Khóa 11.5+ REB yêu cầu Big >= 28 phút!)
               const rebM = stats.reb?.mean || 0;
-              const teamHasActiveAlphaBigV96 = simState.rosters[sd].some(op => op.status !== 'OUT' && op.name !== p.name && ((op.baseReb || 0) >= 8.5));
-              if (isGuardOnly && !teamHasActiveAlphaBigV96 && rebM >= 2.5 && rebM <= 4.3 && (p.starter || simMinMeanNow >= 26.0)) {
-                evalBomb('REB', 'REB', 'reb', 5.5, 7.5, 20.5, 6, '🎯 Guard trái kèo 6+ REB', true);
+              const teamHasActiveAlphaBigV96 = teamHasActiveBigV962;
+              if (isGuardOnly && !teamHasActiveAlphaBigV96 && p.bigOutRebRole && baseRebNow >= 4.5 && rebM >= 2.8 && rebM <= 4.3 && (p.starter || simMinMeanNow >= 28.0)) {
+                evalBomb('REB', 'REB', 'reb', 5.5, 7.5, 20.5, 4, '🎯 Guard trái kèo 6+ REB (Big OUT)', true);
               }
               [7.5, 9.5, 11.5, 13.5].forEach(ln => {
-                if (isGuardOnly && (teamHasActiveAlphaBigV96 || !p.bigOutRebRole) && (p.baseReb || 0) < 6.0) return;
+                if (isGuardOnly && baseRebNow < 6.5) return; // Chặn Castle 9.5 REB / Kyrie 5.5 REB
+                if (isGuardOnly && ln >= 9.5 && baseRebNow < 8.0) return;
+                if (!isBigOnly && teamHasActiveAlphaBigV96 && baseRebNow < 6.5) return; // Chặn Paul George 7.5 REB khi có Big chính
+                if (ln >= 9.5 && (simMinMeanNow < 26.0 || realBaseMin < 24.0)) return;
+                if (ln >= 11.5 && (!isBigOnly || simMinMeanNow < 28.0 || realBaseMin < 26.5)) return; // Chặn Center xoay tua 20-25p lên mốc 11.5!
                 if (rebM >= (ln - 3.8) && rebM <= (ln - 1.6)) {
                   const isOff = isGuardOrWing && ln <= 7.5;
-                  evalBomb('REB', 'REB', 'reb', ln, 7.0, 19.5, isOff ? 5 : 4, isOff ? `🎯 Wing ${Math.ceil(ln)}+ REB` : `💣 Trần ${Math.ceil(ln)}+ REB`, isOff);
+                  evalBomb('REB', 'REB', 'reb', ln, 7.0, 19.5, isOff ? 4 : 4, isOff ? `🎯 Wing ${Math.ceil(ln)}+ REB` : `💣 Trần ${Math.ceil(ln)}+ REB`, isOff);
                 }
               });
               // 4. BLK Bom Tấn (v9.0.1: Săn trần 3+/4+/5+/6+ BLK như Wemby/Chet/Kessler)
@@ -6008,30 +6032,30 @@
                 });
               }
             }
-            // --- C. 🏀 BACKUP BIG BOARD HUNTER v9.4 (22–25p Big có REB/36 >= 11.5 -> 10+/12+ REB kiểu Wolf/Mara!) ---
+            // --- C. 🏀 BACKUP BIG BOARD HUNTER v9.6.2 (22–26p Big: CẮT HẲN mốc 11.5 REB, chỉ mở 7.5/9.5 khi có Big OUT hoặc Blowout >= 22%!) ---
             if (isBigOnly && simMinMeanNow < 26.0) {
               const rebM2 = stats.reb?.mean || 0;
               const rebPer36 = (rebM2 / Math.max(12, simMinMeanNow)) * 36;
-              if (rebPer36 >= 11.5 && rebM2 >= 5.5) {
-                const boBonus = simBlowoutPctNow >= 18.0 ? 9 : (teamHasBigOut || hasMismatchTag ? 7 : 3);
-                [9.5, 11.5].forEach(ln => {
-                  if (rebM2 >= (ln - 4.4) && rebM2 <= (ln - 1.2)) {
-                    evalBomb('REB', 'REB', 'reb', ln, 5.5, 24.5, 8 + boBonus, `🏀 Big Trần Board (${rebPer36.toFixed(1)} REB/36)`, true);
+              if (rebPer36 >= 12.2 && rebM2 >= 6.0 && (teamHasBigOut || simBlowoutPctNow >= 22.0)) {
+                const boBonus = teamHasBigOut ? 5 : 3;
+                [7.5, 9.5].forEach(ln => {
+                  if (rebM2 >= (ln - 3.6) && rebM2 <= (ln - 1.2)) {
+                    evalBomb('REB', 'REB', 'reb', ln, 7.5, 24.5, 4 + boBonus, `🏀 Big Xoay Tua (${rebPer36.toFixed(1)} REB/36)`, true);
                   }
                 });
               }
             }
-          } else if (sp === 'NBA' && (stats.min?.mean || 0) >= 15.0 && (stats.min?.mean || 0) < 22.0) {
-            // --- C2. 🏀 BACKUP BIG BOARD HUNTER v9.4 (15–22p Backup C/PF như Robert Williams III / Aday Mara!) ---
+          } else if (sp === 'NBA' && (stats.min?.mean || 0) >= 18.0 && (stats.min?.mean || 0) < 22.0) {
+            // --- C2. 🏀 BACKUP BIG BOARD HUNTER v9.6.2 (18–22p Bench C/PF: KHÓA CỨNG mốc 9.5/11.5 — chỉ tối đa 7.5 REB khi có Big OUT hoặc Blowout >= 24%!) ---
             const isBigBench = /^(C|PF)$/i.test(p.pos || '');
             const simMinBench = stats.min?.mean || 0;
             const rebBenchM = stats.reb?.mean || 0;
             const rebPer36Bench = (rebBenchM / Math.max(12, simMinBench)) * 36;
-            if (isBigBench && rebPer36Bench >= 11.5 && rebBenchM >= 4.8) {
-              const boBonus = simBlowoutPctNow >= 18.0 ? 11 : (teamHasBigOut || hasMismatchTag ? 8 : 4);
-              [7.5, 9.5, 11.5].forEach(ln => {
-                if (rebBenchM >= (ln - 4.5) && rebBenchM <= (ln - 1.3)) {
-                  evalBomb('REB', 'REB', 'reb', ln, 5.5, 24.5, 9 + boBonus, `🏀 Backup Big (${rebPer36Bench.toFixed(1)} REB/36${simBlowoutPctNow >= 18 ? ' · Blowout Q4' : ''})`, true);
+            if (isBigBench && rebPer36Bench >= 12.5 && rebBenchM >= 5.5 && (teamHasBigOut || simBlowoutPctNow >= 24.0)) {
+              const boBonus = teamHasBigOut ? 5 : 3;
+              [7.5].forEach(ln => {
+                if (rebBenchM >= (ln - 3.2) && rebBenchM <= (ln - 1.2)) {
+                  evalBomb('REB', 'REB', 'reb', ln, 8.0, 24.5, 4 + boBonus, `🏀 Backup Big (${rebPer36Bench.toFixed(1)} REB/36${simBlowoutPctNow >= 24 ? ' · Blowout Q4' : ''})`, true);
                 }
               });
             }
@@ -8528,6 +8552,8 @@
       dirFilter: 'over',   // v9.6: 'over' (Mặc định Thuần Over!) | 'mix' (Phối Hợp) | 'under' (Thuần Under)
       legMode: 'auto',     // v9.6: 'auto' (Điểm ngọt 4-4-3) | '3' | '4' | '5'
       bombStyle: 'mix',    // NBA: 'mix' | 'reb' | '3pm'
+      playoffPace: false,  // v9.6.2: Công tắc Nhịp Playoff / Siết Thủ (-8% Pace) cho chung kết / tâm điểm thủ chặt
+      wasPlayoffPace: false,
       testMode: false,     // v9.5: Mặc định TẮT để bảo vệ lúc đánh thật; bật lên để Backtest trận đã/đang đá
       wasBacktest: false,
       running: false,
@@ -8665,6 +8691,8 @@
         dirFilter: ap.dirFilter || 'over',
         legMode: ap.legMode || 'auto',
         bombStyle: ap.bombStyle,
+        playoffPace: !!ap.playoffPace,
+        wasPlayoffPace: !!ap.wasPlayoffPace,
         wasBacktest: !!ap.wasBacktest,
         scannedAt: ap.scannedAt,
         scannedAtStr: ap.scannedAtStr,
@@ -8693,6 +8721,8 @@
         ap.dirFilter = (s.dirFilter === 'mix' || s.dirFilter === 'under') ? s.dirFilter : 'over';
         ap.legMode = ['auto', '3', '4', '5'].includes(String(s.legMode || '')) ? String(s.legMode) : 'auto';
         ap.bombStyle = s.bombStyle || 'mix';
+        ap.playoffPace = !!s.playoffPace;
+        ap.wasPlayoffPace = !!s.wasPlayoffPace;
         ap.wasBacktest = !!s.wasBacktest;
         ap.scannedAt = s.scannedAt;
         ap.scannedAtStr = s.scannedAtStr || '';
@@ -8810,27 +8840,30 @@
       seenBomb.add(pk);
       const idealBombP = sp === 'NBA' ? 20.5 : (sp === 'NHL' ? 27.0 : 30.0);
       const sweetB = 22 - Math.abs(hp - idealBombP) * 0.65;
-      const bigBonus = (sp === 'NBA' && lg.metric === 'REB' && lg.line >= 7.5 && /Backup Big|Big Trần Board|Trần 10\+|Trần 12\+/i.test(lg.noteTag || '')) ? 9 : 0;
+      const bigBonus = (sp === 'NBA' && lg.metric === 'REB' && lg.line >= 7.5 && /Big Xoay Tua|Backup Big|Big Trần Board|Trần 10\+|Trần 12\+/i.test(lg.noteTag || '')) ? 3 : 0;
       const warnPen = lg.warnTag ? -6 : 0;
       bomb.push(mkLeg(lg, 'bomb', boost + sweetB + bigBonus + warnPen));
     };
     (mc.lottoPicks || []).forEach((lg, i) => pushBomb(lg, 14 - i * 0.9));
     (mc.lottoBombPicks || []).forEach((lg, i) => pushBomb(lg, 13 - i * 1.0));
 
-    // 4. Q1 NBA POOL (v9.6: Kéo trực tiếp Starters Q1 vào Tự Lái — không áp dụng cho NFL vì NFL Q1 chỉ có 1-2 drive!)
+    // 4. Q1 NBA POOL (v9.6.2: Chỉ kéo nhánh Sharp săn odd +750→+1500, cắt hẳn nhánh Stack & mốc 1.5 PTS giá rác!)
     if (sp === 'NBA' && mc.q1AutoDraft) {
       const seenQ1 = new Set();
       const q1Sources = [
         ...(mc.q1AutoDraft.variants?.sharp?.legs || []),
-        ...(mc.q1AutoDraft.variants?.stack?.legs || []),
-        ...(mc.q1AutoDraft.legs || [])
+        ...(mc.q1AutoDraft.variants?.sharp3?.legs || [])
       ];
       q1Sources.forEach((ql, i) => {
         if (!ql || !ql.player) return;
+        if (ql.metric === 'PTS' && Number(ql.line) <= 1.6) return;
+        if ((ql.metric === 'AST' || ql.metric === 'REB') && Number(ql.line) <= 0.6) return;
+        const qHp = Number(ql.hitPct) || 0;
+        if (qHp < 42.0 || qHp > 63.5) return;
         const pk = `${normStr(ql.player)}::${ql.metric}::${ql.line}`;
         if (seenQ1.has(pk)) return;
         seenQ1.add(pk);
-        const sweetQ1 = 22 - Math.abs((ql.hitPct || 60) - 61.0) * 0.9;
+        const sweetQ1 = 24 - Math.abs(qHp - 52.5) * 1.05;
         q1.push(mkLeg({ ...ql, periodScope: 'Q1', noteTag: ql.milestoneLabel || `Q1 ${ql.metric}` }, 'q1', sweetQ1 + Math.max(0, 10 - i)));
       });
     }
@@ -8851,7 +8884,7 @@
   function buildOneAutoPilotTicketV94(pool, opts) {
     const {
       targetLegs, maxPerGame, allowRelaxCap = 2, rerollIdx = 0, swaps = {},
-      avoidIds = new Set(), filterFn = null, strictFilter = false, sp = 'NBA'
+      avoidIds = new Set(), filterFn = null, strictFilter = false, sp = 'NBA', maxPerMetric = 0
     } = opts;
     const rawPool = filterFn ? pool.filter(filterFn) : [...pool];
     const usable = strictFilter ? rawPool : (rawPool.length >= Math.min(2, targetLegs) ? rawPool : [...pool]);
@@ -8870,15 +8903,17 @@
     const chosen = [];
     const seenP = new Set();
     const gameCnt = {};
+    const metricCnt = {};
     const teamScoringCnt = {};
     const scoringM = new Set(['PTS', 'PRA', 'PR', 'PA', '3PM']);
 
-    const tryPickPass = (capG) => {
+    const tryPickPass = (capG, capM) => {
       for (const cand of prioritized) {
         if (chosen.length >= targetLegs) break;
         const pk = normStr(cand.player);
         if (seenP.has(pk)) continue;
         if ((gameCnt[cand.gameKey] || 0) >= capG) continue;
+        if (capM > 0 && (metricCnt[cand.metric] || 0) >= capM) continue;
         // NBA Guardrail: max 2 scoring Overs per team so even a 4-leg 1-game ticket stays balanced (2 Away + 2 Home)!
         if (sp === 'NBA' && cand.dir === 'OVER' && scoringM.has(cand.metric) && cand.teamAbbr) {
           const tkKey = `${cand.gameKey}::${cand.teamAbbr}`;
@@ -8887,13 +8922,14 @@
         }
         seenP.add(pk);
         gameCnt[cand.gameKey] = (gameCnt[cand.gameKey] || 0) + 1;
+        metricCnt[cand.metric] = (metricCnt[cand.metric] || 0) + 1;
         chosen.push(cand);
       }
     };
 
-    tryPickPass(maxPerGame);
-    if (chosen.length < targetLegs && allowRelaxCap > maxPerGame) {
-      tryPickPass(allowRelaxCap);
+    tryPickPass(maxPerGame, maxPerMetric);
+    if (chosen.length < targetLegs && (allowRelaxCap > maxPerGame || maxPerMetric > 0)) {
+      tryPickPass(Math.max(maxPerGame, allowRelaxCap), 0);
     }
     if (!chosen.length) return null;
 
@@ -8990,7 +9026,8 @@
       allowRelaxCap: nGames <= 1 ? 3 : 2,
       rerollIdx: ap.reroll.bomb || 0,
       swaps: ap.legSwaps.bomb || {},
-      filterFn: bombFilter
+      filterFn: bombFilter,
+      maxPerMetric: (sp === 'NBA' && (!ap.bombStyle || ap.bombStyle === 'mix')) ? 2 : 0
     });
 
     // Ticket 4: ⚡ Vé Q1 NBA (Chỉ cho NBA — NFL Q1 chỉ có 1-2 drive nên không tạo!)
@@ -9460,6 +9497,7 @@
     ap.running = true;
     ap.aborted = false;
     ap.wasBacktest = isTestRun;
+    ap.wasPlayoffPace = (sp === 'NBA') && !!ap.playoffPace;
     ap.grading = false;
     ap.gradedAtStr = '';
     ap.gradeResults = {};
@@ -9489,7 +9527,7 @@
         simState.selectedGameKey = `${sp}:${gObj.awayAbbr}@${gObj.homeAbbr}`;
         simState.activeGame = gObj;
         try {
-          await hydrateGameData(gObj, [], gamesHw, { batchMode: true, nSims: 1500 });
+          await hydrateGameData(gObj, [], gamesHw, { batchMode: true, nSims: 1500, playoffPace: (sp === 'NBA') && !!ap.playoffPace });
         } catch (gErr) {
           continue;
         }
@@ -9576,6 +9614,9 @@
       const btBadge = ap.wasBacktest
         ? '<span class="sim-badge-mini warn" style="margin-left:0;background:rgba(217,119,6,0.38);border-color:#fbbf24;color:#fef08a;">🧪 BACKTEST</span>'
         : '';
+      const poBadge = (sp === 'NBA' && ap.wasPlayoffPace)
+        ? '<span class="sim-badge-mini" style="margin-left:0;background:rgba(30,64,175,0.45);border-color:#60a5fa;color:#dbeafe;">🛡️ PLAYOFF -8%</span>'
+        : '';
 
       let tWin = 0, tLoss = 0, tVoid = 0, tPending = 0;
       const legGrades = tk.legs.map(lg => {
@@ -9609,7 +9650,7 @@
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.3px;color:#fef3c7;margin-bottom:7px;">
             <span>${subtitle}</span>
-            <span style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${btBadge}${taxBadge}${ticketGradeBadge}</span>
+            <span style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${btBadge}${poBadge}${taxBadge}${ticketGradeBadge}</span>
           </div>
           ${extraHeaderHtml}
           <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;">
@@ -9695,6 +9736,12 @@
           <span><strong>🧪 Chế độ Test (Gồm trận đã/đang đá)</strong>${elig.startedCount > 0 && !ap.testMode ? ` · Có ${elig.startedCount} trận để test` : ''}</span>
           <span style="padding:2px 8px;border-radius:999px;font-weight:900;font-size:10px;background:${ap.testMode ? '#fbbf24' : 'rgba(255,255,255,0.14)'};color:${ap.testMode ? '#450a0a' : '#fef3c7'};">${ap.testMode ? 'ĐANG BẬT' : 'TẮT (Đánh thật)'}</span>
         </button>
+        ${sp === 'NBA' ? `
+          <button type="button" class="sim-backtest-bar ${ap.playoffPace ? 'on' : ''}" style="width:100%;text-align:left;${ap.playoffPace ? 'border-color:#60a5fa;background:rgba(30,64,175,0.34);' : ''}" onclick="window.CheckKeoSimulator.toggleAutoPilotPlayoffPace()">
+            <span><strong>🛡️ Nhịp Playoff / Siết Thủ (-8% Pace)</strong> · Chung kết &amp; trận thủ chặt</span>
+            <span style="padding:2px 8px;border-radius:999px;font-weight:900;font-size:10px;background:${ap.playoffPace ? '#60a5fa' : 'rgba(255,255,255,0.14)'};color:${ap.playoffPace ? '#0f172a' : '#fef3c7'};">${ap.playoffPace ? 'ĐANG BẬT (-8%)' : 'TẮT (Mùa thường)'}</span>
+          </button>
+        ` : ''}
 
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px;">
           <button type="button" class="sim-lotto-pill ${ap.windowFilter === 'all' ? 'active' : ''}" style="padding:5px 3px;text-align:center;font-size:10.3px;" onclick="window.CheckKeoSimulator.setAutoPilotWindow('all')">Tất cả (${elig.openAll.length})</button>
@@ -9745,19 +9792,19 @@
           sp === 'NHL' ? '🚀 VÉ 2 · XIÊN DÀI SOG SĂN +2K' : `🚀 VÉ 2 · SĂN +1.5K → +4K (${dirLabelShort})`,
           sp === 'NHL' ? 'Xiên liên trận Over 1.5 SOG — sạch 0% thuế SGP' : 'Điểm ngọt 4–5 chân vừa sức (40–55%/chân) — không ép 2 chân quá khó'
         )}
-        ${sp === 'NBA' ? renderTicketCard(
-          'q1',
-          'ap-core',
-          '⚡ VÉ 4 · ĐÁNH NHANH HIỆP 1 (Q1 NBA)',
-          '100% Starters mở trận · Không lo Blowout Q4 · Tự kèm chữ 1st Quarter'
-        ) : ''}
         ${renderTicketCard(
           'bomb',
           'ap-bomb',
           '💣 VÉ 3 · BOM TẤN ĐÚNG SỞ TRƯỜNG',
-          sp === 'NBA' ? '3–4 chân vùng 15–30% · Đã khóa bẫy Wing AST & PG REB · Vốn $2–$5' : (sp === 'NHL' ? 'Sát thủ Goal Scorer L1/PP1 · Vốn nhỏ' : 'Chủ công Red-Zone Touchdown · Vốn nhỏ'),
+          sp === 'NBA' ? '3–4 chân vùng 15–30% · Đã khóa bẫy Guard/Wing REB & Center <28p · Vốn $2–$5' : (sp === 'NHL' ? 'Sát thủ Goal Scorer L1/PP1 · Vốn nhỏ' : 'Chủ công Red-Zone Touchdown · Vốn nhỏ'),
           bombStylePills
         )}
+        ${sp === 'NBA' ? renderTicketCard(
+          'q1',
+          'ap-core',
+          '⚡ VÉ 4 · Q1 SĂN ODD CAO (+750→+1.5K)',
+          '100% Starters chủ lực · Bỏ mốc 1.5 PTS giá rác · AST ≥5.2 & REB ≥6.8'
+        ) : ''}
 
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
           <button type="button" class="sim-btn" style="flex:1;padding:7px 9px;font-size:11px;" onclick="window.CheckKeoSimulator.copyAutoPilotReportGemini()">📋 Copy Toàn Bộ Vé${hasGrades ? ' + Kết Quả Thật' : ''} Gửi Gemini</button>
@@ -11439,6 +11486,19 @@
           : '🔒 Đã TẮT Chế độ Test — quay về chế độ Đánh Thật (tự khóa trận đã đá).');
       }
     },
+    toggleAutoPilotPlayoffPace() {
+      const ap = autoPilotBySport[simState.sport];
+      if (!ap || ap.running) return;
+      ap.playoffPace = !ap.playoffPace;
+      saveAutoPilotCacheV94(simState.sport);
+      renderAutoPilotTab();
+      const b = bridge();
+      if (b && b.showToast) {
+        b.showToast(ap.playoffPace
+          ? '🛡️ Đã BẬT Nhịp Playoff (-8% Pace · +3% Thủ) — bấm Quét lại để áp dụng cho trận chung kết/thủ chặt!'
+          : '🏀 Đã TẮT Nhịp Playoff — quay về nhịp Regular Season chuẩn.');
+      }
+    },
     stopAutoPilotScan() {
       const ap = autoPilotBySport[simState.sport];
       if (ap && ap.running) {
@@ -11530,15 +11590,16 @@
         ].join('\n');
       };
       const btTag = ap.wasBacktest ? ' [🧪 BACKTEST]' : '';
+      const poTag = (sp === 'NBA' && ap.wasPlayoffPace) ? ' [🛡️ PLAYOFF -8%]' : '';
       const out = [
-        `CHECK KÈO ${SIM_VERSION} · TỰ LÁI TOÀN NGÀY${btTag} [${sp}] (${ap.scannedGames.length} trận · ${ap.scannedAtStr || ''})`,
+        `CHECK KÈO ${SIM_VERSION} · TỰ LÁI TOÀN NGÀY${btTag}${poTag} [${sp}] (${ap.scannedGames.length} trận · ${ap.scannedAtStr || ''})`,
         fmtTk('💎 VÉ 1 · CHUẨN SÀN', ap.tickets.core),
         '',
         fmtTk('🚀 VÉ 2 · SĂN +1.5K→+4K', ap.tickets.mid),
         '',
-        fmtTk('⚡ VÉ 4 · ĐÁNH NHANH Q1 NBA', ap.tickets.q1),
+        fmtTk('💣 VÉ 3 · BOM TẤN', ap.tickets.bomb),
         '',
-        fmtTk('💣 VÉ 3 · BOM TẤN', ap.tickets.bomb)
+        fmtTk('⚡ VÉ 4 · Q1 SĂN ODD CAO', ap.tickets.q1)
       ].filter(Boolean).join('\n');
       if (b && b.copyText) b.copyText(out, `📋 Đã copy trọn bộ Vé Tự Lái${btTag} [${sp}] gửi Gemini!`);
     },
