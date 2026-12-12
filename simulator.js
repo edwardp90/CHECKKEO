@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v9.7';
+  const SIM_VERSION = 'v9.7.1';
 
   const TEAM_COLORS = {
     NBA: {
@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v9.7-calibrated-variance-blowout-guard';
+  const SIM_ENGINE_TAG = 'v9.7.1-calibrated-variance-blowout-guard';
 
   function canonName(s) {
     const b = bridge();
@@ -4395,6 +4395,7 @@
 
     return {
       awayWins: 0, homeWins: 0, sumA: 0, sumH: 0, blowouts: 0, jointSlipHits: 0,
+      statKeys,
       playerDist,
       propBuckets: simState.props.map(() => new Float32Array(effSims)),
       totScoresArr: new Float32Array(effSims),
@@ -4478,6 +4479,7 @@
   function finalizeMonteCarloV97(ctx, sp, effSims, seedNum, seedSalt, silent, skipSave) {
     const {
       awayWins, homeWins, sumA, sumH, blowouts, jointSlipHits,
+      statKeys,
       playerDist, propBuckets, totScoresArr, simAwayScores, simHomeScores, repCandidates
     } = ctx;
       const summarizeArr = (arr) => {
@@ -8658,6 +8660,7 @@
     renderAutoPilotTab();
 
     if (b && b.setComputeBusy) b.setComputeBusy(true);
+    let lastScanErr = '';
     try {
       for (let i = 0; i < gamesToScan.length; i++) {
         if (mySeq !== autoPilotSeq || ap.aborted) break;
@@ -8673,6 +8676,7 @@
         try {
           await hydrateGameData(gObj, [], gamesHw, { batchMode: true, nSims: 1500, playoffPace: (sp === 'NBA') && !!ap.playoffPace });
         } catch (gErr) {
+          lastScanErr = String(gErr && gErr.message || gErr || 'Lỗi mô phỏng');
           continue;
         }
         if (mySeq !== autoPilotSeq || ap.aborted) break;
@@ -8726,14 +8730,20 @@
         simState.tuners = prevTuners;
         simState.props = prevProps;
       }
+      simState.loadingRoster = false;
+      renderHeaderOnly();
       if (b && b.setComputeBusy) b.setComputeBusy(false);
       renderAutoPilotTab();
       if (b && b.showToast) {
         const tag = ap.wasBacktest ? '🧪 [BACKTEST] ' : '';
         const tkCountLbl = sp === 'NBA' ? '4 vé (có Vé Q1)' : '3 vé';
-        b.showToast(ap.aborted
-          ? `⏹ ${tag}Đã chốt ngay ${tkCountLbl} từ ${ap.scannedGames.length} trận vừa quét xong!`
-          : `✅ ${tag}Tự Lái xong ${ap.scannedGames.length} trận ${sp}${ap.wasBacktest ? ' — bấm 📊 Chấm Box Score Thật để kiểm chứng!' : ` — ${tkCountLbl} đã sẵn sàng Copy sang Gambly!`}`);
+        if (ap.scannedGames.length === 0 && lastScanErr) {
+          b.showToast(`⚠️ ${tag}Không quét được trận nào (${lastScanErr})`);
+        } else {
+          b.showToast(ap.aborted
+            ? `⏹ ${tag}Đã chốt ngay ${tkCountLbl} từ ${ap.scannedGames.length} trận vừa quét xong!`
+            : `✅ ${tag}Tự Lái xong ${ap.scannedGames.length} trận ${sp}${ap.wasBacktest ? ' — bấm 📊 Chấm Box Score Thật để kiểm chứng!' : ` — ${tkCountLbl} đã sẵn sàng Copy sang Gambly!`}`);
+        }
       }
     }
   }
