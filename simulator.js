@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.0';
+  const SIM_VERSION = 'v10.0.1';
 
   const TEAM_COLORS = {
     NBA: {
@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v10.0-pure-sim-edge-clean';
+  const SIM_ENGINE_TAG = 'v10.0.1-pure-sim-no-demo-leak';
 
   function canonName(s) {
     const b = bridge();
@@ -308,6 +308,7 @@
     subTab: 'auto', // Default v9.4: 'auto' (⚡ Tự Lái 1 Bấm Toàn Ngày -> 3 Vé Sẵn Copy!)
     sport: 'NBA',
     selectedGameKey: '',
+    hydratedGameKey: '',
     gamesList: [],
     activeGame: null,
     hwFactors: [],
@@ -370,12 +371,37 @@
     }
   };
 
+
+  function isSyntheticPlayerRow(p) {
+    if (!p) return true;
+    if (p.isSynthetic) return true;
+    return /\b(?:PG|SG|SF|PF|C|G|F)\s+(?:Starter|Bench)$/i.test(String(p.name || ''));
+  }
+
+  function hasSyntheticRosters(rostersObj) {
+    if (!rostersObj) return true;
+    const all = [...(rostersObj.away || []), ...(rostersObj.home || [])].filter(p => p && p.status !== 'OUT');
+    if (!all.length) return true;
+    const realCount = all.filter(p => !isSyntheticPlayerRow(p)).length;
+    return realCount === 0;
+  }
+
+  function isMcForecastSynthetic(mc) {
+    if (!mc || !mc.boxForecast) return true;
+    const all = [...(mc.boxForecast.away || []), ...(mc.boxForecast.home || [])];
+    if (!all.length) return true;
+    const realCount = all.filter(p => !isSyntheticPlayerRow(p)).length;
+    return realCount === 0;
+  }
+
   // Per-sport isolated Simulator workspaces (NBA / NHL / NFL never leak games, props, tuners, or rosters!)
   const simWorkspacesBySport = { NBA: null, NHL: null, NFL: null };
 
   function saveCurrentSimWorkspace() {
     const sp = simState.sport;
-    if (!sp || !['NBA', 'NHL', 'NFL'].includes(sp) || !simState.activeGame) return;
+    if (!sp || !['NBA', 'NHL', 'NFL'].includes(sp) || !simState.activeGame || simState.activeGame._isDemo) return;
+    const curGk = `${sp}:${simState.activeGame.awayAbbr}@${simState.activeGame.homeAbbr}`;
+    if (simState.hydratedGameKey !== curGk || hasSyntheticRosters(simState.rosters)) return;
     if (simState.live.rafId) {
       cancelAnimationFrame(simState.live.rafId);
       simState.live.rafId = 0;
@@ -384,6 +410,7 @@
     simWorkspacesBySport[sp] = {
       subTab: simState.subTab,
       selectedGameKey: simState.selectedGameKey,
+      hydratedGameKey: simState.hydratedGameKey,
       gamesList: simState.gamesList,
       activeGame: simState.activeGame,
       hwFactors: simState.hwFactors,
@@ -405,10 +432,11 @@
 
   function restoreSimWorkspace(sp) {
     const ws = simWorkspacesBySport[sp];
-    if (!ws || !ws.activeGame) return false;
+    if (!ws || !ws.activeGame || ws.activeGame._isDemo || hasSyntheticRosters(ws.rosters)) return false;
     simState.sport = sp;
     simState.subTab = ws.subTab || 'auto';
     simState.selectedGameKey = ws.selectedGameKey || '';
+    simState.hydratedGameKey = ws.hydratedGameKey || ws.selectedGameKey || '';
     simState.gamesList = ws.gamesList || [];
     simState.activeGame = ws.activeGame;
     simState.hwFactors = ws.hwFactors || [];
@@ -741,6 +769,8 @@
     const g = simState.activeGame;
     if (!g || g._isDemo || !simState.mcResults) return null;
     const sp = simState.sport;
+    const expectedGk = `${sp}:${g.awayAbbr}@${g.homeAbbr}`;
+    if (simState.hydratedGameKey !== expectedGk || hasSyntheticRosters(simState.rosters) || isMcForecastSynthetic(simState.mcResults)) return null;
     const id = makeSimSnapId(g, sp);
     let savedAtStr = '';
     try {
@@ -814,8 +844,10 @@
 
   function applySavedSimSnapshot(snap) {
     if (!snap || !snap.game) return false;
+    if (hasSyntheticRosters(snap.rosters) || isMcForecastSynthetic(snap.mcResults)) return false;
     simState.sport = snap.sport || simState.sport;
     simState.selectedGameKey = snap.gameKey;
+    simState.hydratedGameKey = snap.gameKey;
     const liveMatch = (simState.gamesList || []).find(gm => `${gm.league}:${gm.awayAbbr}@${gm.homeAbbr}` === snap.gameKey);
     simState.activeGame = liveMatch ? { ...liveMatch, gameDate: snap.gameDate || liveMatch.gameDate } : { ...snap.game };
     simState.hwFactors = snap.hwFactors || [];
@@ -1953,18 +1985,18 @@
     const hwInit = gameObj.homework || {};
     const p37Init = gameObj._v37Proj || null;
 
-    // Instant non-blank first paint while real ESPN/NHL stats load in parallel (~1.2–2.2s)
+    // v10.0.1 ZERO-LEAK FIRST PAINT: Xóa trắng ngay đội hình cũ / Demo SAS-MEM khi đổi trận (không bao giờ hiện cầu thủ giả PG Starter dưới tên đội thật!)
+    const gKeyNow = `${sport}:${gameObj.awayAbbr}@${gameObj.homeAbbr}`;
     if (!opts.batchMode) try {
       simState.loadingRoster = true;
-      const gKeyNow = `${sport}:${gameObj.awayAbbr}@${gameObj.homeAbbr}`;
-      if (!simState.rosters.away.length || !simState.rosters.home.length || simState.selectedGameKey !== gKeyNow) {
-        const initAway = buildFallbackRotation(sport, gameObj.awayAbbr, (p37Init && p37Init.adjAway) || 112, [], new Set((hwInit.awayOut || []).map(x => normStr(x.name))), new Set((hwInit.awayQ || []).map(x => normStr(x.name))));
-        const initHome = buildFallbackRotation(sport, gameObj.homeAbbr, (p37Init && p37Init.adjHome) || 112, [], new Set((hwInit.homeOut || []).map(x => normStr(x.name))), new Set((hwInit.homeQ || []).map(x => normStr(x.name))));
-        simState.rosters = { away: initAway, home: initHome };
+      const needsClear = !simState.rosters.away.length || !simState.rosters.home.length || simState.hydratedGameKey !== gKeyNow || hasSyntheticRosters(simState.rosters);
+      if (needsClear) {
+        simState.rosters = { away: [], home: [] };
+        simState.mcResults = null;
+        simState.hydratedGameKey = '';
         simState.props = extractPropsFromLegs(legs, gameObj);
         simState.autoSourceTag = `⏳ Đang kéo chỉ số thật ESPN/NHL & toàn bộ Homework cho ${gameObj.awayAbbr} @ ${gameObj.homeAbbr}...`;
         resetLiveGame();
-        runMonteCarlo(300, true);
       }
       renderAll();
     } catch (initErr) {}
@@ -2667,6 +2699,7 @@
       }
     }
     simState.rosters = { away: awayRoster, home: homeRoster };
+    simState.hydratedGameKey = gKeyNow;
     simState.realStatsCount = [...awayRoster, ...homeRoster].filter(p => p.hasRealStats && p.status !== 'OUT').length;
 
     // Keep user's slip legs if any exist for this game
@@ -7507,6 +7540,7 @@
       simState.activeGame = primaryStateBackup.gameObj;
       simState.tuners = primaryStateBackup.tuners;
       simState.rosters = primaryStateBackup.rosters;
+      simState.hydratedGameKey = primaryStateBackup.gameKey;
       simState.hwFactors = primaryStateBackup.hwFactors;
       simState.hwNotesText = primaryStateBackup.hwNotesText;
       simState.autoSourceTag = primaryStateBackup.autoSourceTag;
@@ -8818,6 +8852,7 @@
     const hub = (b && b.getHubDB) ? b.getHubDB() : {};
     const prevActive = simState.activeGame;
     const prevKey = simState.selectedGameKey;
+    const prevHydratedKey = simState.hydratedGameKey;
     const prevMc = simState.mcResults;
     const prevRosters = {
       away: (simState.rosters.away || []).map(p => ({ ...p, tags: [...(p.tags || [])] })),
@@ -8936,13 +8971,21 @@
       buildAutoPilotTicketsV94(ap);
       saveAutoPilotCacheV94(sp);
 
-      if (prevActive && prevMc) {
+      const canRestorePrev = !!(prevActive && !prevActive._isDemo && prevMc && prevHydratedKey === prevKey && !hasSyntheticRosters(prevRosters) && !isMcForecastSynthetic(prevMc));
+      if (canRestorePrev) {
         simState.activeGame = prevActive;
         simState.selectedGameKey = prevKey;
+        simState.hydratedGameKey = prevHydratedKey;
         simState.mcResults = prevMc;
         simState.rosters = prevRosters;
         simState.tuners = prevTuners;
         simState.props = prevProps;
+      } else if (prevActive && !prevActive._isDemo) {
+        simState.activeGame = prevActive;
+        simState.selectedGameKey = prevKey;
+        simState.hydratedGameKey = '';
+        simState.mcResults = null;
+        simState.rosters = { away: [], home: [] };
       }
       simState.loadingRoster = false;
       renderHeaderOnly();
@@ -9215,13 +9258,25 @@
     const mc = simState.mcResults;
     const g = simState.activeGame;
     const sp = simState.sport;
-    if (!mc) {
+    const curGkCheck = `${sp}:${g.awayAbbr}@${g.homeAbbr}`;
+    const isStaleOrSyntheticMc = !mc || isMcForecastSynthetic(mc) || (simState.hydratedGameKey && simState.hydratedGameKey !== curGkCheck);
+    if (isStaleOrSyntheticMc) {
+      if (simState.loadingRoster) {
+        host.innerHTML = `
+          ${renderFullSlipAuditBox()}
+          <div style="padding:18px 14px;border-radius:13px;margin-bottom:10px;background:rgba(56,6,10,0.84);border:1.4px solid rgba(254,240,138,0.68);text-align:center;">
+            <div style="font-size:13px;font-weight:900;color:#fef08a;margin-bottom:6px;">⏳ Đang kéo đội hình thật &amp; chạy 3,000 Sims cho ${esc(g.awayAbbr)} @ ${esc(g.homeAbbr)}...</div>
+            <div style="font-size:11.2px;color:#fef3c7;">Đang đồng bộ chỉ số thật ESPN/NHL, chấn thương sát giờ &amp; Master Homework (~2–3 giây).</div>
+          </div>
+        `;
+        return;
+      }
       host.innerHTML = `
         ${renderFullSlipAuditBox()}
         ${autoDraftDir === 'shootout' ? `${renderLottoSgpxBasketBox()}${renderSgpxBasketBox()}` : `${renderSgpxBasketBox()}${renderLottoSgpxBasketBox()}`}
         <div style="padding:14px 12px;border-radius:13px;margin-bottom:10px;background:rgba(56,6,10,0.78);border:1.2px dashed rgba(254,240,138,0.52);text-align:center;">
-          <div style="font-size:12.4px;font-weight:800;color:#fef08a;margin-bottom:5px;">🧹 Phiên quét Giả Lập đang trống</div>
-          <div style="font-size:11.2px;color:#fef3c7;margin-bottom:10px;">Chọn trận ở thanh trên rồi bấm nút bên dưới để tải Homework &amp; chạy 3,000 Sims mới cho <strong>${esc(g.awayAbbr)} @ ${esc(g.homeAbbr)}</strong>.</div>
+          <div style="font-size:12.4px;font-weight:800;color:#fef08a;margin-bottom:5px;">📊 Sẵn sàng tải đội hình thật cho ${esc(g.awayAbbr)} @ ${esc(g.homeAbbr)}</div>
+          <div style="font-size:11.2px;color:#fef3c7;margin-bottom:10px;">Bấm nút bên dưới để kéo chỉ số thật ESPN/NHL &amp; chạy 3,000 Sims cho trận này.</div>
           <button type="button" class="btn-scan" onclick="window.CheckKeoSimulator.runMonteCarlo(3000)">🎲 CHẠY DỰ BÁO 3,000 TRẬN TỪ HOMEWORK</button>
         </div>
       `;
@@ -10216,6 +10271,10 @@
     const spGamesObj = (b && b.getSportGames) ? b.getSportGames(sp) : { today: [], all: [] };
     let list = sp === 'NFL' ? (spGamesObj.all || []) : ((spGamesObj.today && spGamesObj.today.length) ? spGamesObj.today : (spGamesObj.all || []));
     const hasRealSlate = list.length > 0;
+    if (opts.sportSwitch && !hasRealSlate && !simState.mounted) {
+      simState.sport = sp;
+      return;
+    }
     if (!list.length) {
       const demo = createDemoGameForSport(sp);
       demo._isDemo = true;
@@ -10313,13 +10372,17 @@
       const curLiveSig = computeGameRosterSig(chosenGame, sp);
       const snapFresh = storedSnap && ((Date.now() - (storedSnap.savedAt || 0)) <= SIM_SNAP_MAX_AGE_MS);
       const sigMatches = storedSnap && storedSnap.rosterSig && storedSnap.rosterSig === curLiveSig;
-      if (storedSnap && storedSnap.mcResults && storedSnap.mcResults.engineTag === SIM_ENGINE_TAG && snapFresh && sigMatches) {
-        applySavedSimSnapshot(storedSnap);
+      if (storedSnap && storedSnap.mcResults && storedSnap.mcResults.engineTag === SIM_ENGINE_TAG && snapFresh && sigMatches && applySavedSimSnapshot(storedSnap)) {
         renderAll();
         return;
       }
     }
 
+    if (simState.hydratedGameKey !== targetKey || hasSyntheticRosters(simState.rosters)) {
+      simState.rosters = { away: [], home: [] };
+      simState.mcResults = null;
+      simState.hydratedGameKey = '';
+    }
     simState.selectedGameKey = targetKey;
     simState.activeGame = chosenGame;
     simState.mounted = true;
@@ -10329,7 +10392,10 @@
       saveCurrentSimWorkspace();
     } catch (err) {
       simState.loadingRoster = false;
-      simState.autoSourceTag = `⚡ Đang chạy đội hình dự phóng (${chosenGame.awayAbbr} @ ${chosenGame.homeAbbr})`;
+      simState.rosters = { away: [], home: [] };
+      simState.mcResults = null;
+      simState.hydratedGameKey = '';
+      simState.autoSourceTag = `⚠️ Tải dữ liệu ${chosenGame.awayAbbr} @ ${chosenGame.homeAbbr} bị gián đoạn — bấm 🎲 Dự Báo để tải lại.`;
       renderAll();
     }
     if (opts.manual && b && b.showToast) {
@@ -10487,6 +10553,7 @@
 
       // 3. Wipe current simulation forecast, rosters, slip builder & live boxscore (while keeping Cross-Sport SGPx & Lotto Baskets intact!)
       simState.mcResults = null;
+      simState.hydratedGameKey = '';
       simState.props = [];
       simState.rosters = { away: [], home: [] };
       simState.hwFactors = [];
@@ -10656,19 +10723,36 @@
       const curLiveSig = computeGameRosterSig(gm, simState.sport);
       const snapFresh = saved && ((Date.now() - (saved.savedAt || 0)) <= SIM_SNAP_MAX_AGE_MS);
       const sigMatches = saved && saved.rosterSig && saved.rosterSig === curLiveSig;
-      if (saved && saved.mcResults && saved.mcResults.engineTag === SIM_ENGINE_TAG && snapFresh && sigMatches) {
-        applySavedSimSnapshot(saved);
+      if (saved && saved.mcResults && saved.mcResults.engineTag === SIM_ENGINE_TAG && snapFresh && sigMatches && applySavedSimSnapshot(saved)) {
         renderAll();
         if (b && b.showToast) b.showToast(`📂 Đã mở Box Score mới nhất (${saved.savedAtStr}) · Bấm 🔄 Đồng bộ lại nếu muốn ép tải mới.`);
         return;
       }
       simState.selectedGameKey = gk;
       simState.activeGame = gm;
+      simState.hydratedGameKey = '';
+      simState.rosters = { away: [], home: [] };
+      simState.mcResults = null;
       const legs = (b && b.getLegs) ? b.getLegs() : [];
       const gamesHw = (b && b.getGamesHomework) ? b.getGamesHomework() : [];
       hydrateGameData(gm, legs, gamesHw);
     },
-    switchSubTab(tb) { simState.subTab = tb; renderAll(); },
+    switchSubTab(tb) {
+      simState.subTab = tb;
+      const g = simState.activeGame;
+      const curGk = g ? `${simState.sport}:${g.awayAbbr}@${g.homeAbbr}` : '';
+      const needRealLoad = (tb === 'mc' || tb === 'lotto' || tb === 'live' || tb === 'hw') &&
+        g && !g._isDemo && !simState.loadingRoster &&
+        (!simState.mcResults || simState.hydratedGameKey !== curGk || hasSyntheticRosters(simState.rosters) || isMcForecastSynthetic(simState.mcResults));
+      if (needRealLoad) {
+        const b = bridge();
+        const legs = (b && b.getLegs) ? b.getLegs() : [];
+        const gamesHw = (b && b.getGamesHomework) ? b.getGamesHomework() : [];
+        hydrateGameData(g, legs, gamesHw);
+        return;
+      }
+      renderAll();
+    },
     toggleLivePlay,
     simInstantFinish,
     resetLiveGame() { resetLiveGame(); updateLiveDomFast(); },
@@ -10677,7 +10761,8 @@
     async runMonteCarlo(n) {
       const b = bridge();
       simClearedBySport[simState.sport] = false;
-      const needsHydrate = !simState.rosters.away.length || !simState.rosters.home.length;
+      const curGkRun = simState.activeGame ? `${simState.sport}:${simState.activeGame.awayAbbr}@${simState.activeGame.homeAbbr}` : '';
+      const needsHydrate = !simState.rosters.away.length || !simState.rosters.home.length || simState.hydratedGameKey !== curGkRun || hasSyntheticRosters(simState.rosters);
       if (needsHydrate && simState.activeGame) {
         const legs = (b && b.getLegs) ? b.getLegs() : [];
         const gamesHw = (b && b.getGamesHomework) ? b.getGamesHomework() : [];
