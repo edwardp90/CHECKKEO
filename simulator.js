@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v9.4';
+  const SIM_VERSION = 'v9.5';
 
   const TEAM_COLORS = {
     NBA: {
@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v9.4-autopilot-3tickets-backup-big';
+  const SIM_ENGINE_TAG = 'v9.5-autopilot-backtest-grader';
 
   function canonName(s) {
     const b = bridge();
@@ -1132,6 +1132,21 @@
       details.sim-fold-v94 > summary::-webkit-details-marker { display:none; }
       details.sim-fold-v94[open] > summary { border-bottom:1px solid rgba(253,224,71,0.22); }
       .sim-fold-body-v94 { padding:8px 9px 9px; }
+      .sim-backtest-bar {
+        display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;
+        padding:6px 8px; border-radius:9px; margin-bottom:8px; cursor:pointer;
+        background:rgba(42,5,9,0.75); border:1px dashed rgba(253,224,71,0.45); font-size:10.7px; color:#fef3c7;
+      }
+      .sim-backtest-bar.on {
+        background:rgba(217,119,6,0.28); border:1.2px solid #fbbf24; color:#fef08a;
+      }
+      .sim-grade-pill {
+        display:inline-block; padding:1.5px 6px; border-radius:6px; font-size:9.8px; font-weight:900; margin-left:4px;
+      }
+      .sim-grade-win { background:rgba(34,197,94,0.32); color:#bbf7d0; border:1px solid #4ade80; }
+      .sim-grade-loss { background:rgba(239,68,68,0.34); color:#fecaca; border:1px solid #f87171; }
+      .sim-grade-live { background:rgba(250,204,21,0.28); color:#fef08a; border:1px solid #fde047; }
+      .sim-grade-void { background:rgba(148,163,184,0.28); color:#e2e8f0; border:1px solid #94a3b8; }
     `;
     document.head.appendChild(style);
   }
@@ -8501,8 +8516,13 @@
       slateDate: '',
       windowFilter: 'all', // 'all' | 'early' | 'late'
       bombStyle: 'mix',    // NBA: 'mix' | 'reb' | '3pm'
+      testMode: false,     // v9.5: Mặc định TẮT để bảo vệ lúc đánh thật; bật lên để Backtest trận đã/đang đá
+      wasBacktest: false,
       running: false,
       aborted: false,
+      grading: false,
+      gradedAtStr: '',
+      gradeResults: {},
       scannedAt: 0,
       scannedAtStr: '',
       progressText: '',
@@ -8573,7 +8593,7 @@
     return { isStarted, windowTag, startMin };
   }
 
-  function getEligibleGamesForAutoPilotV94(sp, windowFilter = 'all') {
+  function getEligibleGamesForAutoPilotV94(sp, windowFilter = 'all', includeStarted = false) {
     const b = bridge();
     const spGamesObj = (b && b.getSportGames) ? b.getSportGames(sp) : { today: [], all: [] };
     const rawList = sp === 'NFL'
@@ -8585,12 +8605,16 @@
     const openEarly = [];
     const openLate = [];
     let skippedStarted = 0;
+    let startedCount = 0;
 
     realList.forEach(g => {
       const info = classifyGameTimeV94(g, sp);
       if (info.isStarted) {
-        skippedStarted++;
-        return;
+        startedCount++;
+        if (!includeStarted) {
+          skippedStarted++;
+          return;
+        }
       }
       const wrapped = { game: g, ...info };
       openAll.push(wrapped);
@@ -8609,6 +8633,7 @@
     return {
       totalSlate: realList.length,
       skippedStarted,
+      startedCount,
       openAll: openAll.map(x => x.game),
       openEarly: openEarly.map(x => x.game),
       openLate: openLate.map(x => x.game),
@@ -8626,13 +8651,16 @@
         slateDate: ap.slateDate,
         windowFilter: ap.windowFilter,
         bombStyle: ap.bombStyle,
+        wasBacktest: !!ap.wasBacktest,
         scannedAt: ap.scannedAt,
         scannedAtStr: ap.scannedAtStr,
         skippedStarted: ap.skippedStarted,
         scannedGames: ap.scannedGames,
         pools: ap.pools,
         reroll: ap.reroll,
-        legSwaps: ap.legSwaps
+        legSwaps: ap.legSwaps,
+        gradedAtStr: ap.gradedAtStr || '',
+        gradeResults: ap.gradeResults || {}
       };
       localStorage.setItem(SIM_AUTOPILOT_KEY, JSON.stringify(allSaved));
     } catch (e) {}
@@ -8649,6 +8677,7 @@
         ap.slateDate = s.slateDate || '';
         ap.windowFilter = s.windowFilter || 'all';
         ap.bombStyle = s.bombStyle || 'mix';
+        ap.wasBacktest = !!s.wasBacktest;
         ap.scannedAt = s.scannedAt;
         ap.scannedAtStr = s.scannedAtStr || '';
         ap.skippedStarted = s.skippedStarted || 0;
@@ -8660,6 +8689,8 @@
         } : { core: [], mid: [], bomb: [] };
         ap.reroll = s.reroll || { core: 0, mid: 0, bomb: 0 };
         ap.legSwaps = s.legSwaps || { core: {}, mid: {}, bomb: {} };
+        ap.gradedAtStr = s.gradedAtStr || '';
+        ap.gradeResults = (s.gradeResults && typeof s.gradeResults === 'object') ? s.gradeResults : {};
         buildAutoPilotTicketsV94(ap);
       });
     } catch (e) {}
@@ -8904,6 +8935,417 @@
     });
   }
 
+  // ====== v9.5 REAL ESPN BOXSCORE BACKTEST GRADER (NBA · NHL · NFL) ======
+  const ESPN_BOX_PATHS_V95 = {
+    NBA: { sport: 'basketball', league: 'nba' },
+    NHL: { sport: 'hockey', league: 'nhl' },
+    NFL: { sport: 'football', league: 'nfl' }
+  };
+
+  async function fetchJsonDirectV95(url, timeoutMs = 6000) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, timeoutMs) : null;
+    try {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(`${url}${sep}_cb=${Date.now()}`, {
+        mode: 'cors',
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) {
+      return null;
+    } finally {
+      if (t) clearTimeout(t);
+    }
+  }
+
+  function shiftIsoDateV95(isoDate, deltaDays) {
+    const parts = String(isoDate || '').split('-').map(Number);
+    if (parts.length !== 3) return isoDate;
+    const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + deltaDays));
+    return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+  }
+
+  function parseEspnSummaryToBoxV95(sum, sp) {
+    if (!sum) return null;
+    const comp = sum.header && Array.isArray(sum.header.competitions) ? sum.header.competitions[0] : null;
+    const stType = comp && comp.status && comp.status.type ? comp.status.type : {};
+    const state = String(stType.state || 'pre').toLowerCase(); // 'pre' | 'in' | 'post'
+    const completed = !!stType.completed || state === 'post';
+    const shortDetail = String(stType.shortDetail || stType.description || '').trim();
+
+    let awayAbbr = '', homeAbbr = '', awayScore = '', homeScore = '';
+    if (comp && Array.isArray(comp.competitors)) {
+      comp.competitors.forEach(c => {
+        const ab = canonTeam(sp, c.team && c.team.abbreviation);
+        const sc = c.score !== undefined && c.score !== null ? String(c.score) : '';
+        if (c.homeAway === 'away') { awayAbbr = ab; awayScore = sc; }
+        else if (c.homeAway === 'home') { homeAbbr = ab; homeScore = sc; }
+      });
+    }
+    const scoreStr = (awayAbbr && homeAbbr && (awayScore !== '' || homeScore !== ''))
+      ? `${awayAbbr} ${awayScore}-${homeScore} ${homeAbbr}`
+      : '';
+
+    const inactiveSet = new Set();
+    (sum.injuries || []).forEach(tg => {
+      (tg.injuries || []).forEach(it => {
+        const st = String(it.status || '').toLowerCase();
+        if (/\b(out|inactive|ir|doubtful|scratched)\b/.test(st)) {
+          const nm = (it.athlete && (it.athlete.displayName || it.athlete.fullName)) || '';
+          if (nm) {
+            const ck = canonName(nm);
+            const nk = normStr(nm);
+            if (ck) inactiveSet.add(ck);
+            if (nk) inactiveSet.add(nk);
+          }
+        }
+      });
+    });
+
+    const players = {};
+    const putPlayer = (nm, obj) => {
+      const ck = canonName(nm);
+      const nk = normStr(nm);
+      if (ck) players[ck] = obj;
+      if (nk && nk !== ck) players[nk] = obj;
+    };
+    const getOrInitPlayer = (nm) => {
+      const ck = canonName(nm);
+      const nk = normStr(nm);
+      const ex = (ck && players[ck]) || (nk && players[nk]);
+      if (ex) return ex;
+      const fresh = {
+        name: nm, dnp: false,
+        min: 0, pts: 0, reb: 0, ast: 0, tpm: 0, blk: 0, stl: 0, sb: 0, pra: 0, pr: 0, pa: 0, ra: 0,
+        sog: 0, goals: 0,
+        passYds: 0, passTd: 0, passComp: 0, passAtt: 0,
+        rushAtt: 0, rushYds: 0, rec: 0, recYds: 0, rushRecYds: 0, td: 0, tackles: 0, sacks: 0
+      };
+      putPlayer(nm, fresh);
+      return fresh;
+    };
+
+    const parseMinNum = (raw) => {
+      const s = String(raw || '').trim();
+      if (!s || s === '--' || s === '-') return 0;
+      if (s.includes(':')) {
+        const [m, sec] = s.split(':');
+        return (parseFloat(m) || 0) + ((parseFloat(sec) || 0) / 60);
+      }
+      return parseFloat(s) || 0;
+    };
+
+    const blocks = (sum.boxscore && Array.isArray(sum.boxscore.players)) ? sum.boxscore.players : [];
+    for (const blk of blocks) {
+      for (const grp of (blk.statistics || [])) {
+        const gName = String(grp.name || grp.text || '').toLowerCase();
+        const labels = Array.isArray(grp.labels) ? grp.labels.map(x => String(x || '').toUpperCase().trim()) : [];
+        if (sp === 'NHL' && (gName.includes('goalie') || labels.includes('SV') || labels.includes('GAA') || labels.includes('SA'))) {
+          continue;
+        }
+        for (const row of (grp.athletes || [])) {
+          const ath = row.athlete || {};
+          const pName = String(ath.displayName || ath.fullName || '').trim();
+          if (!pName) continue;
+          const stArr = Array.isArray(row.stats) ? row.stats : [];
+          const pRec = getOrInitPlayer(pName);
+
+          if (row.didNotPlay === true || (!stArr.length && completed)) {
+            if (sp !== 'NFL') pRec.dnp = true;
+            continue;
+          }
+
+          const rowMap = {};
+          labels.forEach((lb, idx) => { rowMap[lb] = stArr[idx]; });
+
+          if (sp === 'NBA') {
+            const mVal = parseMinNum(rowMap.MIN);
+            if (mVal <= 0 && (parseFloat(rowMap.PTS) || 0) === 0 && (parseFloat(rowMap.REB) || 0) === 0 && (parseFloat(rowMap.AST) || 0) === 0) {
+              pRec.dnp = true;
+              continue;
+            }
+            pRec.dnp = false;
+            pRec.min = +mVal.toFixed(1);
+            pRec.pts = parseInt(rowMap.PTS, 10) || 0;
+            pRec.reb = parseInt(rowMap.REB, 10) || 0;
+            pRec.ast = parseInt(rowMap.AST, 10) || 0;
+            pRec.blk = parseInt(rowMap.BLK, 10) || 0;
+            pRec.stl = parseInt(rowMap.STL, 10) || 0;
+            const tptRaw = String(rowMap['3PT'] ?? rowMap['3P'] ?? rowMap['3PM'] ?? '0');
+            pRec.tpm = parseInt(tptRaw.split('-')[0], 10) || 0;
+            pRec.sb = pRec.stl + pRec.blk;
+            pRec.pra = pRec.pts + pRec.reb + pRec.ast;
+            pRec.pr = pRec.pts + pRec.reb;
+            pRec.pa = pRec.pts + pRec.ast;
+            pRec.ra = pRec.reb + pRec.ast;
+          } else if (sp === 'NHL') {
+            const toiVal = parseMinNum(rowMap.TOI || rowMap.MIN);
+            pRec.dnp = false;
+            pRec.min = +toiVal.toFixed(1);
+            pRec.goals = parseInt(rowMap.G, 10) || 0;
+            pRec.ast = parseInt(rowMap.A, 10) || 0;
+            pRec.sog = parseInt(rowMap.SOG ?? rowMap.S, 10) || 0;
+            pRec.pts = rowMap.PTS !== undefined ? (parseInt(rowMap.PTS, 10) || 0) : (pRec.goals + pRec.ast);
+          } else if (sp === 'NFL') {
+            pRec.dnp = false;
+            if (gName.includes('pass')) {
+              const catt = String(rowMap['C/ATT'] || '');
+              if (catt.includes('/')) {
+                const [c, a] = catt.split('/');
+                pRec.passComp = parseInt(c, 10) || 0;
+                pRec.passAtt = parseInt(a, 10) || 0;
+              } else {
+                pRec.passComp = parseInt(rowMap.CMP, 10) || pRec.passComp;
+                pRec.passAtt = parseInt(rowMap.ATT, 10) || pRec.passAtt;
+              }
+              pRec.passYds = parseInt(rowMap.YDS, 10) || 0;
+              pRec.passTd = parseInt(rowMap.TD, 10) || 0;
+            } else if (gName.includes('rush')) {
+              pRec.rushAtt = parseInt(rowMap.CAR ?? rowMap.ATT, 10) || 0;
+              pRec.rushYds = parseInt(rowMap.YDS, 10) || 0;
+              pRec.td += (parseInt(rowMap.TD, 10) || 0);
+            } else if (gName.includes('receiv')) {
+              pRec.rec = parseInt(rowMap.REC, 10) || 0;
+              pRec.recYds = parseInt(rowMap.YDS, 10) || 0;
+              pRec.td += (parseInt(rowMap.TD, 10) || 0);
+            } else if (gName.includes('defen')) {
+              pRec.tackles = parseInt(rowMap.TOT ?? rowMap.TACKLES, 10) || pRec.tackles;
+              pRec.sacks = parseFloat(rowMap.SACKS ?? rowMap.SACK) || pRec.sacks;
+            }
+            pRec.rushRecYds = pRec.rushYds + pRec.recYds;
+          }
+        }
+      }
+    }
+
+    return {
+      state,
+      completed,
+      shortDetail,
+      scoreStr,
+      inactiveList: [...inactiveSet],
+      players
+    };
+  }
+
+  function getActualValFromBoxRowV95(row, metric) {
+    if (!row) return 0;
+    const m = String(metric || '').toUpperCase();
+    if (m === 'PTS') return row.pts || 0;
+    if (m === 'REB') return row.reb || 0;
+    if (m === 'AST') return row.ast || 0;
+    if (m === '3PM') return row.tpm || 0;
+    if (m === 'BLK') return row.blk || 0;
+    if (m === 'STL') return row.stl || 0;
+    if (m === 'SB') return row.sb || ((row.stl || 0) + (row.blk || 0));
+    if (m === 'PRA') return row.pra || ((row.pts || 0) + (row.reb || 0) + (row.ast || 0));
+    if (m === 'PR') return row.pr || ((row.pts || 0) + (row.reb || 0));
+    if (m === 'PA') return row.pa || ((row.pts || 0) + (row.ast || 0));
+    if (m === 'RA') return row.ra || ((row.reb || 0) + (row.ast || 0));
+    if (m === 'SOG') return row.sog || 0;
+    if (m === 'GOALS' || m === 'ANYTIME_GOAL') return row.goals || 0;
+    if (m === 'PASS_YDS') return row.passYds || 0;
+    if (m === 'PASS_TD') return row.passTd || 0;
+    if (m === 'PASS_COMP') return row.passComp || 0;
+    if (m === 'PASS_ATT') return row.passAtt || 0;
+    if (m === 'RUSH_ATT') return row.rushAtt || 0;
+    if (m === 'RUSH_YDS') return row.rushYds || 0;
+    if (m === 'REC') return row.rec || 0;
+    if (m === 'REC_YDS') return row.recYds || 0;
+    if (m === 'RUSH_REC_YDS') return row.rushRecYds || ((row.rushYds || 0) + (row.recYds || 0));
+    if (m === 'ANYTIME_TD') return row.td || 0;
+    if (m === 'TACKLES') return row.tackles || 0;
+    if (m === 'SACKS') return row.sacks || 0;
+    return 0;
+  }
+
+  function evaluateLegAgainstRealBoxV95(lg, gradeResults, sp) {
+    if (!lg || !gradeResults || !lg.gameKey) return null;
+    const gBox = gradeResults[lg.gameKey];
+    if (!gBox) return null;
+    if (gBox.state === 'pre') {
+      return { status: 'pre', badge: '⏳ Chưa đá', actualTxt: 'Chưa đá' };
+    }
+    const ck = canonName(lg.player);
+    const nk = normStr(lg.player);
+    const pRow = (gBox.players && ((ck && gBox.players[ck]) || (nk && gBox.players[nk]))) || null;
+    const isMarkedInactive = Array.isArray(gBox.inactiveList) && (gBox.inactiveList.includes(ck) || gBox.inactiveList.includes(nk));
+
+    if (!pRow || pRow.dnp || isMarkedInactive) {
+      if (gBox.completed) {
+        if (sp === 'NFL' && !isMarkedInactive && !pRow) {
+          // NFL player may have played snaps with 0 recorded stats
+          const hitZero = lg.dir === 'UNDER' ? (0 < lg.line) : (0 > lg.line);
+          return {
+            status: hitZero ? 'win' : 'loss',
+            badge: hitZero ? '🟢 ĂN · Thật: 0' : '🔴 GÃY · Thật: 0',
+            actualVal: 0,
+            actualTxt: 'Thật: 0'
+          };
+        }
+        return { status: 'void', badge: '⚪ DNP / Void', actualTxt: 'DNP' };
+      }
+      return { status: 'live', badge: '⏳ Live · 0', actualVal: 0, actualTxt: 'Live: 0' };
+    }
+
+    const actual = getActualValFromBoxRowV95(pRow, lg.metric);
+    const hit = lg.dir === 'UNDER' ? (actual < lg.line) : (actual > lg.line);
+    if (gBox.completed) {
+      return {
+        status: hit ? 'win' : 'loss',
+        badge: hit ? `🟢 ĂN · Thật: ${actual}` : `🔴 GÃY · Thật: ${actual}`,
+        actualVal: actual,
+        actualTxt: `Thật: ${actual}`
+      };
+    }
+    if (lg.dir === 'OVER' && actual > lg.line) {
+      return { status: 'win', badge: `🟢 NỔ SỚM · Live: ${actual}`, actualVal: actual, actualTxt: `Live: ${actual}` };
+    }
+    if (lg.dir === 'UNDER' && actual > lg.line) {
+      return { status: 'loss', badge: `🔴 GÃY SỚM · Live: ${actual}`, actualVal: actual, actualTxt: `Live: ${actual}` };
+    }
+    return { status: 'live', badge: `⏳ Live · ${actual}`, actualVal: actual, actualTxt: `Live: ${actual}` };
+  }
+
+  async function gradeAutoPilotBacktestV95() {
+    const b = bridge();
+    const sp = simState.sport;
+    const ap = autoPilotBySport[sp];
+    const cfg = ESPN_BOX_PATHS_V95[sp];
+    if (!ap || !cfg || ap.grading) return;
+
+    const neededMap = new Map(); // gameKey -> { gameKey, awayAbbr, homeAbbr, eventId, gameDate }
+    const addNeeded = (gk, evId, gDate) => {
+      if (!gk) return;
+      const m = String(gk).match(/^[A-Z]+:([A-Z0-9]+)@([A-Z0-9]+)$/);
+      if (!m) return;
+      const prev = neededMap.get(gk);
+      if (!prev) {
+        neededMap.set(gk, {
+          gameKey: gk,
+          awayAbbr: canonTeam(sp, m[1]),
+          homeAbbr: canonTeam(sp, m[2]),
+          eventId: evId || '',
+          gameDate: gDate || ap.slateDate || (document.getElementById('slateDate')?.value) || getNowCstPartsV94().dateStr
+        });
+      } else {
+        if (evId && !prev.eventId) prev.eventId = evId;
+        if (gDate && !prev.gameDate) prev.gameDate = gDate;
+      }
+    };
+
+    (ap.scannedGames || []).forEach(sg => addNeeded(sg.gameKey, sg.eventId, sg.gameDate));
+    ['core', 'mid', 'bomb'].forEach(k => {
+      const tk = ap.tickets && ap.tickets[k];
+      if (tk && Array.isArray(tk.legs)) tk.legs.forEach(lg => addNeeded(lg.gameKey, '', ap.slateDate));
+    });
+    if (!neededMap.size) {
+      if (b && b.showToast) b.showToast('Chưa có vé để chấm — hãy chạy Quét Tự Lái trước!');
+      return;
+    }
+
+    ap.grading = true;
+    renderAutoPilotTab();
+    try {
+      const hub = (b && b.getHubDB) ? b.getHubDB() : {};
+      const spGamesObj = (b && b.getSportGames) ? b.getSportGames(sp) : { all: [] };
+      const allSlateGames = spGamesObj.all || [];
+
+      // 1. Resolve eventId from slate / espnScoreboardMap first
+      const missingDates = new Set();
+      neededMap.forEach(item => {
+        if (!item.eventId) {
+          const gMatch = allSlateGames.find(g =>
+            canonTeam(sp, g.awayAbbr) === item.awayAbbr && canonTeam(sp, g.homeAbbr) === item.homeAbbr
+          );
+          if (gMatch && gMatch.eventId) item.eventId = String(gMatch.eventId);
+          if (gMatch && gMatch.gameDate) item.gameDate = gMatch.gameDate;
+        }
+        if (!item.eventId && hub.espnScoreboardMap) {
+          const sbEntry = hub.espnScoreboardMap[`${sp}:${item.gameDate}`];
+          const sbData = sbEntry && sbEntry.data;
+          if (sbData) {
+            const hHit = sbData[item.homeAbbr] || sbData[item.awayAbbr];
+            if (hHit && hHit.eventId) item.eventId = String(hHit.eventId);
+          }
+        }
+        if (!item.eventId && item.gameDate) {
+          missingDates.add(item.gameDate);
+          if (sp === 'NFL') {
+            missingDates.add(shiftIsoDateV95(item.gameDate, 1));
+            missingDates.add(shiftIsoDateV95(item.gameDate, 2));
+          }
+        }
+      });
+
+      // 2. Fetch ESPN scoreboard for any unresolved eventIds
+      if (missingDates.size > 0) {
+        await mapWithConcurrency([...missingDates], 3, async (dtStr) => {
+          const ymd = String(dtStr).replace(/-/g, '');
+          const sb = await fetchJsonDirectV95(`https://site.api.espn.com/apis/site/v2/sports/${cfg.sport}/${cfg.league}/scoreboard?dates=${ymd}`, 6000);
+          if (!sb || !Array.isArray(sb.events)) return;
+          sb.events.forEach(ev => {
+            const comp = (ev.competitions || [])[0];
+            if (!comp || !Array.isArray(comp.competitors)) return;
+            let aw = '', hm = '';
+            comp.competitors.forEach(c => {
+              const ab = canonTeam(sp, c.team && c.team.abbreviation);
+              if (c.homeAway === 'away') aw = ab;
+              else if (c.homeAway === 'home') hm = ab;
+            });
+            if (!aw || !hm) return;
+            neededMap.forEach(item => {
+              if (!item.eventId && item.awayAbbr === aw && item.homeAbbr === hm) {
+                item.eventId = String(ev.id || '');
+              }
+            });
+          });
+        });
+      }
+
+      // 3. Fetch ESPN summary boxscores in parallel
+      const toFetch = [...neededMap.values()].filter(x => x.eventId);
+      const nextGrades = { ...(ap.gradeResults || {}) };
+      await mapWithConcurrency(toFetch, 4, async (item) => {
+        const sum = await fetchJsonDirectV95(`https://site.api.espn.com/apis/site/v2/sports/${cfg.sport}/${cfg.league}/summary?event=${encodeURIComponent(item.eventId)}`, 6500);
+        const parsed = parseEspnSummaryToBoxV95(sum, sp);
+        if (parsed) nextGrades[item.gameKey] = parsed;
+      });
+
+      ap.gradeResults = nextGrades;
+      try {
+        ap.gradedAtStr = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit' }) + ' CST';
+      } catch (e) {
+        ap.gradedAtStr = new Date().toTimeString().slice(0, 5);
+      }
+      saveAutoPilotCacheV94(sp);
+
+      // Compute quick toast summary across all 3 tickets
+      let wCnt = 0, lCnt = 0, vCnt = 0, liveCnt = 0;
+      ['core', 'mid', 'bomb'].forEach(k => {
+        const tk = ap.tickets && ap.tickets[k];
+        if (!tk || !tk.legs) return;
+        tk.legs.forEach(lg => {
+          const gr = evaluateLegAgainstRealBoxV95(lg, ap.gradeResults, sp);
+          if (!gr) return;
+          if (gr.status === 'win') wCnt++;
+          else if (gr.status === 'loss') lCnt++;
+          else if (gr.status === 'void') vCnt++;
+          else liveCnt++;
+        });
+      });
+      if (b && b.showToast) {
+        b.showToast(`📊 Đã chấm Box Score thật (${Object.keys(nextGrades).length} trận): 🟢 ${wCnt} Ăn · 🔴 ${lCnt} Gãy${vCnt ? ` · ⚪ ${vCnt} DNP` : ''}${liveCnt ? ` · ⏳ ${liveCnt} Chờ` : ''}!`);
+      }
+    } finally {
+      ap.grading = false;
+      renderAutoPilotTab();
+    }
+  }
+
   async function runAutoPilotScanV94() {
     const b = bridge();
     const sp = simState.sport;
@@ -8914,11 +9356,12 @@
       return;
     }
 
-    const elig = getEligibleGamesForAutoPilotV94(sp, ap.windowFilter);
+    const isTestRun = !!ap.testMode;
+    const elig = getEligibleGamesForAutoPilotV94(sp, ap.windowFilter, isTestRun);
     if (!elig.selected.length) {
       if (b && b.showToast) {
         b.showToast(elig.skippedStarted > 0
-          ? `🔒 Toàn bộ ${elig.skippedStarted} trận trong khung này đã bắt đầu — chuyển sang Khung Muộn hoặc ngày mai!`
+          ? `🔒 Toàn bộ ${elig.skippedStarted} trận trong khung này đã bắt đầu — bật 🧪 Chế độ Test ngay phía trên để chạy Backtest!`
           : `⚠️ Chưa có lịch thi đấu ${sp} cho ngày đang chọn!`);
       }
       renderAutoPilotTab();
@@ -8928,6 +9371,7 @@
     const mySeq = ++autoPilotSeq;
     const gamesToScan = elig.selected.slice(0, 16);
     const gamesHw = (b && b.getGamesHomework) ? b.getGamesHomework() : [];
+    const hub = (b && b.getHubDB) ? b.getHubDB() : {};
     const prevActive = simState.activeGame;
     const prevKey = simState.selectedGameKey;
     const prevMc = simState.mcResults;
@@ -8940,6 +9384,10 @@
 
     ap.running = true;
     ap.aborted = false;
+    ap.wasBacktest = isTestRun;
+    ap.grading = false;
+    ap.gradedAtStr = '';
+    ap.gradeResults = {};
     ap.slateDate = (document.getElementById('slateDate')?.value) || getNowCstPartsV94().dateStr;
     ap.gamesDone = 0;
     ap.gamesTotal = gamesToScan.length;
@@ -8949,7 +9397,7 @@
     ap.reroll = { core: 0, mid: 0, bomb: 0 };
     ap.legSwaps = { core: {}, mid: {}, bomb: {} };
     ap.tickets = { core: null, mid: null, bomb: null };
-    ap.progressText = `Đang quét 0/${gamesToScan.length} trận (1,500 Sims/trận · xả RAM tức thì)...`;
+    ap.progressText = `${isTestRun ? '🧪 Backtest ' : 'Đang quét '}0/${gamesToScan.length} trận (1,500 Sims/trận · xả RAM tức thì)...`;
     renderAutoPilotTab();
 
     if (b && b.setComputeBusy) b.setComputeBusy(true);
@@ -8957,7 +9405,7 @@
       for (let i = 0; i < gamesToScan.length; i++) {
         if (mySeq !== autoPilotSeq || ap.aborted) break;
         const gObj = gamesToScan[i];
-        ap.progressText = `Đang quét ${i + 1}/${gamesToScan.length}: ${gObj.awayAbbr} @ ${gObj.homeAbbr} (${gObj.timeStr || ''})...`;
+        ap.progressText = `${isTestRun ? '🧪 Backtest ' : 'Đang quét '}${i + 1}/${gamesToScan.length}: ${gObj.awayAbbr} @ ${gObj.homeAbbr} (${gObj.timeStr || ''})...`;
         renderAutoPilotTab();
 
         await new Promise(r => setTimeout(r, 20));
@@ -8974,10 +9422,19 @@
 
         const mc = simState.mcResults;
         if (mc) {
+          const gDateStr = gObj.gameDate || ap.slateDate;
+          const sbData = hub.espnScoreboardMap && hub.espnScoreboardMap[`${sp}:${gDateStr}`] && hub.espnScoreboardMap[`${sp}:${gDateStr}`].data;
+          const evIdFound = String(
+            gObj.eventId ||
+            (sbData && ((sbData[canonTeam(sp, gObj.homeAbbr)] && sbData[canonTeam(sp, gObj.homeAbbr)].eventId) || (sbData[canonTeam(sp, gObj.awayAbbr)] && sbData[canonTeam(sp, gObj.awayAbbr)].eventId))) ||
+            ''
+          );
           ap.scannedGames.push({
             gameKey: `${sp}:${gObj.awayAbbr}@${gObj.homeAbbr}`,
             matchup: `${gObj.awayAbbr} @ ${gObj.homeAbbr}`,
             timeStr: gObj.timeStr || '',
+            gameDate: gDateStr,
+            eventId: evIdFound,
             avgAway: mc.avgAway,
             avgHome: mc.avgHome,
             blowoutPct: mc.blowoutPct
@@ -9015,9 +9472,10 @@
       if (b && b.setComputeBusy) b.setComputeBusy(false);
       renderAutoPilotTab();
       if (b && b.showToast) {
+        const tag = ap.wasBacktest ? '🧪 [BACKTEST] ' : '';
         b.showToast(ap.aborted
-          ? `⏹ Đã chốt ngay 3 vé từ ${ap.scannedGames.length} trận vừa quét xong!`
-          : `✅ Tự Lái xong ${ap.scannedGames.length} trận ${sp} — 3 vé đã sẵn sàng Copy sang Gambly!`);
+          ? `⏹ ${tag}Đã chốt ngay 3 vé từ ${ap.scannedGames.length} trận vừa quét xong!`
+          : `✅ ${tag}Tự Lái xong ${ap.scannedGames.length} trận ${sp}${ap.wasBacktest ? ' — bấm 📊 Chấm Box Score Thật để kiểm chứng!' : ' — 3 vé đã sẵn sàng Copy sang Gambly!'}`);
       }
     }
   }
@@ -9027,8 +9485,9 @@
     if (!host) return;
     const sp = simState.sport;
     const ap = autoPilotBySport[sp];
-    const elig = getEligibleGamesForAutoPilotV94(sp, ap.windowFilter);
+    const elig = getEligibleGamesForAutoPilotV94(sp, ap.windowFilter, !!ap.testMode);
     const pctDone = ap.gamesTotal > 0 ? Math.round((ap.gamesDone / ap.gamesTotal) * 100) : 0;
+    const hasGrades = ap.gradeResults && Object.keys(ap.gradeResults).length > 0;
 
     const renderTicketCard = (tKey, cssCls, title, subtitle, extraHeaderHtml = '') => {
       const tk = ap.tickets && ap.tickets[tKey];
@@ -9036,6 +9495,33 @@
       const taxBadge = tk.isZeroSgpTax
         ? '<span class="sim-badge-mini" style="margin-left:0;">0% Thuế SGP</span>'
         : `<span class="sim-badge-mini warn" style="margin-left:0;">${tk.gameCount} trận</span>`;
+      const btBadge = ap.wasBacktest
+        ? '<span class="sim-badge-mini warn" style="margin-left:0;background:rgba(217,119,6,0.38);border-color:#fbbf24;color:#fef08a;">🧪 BACKTEST</span>'
+        : '';
+
+      let tWin = 0, tLoss = 0, tVoid = 0, tPending = 0;
+      const legGrades = tk.legs.map(lg => {
+        const gr = hasGrades ? evaluateLegAgainstRealBoxV95(lg, ap.gradeResults, sp) : null;
+        if (gr) {
+          if (gr.status === 'win') tWin++;
+          else if (gr.status === 'loss') tLoss++;
+          else if (gr.status === 'void') tVoid++;
+          else tPending++;
+        }
+        return gr;
+      });
+
+      let ticketGradeBadge = '';
+      if (hasGrades && (tWin + tLoss + tVoid + tPending) > 0) {
+        if (tPending === 0 && tLoss === 0 && tWin > 0) {
+          ticketGradeBadge = `<span class="sim-grade-pill sim-grade-win">🏆 ĂN ĐỦ ${tWin}/${tWin}${tVoid ? ` (+${tVoid} Void)` : ''}</span>`;
+        } else if (tLoss > 0) {
+          ticketGradeBadge = `<span class="sim-grade-pill sim-grade-loss">📊 ${tWin}/${tWin + tLoss} 🟢 · ${tLoss} 🔴${tVoid ? ` · ${tVoid} ⚪` : ''}</span>`;
+        } else {
+          ticketGradeBadge = `<span class="sim-grade-pill sim-grade-live">⏳ ${tWin} 🟢 · ${tPending} Chờ</span>`;
+        }
+      }
+
       const borderCol = tKey === 'bomb' ? '#fb923c' : (tKey === 'mid' ? '#c084fc' : '#4ade80');
       return `
         <div class="sim-ap-card ${cssCls}">
@@ -9045,26 +9531,33 @@
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.3px;color:#fef3c7;margin-bottom:7px;">
             <span>${subtitle}</span>
-            ${taxBadge}
+            <span style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${btBadge}${taxBadge}${ticketGradeBadge}</span>
           </div>
           ${extraHeaderHtml}
           <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;">
-            ${tk.legs.map((lg, lIdx) => `
-              <div class="sim-ap-leg" style="border-left-color:${lg.dir === 'UNDER' ? '#38bdf8' : borderCol};">
+            ${tk.legs.map((lg, lIdx) => {
+              const gr = legGrades[lIdx];
+              const gCls = gr ? (gr.status === 'win' ? 'sim-grade-win' : (gr.status === 'loss' ? 'sim-grade-loss' : (gr.status === 'void' ? 'sim-grade-void' : 'sim-grade-live'))) : '';
+              const leftCol = gr
+                ? (gr.status === 'win' ? '#4ade80' : (gr.status === 'loss' ? '#f87171' : (gr.status === 'void' ? '#94a3b8' : '#fde047')))
+                : (lg.dir === 'UNDER' ? '#38bdf8' : borderCol);
+              return `
+              <div class="sim-ap-leg" style="border-left-color:${leftCol};">
                 <div style="min-width:0;flex:1;">
                   <strong>${lIdx + 1}. ${esc(lg.player)}</strong>
                   <span style="color:#fde68a;font-size:10px;"> (${esc(lg.matchup)})</span>
+                  ${gr ? `<span class="sim-grade-pill ${gCls}">${esc(gr.badge)}</span>` : ''}
                   <div style="margin-top:1px;">
                     <strong style="color:${lg.dir === 'UNDER' ? '#7dd3fc' : '#fef08a'};">${lg.dir} ${lg.line} ${esc(SHORT_METRIC[lg.metric] || lg.metric)}</strong>
                     <span style="color:#fef3c7;font-size:10px;"> · TB ${lg.mean} · Sim <strong style="color:#4ade80;">${lg.hitPct}%</strong> (${esc(lg.fairOdd)})${lg.noteTag ? ' · ' + esc(lg.noteTag) : ''}</span>
                   </div>
                 </div>
                 <button type="button" class="sim-step-btn" style="padding:3px 7px;font-size:10px;" onclick="window.CheckKeoSimulator.swapAutoPilotLeg('${tKey}', ${lIdx})" title="Đổi riêng chân này sang người khác">⇄</button>
-              </div>
-            `).join('')}
+              </div>`;
+            }).join('')}
           </div>
           <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-            <button type="button" class="sim-btn gold" style="padding:8.5px 10px;font-size:11.6px;" onclick="window.CheckKeoSimulator.copyAutoPilotTicket('${tKey}')">⚡ Copy Gambly (.5 · ${tk.legCount} Chân)</button>
+            <button type="button" class="sim-btn gold" style="padding:8.5px 10px;font-size:11.6px;" onclick="window.CheckKeoSimulator.copyAutoPilotTicket('${tKey}')">${ap.wasBacktest ? '🧪 Copy [BACKTEST]' : '⚡ Copy Gambly'} (.5 · ${tk.legCount} Chân)</button>
             <button type="button" class="sim-btn" style="padding:8.5px 10px;font-size:11px;" onclick="window.CheckKeoSimulator.rerollAutoPilotTicket('${tKey}')">🔄 Đổi bộ khác</button>
           </div>
         </div>
@@ -9083,12 +9576,47 @@
     const earlyLabel = sp === 'NFL' ? '☀️ Sớm (12h)' : '☀️ Khung Sớm';
     const lateLabel = sp === 'NFL' ? '🌙 Muộn (3h+)' : '🌙 Khung Muộn';
 
-    host.innerHTML = `
-      <div style="padding:10px;border-radius:13px;margin-bottom:10px;background:rgba(64,8,12,0.86);border:1.4px solid rgba(254,240,138,0.62);">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px;">
-          <strong style="font-size:11.6px;color:#fef08a;">⚡ TỰ LÁI TOÀN NGÀY · ${esc(sp)} (${elig.openAll.length} trận chưa đá)</strong>
-          ${elig.skippedStarted > 0 ? `<span style="font-size:10px;color:#fca5a5;font-weight:800;">🔒 Đã tự bỏ ${elig.skippedStarted} trận đang/đã đá</span>` : (ap.scannedAtStr ? `<span style="font-size:10px;color:#bbf7d0;">Chốt lúc ${esc(ap.scannedAtStr)}</span>` : '')}
+    // Overall backtest scorecard if graded
+    let gradeBannerHtml = '';
+    if (hasAnyTicket && hasGrades) {
+      let totW = 0, totL = 0, totV = 0, totP = 0;
+      ['core', 'mid', 'bomb'].forEach(k => {
+        const tk = ap.tickets[k];
+        if (!tk || !tk.legs) return;
+        tk.legs.forEach(lg => {
+          const gr = evaluateLegAgainstRealBoxV95(lg, ap.gradeResults, sp);
+          if (!gr) return;
+          if (gr.status === 'win') totW++;
+          else if (gr.status === 'loss') totL++;
+          else if (gr.status === 'void') totV++;
+          else totP++;
+        });
+      });
+      const denom = totW + totL;
+      const pctHit = denom > 0 ? Math.round((totW / denom) * 100) : 0;
+      gradeBannerHtml = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:7.5px 10px;border-radius:10px;margin-bottom:9px;background:rgba(22,101,52,0.34);border:1.2px solid #4ade80;font-size:11px;color:#fffbeb;">
+          <span>📊 <strong>TỔNG CHẤM BOX SCORE THẬT:</strong> <strong style="color:#4ade80;">🟢 ${totW} Ăn</strong> · <strong style="color:#fca5a5;">🔴 ${totL} Gãy</strong>${denom > 0 ? ` (<strong style="color:#fef08a;">${pctHit}%</strong>)` : ''}${totV ? ` · ⚪ ${totV} DNP` : ''}${totP ? ` · ⏳ ${totP} Chờ` : ''}</span>
+          ${ap.gradedAtStr ? `<span style="font-size:9.8px;color:#bbf7d0;">Lúc ${esc(ap.gradedAtStr)}</span>` : ''}
         </div>
+      `;
+    }
+
+    host.innerHTML = `
+      <div style="padding:10px;border-radius:13px;margin-bottom:10px;background:rgba(64,8,12,0.86);border:1.4px solid ${ap.testMode ? 'rgba(251,191,36,0.92)' : 'rgba(254,240,138,0.62)'};">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px;">
+          <strong style="font-size:11.6px;color:#fef08a;">${ap.testMode ? `🧪 BACKTEST TỰ LÁI · ${esc(sp)} (${elig.openAll.length}/${elig.totalSlate} trận cả ngày)` : `⚡ TỰ LÁI TOÀN NGÀY · ${esc(sp)} (${elig.openAll.length} trận chưa đá)`}</strong>
+          ${!ap.testMode && elig.skippedStarted > 0
+            ? `<span style="font-size:10px;color:#fca5a5;font-weight:800;">🔒 Đã tự bỏ ${elig.skippedStarted} trận đang/đã đá</span>`
+            : (ap.testMode
+              ? `<span style="font-size:10px;color:#fde047;font-weight:800;">🔓 Đang mở ${elig.startedCount} trận đã/đang đá</span>`
+              : (ap.scannedAtStr ? `<span style="font-size:10px;color:#bbf7d0;">Chốt lúc ${esc(ap.scannedAtStr)}</span>` : ''))}
+        </div>
+
+        <button type="button" class="sim-backtest-bar ${ap.testMode ? 'on' : ''}" style="width:100%;text-align:left;" onclick="window.CheckKeoSimulator.toggleAutoPilotTestMode()">
+          <span><strong>🧪 Chế độ Test (Gồm trận đã/đang đá)</strong>${elig.startedCount > 0 && !ap.testMode ? ` · Có ${elig.startedCount} trận để test` : ''}</span>
+          <span style="padding:2px 8px;border-radius:999px;font-weight:900;font-size:10px;background:${ap.testMode ? '#fbbf24' : 'rgba(255,255,255,0.14)'};color:${ap.testMode ? '#450a0a' : '#fef3c7'};">${ap.testMode ? 'ĐANG BẬT' : 'TẮT (Đánh thật)'}</span>
+        </button>
 
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px;">
           <button type="button" class="sim-lotto-pill ${ap.windowFilter === 'all' ? 'active' : ''}" style="padding:5.5px 3px;text-align:center;font-size:10.4px;" onclick="window.CheckKeoSimulator.setAutoPilotWindow('all')">Tất cả (${elig.openAll.length})</button>
@@ -9103,11 +9631,15 @@
           </div>
           <div class="sim-ap-prog-bg"><div class="sim-ap-prog-fill" style="width:${pctDone}%;"></div></div>
         ` : `
-          <button type="button" class="btn-scan" style="margin-top:0;padding:11px 12px;font-size:12.8px;" onclick="window.CheckKeoSimulator.runAutoPilotScan()">🚀 QUÉT ${elig.selected.length} TRẬN ${esc(sp)} &amp; TỰ CHỐT 3 VÉ NGAY</button>
+          <button type="button" class="btn-scan" style="margin-top:0;padding:11px 12px;font-size:12.6px;" onclick="window.CheckKeoSimulator.runAutoPilotScan()">${ap.testMode ? `🧪 QUÉT BACKTEST ${elig.selected.length} TRẬN ${esc(sp)} &amp; CHỐT 3 VÉ TEST` : `🚀 QUÉT ${elig.selected.length} TRẬN ${esc(sp)} &amp; TỰ CHỐT 3 VÉ NGAY`}</button>
         `}
       </div>
 
       ${hasAnyTicket ? `
+        <div style="margin-bottom:9px;">
+          <button type="button" class="sim-btn" style="width:100%;padding:9px 11px;font-size:11.6px;background:linear-gradient(135deg, rgba(22,163,74,0.38), rgba(21,128,61,0.52));border-color:#4ade80;color:#dcfce7;" onclick="window.CheckKeoSimulator.gradeAutoPilotBacktest()" ${ap.grading ? 'disabled' : ''}>${ap.grading ? '⏳ Đang kéo Box Score thật từ ESPN để chấm 3 vé...' : (hasGrades ? '🔄 Chấm Lại Box Score Thật (ESPN 🟢/🔴)' : '📊 Chấm Kết Quả Thật (Box Score ESPN 🟢/🔴)')}</button>
+        </div>
+        ${gradeBannerHtml}
         ${renderTicketCard(
           'core',
           'ap-core',
@@ -9129,7 +9661,7 @@
         )}
 
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-          <button type="button" class="sim-btn" style="flex:1;padding:7px 9px;font-size:11px;" onclick="window.CheckKeoSimulator.copyAutoPilotReportGemini()">📋 Copy Cả 3 Vé Gửi Gemini Check Nhanh</button>
+          <button type="button" class="sim-btn" style="flex:1;padding:7px 9px;font-size:11px;" onclick="window.CheckKeoSimulator.copyAutoPilotReportGemini()">📋 Copy Cả 3 Vé${hasGrades ? ' + Kết Quả Thật' : ''} Gửi Gemini</button>
           <button type="button" class="sim-btn" style="padding:7px 9px;font-size:11px;" onclick="window.CheckKeoSimulator.switchSubTab('mc')">📊 Soi Chi Tiết 1 Trận</button>
         </div>
 
@@ -9137,15 +9669,20 @@
           <details class="sim-fold-v94">
             <summary><span>🏟️ Đã quét xong ${ap.scannedGames.length} trận (chạm để mở soi riêng 1 trận)</span><span>▾</span></summary>
             <div class="sim-fold-body-v94" style="display:flex;flex-wrap:wrap;gap:5px;">
-              ${ap.scannedGames.map(sg => `<button type="button" class="sim-lotto-pill" onclick="window.CheckKeoSimulator.openGameFromAutoPilot('${esc(sg.gameKey)}')">${esc(sg.matchup)} (${sg.avgAway}-${sg.avgHome})</button>`).join('')}
+              ${ap.scannedGames.map(sg => {
+                const gBox = hasGrades && ap.gradeResults[sg.gameKey];
+                const realSc = (gBox && gBox.scoreStr) ? ` · Thật ${gBox.scoreStr}` : '';
+                return `<button type="button" class="sim-lotto-pill" onclick="window.CheckKeoSimulator.openGameFromAutoPilot('${esc(sg.gameKey)}')">${esc(sg.matchup)} (Sim ${sg.avgAway}-${sg.avgHome}${esc(realSc)})</button>`;
+              }).join('')}
             </div>
           </details>
         ` : ''}
       ` : `
         <div style="padding:14px 12px;border-radius:13px;background:rgba(56,6,10,0.78);border:1.2px dashed rgba(254,240,138,0.48);text-align:center;font-size:11.5px;color:#fef3c7;line-height:1.5;">
-          <div style="font-size:12.6px;font-weight:900;color:#fef08a;margin-bottom:5px;">⚡ Không cần ngồi check từng trận nữa!</div>
-          Bấm nút vàng phía trên để máy tự quét toàn bộ các trận <strong>${esc(sp)} chưa bắt đầu</strong> (1,500 Sims/trận) và tự nhả sẵn đúng <strong>3 vé sạch thuế SGP</strong>:<br/>
-          <strong>💎 Vé Chính</strong> · <strong>🚀 Vé +2K→+5K</strong> · <strong>💣 Vé 3 Chân +10,000</strong> (có Backup Big REB).
+          <div style="font-size:12.6px;font-weight:900;color:#fef08a;margin-bottom:5px;">${ap.testMode ? '🧪 Chế độ Backtest đã mở!' : '⚡ Không cần ngồi check từng trận nữa!'}</div>
+          ${ap.testMode
+            ? `Bấm nút vàng phía trên để chạy <strong>1,500 Sims/trận</strong> cho toàn bộ các trận <strong>${esc(sp)}</strong> hôm nay (gồm cả trận đã đá), sau đó bấm <strong>📊 Chấm Kết Quả Thật</strong> để tự đối chiếu Box Score ESPN 🟢/🔴!`
+            : `Bấm nút vàng phía trên để máy tự quét toàn bộ các trận <strong>${esc(sp)} chưa bắt đầu</strong> (1,500 Sims/trận) và tự nhả sẵn đúng <strong>3 vé sạch thuế SGP</strong>:<br/><strong>💎 Vé Chính</strong> · <strong>🚀 Vé +2K→+5K</strong> · <strong>💣 Vé 3 Chân +10,000</strong> (có Backup Big REB).`}
         </div>
       `}
     `;
@@ -10790,6 +11327,19 @@
       if (b && b.copyText) b.copyText(out, `⚡ Đã copy ${lines.length} chân (.5 chuẩn Gambly) từ Dự Báo Giả Lập!`);
     },
     runAutoPilotScan: runAutoPilotScanV94,
+    gradeAutoPilotBacktest: gradeAutoPilotBacktestV95,
+    toggleAutoPilotTestMode() {
+      const ap = autoPilotBySport[simState.sport];
+      if (!ap || ap.running) return;
+      ap.testMode = !ap.testMode;
+      renderAutoPilotTab();
+      const b = bridge();
+      if (b && b.showToast) {
+        b.showToast(ap.testMode
+          ? '🧪 Đã BẬT Chế độ Test — mở cả trận đã/đang đá để chạy Backtest!'
+          : '🔒 Đã TẮT Chế độ Test — quay về chế độ Đánh Thật (tự khóa trận đã đá).');
+      }
+    },
     stopAutoPilotScan() {
       const ap = autoPilotBySport[simState.sport];
       if (ap && ap.running) {
@@ -10839,30 +11389,37 @@
       const tk = ap && ap.tickets && ap.tickets[tKey];
       if (!tk || !tk.gamblyText) return;
       const lbl = tKey === 'bomb' ? 'Bom Tấn +10K' : (tKey === 'mid' ? 'Săn +2K→+5K' : 'Chuẩn Sàn');
-      if (b && b.copyText) b.copyText(tk.gamblyText, `⚡ Đã copy Vé ${lbl} (${tk.legCount} chân · Fair ${tk.fairOddsStr}) sang Gambly!`);
+      const btPrefix = ap.wasBacktest ? '🧪 [BACKTEST] ' : '⚡ ';
+      if (b && b.copyText) b.copyText(tk.gamblyText, `${btPrefix}Đã copy Vé ${lbl} (${tk.legCount} chân · Fair ${tk.fairOddsStr}) sang Gambly!`);
     },
     copyAutoPilotReportGemini() {
       const b = bridge();
       const sp = simState.sport;
       const ap = autoPilotBySport[sp];
       if (!ap) return;
+      const hasGr = ap.gradeResults && Object.keys(ap.gradeResults).length > 0;
       const fmtTk = (name, tk) => {
         if (!tk || !tk.legs || !tk.legs.length) return '';
         return [
           `${name} (${tk.legCount} chân · ${tk.gameCount} trận · Fair ${tk.fairOddsStr} · Sim ${tk.combPctStr}%):`,
-          ...tk.legs.map((lg, i) => `  ${i + 1}. ${lg.player} (${lg.matchup}) ${lg.dir} ${lg.line} ${SHORT_METRIC[lg.metric] || lg.metric} | TB ${lg.mean} · Sim ${lg.hitPct}% (${lg.fairOdd})${lg.noteTag ? ' · ' + lg.noteTag : ''}`),
+          ...tk.legs.map((lg, i) => {
+            const gr = hasGr ? evaluateLegAgainstRealBoxV95(lg, ap.gradeResults, sp) : null;
+            const grTxt = gr ? ` => [${gr.badge}]` : '';
+            return `  ${i + 1}. ${lg.player} (${lg.matchup}) ${lg.dir} ${lg.line} ${SHORT_METRIC[lg.metric] || lg.metric} | TB ${lg.mean} · Sim ${lg.hitPct}% (${lg.fairOdd})${lg.noteTag ? ' · ' + lg.noteTag : ''}${grTxt}`;
+          }),
           tk.gamblyText
         ].join('\n');
       };
+      const btTag = ap.wasBacktest ? ' [🧪 BACKTEST]' : '';
       const out = [
-        `CHECK KÈO v9.4 · TỰ LÁI TOÀN NGÀY [${sp}] (${ap.scannedGames.length} trận · ${ap.scannedAtStr || ''})`,
+        `CHECK KÈO ${SIM_VERSION} · TỰ LÁI TOÀN NGÀY${btTag} [${sp}] (${ap.scannedGames.length} trận · ${ap.scannedAtStr || ''})`,
         fmtTk('💎 VÉ 1 · CHUẨN SÀN', ap.tickets.core),
         '',
         fmtTk('🚀 VÉ 2 · SĂN +2K→+5K', ap.tickets.mid),
         '',
         fmtTk('💣 VÉ 3 · BOM TẤN +10,000', ap.tickets.bomb)
       ].filter(Boolean).join('\n');
-      if (b && b.copyText) b.copyText(out, `📋 Đã copy trọn bộ 3 Vé Tự Lái [${sp}] gửi Gemini!`);
+      if (b && b.copyText) b.copyText(out, `📋 Đã copy trọn bộ 3 Vé Tự Lái${btTag} [${sp}] gửi Gemini!`);
     },
     openGameFromAutoPilot(gk) {
       simState.subTab = 'mc';
