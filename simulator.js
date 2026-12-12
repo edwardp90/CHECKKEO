@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v9.9';
+  const SIM_VERSION = 'v10.0';
 
   const TEAM_COLORS = {
     NBA: {
@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v9.9-cushion-tail-dampened-dedup';
+  const SIM_ENGINE_TAG = 'v10.0-pure-sim-edge-clean';
 
   function canonName(s) {
     const b = bridge();
@@ -1158,7 +1158,10 @@
     const hasRealLogs = (sport === 'NFL') ? (allLogs.length >= 1 || (a.passYds || 0) > 0 || (a.rushYds || 0) > 0 || (a.recYds || 0) > 0 || (a.tackles || 0) > 0) : (allLogs.length >= 2 || (a.mpg > 0 && (a.ppg > 0 || a.sog > 0)));
 
     if (sport === 'NBA') {
-      const cleanLogs = allLogs.filter(g => (g.min || 0) >= 8);
+      // v10.0 PURE SIM FIX: Chỉ lọc trận rời sân sớm do chấn thương; không xóa trận đánh ít phút thật của dự bị (tránh phình TB dự bị!)
+      const isHeavyReg = !!extra.starter || (a.mpg || extra.min || 0) >= 22.0;
+      const minCleanFloor = isHeavyReg ? 8 : 3;
+      const cleanLogs = allLogs.filter(g => (g.min || 0) >= minCleanFloor);
       const useLogs = cleanLogs.length >= 3 ? cleanLogs : allLogs;
       const mpg = blendRecentSeason(useLogs, g => g.min, a.mpg || extra.min || (extra.starter ? 28.5 : 8.5));
       const ppg = blendRecentSeason(useLogs, g => g.pts, a.ppg || extra.pts || (extra.starter ? 13.5 : 3.4));
@@ -1623,14 +1626,37 @@
         p.ast = +(((p.baseAst * minScale) + astVac * gtdMult) * intelMod.roleBoost * mmAst).toFixed(1);
       });
 
-      // Step 3: HARD NBA TEAM CONSERVATION LAWS (PTS -> Model Target, REB -> ~45.2*pace*brickBoost, AST -> ~25.8*scoring)
+      // Step 3: v10.0 HIERARCHICAL NBA CONSERVATION (Nén dự bị dư trước -> Starter phụ -> BẢO VỆ TRỤ CỘT, không chém oan ngôi sao!)
       const activePtsSum = actives.reduce((s, p) => s + (p.pts || 0), 0);
       const rotPtsShare = actives.length >= 10 ? 0.97 : (actives.length === 9 ? 0.955 : (actives.length === 8 ? 0.915 : 0.87));
       const effTargetPts = targetPts >= 88 ? targetPts : 112.0;
       const rotPtsTarget = effTargetPts * rotPtsShare;
-      if (activePtsSum > 20) {
-        const ptsScale = clamp(rotPtsTarget / activePtsSum, 0.58, 1.25);
-        actives.forEach(p => { p.pts = +(p.pts * ptsScale).toFixed(1); });
+      if (activePtsSum > rotPtsTarget * 1.015) {
+        let ptsExcess = activePtsSum - rotPtsTarget;
+        const benchPtsGrp = actives.filter(p => !p.starter);
+        const secStPtsGrp = actives.filter(p => p.starter && (p.basePts || 0) < 17.5);
+        const coreStarGrp = actives.filter(p => p.starter && (p.basePts || 0) >= 17.5);
+        const trimPtsTier = (grp, maxCutFrac) => {
+          if (!grp.length || ptsExcess <= 0.15) return;
+          const slack = grp.reduce((s, p) => s + Math.max(0, (p.pts || 0) * maxCutFrac), 0);
+          if (slack <= 0.1) return;
+          const r = Math.min(1.0, ptsExcess / slack);
+          grp.forEach(p => { p.pts = +(p.pts * (1 - maxCutFrac * r)).toFixed(1); });
+          ptsExcess = Math.max(0, ptsExcess - slack * r);
+        };
+        trimPtsTier(benchPtsGrp, 0.36);
+        trimPtsTier(secStPtsGrp, 0.14);
+        trimPtsTier(coreStarGrp, 0.07);
+        if (ptsExcess > 0.5) {
+          const remSum = actives.reduce((s, p) => s + (p.pts || 0), 0);
+          if (remSum > 20) {
+            const finalPull = clamp(rotPtsTarget / remSum, 0.88, 1.0);
+            actives.forEach(p => { p.pts = +(p.pts * finalPull).toFixed(1); });
+          }
+        }
+      } else if (activePtsSum > 20 && activePtsSum < rotPtsTarget * 0.96) {
+        const ptsScaleUp = clamp(rotPtsTarget / activePtsSum, 1.0, 1.18);
+        actives.forEach(p => { p.pts = +(p.pts * ptsScaleUp).toFixed(1); });
       }
 
       const activeRebSum = actives.reduce((s, p) => s + (p.reb || 0), 0);
@@ -1638,9 +1664,26 @@
       const brickBoost = 1 + Math.max(0, defAvgEnv - 1.0) * 0.25;
       const teamRebTarget = 45.2 * (0.85 + 0.15 * paceEnv) * brickBoost;
       const rotRebTarget = teamRebTarget * (actives.length >= 10 ? 0.97 : (actives.length === 9 ? 0.95 : 0.90));
-      if (activeRebSum > rotRebTarget * 1.04 || activeRebSum < rotRebTarget * 0.82) {
-        const rebScale = clamp(rotRebTarget / Math.max(10, activeRebSum), 0.58, 1.18);
-        actives.forEach(p => { p.reb = +(p.reb * rebScale).toFixed(1); });
+      if (activeRebSum > rotRebTarget * 1.04) {
+        let rebExcess = activeRebSum - rotRebTarget;
+        const nonBigRebGrp = actives.filter(p => !(p.starter && isBigProfile(p)));
+        const startBigGrp = actives.filter(p => p.starter && isBigProfile(p));
+        const nbSlack = nonBigRebGrp.reduce((s, p) => s + Math.max(0, (p.reb || 0) * 0.30), 0);
+        if (nbSlack > 0.1 && rebExcess > 0.1) {
+          const rNb = Math.min(1.0, rebExcess / nbSlack);
+          nonBigRebGrp.forEach(p => { p.reb = +(p.reb * (1 - 0.30 * rNb)).toFixed(1); });
+          rebExcess = Math.max(0, rebExcess - nbSlack * rNb);
+        }
+        if (rebExcess > 0.2 && startBigGrp.length > 0) {
+          const bSlack = startBigGrp.reduce((s, p) => s + Math.max(0, (p.reb || 0) * 0.07), 0);
+          if (bSlack > 0.05) {
+            const rB = Math.min(1.0, rebExcess / bSlack);
+            startBigGrp.forEach(p => { p.reb = +(p.reb * (1 - 0.07 * rB)).toFixed(1); });
+          }
+        }
+      } else if (activeRebSum > 10 && activeRebSum < rotRebTarget * 0.85) {
+        const rebScaleUp = clamp(rotRebTarget / Math.max(10, activeRebSum), 1.0, 1.16);
+        actives.forEach(p => { p.reb = +(p.reb * rebScaleUp).toFixed(1); });
       }
 
       // v8.8-p21 FIX A: Protect Primary Playmakers (PG/Nhạc trưởng) when trimming excess team AST!
@@ -2351,17 +2394,22 @@
             ? ((c.apiAvgs.passYds || 0) > 0 || (c.apiAvgs.rushYds || 0) > 0 || (c.apiAvgs.recYds || 0) > 0 || (c.apiAvgs.tackles || 0) > 0)
             : (c.apiAvgs.sog > 0 || c.apiAvgs.ppg > 0)
         );
-        if (hasUsefulApiAvgs) {
-          return { cand: c, prof: { name: c.name, pos: c.pos, teamAbbr: c.team || teamAbbr, avgs: c.apiAvgs, logs: [], fromApiAvgs: true } };
-        }
+        // v10.0 NHL RECENT-FORM FIX: Luôn kéo gamelog ESPN (L5/L10 thật) rồi trộn với apiAvgs dự phòng thay vì bỏ qua gamelog!
         if (b && b.getAthleteSeasonProfileV37 && !gameObj._isDemo) {
           try {
             const pr = await Promise.race([
               b.getAthleteSeasonProfileV37(sport, c.name, rosterMap),
-              new Promise(res => setTimeout(() => res(null), 3800))
+              new Promise(res => setTimeout(() => res(null), sport === 'NHL' ? 3200 : 3800))
             ]);
-            return { cand: c, prof: pr };
+            if (pr && Array.isArray(pr.logs) && pr.logs.length >= 2) {
+              const mergedAvgs = hasUsefulApiAvgs ? { ...c.apiAvgs, ...(pr.avgs || {}) } : (pr.avgs || {});
+              return { cand: c, prof: { ...pr, avgs: mergedAvgs, fromApiAvgs: false } };
+            }
+            if (pr && !hasUsefulApiAvgs) return { cand: c, prof: pr };
           } catch (e) {}
+        }
+        if (hasUsefulApiAvgs) {
+          return { cand: c, prof: { name: c.name, pos: c.pos, teamAbbr: c.team || teamAbbr, avgs: c.apiAvgs, logs: [], fromApiAvgs: true } };
         }
         return { cand: c, prof: null };
       });
@@ -2706,21 +2754,18 @@
     };
 
     if (sp === 'NBA') {
-      const gObj = simState.activeGame || {};
       const sumA = simState.rosters.away.filter(p => p.status !== 'OUT').reduce((s, p) => s + (p.pts || 0), 0) * sideDelta.away;
       const sumH = simState.rosters.home.filter(p => p.status !== 'OUT').reduce((s, p) => s + (p.pts || 0), 0) * sideDelta.home;
-      // v9.7: Blend model margin with market spread (when present) for realistic blowout detection
-      const mktSpreadAbs = (gObj && Number(gObj.spreadAbs) > 0) ? Number(gObj.spreadAbs) : 0;
-      let mktAwayMargin = 0;
-      if (mktSpreadAbs > 0 && gObj.favAbbr) {
-        mktAwayMargin = (gObj.favAbbr === gObj.awayAbbr) ? mktSpreadAbs : (gObj.favAbbr === gObj.homeAbbr ? -mktSpreadAbs : 0);
-      }
+      // v10.0 PURE SIM CORE: 100% độc lập với Spread nhà cái + cân bằng kỳ vọng phút để tuyệt đối không trừ kép Blowout!
       const rawModelMargin = sumA - sumH;
-      const baseMarginForBo = mktSpreadAbs > 0 ? (rawModelMargin * 0.55 + mktAwayMargin * 0.45) : rawModelMargin;
       const gameSwing = randNorm(0, 11.2);
-      const estMargin = baseMarginForBo + gameSwing;
+      const estMargin = rawModelMargin + gameSwing;
       const absEstMargin = Math.abs(estMargin);
       isBlowout = absEstMargin >= 16.5;
+      const normTailProb = (z) => 0.5 * (1 - Math.tanh(0.79788456 * (z + 0.044715 * z * z * z)));
+      const pBoEst = clamp(normTailProb((16.5 - rawModelMargin) / 11.2) + normTailProb((16.5 + rawModelMargin) / 11.2), 0.05, 0.58);
+      const starterCloseMult = t.blowoutQ4 ? clamp((1 - pBoEst * 0.765) / Math.max(0.42, 1 - pBoEst), 1.0, 1.085) : 1.0;
+      const benchCloseMult = t.blowoutQ4 ? clamp((1 - pBoEst * 1.19) / Math.max(0.42, 1 - pBoEst), 0.91, 1.0) : 1.0;
 
       // Pre-draw both teams' shooting environments so REB correlates with OPPONENT misses (75% DREB) + own misses (25% OREB)
       const teamPerfMap = {
@@ -2749,8 +2794,8 @@
           const foulRoll = activeRng();
           const rawFoul = foulRoll < (foulProb * 0.35) ? 0.78 : (foulRoll < foulProb ? 0.90 : 1.0);
           const foulTrouble = t.tightRef ? rawFoul : (rawFoul / Math.max(0.90, 1.0 - foulProb * 0.142));
-          const starterFlowMult = (isBlowout && t.blowoutQ4) ? (absEstMargin >= 22.0 ? 0.73 : 0.78) : 1.0;
-          const benchFlowMult = (isBlowout && t.blowoutQ4) ? (absEstMargin >= 22.0 ? 1.24 : 1.17) : 1.0;
+          const starterFlowMult = (isBlowout && t.blowoutQ4) ? (absEstMargin >= 22.0 ? 0.73 : 0.78) : starterCloseMult;
+          const benchFlowMult = (isBlowout && t.blowoutQ4) ? (absEstMargin >= 22.0 ? 1.24 : 1.17) : benchCloseMult;
           const minMult = (p.starter ? starterFlowMult : benchFlowMult) * foulTrouble;
           const blitzPtsMult = (idx === starIdx && t.blitzStar > 0) ? (1 - 0.12 * t.blitzStar) : 1.0;
           const blitzAstMult = (idx === starIdx && t.blitzStar > 0) ? (1 + 0.14 * t.blitzStar) : 1.0;
@@ -3666,35 +3711,23 @@
       return { ...pk, liftedToSharp: false, fairOdd: probToFairOddStr(clamp((pk.hitPct || 63) / 100, 0.01, 0.98)) };
     }
     const step = (sp === 'NFL' && /YDS/.test(pk.metric)) ? 5 : 1;
-    const isComboM = ['PRA', 'PR', 'PA', 'RA'].includes(pk.metric);
-    const minAbsGap = isComboM ? 2.0 : 1.5;
-    const minCushReq = 12;
-    // v9.9 REAL CUSHION BAND: 60%–70% (ideal 64.5%) with >=12% cushion & >=1.5 single / >=2.0 combo gap
-    const minHitSharp = 60.0;
-    const maxHitSharp = 70.0;
-    const idealHit = 64.5;
-
-    const passesCushion = (ev) => {
-      const gap = pk.dir === 'UNDER' ? (ev.line - pk.mean) : (pk.mean - ev.line);
-      return ev.cushPct >= minCushReq && gap >= minAbsGap;
-    };
+    // v10.0 TRUE VALUE / HIGH-ODD BAND (44%–56%/chân, đích 50.0% ~ -115 → +125/chân -> tách hẳn khỏi Vé 1 Core 62–72%!)
+    const minHitSharp = 44.0;
+    const maxHitSharp = 56.5;
+    const idealHit = 50.0;
 
     let bestEv = evalLineOnArrV91(arr, pk.dir, pk.line, pk.mean, effSims);
-    let bestValid = (bestEv.hitPct >= minHitSharp && bestEv.hitPct <= maxHitSharp && passesCushion(bestEv));
+    let bestValid = (bestEv.hitPct >= minHitSharp && bestEv.hitPct <= maxHitSharp);
     let bestDist = Math.abs(bestEv.hitPct - idealHit);
 
-    // Check both slight lifts and slight drops (if base line was too tight) to find clean >=12% cushion in 60-70%
-    for (let st = -2; st <= 3; st++) {
-      if (st === 0) continue;
+    // Scan upward (sharper lines toward true median/slight alt-value) to land cleanly in 44%–56.5%
+    for (let st = 1; st <= 6; st++) {
       const candLine = pk.dir === 'UNDER'
         ? +(pk.line - step * st).toFixed(1)
         : +(pk.line + step * st).toFixed(1);
-      if (candLine < 0.5) continue;
-      if (pk.dir === 'OVER' && candLine > pk.mean - minAbsGap) continue;
-      if (pk.dir === 'UNDER' && candLine < pk.mean + minAbsGap) continue;
+      if (candLine < 0.5) break;
       const ev = evalLineOnArrV91(arr, pk.dir, candLine, pk.mean, effSims);
-      if (ev.hitPct < minHitSharp || ev.hitPct > 74.0) continue;
-      if (!passesCushion(ev)) continue;
+      if (ev.hitPct < minHitSharp - 2.0) break;
       const inBand = (ev.hitPct >= minHitSharp && ev.hitPct <= maxHitSharp);
       const dist = Math.abs(ev.hitPct - idealHit);
       if ((inBand && !bestValid) || (inBand === bestValid && dist < bestDist)) {
@@ -3886,12 +3919,13 @@
 
     const getRosterPlayer = (sd, name) => (rosters[sd] || []).find(p => normStr(p.name) === normStr(name)) || null;
 
-    // Balanced Over/Under ranking with v9.0 penalties for H2H shutdown & recent usage drop
+    // v10.0 Ranking: ưu tiên nhẹ Combo (PRA/PR/PA/RA) hơn PTS đơn khi ngang cơ + phạt H2H lạnh & tụt usage
+    const comboTieBoost = (m) => ['PRA', 'PR', 'PA', 'RA'].includes(m) ? 2.8 : (m === 'PTS' ? -1.0 : 0);
     const ranked = [...poolByDir].sort((a, b) => {
       const penA = (a.h2hColdWarn ? 12 : 0) + (a.usageDropWarn ? 10 : 0);
       const penB = (b.h2hColdWarn ? 12 : 0) + (b.usageDropWarn ? 10 : 0);
       return ((b.dir === 'OVER' ? 1 : 0) - (a.dir === 'OVER' ? 1 : 0)) * 0.4 +
-        ((b.hitPct - penB) - (a.hitPct - penA)) +
+        ((b.hitPct - penB + comboTieBoost(b.metric)) - (a.hitPct - penA + comboTieBoost(a.metric))) +
         ((b.score || 0) - (a.score || 0)) * 0.25;
     });
 
@@ -4759,10 +4793,8 @@
             const st = stats[statKey];
             if (!st || !st.arr || !st.arr.length) return;
             const hits = st.arr.filter(v => v > line).length;
-            const rawProbL = hits / effSims;
-            const isHighTailL = line > ((st.mean || 0) + 1.5);
-            const dampL = (sp === 'NBA' && metricKey === 'AST' && isHighTailL) ? 0.80 : ((sp === 'NBA' && metricKey === 'BLK' && (isHighTailL || line >= 2.5)) ? 0.65 : 1.0);
-            const prob = clamp(rawProbL * dampL, 0.005, 0.95);
+            // v10.0 PURE SIM: Bỏ hệ số nén đuôi tay — xác suất ăn khớp 100% phân phối Monte Carlo thật!
+            const prob = clamp(hits / effSims, 0.005, 0.95);
             const hitPct = +(prob * 100).toFixed(1);
             if (hitPct < minProb || hitPct > maxProb) return;
             const fairOdd = probToFairOddStr(prob);
@@ -4869,13 +4901,8 @@
             const st = stats[statKey];
             if (!st || !st.arr || !st.arr.length) return;
             const hits = st.arr.filter(v => v > line).length;
-            const rawProb = hits / effSims;
-            // v9.9 TAIL DAMPENER: Nén đuôi phân phối cho các kèo trần cao (AST x0.80, BLK x0.65)
-            const isHighTail = line > ((st.mean || 0) + 1.5);
-            let dampFactor = 1.0;
-            if (sp === 'NBA' && metricKey === 'AST' && isHighTail) dampFactor = 0.80;
-            else if (sp === 'NBA' && metricKey === 'BLK' && (isHighTail || line >= 2.5)) dampFactor = 0.65;
-            const prob = clamp(rawProb * dampFactor, 0.005, 0.95);
+            // v10.0 PURE SIM: Bỏ hệ số nén đuôi tay — trả về đúng xác suất phân phối 3,000 Sims!
+            const prob = clamp(hits / effSims, 0.005, 0.95);
             const hitPct = +(prob * 100).toFixed(1);
             if (hitPct < minProb || hitPct > maxProb) return;
             const fairOdd = probToFairOddStr(prob);
@@ -5300,24 +5327,9 @@
         draftUnderPool.push(c);
         if (draftUnderPool.length >= 6) break;
       }
-      const draftMarketOverPool = [];
-      const seenMO = new Set();
-      for (const c of allOverCands) {
-        const k = normStr(c.player);
-        if (seenMO.has(k)) continue;
-        seenMO.add(k);
-        draftMarketOverPool.push(c);
-        if (draftMarketOverPool.length >= 10) break;
-      }
-      const draftMarketUnderPool = [];
-      const seenMU = new Set();
-      for (const c of allUnderCands) {
-        const k = normStr(c.player);
-        if (seenMU.has(k)) continue;
-        seenMU.add(k);
-        draftMarketUnderPool.push(c);
-        if (draftMarketUnderPool.length >= 8) break;
-      }
+      // v10.0 FULL MATRIX PRESERVATION: Giữ đủ (Cầu thủ × Chỉ số) gồm cả Combo (PRA/PR/PA/RA) xuống tận bước chia vé, không xóa sớm ở Tầng 1!
+      const draftMarketOverPool = allOverCands.slice(0, 36);
+      const draftMarketUnderPool = allUnderCands.slice(0, 28);
       const draftMarketMixPool = [...draftMarketOverPool, ...draftMarketUnderPool];
 
       const simBlowoutPctForDraft = +(blowouts / effSims * 100).toFixed(1);
@@ -5369,6 +5381,7 @@
         ),
         boxForecast,
         autoPicks,
+        rawCandidates: { over: allOverCands.slice(0, 48), under: allUnderCands.slice(0, 36) },
         autoDraftSlip: allDraftsV894.mix.mainline,
         autoDraftSafe: allDraftsV894.mix.safe,
         autoDrafts: allDraftsV894,
@@ -7821,7 +7834,7 @@
     } catch (e) {}
   }
 
-  function extractAutoPilotCandidatesFromMcV94(mc, gameObj, sp) {
+  function extractAutoPilotCandidatesFromMcV94(mc, gameObj, sp, liveEvPicks = []) {
     if (!mc || !gameObj) return { core: [], mid: [], bomb: [], q1: [] };
     const gk = `${sp}:${gameObj.awayAbbr}@${gameObj.homeAbbr}`;
     const matchup = `${gameObj.awayAbbr} @ ${gameObj.homeAbbr}`;
@@ -7931,50 +7944,77 @@
     (mc.autoDrafts?.over?.safe?.legs || []).forEach((lg, i) => pushCore(lg, 10 - i * 1.1));
     (mc.autoDrafts?.under?.market?.legs || []).forEach((lg, i) => pushCore(lg, 12 - i * 1.4));
     (mc.autoDrafts?.under?.mainline?.legs || []).forEach((lg, i) => pushCore(lg, 9 - i * 1.2));
-    (mc.autoPicks || []).forEach((lg, i) => pushCore(lg, 7 - i * 0.8));
+    // v10.0: Quét thêm ma trận nguyên bản (gồm đủ Combo PRA/PR/PA/RA chưa bị cắt sớm)
+    const pDistCore = mc._playerDist || null;
+    const effSimsCore = Number(mc.nSims) || 1500;
+    (mc.rawCandidates?.over || []).forEach((lg, i) => {
+      const lifted = pDistCore ? liftLegToMarketV91(lg, pDistCore, effSimsCore, sp) : lg;
+      pushCore(lifted, 8 - i * 0.25);
+    });
+    (mc.rawCandidates?.under || []).forEach((lg, i) => {
+      const lifted = pDistCore ? liftLegToMarketV91(lg, pDistCore, effSimsCore, sp) : lg;
+      pushCore(lifted, 7 - i * 0.25);
+    });
+    (mc.autoPicks || []).forEach((lg, i) => pushCore(lg, 6 - i * 0.6));
 
-    // 2. MID / VALUE POOL v9.9 — GIÁ TRỊ SẮC (Mở khung 60–70% · Đệm thật >=12% & >=1.5 đơn / >=2.0 Combo · Ưu tiên Combo · Big REB >= 10.5 · Proj MIN >= 26)
+    // 2. MID / VALUE POOL v10.0 — SĂN KÈO LỆCH SÀN (+EV THẬT DK/FD/FAN) & GIÁ TRỊ ODD CAO (44%–56%/chân, tách hẳn Vé 1!)
     const seenMid = new Set();
-    const pushMid = (lg, boost = 0) => {
+    const pushMid = (lg, boost = 0, isLiveEv = false) => {
       if (!lg || !lg.player) return;
-      const hp = Number(lg.hitPct) || 0;
+      const hp = Number(lg.hitPct !== undefined ? lg.hitPct : lg.simHitPct) || 0;
       const pMeta = playerMetaMap[normStr(lg.player)] || {};
       const pPos = String(lg.playerPos || lg.pos || pMeta.pos || '').toUpperCase();
       if (sp === 'NHL') {
         if (lg.metric !== 'SOG' || lg.dir !== 'OVER' || lg.line > 1.6) return;
         if (hp < 58.0) return;
       } else {
-        if (sp === 'NBA' && isHardBlowoutSpread && lg.dir === 'OVER') return;
+        if (sp === 'NBA' && isHardBlowoutSpread && lg.dir === 'OVER' && !isLiveEv) return;
         if (sp === 'NBA' && pMeta.projMin > 0 && pMeta.projMin < 26.0) return;
-        if (hp < 60.0 || hp > 70.0) return;
-        if (!passesV99RealCushion(lg)) return;
-        // Luật kèo REB đơn NBA: chỉ nhận Big Man (C/PF) có Proj REB >= 10.5
-        if (sp === 'NBA' && lg.metric === 'REB' && lg.dir === 'OVER') {
+        if (isLiveEv) {
+          if (hp < 44.0 || (Number(lg.evPct) || 0) < 4) return;
+        } else {
+          if (hp < 44.0 || hp > 58.5) return;
+        }
+        // Luật kèo REB đơn NBA (Pure Sim): chỉ nhận Big Man (C/PF) hoặc Proj REB >= 8.5
+        if (!isLiveEv && sp === 'NBA' && lg.metric === 'REB' && lg.dir === 'OVER') {
           const isBigMan = /^(C|PF)$/i.test(pPos);
-          if (!isBigMan || (Number(lg.mean) || 0) < 10.5) return;
+          if (!isBigMan && (Number(lg.mean) || 0) < 8.5) return;
         }
       }
-      if (lg.h2hColdWarn || lg.usageDropWarn) return;
+      if (!isLiveEv && (lg.h2hColdWarn || lg.usageDropWarn)) return;
       const pk = `${normStr(lg.player)}::${lg.dir}::${lg.metric}`;
       if (seenMid.has(pk)) return;
       seenMid.add(pk);
       const isCombo = ['PRA', 'PR', 'PA', 'RA'].includes(lg.metric);
       const isPurePts = lg.metric === 'PTS';
-      const comboBoost = isCombo ? 12 : (isPurePts ? -6 : (lg.metric === 'REB' ? 5 : 2));
-      const boPen = (isHighBlowoutGame && lg.dir === 'OVER') ? -28 : (boPct >= 19.0 && lg.dir === 'OVER' ? -5 : 0);
-      const cushScore = Math.min(24, Number(lg.cushPct) || 0) * 0.55;
-      const sweetMid = sp === 'NHL' ? hp : (22 - Math.abs(hp - 64.5) * 0.9);
-      mid.push(mkLeg(lg, 'mid', boost + sweetMid + cushScore + comboBoost + boPen));
+      const comboBoost = isCombo ? 10 : (isPurePts ? -3 : (lg.metric === 'REB' ? 4 : 2));
+      const boPen = (isHighBlowoutGame && lg.dir === 'OVER') ? -22 : (boPct >= 19.0 && lg.dir === 'OVER' ? -4 : 0);
+      const liveEvBoost = isLiveEv ? (36 + Math.min(25, Number(lg.evPct) || 0) * 1.1) : 0;
+      const sweetMid = sp === 'NHL' ? hp : (24 - Math.abs(hp - 50.0) * 1.05);
+      const enrichedLg = isLiveEv
+        ? {
+            ...lg,
+            hitPct: hp,
+            fairOdd: lg.fairOdd || probToFairOddStr(clamp(hp / 100, 0.01, 0.98)),
+            noteTag: `📡 ${lg.bestBookLbl || 'Sàn'} ${lg.bestOddStr || ''} · +${lg.evPct}% EV${lg.secretInfoFlag ? ' ⚠️ Check tin' : ''}`
+          }
+        : lg;
+      mid.push(mkLeg(enrichedLg, 'mid', boost + liveEvBoost + sweetMid + comboBoost + boPen));
     };
-    (mc.autoDrafts?.over?.sharp?.legs || []).forEach((lg, i) => pushMid(lg, 14 - i * 1.2));
-    (mc.autoDrafts?.over?.market?.legs || []).forEach((lg, i) => pushMid(lg, 13 - i * 1.2));
-    (mc.autoDrafts?.over?.mainline?.legs || []).forEach((lg, i) => pushMid(lg, 12 - i * 1.1));
-    (mc.autoDrafts?.over?.safe?.legs || []).forEach((lg, i) => pushMid(lg, 11 - i * 1.0));
-    (mc.autoDrafts?.mix?.sharp?.legs || []).forEach((lg, i) => pushMid(lg, 12 - i * 1.2));
-    (mc.autoDrafts?.mix?.market?.legs || []).forEach((lg, i) => pushMid(lg, 11 - i * 1.2));
-    (mc.autoDrafts?.under?.sharp?.legs || []).forEach((lg, i) => pushMid(lg, 12 - i * 1.2));
-    (mc.autoDrafts?.under?.market?.legs || []).forEach((lg, i) => pushMid(lg, 11 - i * 1.2));
-    (mc.autoPicks || []).forEach((lg, i) => pushMid(lg, 10 - i * 0.8));
+    // Ưu tiên số 1: Kèo thật nhà cái định giá sai (+EV% từ /api/prop-odds DK/FD/FAN)!
+    (Array.isArray(liveEvPicks) ? liveEvPicks : []).forEach((ev, i) => pushMid(ev, 16 - i * 1.0, true));
+    // Ưu tiên số 2: Kèo Pure Sim đẩy đúng vùng Value 44%–56% từ ma trận đầy đủ (gồm Combo + đơn)
+    (mc.autoDrafts?.over?.sharp?.legs || []).forEach((lg, i) => pushMid(lg, 14 - i * 1.1, false));
+    (mc.autoDrafts?.mix?.sharp?.legs || []).forEach((lg, i) => pushMid(lg, 12 - i * 1.1, false));
+    (mc.autoDrafts?.under?.sharp?.legs || []).forEach((lg, i) => pushMid(lg, 12 - i * 1.1, false));
+    (mc.rawCandidates?.over || []).forEach((lg, i) => {
+      const sharpL = pDistCore ? liftLegToSharpV93(lg, pDistCore, effSimsCore, sp) : lg;
+      pushMid(sharpL, 10 - i * 0.25, false);
+    });
+    (mc.rawCandidates?.under || []).forEach((lg, i) => {
+      const sharpL = pDistCore ? liftLegToSharpV93(lg, pDistCore, effSimsCore, sp) : lg;
+      pushMid(sharpL, 9 - i * 0.25, false);
+    });
 
     // 3. BOMB POOL v9.9 — BOM TẤN THỰC CHIẾN (25–38% mục tiêu · Đã nén đuôi AST/BLK · Khóa Proj MIN >= 28 & Spread < 11.5 · Bỏ STL & BLK khỏi Mix!)
     const seenBomb = new Set();
@@ -8808,6 +8848,8 @@
 
     if (b && b.setComputeBusy) b.setComputeBusy(true);
     let lastScanErr = '';
+    let apOddsKeyAvailable = !isTestRun;
+    ap.liveEvMatchedCount = 0;
     try {
       for (let i = 0; i < gamesToScan.length; i++) {
         if (mySeq !== autoPilotSeq || ap.aborted) break;
@@ -8847,7 +8889,32 @@
             avgHome: mc.avgHome,
             blowoutPct: mc.blowoutPct
           });
-          const cands = extractAutoPilotCandidatesFromMcV94(mc, gObj, sp);
+          let gameLiveEvPicks = [];
+          if (apOddsKeyAvailable && !gObj._isDemo) {
+            try {
+              const userKeyAp = getSavedOddsApiKeyV91();
+              const booksAp = (liveOddsBooks && liveOddsBooks.length ? liveOddsBooks : ['draftkings', 'fanduel', 'fanatics']).join(',');
+              const oUrl = `/api/prop-odds?sport=${encodeURIComponent(sp)}&away=${encodeURIComponent(gObj.awayAbbr)}&home=${encodeURIComponent(gObj.homeAbbr)}&awayName=${encodeURIComponent(gObj.awayName || '')}&homeName=${encodeURIComponent(gObj.homeName || '')}&books=${encodeURIComponent(booksAp)}`;
+              const oHdr = userKeyAp ? { 'X-Odds-Api-Key': userKeyAp } : {};
+              const oRes = await fetch(oUrl, { headers: oHdr, cache: 'no-store' });
+              const oData = await oRes.json();
+              if (oData && oData.needsKey) {
+                apOddsKeyAvailable = false;
+              } else if (oData && oData.ok && Array.isArray(oData.props) && oData.props.length > 0) {
+                const evResAp = evaluateLiveOddsAgainstSimsV91(oData, mc, simState.rosters, sp);
+                gameLiveEvPicks = evResAp.evPicks || [];
+                ap.liveEvMatchedCount = (ap.liveEvMatchedCount || 0) + gameLiveEvPicks.length;
+                liveOddsByGame[simState.selectedGameKey] = {
+                  loading: false, error: '', needsKey: false, rawPayload: oData,
+                  booksFound: oData.booksFound || [], fanaticsPaidNote: !!oData.fanaticsPaidNote,
+                  remainingQuota: oData.remainingQuota, evPicks: gameLiveEvPicks, lookup: evResAp.lookup, fetchedAt: Date.now()
+                };
+              }
+            } catch (oErr) {
+              apOddsKeyAvailable = false;
+            }
+          }
+          const cands = extractAutoPilotCandidatesFromMcV94(mc, gObj, sp, gameLiveEvPicks);
           ap.pools.core.push(...cands.core);
           ap.pools.mid.push(...cands.mid);
           ap.pools.bomb.push(...cands.bomb);
@@ -9094,14 +9161,14 @@
         ${renderTicketCard(
           'mid',
           'ap-mid',
-          sp === 'NHL' ? '🚀 VÉ 2 · XIÊN DÀI SOG SĂN +2K' : `🚀 VÉ 2 · GIÁ TRỊ SẮC (${dirLabelShort})`,
-          sp === 'NHL' ? 'Xiên liên trận Over 1.5 SOG — sạch 0% thuế SGP' : 'Tách sạch trùng người Vé 1 · 3 chân vùng 60–70% · Đệm thật ≥12% · Ưu tiên Combo'
+          sp === 'NHL' ? '🚀 VÉ 2 · XIÊN DÀI SOG SĂN +2K' : `🚀 VÉ 2 · SĂN GIÁ TRỊ / LỆCH SÀN (${dirLabelShort})`,
+          sp === 'NHL' ? 'Xiên liên trận Over 1.5 SOG — sạch 0% thuế SGP' : (ap.liveEvMatchedCount > 0 ? `📡 Ưu tiên kèo +EV thật từ sàn DK/FD/FAN (${ap.liveEvMatchedCount} kèo lệch) · Tách sạch Vé 1` : 'Tách hẳn Vé 1 · 3 chân vùng 44–56% (Odd cao ~+550→+1.1K) · Gắn Odds API Key để săn +EV thật')
         )}
         ${renderTicketCard(
           'bomb',
           'ap-bomb',
           '💣 VÉ 3 · BOM TẤN THỰC CHIẾN',
-          sp === 'NBA' ? 'Mix khóa 1 3PM + 1 Big REB + 1 AST (25–38% · Nén đuôi · Tắt BLK/STL ảo · Proj MIN ≥28)' : (sp === 'NHL' ? 'Sát thủ Goal Scorer L1/PP1 · Vốn nhỏ' : 'Chủ công Red-Zone Touchdown · Vốn nhỏ'),
+          sp === 'NBA' ? 'Mix khóa 1 3PM + 1 Big REB + 1 AST (22–38% · Phân phối Pure Sim sạch · Proj MIN ≥28)' : (sp === 'NHL' ? 'Sát thủ Goal Scorer L1/PP1 · Vốn nhỏ' : 'Chủ công Red-Zone Touchdown · Vốn nhỏ'),
           bombStylePills
         )}
         ${sp === 'NBA' ? renderTicketCard(
@@ -9130,10 +9197,10 @@
         ` : ''}
       ` : `
         <div style="padding:14px 12px;border-radius:13px;background:rgba(56,6,10,0.78);border:1.2px dashed rgba(254,240,138,0.48);text-align:center;font-size:11.5px;color:#fef3c7;line-height:1.5;">
-          <div style="font-size:12.6px;font-weight:900;color:#fef08a;margin-bottom:5px;">${ap.testMode ? '🧪 Chế độ Backtest v9.9 đã mở!' : '⚡ Tự Lái v9.9 — Đệm Thật ≥12%, Nén Đuôi Bom Tấn & Chống Nhân Bản 100%!'}</div>
+          <div style="font-size:12.6px;font-weight:900;color:#fef08a;margin-bottom:5px;">${ap.testMode ? '🧪 Chế độ Backtest v10.0 Pure Sim đã mở!' : '⚡ Tự Lái v10.0 — Lõi Pure Sim Độc Lập 100% + Săn Lệch Sàn (+EV Live Odds)!'}</div>
           ${ap.testMode
             ? `Bấm nút vàng phía trên để chạy <strong>1,500 Sims/trận</strong> cho toàn bộ các trận <strong>${esc(sp)}</strong> hôm nay (gồm cả trận đã đá), sau đó bấm <strong>📊 Chấm Kết Quả Thật</strong> để tự đối chiếu Box Score ESPN 🟢/🔴!`
-            : `Bấm nút vàng phía trên để máy tự quét toàn bộ các trận <strong>${esc(sp)} chưa bắt đầu</strong> (1,500 Sims/trận) và tự nhả sẵn:<br/><strong>💎 Vé 1 Chuẩn Sàn (3–4 chân · 62–72%)</strong> · <strong>🚀 Vé 2 Giá Trị (3 chân · 60–70% · Đệm ≥12%)</strong>${sp === 'NBA' ? ' · <strong>⚡ Vé Q1 NBA</strong>' : ''} · <strong>💣 Bom Tấn (1 3PM + 1 REB + 1 AST)</strong>.`}
+            : `Bấm nút vàng phía trên để máy tự quét toàn bộ các trận <strong>${esc(sp)} chưa bắt đầu</strong> (1,500 Sims/trận) và tự nhả sẵn:<br/><strong>💎 Vé 1 Chuẩn Sàn (3–4 chân · 62–72%)</strong> · <strong>🚀 Vé 2 Săn Lệch Sàn / Giá Trị (44–56% hoặc +EV% thật)</strong>${sp === 'NBA' ? ' · <strong>⚡ Vé Q1 NBA</strong>' : ''} · <strong>💣 Bom Tấn (1 3PM + 1 REB + 1 AST)</strong>.`}
         </div>
       `}
     `;

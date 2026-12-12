@@ -2985,10 +2985,272 @@ async function runDeepAiHomework(payload) {
   return { ok: false, error: lastErr };
 }
 
+
+// ====== v10.0 LIVE PROP ODDS ENGINE (The Odds API v4: DraftKings · FanDuel · Fanatics) ======
+const ODDS_SPORT_KEY_MAP_V10 = {
+  NBA: 'basketball_nba',
+  NHL: 'icehockey_nhl',
+  NFL: 'americanfootball_nfl'
+};
+
+const ODDS_MARKETS_BY_SPORT_V10 = {
+  NBA: [
+    'player_points', 'player_rebounds', 'player_assists', 'player_threes',
+    'player_points_rebounds_assists', 'player_points_rebounds',
+    'player_points_assists', 'player_rebounds_assists'
+  ],
+  NHL: ['player_shots_on_goal', 'player_goals'],
+  NFL: [
+    'player_pass_yds', 'player_pass_completions', 'player_rush_yds',
+    'player_rush_attempts', 'player_reception_yds', 'player_receptions',
+    'player_anytime_td'
+  ]
+};
+
+const ODDS_MARKET_TO_METRIC_V10 = {
+  player_points: 'PTS',
+  player_rebounds: 'REB',
+  player_assists: 'AST',
+  player_threes: '3PM',
+  player_points_rebounds_assists: 'PRA',
+  player_points_rebounds: 'PR',
+  player_points_assists: 'PA',
+  player_rebounds_assists: 'RA',
+  player_shots_on_goal: 'SOG',
+  player_goals: 'GOALS',
+  player_pass_yds: 'PASS_YDS',
+  player_pass_completions: 'PASS_COMP',
+  player_rush_yds: 'RUSH_YDS',
+  player_rush_attempts: 'RUSH_ATT',
+  player_reception_yds: 'REC_YDS',
+  player_receptions: 'REC',
+  player_anytime_td: 'ANYTIME_TD'
+};
+
+function resolveOddsTeamAbbrV10(sport, rawTeamName) {
+  const sp = String(sport || 'NBA').toUpperCase();
+  const n = norm(rawTeamName);
+  if (!n) return '';
+  const exactMap = TEAM_NAME_TO_ABBR[sp] || {};
+  if (exactMap[n]) return exactMap[n];
+  const nickMap = TEAM_NICKNAME_ALIASES[sp] || {};
+  for (const [k, v] of Object.entries(exactMap)) {
+    if (n.includes(k) || k.includes(n)) return v;
+  }
+  const tokens = n.split(' ');
+  const lastTok = tokens[tokens.length - 1];
+  if (lastTok && nickMap[lastTok]) return nickMap[lastTok];
+  const lastTwo = tokens.slice(-2).join(' ');
+  if (lastTwo && nickMap[lastTwo]) return nickMap[lastTwo];
+  return canonTeamAbbr(sp, rawTeamName);
+}
+
+function americanToDecimalV10(odd) {
+  const n = Number(odd);
+  if (!Number.isFinite(n) || n === 0) return 1.909;
+  return n > 0 ? +(1 + n / 100).toFixed(4) : +(1 + 100 / Math.abs(n)).toFixed(4);
+}
+
+async function fetchOddsApiJsonV10(url, timeoutMs = 6500) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: ctrl.signal
+    });
+    const remHdr = res.headers.get('x-requests-remaining');
+    const remainingQuota = remHdr !== null && remHdr !== '' ? Number(remHdr) : null;
+    let body = null;
+    try { body = await res.json(); } catch (e) {}
+    if (!res.ok) {
+      const msg = (body && (body.message || body.error)) || `HTTP ${res.status}`;
+      return { ok: false, status: res.status, error: msg, remainingQuota };
+    }
+    return { ok: true, status: res.status, data: body, remainingQuota };
+  } catch (err) {
+    return { ok: false, status: 0, error: String(err && err.message || err), remainingQuota: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchLivePropOddsV10(sport, awayRaw, homeRaw, awayNameRaw, homeNameRaw, booksParam, apiKey, forceFresh = false) {
+  const sp = String(sport || 'NBA').toUpperCase();
+  const sportKey = ODDS_SPORT_KEY_MAP_V10[sp];
+  if (!sportKey) {
+    return { ok: false, error: `Môn ${sp} chưa hỗ trợ quét giá sàn.` };
+  }
+  const cleanKey = String(apiKey || '').trim();
+  if (!cleanKey) {
+    return {
+      ok: false,
+      needsKey: true,
+      message: 'Chưa có The Odds API Key — hãy dán key miễn phí (the-odds-api.com) hoặc cấu hình ODDS_API_KEY trên Vercel.'
+    };
+  }
+
+  const awayAbbr = canonTeamAbbr(sp, awayRaw || resolveOddsTeamAbbrV10(sp, awayNameRaw));
+  const homeAbbr = canonTeamAbbr(sp, homeRaw || resolveOddsTeamAbbrV10(sp, homeNameRaw));
+  const allowedBooks = ['draftkings', 'fanduel', 'fanatics', 'betmgm', 'espnbet'];
+  const requestedBooks = String(booksParam || 'draftkings,fanduel,fanatics')
+    .split(',')
+    .map(s => s.trim().toLowerCase())
+    .filter(s => allowedBooks.includes(s));
+  const booksList = requestedBooks.length ? requestedBooks : ['draftkings', 'fanduel', 'fanatics'];
+
+  const oddsCacheKey = `prop_odds_v10:${sp}:${awayAbbr}@${homeAbbr}:${booksList.join(',')}`;
+  if (!forceFresh && CACHE.has(oddsCacheKey)) {
+    const cached = CACHE.get(oddsCacheKey);
+    if (Date.now() - cached.ts < 90 * 1000) {
+      return { ...cached.data, cached: true };
+    }
+  }
+
+  // Step 1: Fetch sport events list (cached 5 min)
+  const evCacheKey = `odds_events_v10:${sportKey}`;
+  let eventsList = null;
+  let lastQuota = null;
+  if (!forceFresh && CACHE.has(evCacheKey)) {
+    const cEv = CACHE.get(evCacheKey);
+    if (Date.now() - cEv.ts < 5 * 60 * 1000) eventsList = cEv.data;
+  }
+  if (!eventsList) {
+    const evUrl = `https://api.the-odds-api.com/v4/sports/${sportKey}/events?apiKey=${encodeURIComponent(cleanKey)}`;
+    const evRes = await fetchOddsApiJsonV10(evUrl, 6000);
+    if (evRes.remainingQuota !== null) lastQuota = evRes.remainingQuota;
+    if (!evRes.ok || !Array.isArray(evRes.data)) {
+      const isAuth = evRes.status === 401 || evRes.status === 403;
+      return {
+        ok: false,
+        needsKey: isAuth,
+        remainingQuota: lastQuota,
+        message: isAuth
+          ? 'The Odds API Key không hợp lệ hoặc đã hết hạn.'
+          : `Không lấy được danh sách trận The Odds API (${evRes.error || 'lỗi mạng'}).`
+      };
+    }
+    eventsList = evRes.data;
+    CACHE.set(evCacheKey, { ts: Date.now(), data: eventsList });
+  }
+
+  // Match event by canonical away/home abbreviations
+  const matchedEv = eventsList.find(ev => {
+    const evAway = resolveOddsTeamAbbrV10(sp, ev.away_team);
+    const evHome = resolveOddsTeamAbbrV10(sp, ev.home_team);
+    return (evAway === awayAbbr && evHome === homeAbbr) || (evAway === homeAbbr && evHome === awayAbbr);
+  });
+
+  if (!matchedEv || !matchedEv.id) {
+    return {
+      ok: true,
+      version: 'v10.0',
+      sport: sp,
+      away: awayAbbr,
+      home: homeAbbr,
+      booksFound: [],
+      fanaticsPaidNote: false,
+      remainingQuota: lastQuota,
+      propCount: 0,
+      props: [],
+      message: `Nhà cái chưa mở hoặc đã khóa bảng kèo Player Props cho ${awayAbbr} @ ${homeAbbr}.`
+    };
+  }
+
+  // Step 2: Fetch player prop odds for matched event
+  const marketsArr = ODDS_MARKETS_BY_SPORT_V10[sp] || [];
+  const oddsUrl = `https://api.the-odds-api.com/v4/sports/${sportKey}/events/${encodeURIComponent(matchedEv.id)}/odds` +
+    `?apiKey=${encodeURIComponent(cleanKey)}&regions=us,us2&markets=${encodeURIComponent(marketsArr.join(','))}` +
+    `&oddsFormat=american&bookmakers=${encodeURIComponent(booksList.join(','))}`;
+  const oddsRes = await fetchOddsApiJsonV10(oddsUrl, 7500);
+  if (oddsRes.remainingQuota !== null) lastQuota = oddsRes.remainingQuota;
+  if (!oddsRes.ok || !oddsRes.data) {
+    return {
+      ok: false,
+      remainingQuota: lastQuota,
+      message: `Lỗi kéo giá Prop từ The Odds API (${oddsRes.error || 'HTTP ' + oddsRes.status}).`
+    };
+  }
+
+  const bookmakers = Array.isArray(oddsRes.data.bookmakers) ? oddsRes.data.bookmakers : [];
+  const booksFoundSet = new Set();
+  const propAgg = new Map();
+
+  for (const bm of bookmakers) {
+    const bKey = String(bm.key || '').toLowerCase();
+    if (!bKey) continue;
+    booksFoundSet.add(bKey);
+    const markets = Array.isArray(bm.markets) ? bm.markets : [];
+    for (const mkt of markets) {
+      const metric = ODDS_MARKET_TO_METRIC_V10[mkt.key];
+      if (!metric) continue;
+      const outcomes = Array.isArray(mkt.outcomes) ? mkt.outcomes : [];
+      for (const oc of outcomes) {
+        const player = String(oc.description || '').trim();
+        if (!player) continue;
+        const rawDir = String(oc.name || '').toLowerCase().trim();
+        let dir = '';
+        if (rawDir === 'over' || rawDir === 'yes') dir = 'OVER';
+        else if (rawDir === 'under') dir = 'UNDER';
+        else continue;
+        const line = (metric === 'ANYTIME_TD' && (oc.point === undefined || oc.point === null))
+          ? 0.5
+          : Number(oc.point);
+        if (!Number.isFinite(line) || line < 0.5) continue;
+        const price = Number(oc.price);
+        if (!Number.isFinite(price) || price === 0) continue;
+        const dec = americanToDecimalV10(price);
+        const aggKey = `${norm(player)}::${metric}::${dir}::${line}`;
+        let entry = propAgg.get(aggKey);
+        if (!entry) {
+          entry = {
+            player,
+            metric,
+            dir,
+            line,
+            bestBook: bKey,
+            bestOdd: price,
+            bestDec: dec,
+            impliedPct: +(100 / dec).toFixed(1),
+            books: {}
+          };
+          propAgg.set(aggKey, entry);
+        }
+        entry.books[bKey] = price;
+        if (dec > entry.bestDec) {
+          entry.bestDec = dec;
+          entry.bestOdd = price;
+          entry.bestBook = bKey;
+          entry.impliedPct = +(100 / dec).toFixed(1);
+        }
+      }
+    }
+  }
+
+  const props = [...propAgg.values()];
+  const booksFound = [...booksFoundSet];
+  const fanaticsPaidNote = booksList.includes('fanatics') && !booksFoundSet.has('fanatics');
+  const payload = {
+    ok: true,
+    version: 'v10.0',
+    sport: sp,
+    away: awayAbbr,
+    home: homeAbbr,
+    eventId: matchedEv.id,
+    booksFound,
+    fanaticsPaidNote,
+    remainingQuota: lastQuota,
+    propCount: props.length,
+    props
+  };
+  CACHE.set(oddsCacheKey, { ts: Date.now(), data: payload });
+  return payload;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Odds-Api-Key');
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
@@ -3049,6 +3311,21 @@ module.exports = async (req, res) => {
       audit.warningsByIndex.forEach((arr, idx) => arr.forEach(w => warnings.push({ index: idx, ...w })));
       res.statusCode = 200;
       return res.end(JSON.stringify({ ok: true, version: 'v8.9', approved: violations.length === 0, violations, warnings, summaryAlerts: audit.summaryAlerts }));
+    }
+
+    if (path.endsWith('/api/prop-odds')) {
+      const sp = String(parsedUrl.searchParams.get('sport') || 'NBA').toUpperCase();
+      const away = parsedUrl.searchParams.get('away') || '';
+      const home = parsedUrl.searchParams.get('home') || '';
+      const awayName = parsedUrl.searchParams.get('awayName') || '';
+      const homeName = parsedUrl.searchParams.get('homeName') || '';
+      const books = parsedUrl.searchParams.get('books') || 'draftkings,fanduel,fanatics';
+      const headerKey = String(req.headers['x-odds-api-key'] || '').trim();
+      const envKey = String(process.env.ODDS_API_KEY || process.env.THE_ODDS_API_KEY || '').trim();
+      const apiKey = headerKey || envKey;
+      const data = await fetchLivePropOddsV10(sp, away, home, awayName, homeName, books, apiKey, forceFresh);
+      res.statusCode = 200;
+      return res.end(JSON.stringify(data));
     }
 
     if (path.endsWith('/api/sim-roster')) {
@@ -3532,7 +3809,7 @@ module.exports = async (req, res) => {
     }
 
     res.statusCode = 200;
-    return res.end(JSON.stringify({ ok: true, version: 'v8.9', service: 'Master Homework Auto-Live & Independent Veteran Analyst Engine' }));
+    return res.end(JSON.stringify({ ok: true, version: 'v10.0', service: 'Check Kèo v10.0 Pure Sim & Live Prop Odds Engine' }));
   } catch (err) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: String(err && err.message || err) }));
