@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v9.6.2';
+  const SIM_VERSION = 'v9.6.3';
 
   const TEAM_COLORS = {
     NBA: {
@@ -3371,7 +3371,7 @@
         const isTrueQ1Creator = !!(p.isPrimaryHandler || (p.baseAst || 0) >= 5.2);
         if (isTrueQ1Creator && (p.baseAst || 0) >= 4.5) evalMetricQ1('AST', 'ast', [1.5, 2.5], 6, false);
         if ((p.baseReb || 0) >= 6.8) evalMetricQ1('REB', 'reb', [1.5, 2.5, 3.5], 5, false);
-        if ((p.basePts || 0) >= 13.5) evalMetricQ1('PTS', 'pts', [3.5, 5.5, 7.5], 4, false);
+        if ((p.basePts || 0) >= 13.5) evalMetricQ1('PTS', 'pts', [3.5, 5.5], 4, false);
         if ((p.baseTpa || p.tpa || 0) >= 6.5) evalMetricQ1('3PM', 'tpm', [0.5], 2, true);
       });
     });
@@ -3420,12 +3420,12 @@
       };
     };
 
-    // Mode 1: 🎯 Q1 SĂN ODD CAO v9.6.2 (4-5 chân, mỗi người 1 chân, khóa cứng 1.5 PTS giá rác -> vùng 43%–63%/chân => Fair +750 -> +1500!)
+    // Mode 1: 🎯 Q1 SĂN ODD CAO v9.6.3 (khóa Q1 PTS trong vùng 3.5–5.5 PTS, cắt 1.5 rác & 7.5+ quá dốc -> vùng 43%–63%/chân!)
     const buildSharp = (allow3pm) => {
       const bestByPlayer = new Map();
       allRungs.forEach(r => {
         if (r.is3pm && !allow3pm) return;
-        if (r.metric === 'PTS' && r.line <= 1.6) return; // v9.6.2: Cắt vĩnh viễn 1.5 1Q PTS giá rác
+        if (r.metric === 'PTS' && (r.line <= 1.6 || r.line > 5.6)) return; // v9.6.3: Khóa Q1 PTS vùng 3.5–5.5 (cắt 1.5 rác & 7.5+ quá dốc)
         if ((r.metric === 'AST' || r.metric === 'REB') && r.line <= 0.6) return;
         if (r.hitPct < 43.0 || r.hitPct > 63.0) return;
         const ideal = 52.5;
@@ -8847,7 +8847,7 @@
     (mc.lottoPicks || []).forEach((lg, i) => pushBomb(lg, 14 - i * 0.9));
     (mc.lottoBombPicks || []).forEach((lg, i) => pushBomb(lg, 13 - i * 1.0));
 
-    // 4. Q1 NBA POOL (v9.6.2: Chỉ kéo nhánh Sharp săn odd +750→+1500, cắt hẳn nhánh Stack & mốc 1.5 PTS giá rác!)
+    // 4. Q1 NBA POOL (v9.6.3: Chỉ kéo nhánh Sharp, khóa Q1 PTS vùng 3.5–5.5, cắt hẳn 1.5 rác & 7.5+ quá dốc!)
     if (sp === 'NBA' && mc.q1AutoDraft) {
       const seenQ1 = new Set();
       const q1Sources = [
@@ -8856,7 +8856,7 @@
       ];
       q1Sources.forEach((ql, i) => {
         if (!ql || !ql.player) return;
-        if (ql.metric === 'PTS' && Number(ql.line) <= 1.6) return;
+        if (ql.metric === 'PTS' && (Number(ql.line) <= 1.6 || Number(ql.line) > 5.6)) return;
         if ((ql.metric === 'AST' || ql.metric === 'REB') && Number(ql.line) <= 0.6) return;
         const qHp = Number(ql.hitPct) || 0;
         if (qHp < 42.0 || qHp > 63.5) return;
@@ -8884,7 +8884,8 @@
   function buildOneAutoPilotTicketV94(pool, opts) {
     const {
       targetLegs, maxPerGame, allowRelaxCap = 2, rerollIdx = 0, swaps = {},
-      avoidIds = new Set(), filterFn = null, strictFilter = false, sp = 'NBA', maxPerMetric = 0
+      avoidIds = new Set(), avoidPlayers = new Set(), filterFn = null, strictFilter = false,
+      sp = 'NBA', maxPerMetric = 0, maxStocks = 0
     } = opts;
     const rawPool = filterFn ? pool.filter(filterFn) : [...pool];
     const usable = strictFilter ? rawPool : (rawPool.length >= Math.min(2, targetLegs) ? rawPool : [...pool]);
@@ -8896,8 +8897,13 @@
       : 0;
     const ordered = rot > 0 ? [...sorted.slice(rot), ...sorted.slice(0, rot)] : sorted;
 
-    const prioritized = avoidIds.size && ordered.length >= targetLegs + 2
-      ? [...ordered.filter(x => !avoidIds.has(x.id)), ...ordered.filter(x => avoidIds.has(x.id))]
+    // v9.6.3: Ưu tiên tuyệt đối cầu thủ CHƯA xuất hiện ở Vé 1 (theo tên cầu thủ), sau đó mới tới khác mã mốc line, cuối cùng mới tới trùng id
+    const prioritized = (avoidPlayers.size || avoidIds.size)
+      ? [
+          ...ordered.filter(x => !avoidPlayers.has(normStr(x.player)) && !avoidIds.has(x.id)),
+          ...ordered.filter(x => avoidPlayers.has(normStr(x.player)) && !avoidIds.has(x.id)),
+          ...ordered.filter(x => avoidIds.has(x.id))
+        ]
       : ordered;
 
     const chosen = [];
@@ -8906,14 +8912,19 @@
     const metricCnt = {};
     const teamScoringCnt = {};
     const scoringM = new Set(['PTS', 'PRA', 'PR', 'PA', '3PM']);
+    const stockM = new Set(['BLK', 'STL']);
+    let stocksCnt = 0;
 
-    const tryPickPass = (capG, capM) => {
+    const tryPickPass = (capG, capM, capStocks, skipAvoidP) => {
       for (const cand of prioritized) {
         if (chosen.length >= targetLegs) break;
         const pk = normStr(cand.player);
         if (seenP.has(pk)) continue;
+        if (skipAvoidP && (avoidPlayers.has(pk) || avoidIds.has(cand.id))) continue;
         if ((gameCnt[cand.gameKey] || 0) >= capG) continue;
         if (capM > 0 && (metricCnt[cand.metric] || 0) >= capM) continue;
+        const isStockM = stockM.has(cand.metric);
+        if (capStocks > 0 && isStockM && stocksCnt >= capStocks) continue;
         // NBA Guardrail: max 2 scoring Overs per team so even a 4-leg 1-game ticket stays balanced (2 Away + 2 Home)!
         if (sp === 'NBA' && cand.dir === 'OVER' && scoringM.has(cand.metric) && cand.teamAbbr) {
           const tkKey = `${cand.gameKey}::${cand.teamAbbr}`;
@@ -8923,22 +8934,48 @@
         seenP.add(pk);
         gameCnt[cand.gameKey] = (gameCnt[cand.gameKey] || 0) + 1;
         metricCnt[cand.metric] = (metricCnt[cand.metric] || 0) + 1;
+        if (isStockM) stocksCnt++;
         chosen.push(cand);
       }
     };
 
-    tryPickPass(maxPerGame, maxPerMetric);
-    if (chosen.length < targetLegs && (allowRelaxCap > maxPerGame || maxPerMetric > 0)) {
-      tryPickPass(Math.max(maxPerGame, allowRelaxCap), 0);
+    const relaxCapG = Math.max(maxPerGame, allowRelaxCap);
+    // Pass 1: Khóa chặt maxPerGame + maxPerMetric + maxStocks + tách sạch cầu thủ trùng Vé 1
+    tryPickPass(maxPerGame, maxPerMetric, maxStocks, avoidPlayers.size > 0 || avoidIds.size > 0);
+    // Pass 2: Nới cap mỗi trận trước, vẫn giữ nguyên khóa trùng người & khóa trần Stocks
+    if (chosen.length < targetLegs && relaxCapG > maxPerGame) {
+      tryPickPass(relaxCapG, maxPerMetric, maxStocks, avoidPlayers.size > 0 || avoidIds.size > 0);
+    }
+    // Pass 3: Nới cap chỉ số chung (3PM/AST/REB), vẫn giữ khóa trùng người & khóa trần Stocks
+    if (chosen.length < targetLegs && maxPerMetric > 0) {
+      tryPickPass(relaxCapG, 0, maxStocks, avoidPlayers.size > 0 || avoidIds.size > 0);
+    }
+    // Pass 4: Chỉ nới trùng cầu thủ trên lịch ít trận (1–2 trận) khi thiếu chân thật sự
+    if (chosen.length < targetLegs && (avoidPlayers.size > 0 || avoidIds.size > 0)) {
+      tryPickPass(relaxCapG, 0, maxStocks, false);
+    }
+    // Pass 5: Fallback cuối nếu lịch quá ít trận không còn chỉ số nào ngoài BLK/STL
+    if (chosen.length < targetLegs && maxStocks > 0) {
+      tryPickPass(relaxCapG, 0, 0, false);
     }
     if (!chosen.length) return null;
 
     const finalLegs = chosen.map((baseLg, slotIdx) => {
       const swStep = Number(swaps[slotIdx]) || 0;
       if (swStep <= 0) return baseLg;
-      const otherPlayers = new Set(chosen.filter((_, i) => i !== slotIdx).map(x => normStr(x.player)));
-      const otherGames = new Set(chosen.filter((_, i) => i !== slotIdx).map(x => x.gameKey));
-      const alts = sorted.filter(c => c.id !== baseLg.id && !otherPlayers.has(normStr(c.player)));
+      const otherLegs = chosen.filter((_, i) => i !== slotIdx);
+      const otherPlayers = new Set(otherLegs.map(x => normStr(x.player)));
+      const otherGames = new Set(otherLegs.map(x => x.gameKey));
+      const otherStocksCnt = otherLegs.filter(x => stockM.has(x.metric)).length;
+      let alts = sorted.filter(c => c.id !== baseLg.id && !otherPlayers.has(normStr(c.player)));
+      if (avoidPlayers.size) {
+        const freshAlts = alts.filter(c => !avoidPlayers.has(normStr(c.player)));
+        if (freshAlts.length) alts = freshAlts;
+      }
+      if (maxStocks > 0 && otherStocksCnt >= maxStocks) {
+        const nonStockAlts = alts.filter(c => !stockM.has(c.metric));
+        if (nonStockAlts.length) alts = nonStockAlts;
+      }
       const diffGameAlts = alts.filter(c => !otherGames.has(c.gameKey));
       const swapPool = diffGameAlts.length ? [baseLg, ...diffGameAlts] : [baseLg, ...alts];
       return swapPool[swStep % swapPool.length] || baseLg;
@@ -8997,8 +9034,9 @@
     });
 
     const usedInCore = new Set((ap.tickets.core?.legs || []).map(x => x.id));
+    const usedPlayersInCore = new Set((ap.tickets.core?.legs || []).map(x => normStr(x.player)));
 
-    // Ticket 2: 🚀 Vé Săn +1.5K → +4K (Điểm ngọt: 4–5 chân vừa sức thay vì ép 2 chân quá khó!)
+    // Ticket 2: 🚀 Vé Săn +1.5K → +4K v9.6.3 (Khóa trùng theo TÊN cầu thủ với Vé 1; chỉ nới trên lịch 1–2 trận nếu thiếu chân!)
     const midTarget = fixedLegs || (sp === 'NHL' ? Math.min(6, Math.max(4, nGames)) : (nGames >= 5 ? 5 : 4));
     ap.tickets.mid = buildOneAutoPilotTicketV94(ap.pools.mid || [], {
       sp,
@@ -9008,11 +9046,12 @@
       rerollIdx: ap.reroll.mid || 0,
       swaps: ap.legSwaps.mid || {},
       avoidIds: usedInCore,
+      avoidPlayers: usedPlayersInCore,
       filterFn: dirFilterFn,
       strictFilter: strictDir
     });
 
-    // Ticket 3: 💣 Vé Bom Tấn (Điểm ngọt: 3–4 chân vùng 15–30%/chân; riêng 1 trận giữ gọn 3 chân!)
+    // Ticket 3: 💣 Vé Bom Tấn v9.6.3 (Khóa tối đa 1 chân Stocks BLK/STL mỗi vé NBA để giữ chỗ cho 3PM/AST/Big REB >= 28p!)
     let bombFilter = null;
     if (sp === 'NBA') {
       if (ap.bombStyle === 'reb') bombFilter = (x) => x.metric === 'REB';
@@ -9027,19 +9066,22 @@
       rerollIdx: ap.reroll.bomb || 0,
       swaps: ap.legSwaps.bomb || {},
       filterFn: bombFilter,
-      maxPerMetric: (sp === 'NBA' && (!ap.bombStyle || ap.bombStyle === 'mix')) ? 2 : 0
+      maxPerMetric: (sp === 'NBA' && (!ap.bombStyle || ap.bombStyle === 'mix')) ? 2 : 0,
+      maxStocks: (sp === 'NBA' && (!ap.bombStyle || ap.bombStyle === 'mix')) ? 1 : 0
     });
 
-    // Ticket 4: ⚡ Vé Q1 NBA (Chỉ cho NBA — NFL Q1 chỉ có 1-2 drive nên không tạo!)
+    // Ticket 4: ⚡ Vé Q1 NBA v9.6.3 (Mặc định 3 chân ở chế độ Chuẩn; cắt cứng Q1 PTS 7.5+ & 1.5 rác!)
     if (sp === 'NBA' && Array.isArray(ap.pools.q1) && ap.pools.q1.length) {
-      const q1Target = fixedLegs || 4;
+      const q1Target = fixedLegs || 3;
       ap.tickets.q1 = buildOneAutoPilotTicketV94(ap.pools.q1, {
         sp,
         targetLegs: q1Target,
         maxPerGame: nGames >= q1Target ? 1 : (nGames === 2 ? 2 : 4),
         allowRelaxCap: nGames <= 1 ? 4 : 2,
         rerollIdx: ap.reroll.q1 || 0,
-        swaps: ap.legSwaps.q1 || {}
+        swaps: ap.legSwaps.q1 || {},
+        filterFn: (x) => !(x.metric === 'PTS' && (Number(x.line) <= 1.6 || Number(x.line) > 5.6)),
+        strictFilter: true
       });
     } else {
       ap.tickets.q1 = null;
@@ -9790,20 +9832,20 @@
           'mid',
           'ap-mid',
           sp === 'NHL' ? '🚀 VÉ 2 · XIÊN DÀI SOG SĂN +2K' : `🚀 VÉ 2 · SĂN +1.5K → +4K (${dirLabelShort})`,
-          sp === 'NHL' ? 'Xiên liên trận Over 1.5 SOG — sạch 0% thuế SGP' : 'Điểm ngọt 4–5 chân vừa sức (40–55%/chân) — không ép 2 chân quá khó'
+          sp === 'NHL' ? 'Xiên liên trận Over 1.5 SOG — sạch 0% thuế SGP' : 'Tách sạch trùng người với Vé 1 · Điểm ngọt 4–5 chân (40–55%/chân)'
         )}
         ${renderTicketCard(
           'bomb',
           'ap-bomb',
           '💣 VÉ 3 · BOM TẤN ĐÚNG SỞ TRƯỜNG',
-          sp === 'NBA' ? '3–4 chân vùng 15–30% · Đã khóa bẫy Guard/Wing REB & Center <28p · Vốn $2–$5' : (sp === 'NHL' ? 'Sát thủ Goal Scorer L1/PP1 · Vốn nhỏ' : 'Chủ công Red-Zone Touchdown · Vốn nhỏ'),
+          sp === 'NBA' ? '3–4 chân vùng 15–30% · Khóa tối đa 1 Stocks (BLK/STL) · Chặn Guard REB & Center <28p · Vốn $2–$5' : (sp === 'NHL' ? 'Sát thủ Goal Scorer L1/PP1 · Vốn nhỏ' : 'Chủ công Red-Zone Touchdown · Vốn nhỏ'),
           bombStylePills
         )}
         ${sp === 'NBA' ? renderTicketCard(
           'q1',
           'ap-core',
           '⚡ VÉ 4 · Q1 SĂN ODD CAO (+750→+1.5K)',
-          '100% Starters chủ lực · Bỏ mốc 1.5 PTS giá rác · AST ≥5.2 & REB ≥6.8'
+          'Mặc định 3 chân · Starters chủ lực · Khóa Q1 PTS vùng 3.5–5.5 (bỏ 1.5 rác & 7.5+ quá dốc)'
         ) : ''}
 
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
