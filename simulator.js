@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.0.3';
+  const SIM_VERSION = 'v10.1.0';
 
   const TEAM_COLORS = {
     NBA: {
@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v10.0.3-pure-sim-verified';
+  const SIM_ENGINE_TAG = 'v10.1.0-homework-first-zero-bias';
 
   function canonName(s) {
     const b = bridge();
@@ -1482,21 +1482,35 @@
 
     const oppAlerts = context.oppRoomAlerts || [];
     const intelItems = context.intelItems || [];
+    const aiHw = context.aiHw || null;
     const targetPts = context.targetPts || 0;
     const paceEnv = (simState.tuners && simState.tuners.pace) || 1.0;
+
+    const hwPivotStr = aiHw && Array.isArray(aiHw.rolePivots) ? normStr(aiHw.rolePivots.join(' | ')) : '';
+    const hwCoachRaw = aiHw ? `${aiHw.boxCoachAndRotation || ''} ${aiHw.boxGameScript || ''}` : '';
+    const hwCoachNorm = normStr(hwCoachRaw);
 
     const checkIntelMod = (pName) => {
       const pn = normStr(pName);
       if (!pn || pn.length < 4) return { roleBoost: 1.0, minCap: 1.0, badge: '' };
       let roleBoost = 1.0, minCap = 1.0, badge = '';
+      // Master Homework 13 BOX signals (rolePivots + Coach Rotation / Minute Limit)
+      if (hwPivotStr && hwPivotStr.includes(pn)) {
+        roleBoost = Math.max(roleBoost, 1.05);
+        badge = '📘 HW Role';
+      }
+      if (hwCoachNorm && hwCoachNorm.includes(pn) && /giới hạn phút|minute(?:s)?\s*(?:limit|cap|restriction)|cắt phút|hạn chế phút/i.test(hwCoachRaw)) {
+        minCap = Math.min(minCap, 0.86);
+        badge = '⏱️ HW Min Cap';
+      }
       for (const it of intelItems) {
         const hay = normStr(`${it.title || ''} ${it.summary || ''} ${(it.entities || []).join(' ')}`);
         if (!hay.includes(pn)) continue;
         if (/minutes\s*(?:limit|restriction|cap)|limited\s*minutes/i.test(`${it.title} ${it.summary}`)) {
-          minCap = 0.84;
+          minCap = Math.min(minCap, 0.84);
           badge = '⏱️ Min Limit';
         } else if (it.signalQuality === 'REAL_SHIFT' && /\b(larger role|bigger role|more touches|get the ball|get him the ball|every-down|90%|will start|starting|bellcow|pp1|line 1|step up|featured)\b/i.test(`${it.title} ${it.summary}`)) {
-          roleBoost = 1.06;
+          roleBoost = Math.max(roleBoost, 1.06);
           badge = '🧠 5 Hộc Boost';
         }
       }
@@ -1677,8 +1691,8 @@
           ptsExcess = Math.max(0, ptsExcess - slack * r);
         };
         trimPtsTier(benchPtsGrp, 0.36);
-        trimPtsTier(secStPtsGrp, 0.14);
-        trimPtsTier(coreStarGrp, 0.07);
+        trimPtsTier(secStPtsGrp, 0.08);
+        trimPtsTier(coreStarGrp, 0.05);
         if (ptsExcess > 0.5) {
           const remSum = actives.reduce((s, p) => s + (p.pts || 0), 0);
           if (remSum > 20) {
@@ -2042,10 +2056,9 @@
     }
     if (seq !== simState.hydrateSeq) return;
 
-    // Calibrate Team-Level Homework Tuners (with Independent Market/League Sanity Guard!)
+    // v10.1 ZERO-BIAS STRICT: Calibrate Team-Level Tuners 100% from Homework p37 & League Baseline (NEVER read Market totalNum!)
     const lgAvg = sport === 'NBA' ? 227.6 : (sport === 'NHL' ? 6.16 : 44.8);
-    const mktTot = (gameObj.totalNum && gameObj.totalNum > 0) ? Number(gameObj.totalNum) : lgAvg;
-    const rawModTot = (p37 && p37.modelTotal && Number.isFinite(p37.modelTotal)) ? Number(p37.modelTotal) : mktTot;
+    const rawModTot = (p37 && p37.modelTotal && Number.isFinite(p37.modelTotal)) ? Number(p37.modelTotal) : lgAvg;
     const minTotBound = sport === 'NBA' ? 190 : (sport === 'NHL' ? 4.4 : 30);
     const maxTotBound = sport === 'NBA' ? 265 : (sport === 'NHL' ? 8.2 : 64);
     const modTot = clamp(rawModTot, minTotBound, maxTotBound);
@@ -2418,13 +2431,13 @@
       const allActiveCandVals = [...candMap.values()]
         .filter(c => c.status !== 'OUT')
         .sort((a, b) => (b.fromSlip ? 1 : 0) - (a.fromSlip ? 1 : 0) || (b.starter ? 1 : 0) - (a.starter ? 1 : 0));
-      // v10.0.2 FAST SAFARI iOS HYDRATION: Top 16 NBA / 18 NHL / 18 NFL + skipBackendFallback chống nghẽn 6 kết nối Safari!
+      // v10.1 FAST HYDRATION: Top 18 NBA (3 batches x 6 — không làm rơi 6th Man) / 18 NHL / 19 NFL
       const activeCands = sport === 'NFL'
         ? [
             ...allActiveCandVals.filter(c => c.fromSlip || isNflOffSkillPos(c.pos)).slice(0, 15),
             ...allActiveCandVals.filter(c => !c.fromSlip && isNflDefTacklerPos(c.pos)).slice(0, 4)
           ]
-        : allActiveCandVals.slice(0, sport === 'NHL' ? 18 : 16);
+        : allActiveCandVals.slice(0, 18);
       const profResults = await mapWithConcurrency(activeCands, 6, async (c) => {
         const hasUsefulApiAvgs = c.apiAvgs && (
           sport === 'NFL'
@@ -2631,6 +2644,16 @@
           if (regularCount >= 8) {
             collected = collected.filter(p => p.fromSlip || !(p.lowRecencyBench && !p.starter && (p.baseMin || 0) < 18));
           }
+          // v10.1 STRICT 5-STARTER LOCK: Cấm lỗi 6 Starter (VD: OG GTD + Shamet cùng starter) gây nén phút & điểm nhóm Starter phụ!
+          const curStarters = collected.filter(p => p.starter);
+          if (curStarters.length > 5) {
+            curStarters.sort((a, b) =>
+              (b.confirmed ? 1 : 0) - (a.confirmed ? 1 : 0) ||
+              ((b.status === 'ACTIVE') ? 1 : 0) - ((a.status === 'ACTIVE') ? 1 : 0) ||
+              (b.baseMin || 0) - (a.baseMin || 0)
+            );
+            curStarters.slice(5).forEach(ex => { ex.starter = false; });
+          }
         }
         collected.sort((a, b) =>
           (b.starter ? 1 : 0) - (a.starter ? 1 : 0) ||
@@ -2682,6 +2705,7 @@
         oppRoomAlerts,
         oppCenterOut: oppHasStartingCenterOut,
         intelItems: gameIntel,
+        aiHw,
         targetPts,
         qbHabit: p37 && p37.teamQbHabitMap ? p37.teamQbHabitMap[teamAbbr] : null
       });
@@ -3773,23 +3797,25 @@
       return { ...pk, liftedToSharp: false, fairOdd: probToFairOddStr(clamp((pk.hitPct || 63) / 100, 0.01, 0.98)) };
     }
     const step = (sp === 'NFL' && /YDS/.test(pk.metric)) ? 5 : 1;
-    // v10.0 TRUE VALUE / HIGH-ODD BAND (44%–56%/chân, đích 50.0% ~ -115 → +125/chân -> tách hẳn khỏi Vé 1 Core 62–72%!)
-    const minHitSharp = 44.0;
-    const maxHitSharp = 56.5;
-    const idealHit = 50.0;
+    // v10.1 ZERO-ABSURD-LINE GUARD: TUYỆT ĐỐI KHÔNG đẩy line vượt qua Sim Mean để vẽ odd ảo!
+    // Chỉ chọn mốc ĐỆM DƯƠNG THẬT (OVER: line <= mean - 0.4 · UNDER: line >= mean + 0.4) trong vùng 53.5%–62.5% (đích 57.5%)
+    const minHitSharp = 53.5;
+    const maxHitSharp = 62.5;
+    const idealHit = 57.5;
 
+    const isPositiveSimCush = (lnVal) => pk.dir === 'UNDER' ? (lnVal >= pk.mean + 0.4) : (lnVal <= pk.mean - 0.4);
     let bestEv = evalLineOnArrV91(arr, pk.dir, pk.line, pk.mean, effSims);
-    let bestValid = (bestEv.hitPct >= minHitSharp && bestEv.hitPct <= maxHitSharp);
+    let bestValid = isPositiveSimCush(bestEv.line) && (bestEv.hitPct >= minHitSharp && bestEv.hitPct <= maxHitSharp);
     let bestDist = Math.abs(bestEv.hitPct - idealHit);
 
-    // Scan upward (sharper lines toward true median/slight alt-value) to land cleanly in 44%–56.5%
-    for (let st = 1; st <= 6; st++) {
+    for (let st = 1; st <= 5; st++) {
       const candLine = pk.dir === 'UNDER'
         ? +(pk.line - step * st).toFixed(1)
         : +(pk.line + step * st).toFixed(1);
       if (candLine < 0.5) break;
+      if (!isPositiveSimCush(candLine)) break;
       const ev = evalLineOnArrV91(arr, pk.dir, candLine, pk.mean, effSims);
-      if (ev.hitPct < minHitSharp - 2.0) break;
+      if (ev.hitPct < minHitSharp) break;
       const inBand = (ev.hitPct >= minHitSharp && ev.hitPct <= maxHitSharp);
       const dist = Math.abs(ev.hitPct - idealHit);
       if ((inBand && !bestValid) || (inBand === bestValid && dist < bestDist)) {
@@ -3859,6 +3885,8 @@
     const effSims = mc.nSims || 3000;
     const lookup = {};
     const evCands = [];
+    const coreEvCands = [];
+    const bombEvCands = [];
 
     const findPlayerDistAndMeta = (pName) => {
       const ck = canonName(pName) || normStr(pName);
@@ -3919,6 +3947,7 @@
         mean: meanVal,
         p20: bfStat ? bfStat.p20 : 0,
         p80: bfStat ? bfStat.p80 : 0,
+        p90: bfStat ? (bfStat.p90 !== undefined ? bfStat.p90 : bfStat.p80) : 0,
         simHitPct,
         impliedPct: pr.impliedPct,
         bestBook: pr.bestBook,
@@ -3933,24 +3962,41 @@
       };
       lookup[lkKey] = enriched;
 
-      // Filter playable +EV market picks (avoid ultra-heavy chalk < -230 & crazy noise > +350, min Sim >= 46%)
-      if (evPct >= 3 && simHitPct >= 46.0 && pr.bestOdd >= -230 && pr.bestOdd <= 350) {
-        if (sp === 'NHL' && pr.metric === 'SOG' && pr.dir === 'OVER' && pr.line > 1.6) return;
+      if (sp === 'NHL' && pr.metric === 'SOG' && pr.dir === 'OVER' && pr.line > 1.6) return;
+      const inSimMeanEnvelope = (pr.dir === 'UNDER') ? (pr.line >= meanVal) : (pr.line <= meanVal);
+      const inSimBreakoutEnvelope = (pr.dir === 'OVER') && ((enriched.p90 || enriched.p80 || 0) > pr.line);
+
+      // Bucket 1: High Hit-Rate +EV (for Ticket 1 Core)
+      if (evPct >= 2 && simHitPct >= 62.0 && inSimMeanEnvelope && pr.bestOdd >= -240 && pr.bestOdd <= 160) {
+        coreEvCands.push(enriched);
+      }
+      // Bucket 2: Forgotten High-Value Mispriced Legs INSIDE Sim Projection (for Ticket 2: high book odd + Sim >= 50% + positive cushion!)
+      if (evPct >= 5 && simHitPct >= 50.0 && inSimMeanEnvelope && pr.bestOdd >= -135 && pr.bestOdd <= 350) {
         evCands.push(enriched);
+      }
+      // Bucket 3: Forgotten Breakout Bombs INSIDE Sim P80-P90 Ceiling (for Ticket 3 Loto > +10,000!)
+      if (evPct >= 6 && simHitPct >= 18.0 && simHitPct <= 40.0 && inSimBreakoutEnvelope && pr.bestOdd >= 180 && pr.bestOdd <= 900) {
+        bombEvCands.push(enriched);
       }
     });
 
-    evCands.sort((a, b) => (b.evPct - a.evPct) || (b.simHitPct - a.simHitPct));
-    const evPicks = [];
-    const seenP = new Set();
-    for (const c of evCands) {
-      const pk = normStr(c.player);
-      if (seenP.has(pk)) continue;
-      seenP.add(pk);
-      evPicks.push(c);
-      if (evPicks.length >= 8) break;
-    }
-    return { evPicks, lookup };
+    const dedupeTop = (arr, limit) => {
+      arr.sort((a, b) => (b.evPct - a.evPct) || (b.bestOdd - a.bestOdd) || (b.simHitPct - a.simHitPct));
+      const out = [];
+      const seen = new Set();
+      for (const c of arr) {
+        const pk = normStr(c.player);
+        if (seen.has(pk)) continue;
+        seen.add(pk);
+        out.push(c);
+        if (out.length >= limit) break;
+      }
+      return out;
+    };
+    const evPicks = dedupeTop(evCands, 8);
+    const coreEvPicks = dedupeTop(coreEvCands, 6);
+    const bombEvPicks = dedupeTop(bombEvCands, 6);
+    return { evPicks, coreEvPicks, bombEvPicks, lookup };
   }
 
   function lookupLiveOddForLegV91(lg) {
@@ -5109,13 +5155,12 @@
               });
             }
 
-            // --- B. 💣 BOM TẤN THỰC CHIẾN v9.9 (Proj MIN >= 28 · 3PM / Big REB / Nhạc trưởng AST · Khóa trần đẩy mốc + Catalyst · Tắt BLK<2.2 & STL!) ---
-            const hasMm = (p.tags || []).some(tg => /Mismatch|Gánh Board|5 Hộc/i.test(String(tg || '')));
+            // --- B. 💣 BOM TẤN ĐỘT BIẾN v10.1 ZERO-BIAS (100% Pure Sim Total & Spread · Proj MIN >= 28 · 3PM / Big REB / Nhạc trưởng AST · Trần P80–P90!) ---
+            const hasMm = (p.tags || []).some(tg => /Mismatch|Gánh Board|5 Hộc|HW Role/i.test(String(tg || '')));
             const oppDefV99 = sd === 'away' ? (simState.tuners.homeDef || 1.0) : (simState.tuners.awayDef || 1.0);
             const paceV99 = (simState.tuners && simState.tuners.pace) || 1.0;
-            const estGameTotalV99 = Math.max(Number(simState.activeGame?.totalNum) || 0, (sumA + sumH) / effSims);
-            const mktSpreadV99 = Number(simState.activeGame?.spreadAbs) || 0;
-            const effSpreadV99 = mktSpreadV99 > 0 ? mktSpreadV99 : simSpreadAbsNow;
+            const estGameTotalV99 = (sumA + sumH) / effSims;
+            const effSpreadV99 = simSpreadAbsNow;
             const teamHandlerOutV99 = teamOutsNba.some(op => (op.baseAst || 0) >= 4.0 || (op.basePts || 0) >= 16.0);
             const oppSideKeyV99 = sd === 'away' ? 'home' : 'away';
             const oppBigOutV99 = (simState.rosters[oppSideKeyV99] || []).some(op => op.status === 'OUT' && (/^(C|PF)$/i.test(op.pos || '') || (op.baseReb || 0) >= 7.0));
@@ -7692,7 +7737,7 @@
   //  - Quét cuốn chiếu 1,500 Sims/trận + xả RAM ngay sau từng trận (chống đơ iPhone)
   //  - Lên trực tiếp 3 vé liên trận (0% thuế SGP) + Nút Dừng & Chốt Ngay + Đổi Bộ 0s
   // ============================================================================
-  const SIM_AUTOPILOT_KEY = 'checkkeo_autopilot_v99';
+  const SIM_AUTOPILOT_KEY = 'checkkeo_autopilot_v101';
   const SIM_AUTOPILOT_TTL_MS = 20 * 60 * 1000;
   let autoPilotSeq = 0;
 
@@ -7898,14 +7943,18 @@
     } catch (e) {}
   }
 
-  function extractAutoPilotCandidatesFromMcV94(mc, gameObj, sp, liveEvPicks = []) {
+  function extractAutoPilotCandidatesFromMcV94(mc, gameObj, sp, liveEvBundle = null) {
     if (!mc || !gameObj) return { core: [], mid: [], bomb: [], q1: [] };
     const gk = `${sp}:${gameObj.awayAbbr}@${gameObj.homeAbbr}`;
     const matchup = `${gameObj.awayAbbr} @ ${gameObj.homeAbbr}`;
     const boPct = Number(mc.blowoutPct) || 18;
-    const mktSpreadAbs = (gameObj && Number(gameObj.spreadAbs) > 0) ? Number(gameObj.spreadAbs) : 0;
-    const isHardBlowoutSpread = (sp === 'NBA') && (mktSpreadAbs >= 11.5);
-    const isHighBlowoutGame = (sp === 'NBA') && (boPct >= 24.0 || mktSpreadAbs >= 9.5);
+    // v10.1 ZERO-BIAS STRICT: Lọc Blowout 100% bằng hiệu số tự mô phỏng của Sim (không đọc Spread nhà cái -> chạy chuẩn cả đánh thật lẫn Backtest!)
+    const simSpreadAbs = Math.abs((Number(mc.avgAway) || 0) - (Number(mc.avgHome) || 0));
+    const isHardBlowoutSpread = (sp === 'NBA') && (simSpreadAbs >= 11.5 || boPct >= 30.0);
+    const isHighBlowoutGame = (sp === 'NBA') && (boPct >= 23.0 || simSpreadAbs >= 8.5);
+    const liveCoreEvs = Array.isArray(liveEvBundle) ? [] : ((liveEvBundle && liveEvBundle.coreEvPicks) || []);
+    const liveValueEvs = Array.isArray(liveEvBundle) ? liveEvBundle : ((liveEvBundle && liveEvBundle.evPicks) || []);
+    const liveBombEvs = Array.isArray(liveEvBundle) ? [] : ((liveEvBundle && liveEvBundle.bombEvPicks) || []);
     const core = [];
     const mid = [];
     const bomb = [];
@@ -7954,9 +8003,13 @@
         noteTag: lg.noteTag || lg.extraNote || '',
         warnTag: lg.warnTag || '',
         blowoutPct: boPct,
-        spreadAbs: mktSpreadAbs,
+        spreadAbs: +simSpreadAbs.toFixed(1),
         highBlowout: isHighBlowoutGame,
         hardBlowout: isHardBlowoutSpread,
+        bestBookOdd: lg.bestOdd || null,
+        bestBookOddStr: lg.bestOddStr || '',
+        bestBookLbl: lg.bestBookLbl || '',
+        evPct: lg.evPct !== undefined ? lg.evPct : null,
         tierTag,
         rankScore: (lg.score || lg.hitPct || 0) + rankBoost
       };
@@ -7982,26 +8035,31 @@
       return gap >= minGap && cushPct >= 12.0;
     };
 
-    // 1. CORE POOL v9.9 (62%–72% đệm dương rõ rệt; chặn Over cả trận ở trận dễ blowout Spread >= 11.5 / Blowout >= 24%!)
+    // 1. VÉ 1 · HIT RATE CAO (63.5%–74%, BẮT BUỘC đệm dương từ Sim; có Market Odds thì ưu tiên chân nhà cái để giá ngon nhất!)
     const seenCore = new Set();
-    const pushCore = (lg, boost = 0) => {
+    const pushCore = (lg, boost = 0, isLiveEv = false) => {
       if (!lg || !lg.player) return;
       if (sp === 'NHL' && (lg.metric !== 'SOG' || lg.dir !== 'OVER' || lg.line > 1.6)) return;
-      if (lg.h2hColdWarn || lg.usageDropWarn) return;
+      if (!isLiveEv && (lg.h2hColdWarn || lg.usageDropWarn)) return;
       if (sp === 'NBA' && isHardBlowoutSpread && lg.dir === 'OVER') return;
       const pMeta = playerMetaMap[normStr(lg.player)] || {};
-      if (sp === 'NBA' && pMeta.projMin > 0 && pMeta.projMin < 26.0) return;
+      if (sp === 'NBA' && pMeta.projMin > 0 && pMeta.projMin < 26.5) return;
       if (sp !== 'NHL' && !hasPositiveCushion(lg)) return;
-      const hp = Number(lg.hitPct) || 0;
-      if (hp < (sp === 'NHL' ? 58.0 : 61.5)) return;
+      const hp = Number(lg.hitPct !== undefined ? lg.hitPct : lg.simHitPct) || 0;
+      if (hp < (sp === 'NHL' ? 60.0 : 63.5)) return;
       const pk = `${normStr(lg.player)}::${lg.dir}::${lg.metric}`;
       if (seenCore.has(pk)) return;
       seenCore.add(pk);
-      const boPen = (isHighBlowoutGame && lg.dir === 'OVER') ? -32 : (boPct >= 19.0 && lg.dir === 'OVER' ? -6 : 0);
+      const boPen = (isHighBlowoutGame && lg.dir === 'OVER') ? -34 : (boPct >= 19.0 && lg.dir === 'OVER' ? -6 : 0);
       const comboBonus = ['PRA', 'PR', 'PA', 'RA'].includes(lg.metric) ? 5 : 0;
-      const sweetCore = 22 - Math.abs(hp - 66.5) * 0.85;
-      core.push(mkLeg(lg, 'core', boost + sweetCore + comboBonus + Math.min(18, lg.cushPct || 0) * 0.35 + boPen));
+      const evBonus = isLiveEv ? (20 + Math.min(18, Number(lg.evPct) || 0)) : 0;
+      const sweetCore = 22 - Math.abs(hp - 68.5) * 0.80;
+      const enrichedCore = isLiveEv
+        ? { ...lg, hitPct: hp, fairOdd: lg.fairOdd || probToFairOddStr(clamp(hp / 100, 0.01, 0.98)), noteTag: `📡 ${lg.bestBookLbl} ${lg.bestOddStr} (+${lg.evPct}% EV)` }
+        : lg;
+      core.push(mkLeg(enrichedCore, 'core', boost + evBonus + sweetCore + comboBonus + Math.min(18, lg.cushPct || 0) * 0.35 + boPen));
     };
+    liveCoreEvs.forEach((ev, i) => pushCore(ev, 18 - i * 1.0, true));
     (mc.autoDrafts?.over?.market?.legs || []).forEach((lg, i) => pushCore(lg, 15 - i * 1.4));
     (mc.autoDrafts?.mix?.market?.legs || []).forEach((lg, i) => pushCore(lg, 13 - i * 1.4));
     (mc.autoDrafts?.over?.mainline?.legs || []).forEach((lg, i) => pushCore(lg, 12 - i * 1.2));
@@ -8021,7 +8079,7 @@
     });
     (mc.autoPicks || []).forEach((lg, i) => pushCore(lg, 6 - i * 0.6));
 
-    // 2. MID / VALUE POOL v10.0 — SĂN KÈO LỆCH SÀN (+EV THẬT DK/FD/FAN) & GIÁ TRỊ ODD CAO (44%–56%/chân, tách hẳn Vé 1!)
+    // 2. VÉ 2 · ÍT CHÂN GIÁ TRỊ / SĂN SÀN BỎ QUÊN (BẮT BUỘC nằm trong vùng chỉ số Sim — KHÔNG BAO GIỜ đẩy line vượt Mean!)
     const seenMid = new Set();
     const pushMid = (lg, boost = 0, isLiveEv = false) => {
       if (!lg || !lg.player) return;
@@ -8032,12 +8090,14 @@
         if (lg.metric !== 'SOG' || lg.dir !== 'OVER' || lg.line > 1.6) return;
         if (hp < 58.0) return;
       } else {
-        if (sp === 'NBA' && isHardBlowoutSpread && lg.dir === 'OVER' && !isLiveEv) return;
-        if (sp === 'NBA' && pMeta.projMin > 0 && pMeta.projMin < 26.0) return;
+        if (sp === 'NBA' && isHardBlowoutSpread && lg.dir === 'OVER') return;
+        if (sp === 'NBA' && pMeta.projMin > 0 && pMeta.projMin < 27.0) return;
+        // CỔNG SIM CỨNG: Tuyệt đối không nhận chân âm đệm (OVER: line phải < mean; UNDER: line phải > mean)
+        if (!hasPositiveCushion(lg)) return;
         if (isLiveEv) {
-          if (hp < 44.0 || (Number(lg.evPct) || 0) < 4) return;
+          if (hp < 50.0 || (Number(lg.evPct) || 0) < 5) return;
         } else {
-          if (hp < 44.0 || hp > 58.5) return;
+          if (hp < 53.0 || hp > 63.0) return;
         }
         // Luật kèo REB đơn NBA (Pure Sim): chỉ nhận Big Man (C/PF) hoặc Proj REB >= 8.5
         if (!isLiveEv && sp === 'NBA' && lg.metric === 'REB' && lg.dir === 'OVER') {
@@ -8050,23 +8110,24 @@
       if (seenMid.has(pk)) return;
       seenMid.add(pk);
       const isCombo = ['PRA', 'PR', 'PA', 'RA'].includes(lg.metric);
-      const isPurePts = lg.metric === 'PTS';
-      const comboBoost = isCombo ? 10 : (isPurePts ? -3 : (lg.metric === 'REB' ? 4 : 2));
-      const boPen = (isHighBlowoutGame && lg.dir === 'OVER') ? -22 : (boPct >= 19.0 && lg.dir === 'OVER' ? -4 : 0);
-      const liveEvBoost = isLiveEv ? (36 + Math.min(25, Number(lg.evPct) || 0) * 1.1) : 0;
-      const sweetMid = sp === 'NHL' ? hp : (24 - Math.abs(hp - 50.0) * 1.05);
+      const isHighValSkill = ['3PM', 'AST', 'REB'].includes(lg.metric);
+      const roleValBoost = isCombo ? 9 : (isHighValSkill ? 7 : 1);
+      const boPen = (isHighBlowoutGame && lg.dir === 'OVER') ? -28 : (boPct >= 19.0 && lg.dir === 'OVER' ? -5 : 0);
+      // Nếu nhà cái bỏ quên (odd sàn cao hơn Fair Odd Sim >= +5% EV), đẩy lên ưu tiên số 1!
+      const liveEvBoost = isLiveEv ? (45 + Math.min(30, Number(lg.evPct) || 0) * 1.2 + ((lg.bestOdd || 0) >= 100 ? 10 : 0)) : 0;
+      const sweetMid = sp === 'NHL' ? hp : (24 - Math.abs(hp - 57.5) * 1.05);
       const enrichedLg = isLiveEv
         ? {
             ...lg,
             hitPct: hp,
             fairOdd: lg.fairOdd || probToFairOddStr(clamp(hp / 100, 0.01, 0.98)),
-            noteTag: `📡 ${lg.bestBookLbl || 'Sàn'} ${lg.bestOddStr || ''} · +${lg.evPct}% EV${lg.secretInfoFlag ? ' ⚠️ Check tin' : ''}`
+            noteTag: `🎯 Sàn quên: ${lg.bestBookLbl || 'Sàn'} ${lg.bestOddStr || ''} (+${lg.evPct}% EV)${lg.secretInfoFlag ? ' ⚠️ Check tin' : ''}`
           }
         : lg;
-      mid.push(mkLeg(enrichedLg, 'mid', boost + liveEvBoost + sweetMid + comboBoost + boPen));
+      mid.push(mkLeg(enrichedLg, 'mid', boost + liveEvBoost + sweetMid + roleValBoost + boPen));
     };
-    // Ưu tiên số 1: Kèo thật nhà cái định giá sai (+EV% từ /api/prop-odds DK/FD/FAN)!
-    (Array.isArray(liveEvPicks) ? liveEvPicks : []).forEach((ev, i) => pushMid(ev, 16 - i * 1.0, true));
+    // Ưu tiên số 1: Kèo thật nhà cái bỏ quên (+EV% dương cao nhưng vẫn nằm gọn trong vùng chỉ số Sim!)
+    liveValueEvs.forEach((ev, i) => pushMid(ev, 18 - i * 1.0, true));
     // Ưu tiên số 2: Kèo Pure Sim đẩy đúng vùng Value 44%–56% từ ma trận đầy đủ (gồm Combo + đơn)
     (mc.autoDrafts?.over?.sharp?.legs || []).forEach((lg, i) => pushMid(lg, 14 - i * 1.1, false));
     (mc.autoDrafts?.mix?.sharp?.legs || []).forEach((lg, i) => pushMid(lg, 12 - i * 1.1, false));
@@ -8080,41 +8141,45 @@
       pushMid(sharpL, 9 - i * 0.25, false);
     });
 
-    // 3. BOMB POOL v9.9 — BOM TẤN THỰC CHIẾN (25–38% mục tiêu · Đã nén đuôi AST/BLK · Khóa Proj MIN >= 28 & Spread < 11.5 · Bỏ STL & BLK khỏi Mix!)
+    // 3. VÉ 3 · LOTO ĐỘT BIẾN > +10K (4 chân nằm trong trần P80–P90 Sim · Có Odds sàn thì săn chân odd nổ cao nhất mà Sim vẫn vượt trần!)
     const seenBomb = new Set();
-    const pushBomb = (lg, boost = 0) => {
+    const pushBomb = (lg, boost = 0, isLiveEv = false) => {
       if (!lg || !lg.player) return;
       if (sp === 'NBA' && lg.metric === 'STL') return;
       if (sp === 'NBA' && isHardBlowoutSpread) return;
       const pMeta = playerMetaMap[normStr(lg.player)] || {};
       const effMin = Number(lg.projMin) || pMeta.projMin || 0;
       if (sp === 'NBA' && effMin > 0 && effMin < 28.0) return;
-      // v9.9 hard push-cap guard for AST (max +1.5, base Proj >= 6.5) & REB (max +2.0, base Proj >= 8.5)
-      if (sp === 'NBA' && lg.metric === 'AST') {
+      if (!isLiveEv && sp === 'NBA' && lg.metric === 'AST') {
         if ((Number(lg.mean) || 0) < 6.5 || ((Number(lg.line) || 0) - (Number(lg.mean) || 0)) > 1.6) return;
       }
-      if (sp === 'NBA' && lg.metric === 'REB') {
+      if (!isLiveEv && sp === 'NBA' && lg.metric === 'REB') {
         if ((Number(lg.mean) || 0) < 8.5 || ((Number(lg.line) || 0) - (Number(lg.mean) || 0)) > 2.1) return;
       }
-      if (sp === 'NBA' && lg.metric === '3PM') {
+      if (!isLiveEv && sp === 'NBA' && lg.metric === '3PM') {
         if ((Number(lg.mean) || 0) < 2.6 || (Number(lg.line) || 0) < 3.5) return;
       }
-      const hp = Number(lg.hitPct) || 0;
-      const minP = sp === 'NBA' ? 20.0 : (sp === 'NHL' ? 16.0 : 18.0);
-      const maxP = sp === 'NBA' ? 42.0 : (sp === 'NHL' ? 48.0 : 54.0);
+      const hp = Number(lg.hitPct !== undefined ? lg.hitPct : lg.simHitPct) || 0;
+      const minP = sp === 'NBA' ? 18.0 : (sp === 'NHL' ? 16.0 : 18.0);
+      const maxP = sp === 'NBA' ? 38.0 : (sp === 'NHL' ? 46.0 : 50.0);
       if (hp < minP || hp > maxP) return;
       const pk = `${normStr(lg.player)}::${lg.metric}::${lg.line}`;
       if (seenBomb.has(pk)) return;
       seenBomb.add(pk);
-      const idealBombP = sp === 'NBA' ? 31.0 : (sp === 'NHL' ? 27.0 : 30.0);
+      const idealBombP = sp === 'NBA' ? 27.5 : (sp === 'NHL' ? 25.0 : 28.0);
       const sweetB = 26 - Math.abs(hp - idealBombP) * 0.95;
       const catBonus = lg.hasCatalyst ? 10 : 0;
+      const evBombBonus = isLiveEv ? (38 + Math.min(25, Number(lg.evPct) || 0)) : 0;
       const boPen = (isHighBlowoutGame && lg.starter) ? -14 : 0;
       const warnPen = lg.warnTag ? -6 : 0;
-      bomb.push(mkLeg(lg, 'bomb', boost + sweetB + catBonus + boPen + warnPen));
+      const enrichedBomb = isLiveEv
+        ? { ...lg, hitPct: hp, fairOdd: lg.fairOdd || probToFairOddStr(clamp(hp / 100, 0.01, 0.98)), noteTag: `💣 Sàn quên: ${lg.bestBookLbl} ${lg.bestOddStr} (+${lg.evPct}% EV)` }
+        : lg;
+      bomb.push(mkLeg(enrichedBomb, 'bomb', boost + evBombBonus + sweetB + catBonus + boPen + warnPen));
     };
-    (mc.lottoBombPicks || []).forEach((lg, i) => pushBomb(lg, 15 - i * 0.9));
-    (mc.lottoPicks || []).forEach((lg, i) => pushBomb(lg, 13 - i * 0.9));
+    liveBombEvs.forEach((ev, i) => pushBomb(ev, 18 - i * 0.9, true));
+    (mc.lottoBombPicks || []).forEach((lg, i) => pushBomb(lg, 15 - i * 0.9, false));
+    (mc.lottoPicks || []).forEach((lg, i) => pushBomb(lg, 13 - i * 0.9, false));
 
     // 4. Q1 NBA POOL v9.9 (Miễn nhiễm Blowout Q4 — ưu tiên đẩy thêm các trận Spread sâu về Vé Q1!)
     if (sp === 'NBA' && mc.q1AutoDraft) {
@@ -8154,7 +8219,7 @@
   function buildOneAutoPilotTicketV94(pool, opts) {
     const {
       targetLegs, maxPerGame, allowRelaxCap = 2, rerollIdx = 0, swaps = {},
-      avoidIds = new Set(), avoidPlayers = new Set(), cooldownPlayers = new Set(),
+      avoidIds = new Set(), avoidPlayers = new Set(), avoidGames = new Set(), cooldownPlayers = new Set(),
       filterFn = null, strictFilter = false,
       sp = 'NBA', maxPerMetric = 0, maxStocks = 0, blockHighBlowoutOver = false,
       requireDistinctMetrics = false, requiredMetricsOrder = null
@@ -8186,10 +8251,11 @@
     const orderedFresh = rot > 0 ? [...freshByCooldown.slice(rot), ...freshByCooldown.slice(0, rot)] : freshByCooldown;
     const ordered = [...orderedFresh, ...staleByCooldown];
 
-    // Ưu tiên tuyệt đối cầu thủ CHƯA xuất hiện ở Vé 1 (avoidPlayers), đồng thời giữ thứ tự cooldown
-    const prioritized = (avoidPlayers.size || avoidIds.size)
+    // Ưu tiên tuyệt đối cầu thủ & trận đấu CHƯA xuất hiện ở Vé trước (chống 1 trận blowout gãy chéo cả 3 vé!)
+    const prioritized = (avoidPlayers.size || avoidIds.size || avoidGames.size)
       ? [
-          ...ordered.filter(x => !avoidPlayers.has(normStr(x.player)) && !avoidIds.has(x.id)),
+          ...ordered.filter(x => !avoidPlayers.has(normStr(x.player)) && !avoidGames.has(x.gameKey) && !avoidIds.has(x.id)),
+          ...ordered.filter(x => !avoidPlayers.has(normStr(x.player)) && avoidGames.has(x.gameKey) && !avoidIds.has(x.id)),
           ...ordered.filter(x => avoidPlayers.has(normStr(x.player)) && !avoidIds.has(x.id)),
           ...ordered.filter(x => avoidIds.has(x.id))
         ]
@@ -8379,9 +8445,10 @@
 
     const usedInCore = new Set((ap.tickets.core?.legs || []).map(x => x.id));
     const usedPlayersInCore = new Set((ap.tickets.core?.legs || []).map(x => normStr(x.player)));
+    const usedGamesInCore = nGames >= 6 ? new Set((ap.tickets.core?.legs || []).map(x => x.gameKey)) : new Set();
 
-    // Ticket 2: 🚀 Vé 2 · Giá Trị Sắc v9.9 (Mặc định 3 chân · Mở khung 60–70% · Đệm thật >=12% · Ưu tiên Combo · Tách sạch người với Vé 1!)
-    const midTarget = fixedLegs || (sp === 'NHL' ? Math.min(4, Math.max(3, nGames)) : 3);
+    // Ticket 2: 🚀 Vé 2 · Ít Chân Giá Trị / Săn Sàn Bỏ Quên (4 chân đệm dương thật, tách người & tách trận với Vé 1!)
+    const midTarget = fixedLegs || (nGames >= 4 ? 4 : 3);
     ap.tickets.mid = buildOneAutoPilotTicketV94(ap.pools.mid || [], {
       sp,
       targetLegs: midTarget,
@@ -8391,13 +8458,16 @@
       swaps: ap.legSwaps.mid || {},
       avoidIds: usedInCore,
       avoidPlayers: usedPlayersInCore,
+      avoidGames: usedGamesInCore,
       cooldownPlayers: getCooldown('mid'),
       filterFn: dirFilterFn,
       strictFilter: strictDir,
       blockHighBlowoutOver: sp === 'NBA'
     });
 
-    // Ticket 3: 💣 Vé 3 · Bom Tấn Thực Chiến v9.9 (NBA Mix khóa 1 3PM + 1 REB + 1 AST · Tắt BLK & STL khỏi Mix · Không nhân bản chân khi thiếu ứng viên!)
+    const usedPlayers12 = new Set([...usedPlayersInCore, ...(ap.tickets.mid?.legs || []).map(x => normStr(x.player))]);
+
+    // Ticket 3: 💣 Vé 3 · Loto Đột Biến > +10K (4 chân nằm trong trần P80–P90 Sim · mỗi trận tối đa 1 · tránh trùng người Vé 1 & 2!)
     let bombFilter = null;
     const isNbaMixBomb = (sp === 'NBA' && (!ap.bombStyle || ap.bombStyle === 'mix'));
     if (sp === 'NBA') {
@@ -8406,7 +8476,7 @@
       else if (ap.bombStyle === 'blk') bombFilter = (x) => x.metric === 'BLK';
       else bombFilter = (x) => x.metric === '3PM' || x.metric === 'REB' || x.metric === 'AST';
     }
-    const bombTarget = fixedLegs ? Math.min(4, fixedLegs) : 3;
+    const bombTarget = fixedLegs ? Math.min(5, Math.max(4, fixedLegs)) : (nGames >= 4 ? 4 : 3);
     ap.tickets.bomb = buildOneAutoPilotTicketV94(ap.pools.bomb || [], {
       sp,
       targetLegs: bombTarget,
@@ -8414,11 +8484,12 @@
       allowRelaxCap: nGames <= 1 ? 3 : 2,
       rerollIdx: ap.reroll.bomb || 0,
       swaps: ap.legSwaps.bomb || {},
+      avoidPlayers: nGames >= 5 ? usedPlayers12 : new Set(),
       cooldownPlayers: getCooldown('bomb'),
       filterFn: bombFilter,
       strictFilter: sp === 'NBA',
-      maxPerMetric: isNbaMixBomb ? 1 : 0,
-      requireDistinctMetrics: isNbaMixBomb,
+      maxPerMetric: isNbaMixBomb ? 2 : 0,
+      requireDistinctMetrics: false,
       requiredMetricsOrder: isNbaMixBomb ? ['3PM', 'REB', 'AST'] : null,
       blockHighBlowoutOver: sp === 'NBA'
     });
@@ -8954,7 +9025,7 @@
             avgHome: mc.avgHome,
             blowoutPct: mc.blowoutPct
           });
-          let gameLiveEvPicks = [];
+          let gameLiveEvBundle = null;
           if (apOddsKeyAvailable && !gObj._isDemo) {
             try {
               const userKeyAp = getSavedOddsApiKeyV91();
@@ -8967,19 +9038,20 @@
                 apOddsKeyAvailable = false;
               } else if (oData && oData.ok && Array.isArray(oData.props) && oData.props.length > 0) {
                 const evResAp = evaluateLiveOddsAgainstSimsV91(oData, mc, simState.rosters, sp);
-                gameLiveEvPicks = evResAp.evPicks || [];
-                ap.liveEvMatchedCount = (ap.liveEvMatchedCount || 0) + gameLiveEvPicks.length;
+                gameLiveEvBundle = evResAp;
+                const foundCnt = (evResAp.evPicks || []).length + (evResAp.bombEvPicks || []).length;
+                ap.liveEvMatchedCount = (ap.liveEvMatchedCount || 0) + foundCnt;
                 liveOddsByGame[simState.selectedGameKey] = {
                   loading: false, error: '', needsKey: false, rawPayload: oData,
                   booksFound: oData.booksFound || [], fanaticsPaidNote: !!oData.fanaticsPaidNote,
-                  remainingQuota: oData.remainingQuota, evPicks: gameLiveEvPicks, lookup: evResAp.lookup, fetchedAt: Date.now()
+                  remainingQuota: oData.remainingQuota, evPicks: evResAp.evPicks || [], lookup: evResAp.lookup, fetchedAt: Date.now()
                 };
               }
             } catch (oErr) {
               apOddsKeyAvailable = false;
             }
           }
-          const cands = extractAutoPilotCandidatesFromMcV94(mc, gObj, sp, gameLiveEvPicks);
+          const cands = extractAutoPilotCandidatesFromMcV94(mc, gObj, sp, gameLiveEvBundle);
           ap.pools.core.push(...cands.core);
           ap.pools.mid.push(...cands.mid);
           ap.pools.bomb.push(...cands.bomb);
@@ -9203,7 +9275,7 @@
         ` : ''}
 
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px;">
-          <button type="button" class="sim-lotto-pill ${(ap.legMode || 'auto') === 'auto' ? 'active' : ''}" style="padding:4.5px 2px;text-align:center;font-size:10px;" onclick="window.CheckKeoSimulator.setAutoPilotLegMode('auto')">🎯 Chuẩn (4·3·3)</button>
+          <button type="button" class="sim-lotto-pill ${(ap.legMode || 'auto') === 'auto' ? 'active' : ''}" style="padding:4.5px 2px;text-align:center;font-size:10px;" onclick="window.CheckKeoSimulator.setAutoPilotLegMode('auto')">🎯 Chuẩn (4·4·4)</button>
           <button type="button" class="sim-lotto-pill ${ap.legMode === '3' ? 'active' : ''}" style="padding:4.5px 2px;text-align:center;font-size:10px;" onclick="window.CheckKeoSimulator.setAutoPilotLegMode('3')">3 Chân</button>
           <button type="button" class="sim-lotto-pill ${ap.legMode === '4' ? 'active' : ''}" style="padding:4.5px 2px;text-align:center;font-size:10px;" onclick="window.CheckKeoSimulator.setAutoPilotLegMode('4')">4 Chân</button>
           <button type="button" class="sim-lotto-pill ${ap.legMode === '5' ? 'active' : ''}" style="padding:4.5px 2px;text-align:center;font-size:10px;" onclick="window.CheckKeoSimulator.setAutoPilotLegMode('5')">5 Chân</button>
@@ -9228,20 +9300,20 @@
         ${renderTicketCard(
           'core',
           'ap-core',
-          `💎 VÉ 1 · CHUẨN SÀN (${dirLabelShort})`,
-          sp === 'NHL' ? 'Khóa cứng Over 1.5 SOG · Không trộn kèo tổng bàn' : (dirMode === 'over' ? 'Thuần Over đệm dương · 62–72%/chân · Tự chặn trận dễ Blowout' : (dirMode === 'under' ? 'Vé Under tách riêng · Đã khóa Starter ≥32.5p trận giằng co' : 'Phối hợp Over/Under · 62–72%/chân · Tự chặn Over trận Blowout'))
+          `💎 VÉ 1 · HIT RATE CAO (${dirLabelShort})`,
+          sp === 'NHL' ? 'Khóa cứng Over 1.5 SOG · 60%+ · Không trộn tổng bàn' : (dirMode === 'over' ? 'Zero-Bias Pure Sim · 63.5–74%/chân · Đệm dương thật · Chặn Blowout từ Sim' : (dirMode === 'under' ? 'Vé Under tách riêng · Đã khóa Starter ≥32.5p trận giằng co' : 'Zero-Bias Pure Sim · 63.5–74%/chân · Chặn Over trận Blowout'))
         )}
         ${renderTicketCard(
           'mid',
           'ap-mid',
-          sp === 'NHL' ? '🚀 VÉ 2 · XIÊN DÀI SOG SĂN +2K' : `🚀 VÉ 2 · SĂN GIÁ TRỊ / LỆCH SÀN (${dirLabelShort})`,
-          sp === 'NHL' ? 'Xiên liên trận Over 1.5 SOG — sạch 0% thuế SGP' : (ap.liveEvMatchedCount > 0 ? `📡 Ưu tiên kèo +EV thật từ sàn DK/FD/FAN (${ap.liveEvMatchedCount} kèo lệch) · Tách sạch Vé 1` : 'Tách hẳn Vé 1 · 3 chân vùng 44–56% (Odd cao ~+550→+1.1K) · Gắn Odds API Key để săn +EV thật')
+          sp === 'NHL' ? '🚀 VÉ 2 · XIÊN SOG GIÁ TRỊ' : `🚀 VÉ 2 · ÍT CHÂN GIÁ TRỊ / SĂN SÀN BỎ QUÊN (${dirLabelShort})`,
+          sp === 'NHL' ? 'Xiên liên trận Over 1.5 SOG — sạch 0% thuế SGP' : (ap.liveEvMatchedCount > 0 ? `🎯 Săn kèo nhà cái bỏ quên (+EV% thật trong khung chỉ số Sim · ${ap.liveEvMatchedCount} kèo) · Tách trận Vé 1` : '4 chân đệm dương thật (line < Proj Sim · 53–62%) · KHÔNG đẩy line vô lý · Gắn Odds API Key để lọc giá sàn bỏ quên!')
         )}
         ${renderTicketCard(
           'bomb',
           'ap-bomb',
-          '💣 VÉ 3 · BOM TẤN THỰC CHIẾN',
-          sp === 'NBA' ? 'Mix khóa 1 3PM + 1 Big REB + 1 AST (22–38% · Phân phối Pure Sim sạch · Proj MIN ≥28)' : (sp === 'NHL' ? 'Sát thủ Goal Scorer L1/PP1 · Vốn nhỏ' : 'Chủ công Red-Zone Touchdown · Vốn nhỏ'),
+          '💣 VÉ 3 · LOTO ĐỘT BIẾN (> +10K)',
+          sp === 'NBA' ? '4 chân nằm trong trần đột biến P80–P90 Sim (18–38% · 1 3PM + 1 Big REB + 1 AST + 1 đột biến · Proj MIN ≥28)' : (sp === 'NHL' ? '4 sát thủ Goal Scorer L1/PP1 · Trần P90 · Vốn nhỏ' : '4 chủ công Red-Zone Touchdown · Vốn nhỏ'),
           bombStylePills
         )}
         ${sp === 'NBA' ? renderTicketCard(
