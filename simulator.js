@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.0.1';
+  const SIM_VERSION = 'v10.0.2';
 
   const TEAM_COLORS = {
     NBA: {
@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v10.0.1-pure-sim-no-demo-leak';
+  const SIM_ENGINE_TAG = 'v10.0.2-pure-sim-fast-ios';
 
   function canonName(s) {
     const b = bridge();
@@ -2001,13 +2001,14 @@
       renderAll();
     } catch (initErr) {}
 
-    // 1. Ensure full Zero-Bias Homework Model + Team Rosters + Injuries + Weather ready
+    try {
+    // 1. Ensure full Zero-Bias Homework Model + Team Rosters + Injuries + Weather ready (fast 4.5s race on mobile Safari)
     let p37 = p37Init;
     if (b && b.ensureGameV37Ready && !gameObj._isDemo) {
       try {
         p37 = await Promise.race([
           b.ensureGameV37Ready(gameObj),
-          new Promise(res => setTimeout(() => res(p37Init), 8000))
+          new Promise(res => setTimeout(() => res(p37Init), 4800))
         ]);
       } catch (e) {}
     }
@@ -2201,6 +2202,7 @@
             name,
             team: info.team || teamAbbr,
             pos: info.pos || '',
+            athleteId: info.athleteId || '',
             starter: !!info.starter,
             confirmed: !!info.confirmed,
             line: info.line || '',
@@ -2219,6 +2221,7 @@
           if (info.fromSlip) prev.fromSlip = true;
           if (info.team) prev.team = info.team;
           if (info.pos && !prev.pos) prev.pos = info.pos;
+          if (info.athleteId && !prev.athleteId) prev.athleteId = info.athleteId;
           if (info.line && !prev.line) prev.line = info.line;
           if (info.pp1) prev.pp1 = true;
           if (info.apiAvgs && Object.keys(info.apiAvgs).length) prev.apiAvgs = info.apiAvgs;
@@ -2266,6 +2269,7 @@
           upsertCand(rp.name, {
             team: rp.team || teamAbbr,
             pos: sport === 'NFL' ? normNflPos(rp.pos) : rp.pos,
+            athleteId: rp.athleteId || '',
             starter: !!rp.starter, confirmed: !!rp.confirmed, line: rp.line, pp1: !!rp.pp1,
             verifiedActiveRoster: !!rp.verifiedActiveRoster,
             newlyAcquired: !!rp.newlyAcquired,
@@ -2414,24 +2418,31 @@
       const allActiveCandVals = [...candMap.values()]
         .filter(c => c.status !== 'OUT')
         .sort((a, b) => (b.fromSlip ? 1 : 0) - (a.fromSlip ? 1 : 0) || (b.starter ? 1 : 0) - (a.starter ? 1 : 0));
+      // v10.0.2 FAST SAFARI iOS HYDRATION: Top 16 NBA / 18 NHL / 18 NFL + skipBackendFallback chống nghẽn 6 kết nối Safari!
       const activeCands = sport === 'NFL'
         ? [
-            ...allActiveCandVals.filter(c => c.fromSlip || isNflOffSkillPos(c.pos)).slice(0, 22),
-            ...allActiveCandVals.filter(c => !c.fromSlip && isNflDefTacklerPos(c.pos)).slice(0, 5)
+            ...allActiveCandVals.filter(c => c.fromSlip || isNflOffSkillPos(c.pos)).slice(0, 15),
+            ...allActiveCandVals.filter(c => !c.fromSlip && isNflDefTacklerPos(c.pos)).slice(0, 4)
           ]
-        : allActiveCandVals.slice(0, sport === 'NHL' ? 22 : 24);
-      const profResults = await mapWithConcurrency(activeCands, 5, async (c) => {
+        : allActiveCandVals.slice(0, sport === 'NHL' ? 18 : 16);
+      const profResults = await mapWithConcurrency(activeCands, 6, async (c) => {
         const hasUsefulApiAvgs = c.apiAvgs && (
           sport === 'NFL'
             ? ((c.apiAvgs.passYds || 0) > 0 || (c.apiAvgs.rushYds || 0) > 0 || (c.apiAvgs.recYds || 0) > 0 || (c.apiAvgs.tackles || 0) > 0)
             : (c.apiAvgs.sog > 0 || c.apiAvgs.ppg > 0)
         );
-        // v10.0 NHL RECENT-FORM FIX: Luôn kéo gamelog ESPN (L5/L10 thật) rồi trộn với apiAvgs dự phòng thay vì bỏ qua gamelog!
+        // v10.0.2: Kéo trực tiếp gamelog ESPN (có AbortController 2.4s & tắt fallback /api/player 9s cho nhóm xoay tua)
         if (b && b.getAthleteSeasonProfileV37 && !gameObj._isDemo) {
           try {
+            const perPlayerTimeout = sport === 'NHL' ? 2200 : 2500;
             const pr = await Promise.race([
-              b.getAthleteSeasonProfileV37(sport, c.name, rosterMap),
-              new Promise(res => setTimeout(() => res(null), sport === 'NHL' ? 3200 : 3800))
+              b.getAthleteSeasonProfileV37(sport, c.name, rosterMap, {
+                athleteId: c.athleteId || '',
+                pos: c.pos || '',
+                timeoutMs: perPlayerTimeout,
+                skipBackendFallback: hasUsefulApiAvgs || (!c.starter && !c.fromSlip)
+              }),
+              new Promise(res => setTimeout(() => res(null), perPlayerTimeout + 300))
             ]);
             if (pr && Array.isArray(pr.logs) && pr.logs.length >= 2) {
               const mergedAvgs = hasUsefulApiAvgs ? { ...c.apiAvgs, ...(pr.avgs || {}) } : (pr.avgs || {});
@@ -2677,9 +2688,12 @@
       return full;
     };
 
-    const [awayRoster, homeRoster] = await Promise.all([
-      buildRealSide('away', gameObj.awayAbbr, gameObj.homeAbbr, hw.awayOut, hw.awayQ, simState.tuners.awayTargetPts, awayApiBundlePre),
-      buildRealSide('home', gameObj.homeAbbr, gameObj.awayAbbr, hw.homeOut, hw.homeQ, simState.tuners.homeTargetPts, homeApiBundlePre)
+    const [awayRoster, homeRoster] = await Promise.race([
+      Promise.all([
+        buildRealSide('away', gameObj.awayAbbr, gameObj.homeAbbr, hw.awayOut, hw.awayQ, simState.tuners.awayTargetPts, awayApiBundlePre),
+        buildRealSide('home', gameObj.homeAbbr, gameObj.awayAbbr, hw.homeOut, hw.homeQ, simState.tuners.homeTargetPts, homeApiBundlePre)
+      ]),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('Quá thời gian kéo chỉ số ESPN (12s) — bấm 🎲 Dự Báo để thử lại')), 12000))
     ]);
     if (seq !== simState.hydrateSeq) return;
 
@@ -2722,9 +2736,24 @@
     simState.autoSourceTag = `✅ Đã nạp ${simState.realStatsCount} cầu thủ chỉ số thật ESPN/NHL + Homework (${gameObj.awayAbbr} @ ${gameObj.homeAbbr})`;
     simState.loadingRoster = false;
     await runMonteCarloAsync(opts.nSims || 3000, true, 0, !!opts.batchMode);
+    if (seq !== simState.hydrateSeq) return;
     if (!opts.batchMode) {
       resetLiveGame();
       renderAll();
+    }
+    } catch (hyErr) {
+      if (seq === simState.hydrateSeq) {
+        simState.loadingRoster = false;
+        const errTxt = String((hyErr && hyErr.message) || hyErr || 'Lỗi không xác định').slice(0, 120);
+        simState.autoSourceTag = `⚠️ Không nạp xong ${gameObj.awayAbbr} @ ${gameObj.homeAbbr}: ${errTxt}`;
+        if (!opts.batchMode) renderAll();
+      }
+      if (opts.batchMode) throw hyErr;
+    } finally {
+      if (seq === simState.hydrateSeq && simState.loadingRoster) {
+        simState.loadingRoster = false;
+        if (!opts.batchMode) renderAll();
+      }
     }
   }
 
@@ -9276,7 +9305,7 @@
         ${autoDraftDir === 'shootout' ? `${renderLottoSgpxBasketBox()}${renderSgpxBasketBox()}` : `${renderSgpxBasketBox()}${renderLottoSgpxBasketBox()}`}
         <div style="padding:14px 12px;border-radius:13px;margin-bottom:10px;background:rgba(56,6,10,0.78);border:1.2px dashed rgba(254,240,138,0.52);text-align:center;">
           <div style="font-size:12.4px;font-weight:800;color:#fef08a;margin-bottom:5px;">📊 Sẵn sàng tải đội hình thật cho ${esc(g.awayAbbr)} @ ${esc(g.homeAbbr)}</div>
-          <div style="font-size:11.2px;color:#fef3c7;margin-bottom:10px;">Bấm nút bên dưới để kéo chỉ số thật ESPN/NHL &amp; chạy 3,000 Sims cho trận này.</div>
+          <div style="font-size:11.2px;color:#fef3c7;margin-bottom:10px;">${String(simState.autoSourceTag || '').startsWith('⚠️') ? esc(simState.autoSourceTag) : 'Bấm nút bên dưới để kéo chỉ số thật ESPN/NHL &amp; chạy 3,000 Sims cho trận này.'}</div>
           <button type="button" class="btn-scan" onclick="window.CheckKeoSimulator.runMonteCarlo(3000)">🎲 CHẠY DỰ BÁO 3,000 TRẬN TỪ HOMEWORK</button>
         </div>
       `;
@@ -10115,7 +10144,7 @@
                 }).join('');
               })()}
             </select>
-            <button type="button" class="sim-btn gold" onclick="window.CheckKeoSimulator.switchSubTab('mc');window.CheckKeoSimulator.runMonteCarlo(3000)">🎲 Dự Báo</button>
+            <button type="button" class="sim-btn gold" onclick="window.CheckKeoSimulator.runMonteCarlo(3000)">🎲 Dự Báo</button>
             <button type="button" class="sim-btn" style="border-color:#f87171;color:#fecaca;" onclick="window.CheckKeoSimulator.resetSimScan()" title="Dừng &amp; xóa sạch quá trình quét hiện tại">🧹 Xóa Quét</button>
             <button type="button" class="sim-btn" id="ckSimHistBtn" onclick="window.CheckKeoSimulator.toggleHistoryDrawer()">💾 Đã Lưu</button>
           </div>
@@ -10760,8 +10789,13 @@
     toggleSfx() { sfx.enabled = !sfx.enabled; renderAll(); },
     async runMonteCarlo(n) {
       const b = bridge();
+      if (simState.subTab !== 'mc') simState.subTab = 'mc';
       simClearedBySport[simState.sport] = false;
       const curGkRun = simState.activeGame ? `${simState.sport}:${simState.activeGame.awayAbbr}@${simState.activeGame.homeAbbr}` : '';
+      if (simState.loadingRoster && simState.selectedGameKey === curGkRun) {
+        renderAll();
+        return;
+      }
       const needsHydrate = !simState.rosters.away.length || !simState.rosters.home.length || simState.hydratedGameKey !== curGkRun || hasSyntheticRosters(simState.rosters);
       if (needsHydrate && simState.activeGame) {
         const legs = (b && b.getLegs) ? b.getLegs() : [];

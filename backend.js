@@ -3712,9 +3712,10 @@ module.exports = async (req, res) => {
               if (!nm) return;
               const pos = String((a.position && a.position.abbreviation) || 'F').toUpperCase();
               const ck = canonicalPlayerKey(nm);
+              const aid = a.id ? String(a.id) : '';
               if (ck) espnActiveCanon.add(ck);
               activeRosterNames.push(nm);
-              espnRosterList.push({ name: nm, pos, ck, nNm: norm(nm) });
+              espnRosterList.push({ name: nm, pos, ck, nNm: norm(nm), athleteId: aid });
             };
             rJson.athletes.forEach(item => {
               if (Array.isArray(item.items)) item.items.forEach(ingest);
@@ -3724,6 +3725,8 @@ module.exports = async (req, res) => {
         } catch (e) {}
         verifiedActiveRoster = espnActiveCanon.size >= 8;
 
+        const espnAidByCanon = {};
+        espnRosterList.forEach(r => { if (r.ck && r.athleteId) espnAidByCanon[r.ck] = r.athleteId; });
         Object.values(slate.nbaStarters || {})
           .filter(s => s && canonTeamAbbr('NBA', s.team) === team)
           .forEach(s => {
@@ -3731,7 +3734,7 @@ module.exports = async (req, res) => {
             if (!ck || seen.has(ck)) return;
             if (verifiedActiveRoster && !espnActiveCanon.has(ck)) return;
             seen.add(ck);
-            players.push({ name: s.name, team, pos: s.pos || 'F', starter: true, confirmed: !!s.confirmed, verifiedActiveRoster, avgs: {} });
+            players.push({ name: s.name, team, pos: s.pos || 'F', athleteId: espnAidByCanon[ck] || '', starter: true, confirmed: !!s.confirmed, verifiedActiveRoster, avgs: {} });
           });
 
         // Fill remaining active rotation candidates from live ESPN NBA roster (catches newly traded bench & sixth-man players!)
@@ -3739,7 +3742,7 @@ module.exports = async (req, res) => {
           if (players.length >= 22) break;
           if (!r.ck || seen.has(r.ck)) continue;
           seen.add(r.ck);
-          players.push({ name: r.name, team, pos: r.pos || 'F', starter: false, confirmed: false, verifiedActiveRoster, avgs: {} });
+          players.push({ name: r.name, team, pos: r.pos || 'F', athleteId: r.athleteId || '', starter: false, confirmed: false, verifiedActiveRoster, avgs: {} });
         }
       } else if (sp === 'NFL' && team) {
         const espnSlug = toEspnTeamSlug('NFL', team);

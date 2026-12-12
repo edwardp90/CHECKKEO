@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
   <meta name="theme-color" content="#b91c1c" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v10.0.1 — Pure Sim & Live Odds Edge · Hũ Vàng, Đồng Vàng & Mai Vàng Lấp Lánh 24K</title>
+  <title>Check Kèo v10.0.2 — Pure Sim & Live Odds Edge · Hũ Vàng, Đồng Vàng & Mai Vàng Lấp Lánh 24K</title>
   <style>
     :root {
       --bg: #b91c1c;
@@ -1237,7 +1237,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v10.0.1 · Pure Sim</span>
+          <span class="ver-badge">v10.0.2 · Pure Sim</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -3635,7 +3635,7 @@
             window.CheckKeoSimulator.syncFromCheckKeo({ background: !opts.manual, manual: !!opts.manual });
           }
           syncLiveIntelRadar({ fresh: !!opts.manual, manual: false });
-          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Bộ Nhớ 5 Hộc + Pure Sim (v10.0.1)!');
+          if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Bộ Nhớ 5 Hộc + Pure Sim (v10.0.2)!');
           return true;
         }
       } catch (e) {
@@ -6353,9 +6353,10 @@
     return null;
   }
 
-  async function getAthleteSeasonProfileV37(league, playerName, rosterMap = null) {
+  async function getAthleteSeasonProfileV37(league, playerName, rosterMap = null, opts = {}) {
     const cfg = V37_LEAGUE_CFG[league];
-    const rosterHit = resolveRosterPlayerV37(playerName, rosterMap);
+    const resolvedHit = resolveRosterPlayerV37(playerName, rosterMap);
+    const rosterHit = resolvedHit || (opts && opts.athleteId ? { athleteId: String(opts.athleteId), name: playerName, pos: opts.pos || '' } : null);
     const cacheKey = rosterHit ? `${league}:id:${rosterHit.athleteId}` : `${league}:nm:${norm(playerName)}`;
     const cached = hubDB.espnAthleteLogs[cacheKey];
     if (cached && (Date.now() - (cached._ts || 0)) <= PLAYER_CACHE_MAX_AGE_MS) return cached.profile;
@@ -6363,7 +6364,7 @@
     if (cfg && rosterHit && rosterHit.athleteId) {
       const raw = await fetchCorsJsonSafe(
         `https://site.web.api.espn.com/apis/common/v3/sports/${cfg.sport}/${cfg.league}/athletes/${rosterHit.athleteId}/gamelog`,
-        4500
+        (opts && opts.timeoutMs) ? Number(opts.timeoutMs) : 4500
       );
       if (raw && Array.isArray(raw.seasonTypes)) {
         const topLabels = Array.isArray(raw.labels) ? raw.labels.map(x => String(x).toUpperCase()) : [];
@@ -6534,6 +6535,8 @@
       }
     }
 
+    // v10.0.2 ANTI-HANG GUARD: Khi Giả Lập đang kéo hàng loạt cầu thủ, KHÔNG gọi chuỗi fallback /api/player 9s làm nghẽn Safari iOS!
+    if (opts && opts.skipBackendFallback) return null;
     // Fallback sang /api/player của backend nếu chưa lấy được gamelog v3 trực tiếp
     const fallbackBundle = await getMultiSourcePlayer(playerName, league, false);
     const fbProfile = buildProfileFromBackendBundleV37(fallbackBundle, league);
@@ -12873,7 +12876,7 @@
     getCushionProfile: () => getCushionProfileV71(),
     getSportGames: (sp) => getSportGamesV8(sp),
     ensureGameV37Ready: (g) => ensureGameV37Ready(g),
-    getAthleteSeasonProfileV37: (lg, nm, roster) => getAthleteSeasonProfileV37(lg, nm, roster),
+    getAthleteSeasonProfileV37: (lg, nm, roster, opts) => getAthleteSeasonProfileV37(lg, nm, roster, opts),
     getGameRoomAlerts: (g) => getGameRoomAlertsV74(g),
     getIntelMemory: () => (intelRadarStateV76 && Array.isArray(intelRadarStateV76.items)) ? intelRadarStateV76.items : [],
     detectReturningStars: (g, p37, tm) => detectReturningStarsV516(g, p37, tm),
@@ -12915,6 +12918,6 @@
     }
   };
 </script>
-<script src="./simulator.js?v=1001"></script>
+<script src="./simulator.js?v=1002"></script>
 </body>
 </html>
