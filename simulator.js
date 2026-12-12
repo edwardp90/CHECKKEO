@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.0.2';
+  const SIM_VERSION = 'v10.0.3';
 
   const TEAM_COLORS = {
     NBA: {
@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v10.0.2-pure-sim-fast-ios';
+  const SIM_ENGINE_TAG = 'v10.0.3-pure-sim-verified';
 
   function canonName(s) {
     const b = bridge();
@@ -5110,6 +5110,7 @@
             }
 
             // --- B. 💣 BOM TẤN THỰC CHIẾN v9.9 (Proj MIN >= 28 · 3PM / Big REB / Nhạc trưởng AST · Khóa trần đẩy mốc + Catalyst · Tắt BLK<2.2 & STL!) ---
+            const hasMm = (p.tags || []).some(tg => /Mismatch|Gánh Board|5 Hộc/i.test(String(tg || '')));
             const oppDefV99 = sd === 'away' ? (simState.tuners.homeDef || 1.0) : (simState.tuners.awayDef || 1.0);
             const paceV99 = (simState.tuners && simState.tuners.pace) || 1.0;
             const estGameTotalV99 = Math.max(Number(simState.activeGame?.totalNum) || 0, (sumA + sumH) / effSims);
