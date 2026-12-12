@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
   <meta name="theme-color" content="#b91c1c" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v8.9 — Khóa Khung Toàn Cảnh Không Zoom · Hũ Vàng, Đồng Vàng & Mai Vàng Lấp Lánh 24K</title>
+  <title>Check Kèo v9.0 — NBA+NFL Guardrails · Hũ Vàng, Đồng Vàng & Mai Vàng Lấp Lánh 24K</title>
   <style>
     :root {
       --bg: #b91c1c;
@@ -1237,7 +1237,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v8.9 · Guardrails</span>
+          <span class="ver-badge">v9.0 · Guardrails</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1414,14 +1414,14 @@
     <div class="master-table-box" id="masterTableBox">
       <div class="master-table-head">
         <div>
-          <h2 id="v8TableTitle">📊 BẢNG THẨM ĐỊNH NBA · v8.9</h2>
+          <h2 id="v8TableTitle">📊 BẢNG THẨM ĐỊNH NBA · v9.0</h2>
           <p id="masterTableMeta">Chuyên khoa riêng biệt — không trộn dữ liệu môn khác</p>
           <div id="aiTableStatusBadge" class="ai-done-badge ok">✅ Sẵn sàng</div>
         </div>
         <button type="button" class="btn-ai-mini" id="aiDeepBtn" onclick="triggerDeepAiAudit(true)">🧠 Chấm lại AI</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:8px;">
-        <button type="button" class="btn-copy-table" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.9 GỬI GEMINI</button>
+        <button type="button" class="btn-copy-table" id="copyTableBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v9.0 GỬI GEMINI</button>
         <button type="button" class="btn-sync" style="padding:10px 11px;font-size:12.5px;" title="Share iOS" onclick="copyForGemini(true)">📤</button>
       </div>
       <button type="button" class="sim-btn-open-inline" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromScannedSlip({ manual: true })">🎮 MỞ GIẢ LẬP &amp; CHẠY 3,000 SIMS CHẤM TOÀN BỘ VÉ</button>
@@ -1448,7 +1448,7 @@
       <div class="dock-heading">⚡ Xuất bảng, Giả lập & Copy sang Gambly</div>
       <button type="button" class="sim-btn-open-inline" style="margin-bottom:0;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.openFromScannedSlip({ manual: true })">🎮 CHẤM TOÀN VÉ 3,000 SIMS &amp; CHỈNH LINE NHANH</button>
       <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
-        <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v8.9 GỬI GEMINI</button>
+        <button type="button" class="btn-gemini" id="copyDockBtn" onclick="copyForGemini()">📋 COPY BẢNG GỌN v9.0 GỬI GEMINI</button>
         <button type="button" class="btn-sync" style="padding:10px 12px;" onclick="copyForGemini(true)">📤</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
@@ -1755,7 +1755,7 @@
     setTxt('v8OvSportHint', meta.name);
     setTxt('v8SampleBtn', `🧪 Test mẫu ${meta.name}`);
     setTxt('v8GameHwTitle', `📘 MASTER HOMEWORK 13 BOX · ${meta.name}`);
-    setTxt('v8TableTitle', `📊 BẢNG THẨM ĐỊNH ${meta.name} · v8.9`);
+    setTxt('v8TableTitle', `📊 BẢNG THẨM ĐỊNH ${meta.name} · v9.0`);
     setTxt('v8IntelTitle', `🧠 BỘ NHỚ 5 HỘC & SOCIAL · ${meta.name}`);
     setTxt('v8AddSportBadge', meta.name);
     setTxt('v8SlateTitle', `📅 LỊCH THI ĐẤU & CHẤN THƯƠNG · ${meta.name}`);
@@ -3019,7 +3019,7 @@
     const items = getRelevantIntelMemoryV76(currentLegs, []);
     const allFallback = items.length ? items : intelRadarStateV76.items.filter(x => !x.archived).slice(0, 24);
     if (!allFallback.length) { showToast('Bộ nhớ 5 Hộc đang trống — bấm Quét Sâu Live trước!'); return; }
-    const txt = `=== CHECK KÈO v8.9 [${activeSportV8}] BỘ NHỚ 5 HỘC HOMEWORK (${allFallback.length} TIN) ===\n${formatIntelMemoryBlockTextV76(allFallback)}`;
+    const txt = `=== CHECK KÈO v9.0 [${activeSportV8}] BỘ NHỚ 5 HỘC HOMEWORK (${allFallback.length} TIN) ===\n${formatIntelMemoryBlockTextV76(allFallback)}`;
     copyText(txt, `📋 Đã copy ${allFallback.length} tin từ Bộ Nhớ 5 Hộc!`);
   }
 
@@ -6992,7 +6992,7 @@
           });
         }
 
-        // v8.9 STRICT TRADE-SYNC ROSTER FIREWALL + DEDUPE BY ATHLETE_ID: Loại thẳng cầu thủ đã trade khỏi đội cũ & khử trùng tên OUT để chống trừ đúp RV!
+        // v9.0 STRICT TRADE-SYNC ROSTER FIREWALL + DEDUPE BY ATHLETE_ID: Loại thẳng cầu thủ đã trade khỏi đội cũ & khử trùng tên OUT để chống trừ đúp RV!
         const filterAndDedupeInjV5011 = (list, rosterMap, expectedAbbr) => {
           const hasRoster = !!(rosterMap && Object.keys(rosterMap).length >= 8);
           const seenKeys = new Set();
@@ -7002,7 +7002,7 @@
             if (!item || !item.name) continue;
             const rHit = hasRoster ? resolveRosterPlayerV37(item.name, rosterMap) : null;
             if (item.team && expectedAbbr && canonTeamAbbr(lg, item.team) !== canonTeamAbbr(lg, expectedAbbr)) continue;
-            // v8.9 HARD TRADE FIREWALL: Khi đã có ESPN active roster chuẩn (>=8 người), loại bỏ cầu thủ không còn trong danh sách đội (trừ Manual Override)!
+            // v9.0 HARD TRADE FIREWALL: Khi đã có ESPN active roster chuẩn (>=8 người), loại bỏ cầu thủ không còn trong danh sách đội (trừ Manual Override)!
             if (hasRoster && !rHit && !item._manual) continue;
             const dispName = rHit ? rHit.name : item.name;
             const cKey = canonicalPlayerKeyV88(dispName);
@@ -8482,13 +8482,13 @@
       b1.classList.remove('locked');
       b1.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI đang chạy ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v8.9 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v9.0 GỬI GEMINI';
     }
     if (b2) {
       b2.classList.remove('locked');
       b2.textContent = isAiRunning
         ? `📋 COPY NGAY BẢNG TOÁN HỌC (AI ${secElapsed}s)`
-        : '📋 COPY BẢNG GỌN v8.9 GỬI GEMINI';
+        : '📋 COPY BẢNG GỌN v9.0 GỬI GEMINI';
     }
     document.querySelectorAll('.sim-btn-open-inline').forEach(sb => {
       sb.textContent = isAiRunning
@@ -10089,6 +10089,26 @@
             }
           }
 
+          // v9.0 METADATA + USAGE PROXY DROP GATE (Bắt đà tụt nhịp cầm bóng FGA+0.44*FTA+0.5*AST so với nền mùa, kiểu Fox/Vassell)
+          leg._nbaPosBucketV90 = (rsInfo.archetypeInfo && rsInfo.archetypeInfo.posBucket) || (/^(C|PF)$/i.test(String(extracted.pos || '')) ? 'BIG' : (/^(PG|SG|G)$/i.test(String(extracted.pos || '')) ? 'GUARD' : 'WING'));
+          leg._nbaArchetypeV90 = (rsInfo.archetypeInfo && rsInfo.archetypeInfo.archetype) || 'UNKNOWN';
+          leg._nbaUsageDropPctV90 = 0;
+          if (!isRoleShiftUpV70 && seasonLogs.length >= 6 && score !== 'red' && ['PTS', 'PRA', 'PA', 'PR', 'AST', '3PM'].includes(leg.metric)) {
+            const cleanUsageLogsV90 = seasonLogs.filter(g => g.min >= 18).slice(0, 15);
+            const uLogsV90 = cleanUsageLogsV90.length >= 6 ? cleanUsageLogsV90 : seasonLogs.slice(0, 15);
+            const calcUsageV90 = (g) => (g.fga || 0) + (0.44 * (g.fta || 0)) + (0.50 * (g.ast || 0));
+            const uSeasonV90 = uLogsV90.reduce((s, g) => s + calcUsageV90(g), 0) / uLogsV90.length;
+            const uL3V90 = uLogsV90.slice(0, 3).reduce((s, g) => s + calcUsageV90(g), 0) / 3;
+            const uDropPctV90 = uSeasonV90 > 4.0 ? ((uSeasonV90 - uL3V90) / uSeasonV90) : 0;
+            leg._nbaUsageDropPctV90 = Math.max(0, Math.round(uDropPctV90 * 100) / 100);
+            if (uDropPctV90 >= 0.20) {
+              if (score === 'green') score = 'yellow';
+              leg.safeRoleGreen = false;
+              leg.yellowCapLock = true;
+              reasons.unshift(`⚠️ V9.0 NBA_USAGE_DROP_CAP: Đà cầm bóng/dứt điểm (Usage Proxy L3 ${uL3V90.toFixed(1)} vs mùa ${uSeasonV90.toFixed(1)}) tụt ${Math.round(uDropPctV90 * 100)}% — không dùng trung bình mùa để chấm 🟢!`);
+            }
+          }
+
           // v6.3 GATE 3: ELITE_PLAYMAKER_DECOUPLED (tách riêng cửa Assists/PA/RA của tay kiến tạo APG >= 8.0 khỏi Spread đội)
           const isElitePlaymakerV63 = (
             ['AST', 'PA', 'RA'].includes(leg.metric) &&
@@ -10135,6 +10155,51 @@
             leg.yellowCapLock = true;
             leg.onOffTag = `ĐỘI THIẾU ${allScorersOutV5011.length} TAY GHI ĐIỂM`;
             reasons.unshift(`⚠️ V5.0.13 DEPLETED_TEAM_UNDER_CAP: ${extracted.teamAbbr} đang vắng ${allScorersOutV5011.length} tay ghi điểm ≥13 PPG (${allScorersOutV5011.map(x => x.name).join(', ')}) — cầu thủ đánh ≥20p dễ được thả ném/tăng điểm bất ngờ, CẤM chấm 🟢 Under!`);
+          }
+        }
+
+        // v9.0 PRIMARY_HANDLER_UNDER_TRAP: Lọc bẫy đánh Under PRA/PTS với cầu thủ cầm bóng chính đang slump ngắn hạn hoặc mới trở lại sau chấn thương (kiểu ca Josh Giddey)
+        if (extracted.league === 'NBA' && leg.dir === 'UNDER' && ['PRA', 'PTS', 'PA', 'PR'].includes(leg.metric) && score !== 'red') {
+          const archV90 = rsInfo.archetypeInfo || null;
+          const posUpUnderV90 = String(extracted.pos || seasonProf?.pos || '').toUpperCase();
+          leg._nbaPosBucketV90 = (archV90 && archV90.posBucket) || (/^(C|PF)$/i.test(posUpUnderV90) ? 'BIG' : (/^(PG|SG|G)$/i.test(posUpUnderV90) ? 'GUARD' : 'WING'));
+          leg._nbaArchetypeV90 = (archV90 && archV90.archetype) || 'UNKNOWN';
+          const isPrimaryHandlerV90 = !!(
+            (archV90 && (archV90.archetype === 'PRIMARY_CREATOR' || (archV90.astPer36 || 0) >= 5.5)) ||
+            ((seasonProf?.avgs?.apg || 0) >= 5.0) ||
+            (/^(PG|G)$/i.test(posUpUnderV90) && (avgMin || 0) >= 26.0)
+          );
+          if (isPrimaryHandlerV90) {
+            const restrictTextV90 = `${leg.newsSummary || ''} ${(leg.intelMemoryHits || []).map(x => `${x.title || ''} ${x.summary || ''}`).join(' ')}`;
+            const hasExplicitMinCapV90 = /\b(minute(?:s)?\s*(?:limit|restriction|cap)|on\s+a\s+(?:minutes\s+)?limit|limited\s+to\s+\d+\s+min)/i.test(restrictTextV90);
+            if (!hasExplicitMinCapV90) {
+              const sValsUnderV90 = seasonLogs.filter(g => g.min >= 18).slice(0, 15).map(g => metricFromSeasonLogV37(g, leg.metric)).filter(v => v !== null && !Number.isNaN(v));
+              const seasonMeanUnderV90 = sValsUnderV90.length ? (sValsUnderV90.reduce((a, b) => a + b, 0) / sValsUnderV90.length) : finalProj;
+              const l3UnderMeanV90 = sValsUnderV90.length >= 3 ? (sValsUnderV90.slice(0, 3).reduce((a, b) => a + b, 0) / 3) : seasonMeanUnderV90;
+              const l5UnderMeanV90 = sValsUnderV90.length >= 5 ? (sValsUnderV90.slice(0, 5).reduce((a, b) => a + b, 0) / 5) : l3UnderMeanV90;
+              const slumpRefV90 = Math.min(l3UnderMeanV90, l5UnderMeanV90);
+              const slumpPctV90 = seasonMeanUnderV90 > 0 ? ((seasonMeanUnderV90 - slumpRefV90) / seasonMeanUnderV90) : 0;
+              const teamL5SchedV90 = p37?.teamSchedules?.[extracted.teamAbbr]?.last5List || [];
+              const playedInTeamL5V90 = (teamL5SchedV90.length >= 4 && seasonProf?.playedEvIds)
+                ? teamL5SchedV90.filter(id => seasonProf.playedEvIds.has(id)).length
+                : 5;
+              const isReturningFromMissV90 = (teamL5SchedV90.length >= 4 && playedInTeamL5V90 <= 3) || /\b(return(?:ed|ing)?\s+from|back\s+from\s+injury|hamstring|ankle|knee)\b/i.test(restrictTextV90);
+              const seasonCushUnderV90 = leg.lineVal > 0 ? (((leg.lineVal - seasonMeanUnderV90) / leg.lineVal) * 100) : -50;
+              if ((slumpPctV90 >= 0.15 || isReturningFromMissV90) && seasonCushUnderV90 < 25.0) {
+                score = 'yellow';
+                leg.safeRoleGreen = false;
+                leg.yellowCapLock = true;
+                const whyTxtV90 = slumpPctV90 >= 0.15
+                  ? `đang slump ngắn hạn (L3/L5 tụt ${Math.round(slumpPctV90 * 100)}% so với nền mùa ${seasonMeanUnderV90.toFixed(1)})`
+                  : `vừa trở lại sau chấn thương (${playedInTeamL5V90}/5 trận gần nhất)`;
+                reasons.unshift(`⚠️ V9.0 NBA_PRIMARY_HANDLER_UNDER_TRAP: ${extracted.name} là cầu thủ cầm bóng chính (${(seasonProf?.avgs?.apg || 0).toFixed(1)} APG) ${whyTxtV90} — rất dễ bật lại đột biến ngay Q1, khóa trần tối đa 🟡 trừ khi có giới hạn phút rõ ràng!`);
+              } else if ((avgMin || 0) >= 28.0 && leg.metric === 'PRA' && seasonCushUnderV90 < 12.0) {
+                score = 'yellow';
+                leg.safeRoleGreen = false;
+                leg.yellowCapLock = true;
+                reasons.unshift(`⚠️ V9.0 NBA_PRIMARY_HANDLER_UNDER_TRAP: Đánh Under PRA cầu thủ cầm bóng chính đánh ${avgMin.toFixed(1)}p khi đệm so với nền mùa (${seasonMeanUnderV90.toFixed(1)}) chỉ ${Math.round(seasonCushUnderV90)}% (< 12%) — khóa trần 🟡!`);
+              }
+            }
           }
         }
         if (leg.onOffBranch === 'BRANCH_2_EMPIRICAL_WOY') {
@@ -10403,7 +10468,7 @@
               reasons.unshift(`⚠️ V5.0.13 SECONDARY_TE_RISK: TE ${extracted.name} chỉ TB ${tgtM[1]} targets — dễ bị bỏ qua nếu QB ném dọc ra biên cho WR, cân nhắc gộp lên QB Alt Passing Yards!`);
             }
           }
-          // v8.9 RULE 1A: Metadata & Zero-Inflated Floor Check cho cầu thủ phụ (TE2/WR3+ mốc thấp <=20.5 rec yds / <=2.5 rec)
+          // v9.0 RULE 1A: Metadata & Zero-Inflated Floor Check cho cầu thủ phụ (TE2/WR3+ mốc thấp <=20.5 rec yds / <=2.5 rec)
           leg._posUpperV89 = posUpperV504;
           leg._depthRankV89 = depthHitV516 ? depthHitV516.rank : null;
           if ((posUpperV504 === 'TE' || posUpperV504 === 'WR') && ['REC_YDS', 'REC'].includes(leg.metric)) {
@@ -10559,7 +10624,7 @@
           skipOverSqueezeV508 = true;
           reasons.unshift(`🚨 V6.3 FLOOR_LINE_JUICE_BAN (Odds ${leg.odds} <= -265): Chân Prop bị ép giá rác — KHÓA ĐỎ CẮT BỎ hoàn toàn! Tuyệt đối KHÔNG tự đẩy mốc lên cao làm phá đệm!`);
         } else if (leg.odds !== null && leg.odds <= -200 && leg.odds > -265 && score !== 'red') {
-          // v8.9 RULE 3A: HEAVY JUICE CUSHION ENFORCER (-200 đến -249 cần đệm >=20%; -250 đến -264 cần đệm >=25%)
+          // v9.0 RULE 3A: HEAVY JUICE CUSHION ENFORCER (-200 đến -249 cần đệm >=20%; -250 đến -264 cần đệm >=25%)
           const reqHeavyCushV89 = (leg.odds <= -250) ? 25.0 : 20.0;
           if (effectiveCushionPct < reqHeavyCushV89) {
             const severeThinChalkV89 = (leg.odds <= -245 && effectiveCushionPct < 15.0);
@@ -10624,11 +10689,26 @@
 
             if (leg.dir === 'OVER' && h2hHits === 0 && h2hAvg < leg.lineVal) {
               const isNhlColdSogH2h = (extracted.league === 'NHL' && leg.metric === 'SOG' && h2hVals.length >= 1);
-              if (h2hVals.length >= 2 || isNhlColdSogH2h) {
+              const h2hRatioV90 = leg.lineVal > 0 ? (h2hAvg / leg.lineVal) : 1.0;
+              const uDropH2hV90 = leg._nbaUsageDropPctV90 || 0;
+              const isNbaSevereH2hShutdownV90 = (extracted.league === 'NBA' && h2hVals.length >= 1 && (
+                h2hRatioV90 <= 0.72 ||
+                (h2hRatioV90 <= 0.88 && (uDropH2hV90 >= 0.15 || effectiveCushionPct < 15.0))
+              ));
+              if (extracted.league === 'NBA' && h2hRatioV90 <= 0.78) {
+                leg._h2hShutdownV90 = true;
+              }
+              if (extracted.league === 'NBA' && h2hRatioV90 <= 0.50 && uDropH2hV90 >= 0.18) {
+                score = 'red';
+                leg.hardRedLock = true;
+                leg.roleProtectedFromRed = false;
+                leg.safeRoleGreen = false;
+                reasons.unshift(`🚨 V9.0 H2H_USAGE_COLLAPSE_BAN: Vừa tụt nhịp bóng (-${Math.round(uDropH2hV90 * 100)}%) vừa bị chính ${todayOppAbbr} khóa cứng ở lần gặp trước ([${h2hVals.join(', ')}] vs mốc ${leg.lineVal}) — KHÓA ĐỎ CẮT BỎ!`);
+              } else if (h2hVals.length >= 2 || isNhlColdSogH2h || isNbaSevereH2hShutdownV90) {
                 if (score === 'green') score = 'yellow';
                 leg.safeRoleGreen = false;
                 leg.yellowCapLock = true;
-                reasons.unshift(`⚠️ V5.0.17 H2H_MATCHUP_COLD_CAP: Đối đầu trực tiếp ${todayOppAbbr} mùa này tịt hoàn toàn ([${h2hVals.join(', ')}] · 0/${h2hVals.length} vượt mốc ${leg.lineVal}) — hệ thống phòng ngự ${todayOppAbbr} khắc chế vị trí này, khóa trần tối đa 🟡!`);
+                reasons.unshift(`⚠️ V9.0 H2H_MATCHUP_COLD_CAP: Đối đầu trực tiếp ${todayOppAbbr} mùa này bị khắc chế mạnh ([${h2hVals.join(', ')}] · 0/${h2hVals.length} vs mốc ${leg.lineVal}${uDropH2hV90 >= 0.15 ? ` · kèm sụt usage -${Math.round(uDropH2hV90 * 100)}%` : ''}) — không bám trung bình mùa để chấm 🟢, khóa trần 🟡!`);
               } else {
                 reasons.push(`ℹ️ Lưu ý H2H vs ${todayOppAbbr}: Lần gặp trước chỉ đạt [${h2hVals.join(', ')}] (0/1 vs mốc ${leg.lineVal}) — kiểm tra kỹ matchup phòng ngự ${todayOppAbbr}.`);
               }
@@ -10710,7 +10790,7 @@
     // Xóa các nhãn tương quan cũ trước khi quét lại để không bao giờ bị nhân đôi khi bấm nút đổi nhanh
     legs.forEach(l => {
       if (Array.isArray(l.reasons)) {
-        l.reasons = l.reasons.filter(r => !/^(?:⚠️ TRÙNG CẦU THỦ|⚠️ V5\.0\.\d+ TRÙNG (?:LB|2 RB)|🚨 XUNG ĐỘT|🔗 TƯƠNG QUAN|🚫 V6\.1|⚠️ V6\.1 (?:NBA_SGP_OVERLOAD|TÁCH VÉ NHL)|ℹ️ Lưu ý ghép NHL|🚨 V6\.1 (?:XUNG ĐỘT|NGƯỢC SCRIPT)|🚨 V8\.9|⚠️ V8\.9 (?:TEAM_UNDER_VS_SKILL_OVER|TE_WR_CANNIBALIZATION|RB_RUSH_REDUNDANCY))/.test(r));
+        l.reasons = l.reasons.filter(r => !/^(?:⚠️ TRÙNG CẦU THỦ|⚠️ V5\.0\.\d+ TRÙNG (?:LB|2 RB)|🚨 XUNG ĐỘT|🔗 TƯƠNG QUAN|🚫 V6\.1|⚠️ V6\.1 (?:NBA_SGP_OVERLOAD|TÁCH VÉ NHL)|ℹ️ Lưu ý ghép NHL|🚨 V6\.1 (?:XUNG ĐỘT|NGƯỢC SCRIPT)|🚨 V8\.9|⚠️ V8\.9 (?:TEAM_UNDER_VS_SKILL_OVER|TE_WR_CANNIBALIZATION|RB_RUSH_REDUNDANCY)|🚨 V9\.0|⚠️ V9\.0 NBA_USAGE_CROWDING)/.test(r));
       }
     });
 
@@ -10882,7 +10962,7 @@
             });
           }
 
-          // v8.9 RULE 1B: TE2/WR3+ ZERO-FLOOR & SAME-TEAM TARGET CANNIBALIZATION LOCK
+          // v9.0 RULE 1B: TE2/WR3+ ZERO-FLOOR & SAME-TEAM TARGET CANNIBALIZATION LOCK
           const teamRecOversV89 = gLegs.filter(l => l.teamAbbr === tAbbr && l.dir === 'OVER' && ['REC_YDS', 'REC'].includes(l.metric));
           const teamLeadRunScriptV89 = gLegs.some(l =>
             l.teamAbbr === tAbbr && (
@@ -10914,7 +10994,7 @@
             }
           });
 
-          // v8.9 RULE 2: TEAM TOTAL UNDER vs SAME-TEAM OFFENSIVE VOLUME OVER CONFLICT LOCK
+          // v9.0 RULE 2: TEAM TOTAL UNDER vs SAME-TEAM OFFENSIVE VOLUME OVER CONFLICT LOCK
           const teamTotalUnderV89 = gLegs.find(l => l.teamAbbr === tAbbr && l.dir === 'TEAM_TOTAL' && l.totalDir === 'UNDER');
           if (teamTotalUnderV89) {
             const sameTeamVolOversV89 = gLegs.filter(l =>
@@ -10937,7 +11017,7 @@
             });
           }
 
-          // v8.9 RULE 3B: SAME-PLAYER RB RUSHING REDUNDANCY DEDUP (Attempts + Yards -> giữ đúng 1 chân tối ưu nhất!)
+          // v9.0 RULE 3B: SAME-PLAYER RB RUSHING REDUNDANCY DEDUP (Attempts + Yards -> giữ đúng 1 chân tối ưu nhất!)
           const rbRushByPlayerV89 = {};
           gLegs.filter(l => l.teamAbbr === tAbbr && l.dir === 'OVER' && ['RUSH_ATT', 'RUSH_YDS'].includes(l.metric)).forEach(rLeg => {
             const pk = canonicalPlayerKeyV88(rLeg.subject) || norm(rLeg.subject);
@@ -10967,6 +11047,57 @@
       }
 
       // v6.1: KHÔNG khóa trần số lượng chân SOG/trận — chấm độc lập từng cầu thủ theo đúng Role L1/L2/PP1, 5v5 TOI & volume 2+ / 3+ SOG!
+
+      // v9.0 PATCH 1: NBA SAME-TEAM USAGE CROWDING GUARD (Tối đa 2 chân Over combo/điểm cùng 1 đội NBA — chống tự ăn quỹ bóng kiểu 3 Guard/Wing SAS hoặc 3 Over ORL/WAS!)
+      if (isNba) {
+        const gObjNbaV90 = findGameByKey(gKey);
+        const p37NbaV90 = gObjNbaV90 && gObjNbaV90._v37Proj;
+        const comboMetricsV90 = new Set(['PRA', 'PA', 'PR', 'RA', 'PTS', 'AST']);
+        const oversByTeamV90 = {};
+        overProps
+          .filter(p => p.teamAbbr && comboMetricsV90.has(p.metric))
+          .forEach(p => {
+            if (!oversByTeamV90[p.teamAbbr]) oversByTeamV90[p.teamAbbr] = [];
+            oversByTeamV90[p.teamAbbr].push(p);
+          });
+
+        Object.entries(oversByTeamV90).forEach(([tAbbr, tLegs]) => {
+          if (tLegs.length <= 2) return;
+          const outProfsTmV90 = (p37NbaV90 && p37NbaV90.outProfilesByTeam && p37NbaV90.outProfilesByTeam[tAbbr]) || [];
+          const hasPrimaryHandlerOutV90 = outProfsTmV90.some(op => (op.ppg || 0) >= 18.0 || (op.apg || 0) >= 5.5);
+          const rankedTmV90 = [...tLegs].sort((a, b) => {
+            const scA = (a.mathCushionPct || 0)
+              + (a._nbaArchetypeV90 === 'PRIMARY_CREATOR' ? 4 : 0)
+              - (a._h2hShutdownV90 ? 12 : 0)
+              - ((a._nbaUsageDropPctV90 || 0) * 40);
+            const scB = (b.mathCushionPct || 0)
+              + (b._nbaArchetypeV90 === 'PRIMARY_CREATOR' ? 4 : 0)
+              - (b._h2hShutdownV90 ? 12 : 0)
+              - ((b._nbaUsageDropPctV90 || 0) * 40);
+            return scB - scA;
+          });
+          const guardWingCountV90 = tLegs.filter(x => x._nbaPosBucketV90 === 'GUARD' || x._nbaPosBucketV90 === 'WING' || /·\s*(PG|SG|SF|G)/i.test((x.playersBrief || []).join(' '))).length;
+
+          rankedTmV90.slice(2).forEach(extraLeg => {
+            extraLeg.safeRoleGreen = false;
+            extraLeg.yellowCapLock = true;
+            const weakThirdLegV90 = !hasPrimaryHandlerOutV90 && guardWingCountV90 >= 3 && (
+              (extraLeg.mathCushionPct !== undefined && extraLeg.mathCushionPct < 10) ||
+              extraLeg._h2hShutdownV90 ||
+              (extraLeg._nbaUsageDropPctV90 || 0) >= 0.18
+            );
+            if (weakThirdLegV90) {
+              extraLeg.status = 'red';
+              extraLeg.hardRedLock = true;
+              extraLeg.roleProtectedFromRed = false;
+              extraLeg.reasons.unshift(`🚨 V9.0 NBA_USAGE_CROWDING_BAN (${tAbbr} nhồi ${tLegs.length} Over combo · ${guardWingCountV90} Guard/Wing): Quỹ bóng cùng tuyến bị xé lẻ khi đội không vắng trụ cột cầm bóng — tự cắt chân yếu thứ 3 (${extraLeg.subject}), chỉ giữ tối đa 2 trục chính cùng đội!`);
+            } else {
+              if (extraLeg.status === 'green') extraLeg.status = 'yellow';
+              extraLeg.reasons.unshift(`⚠️ V9.0 NBA_USAGE_CROWDING (${tAbbr} nhồi ${tLegs.length} Over combo cùng đội): Tự tạo tương quan âm chia lẻ quỹ bóng — chỉ giữ tối đa 2 chân Over combo/điểm mỗi đội (trừ khi vắng trụ cột cầm bóng chính), tách hoặc cắt bớt ${extraLeg.subject}!`);
+            }
+          });
+        });
+      }
 
       // v6.1 PATCH 3B: NBA SGP TRẦN TỐI ĐA 3 CHÂN OVER/TRẬN (vá lỗi nhồi 5-6 chân WAS@CHA & LAL@HOU)
       if (isNba && overProps.length > 3) {
@@ -11332,6 +11463,7 @@
               '  * ROLE-FIRST 2-LANE: Tính theo `Rate × Phút Role thực tế hôm nay`. Ở Làn 2 (đôn lên Starter), bỏ qua L5 dự bị cũ. Phân biệt Primary Creator (AST/36 ≥ 6.2) vs Combo/Scoring Guard (AST/36 < 5.4 — CẤM chấm "green" cửa AST đơn chỉ vì đồng đội OUT!).',
               '  * SÀN PHÚT & 3PA: Loại thẳng ("red") cầu thủ NBA < 21p và khóa trần ("yellow") < 24p khỏi xiên; với Over 1.5 3PM bắt buộc ≥ 5.5 3PA/trận (≥ 7.2 3PA cho 2.5 3PM).',
               '  * TRỤ CỘT TRỞ LẠI: Chỉ nén chỉ số cùng nhóm vị trí (PG trở lại TUYỆT ĐỐI KHÔNG nén REB của Center!). Elite Playmaker (APG ≥ 8.0) tách riêng cửa Assists khỏi Spread đội.',
+              '  * GUARDRAILS NBA v9.0 (CHỐNG CHỒNG CHÉO & BẪY UNDER): (1) Tối đa 2 kèo Over combo (PRA/P+A/P+R/R+A/PTS) cùng 1 đội NBA trong 1 xiên (đặc biệt tuyến Guard/Wing khi không vắng trụ cột cầm bóng chính — chân thứ 3 yếu hơn phải khóa trần "yellow" hoặc cắt "red"); (2) CẤM chấm "green" kèo Under PRA/PTS với cầu thủ cầm bóng chính (PG/Creator) đang slump ngắn hạn hoặc mới trở lại sau chấn thương trừ khi có giới hạn phút rõ ràng; (3) Trừ điểm mạnh & khóa trần "yellow"/"red" khi cầu thủ tụt usage L3 ≥20% hoặc từng bị chính đối thủ hôm nay khóa cứng (H2H <72% mốc).' ,
               '  * BỘ NHỚ 5 HỘC NBA (`liveIntelMemory` & `matchedIntelMemory`): Đối chiếu Injury, Coach Quote (tách ROLE THẬT vs BẪY COACHSPEAK), Rotation Habit, Starter/Role và PG/Usage.'
             ],
             NHL: [
@@ -11355,8 +11487,8 @@
               '  * `boxGameScript` (BOX 12-13): Kịch bản 4 hiệp, dẫn điểm chạy đốt giờ vs rượt đuổi ném bóng & chốt `predScore`. Thêm `rolePivots` (2–3 cầu thủ NFL khỏe mạnh hưởng lợi snap/funnel).',
               'GIAI ĐOẠN 2 (`results` — thẩm định từng chân NFL, trả đúng `legId` và `bet` gốc):',
               `  * ${cushionRuleV8}`,
-              '  * LUẬT CỨNG NFL v8.9: QB1 OUT/IR -> KHÓA ĐỎ ("red", `qbSwitchTrap`: true) mọi RB Receiving Under. RB1 OUT -> KHÓA ĐỎ mọi Under của RB2 đôn lên. Mưa gió SEVERE_IMPACT -> khóa ĐỎ Over Pass/WR đội cửa trên, khóa trần 🟡 đội cửa dưới. Không trộn kịch bản xung đột trên NFL SGP.',
-              '  * GUARDRAILS CẤU TRÚC VÉ v8.9: (1) KHÓA ĐỎ mọi kèo Over nhận bóng mốc thấp (≤20.5 rec yds / ≤2.5 rec) của TE2/WR3+ đi chung TE1/WR1 cùng đội & kịch bản chạy cày giờ (bẫy ăn trứng); (2) KHÓA ĐỎ khi ghép Team Total Under với kèo Over số lần bắt bóng/yards của cầu thủ cùng đội (trừ giá dương ≥ +100); (3) Chân giá sâu -200 đến -249 cần đệm ≥20%, từ -250 cần ≥25% và chỉ giữ tối đa 1 kèo Rushing (Attempts hoặc Yards) cho cùng 1 RB.',
+              '  * LUẬT CỨNG NFL v9.0: QB1 OUT/IR -> KHÓA ĐỎ ("red", `qbSwitchTrap`: true) mọi RB Receiving Under. RB1 OUT -> KHÓA ĐỎ mọi Under của RB2 đôn lên. Mưa gió SEVERE_IMPACT -> khóa ĐỎ Over Pass/WR đội cửa trên, khóa trần 🟡 đội cửa dưới. Không trộn kịch bản xung đột trên NFL SGP.',
+              '  * GUARDRAILS CẤU TRÚC VÉ v9.0: (1) KHÓA ĐỎ mọi kèo Over nhận bóng mốc thấp (≤20.5 rec yds / ≤2.5 rec) của TE2/WR3+ đi chung TE1/WR1 cùng đội & kịch bản chạy cày giờ (bẫy ăn trứng); (2) KHÓA ĐỎ khi ghép Team Total Under với kèo Over số lần bắt bóng/yards của cầu thủ cùng đội (trừ giá dương ≥ +100); (3) Chân giá sâu -200 đến -249 cần đệm ≥20%, từ -250 cần ≥25% và chỉ giữ tối đa 1 kèo Rushing (Attempts hoặc Yards) cho cùng 1 RB.',
               '  * BỘ NHỚ 5 HỘC NFL (`liveIntelMemory` & `matchedIntelMemory`): Đối chiếu Injury, Coach Quote (tách ROLE THẬT như Sam Roush/Tucker Kraft vs BẪY COACHSPEAK RỖNG khen blocking/effort), Coach Habit, Appointed Role và QB Habit.'
             ]
           };
@@ -11966,7 +12098,7 @@
       const warnFlags = (l.reasons || [])
         .filter(r => /^(?:🚨|⚠️|🚫|🔴)/u.test(r))
         .map(r => {
-          const codeM = r.match(/(V8\.\d+|V7\.\d+|V6\.\d+|V6|V5\.0\.\d+)\s+([A-Z0-9_]+)/);
+          const codeM = r.match(/(V9\.\d+|V8\.\d+|V7\.\d+|V6\.\d+|V6|V5\.0\.\d+)\s+([A-Z0-9_]+)/);
           const stripped = r.replace(/^(?:🚨|⚠️|🚫|🔴|\s)+/u, '');
           return codeM ? `${codeM[2]}: ${clipClean(stripped.replace(/^.*?:\s*/, ''), 72)}` : clipClean(stripped, 78);
         });
@@ -12002,7 +12134,7 @@
       : '';
     const cProfExp = getCushionProfileV71();
     return [
-      `CHECK KÈO v8.9 [${activeSportV8}] (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · ${cProfExp.shortTag} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
+      `CHECK KÈO v9.0 [${activeSportV8}] (${dateTxt} · ${hubDB.syncedAtStr || 'Live'} · ${cProfExp.shortTag} · 🟢${greens.length} 🟡${yellows.length} 🔴${reds.length})`,
       manualOvExport ? `⚡ Ghi đè chấn thương sát giờ: ${manualOvExport}` : '',
       hw ? `📝 Ghi chú: ${hw}` : '',
       slipAiOverview ? `🧠 Tổng kết: ${clipClean(slipAiOverview, 240)}` : '',
@@ -12013,7 +12145,7 @@
       ...mdRows,
       urgentNews.length ? `\n📰 TIN NÓNG 24H:\n${urgentNews.join('\n')}` : '',
       redCompactNote,
-      `\n👉 Double-Check Lưỡng Viện v8.9 (${cProfExp.label} · Role-First 2-Lane): bám Role/Workload thật + Funnel + H2H; ${cProfExp.mode === 'mainline' ? 'giữ thẳng 🟢 mốc Mainline khi đệm ≥ 10% (không hạ sâu mất odd), đổi ngang Combo cho 🟡' : 'giữ 🟢, chỉnh/pivot 🟡 về đệm 18–25%'}, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
+      `\n👉 Double-Check Lưỡng Viện v9.0 (${cProfExp.label} · Role-First 2-Lane): bám Role/Workload thật + Funnel + H2H; ${cProfExp.mode === 'mainline' ? 'giữ thẳng 🟢 mốc Mainline khi đệm ≥ 10% (không hạ sâu mất odd), đổi ngang Combo cho 🟡' : 'giữ 🟢, chỉnh/pivot 🟡 về đệm 18–25%'}, cắt 🔴 và xuất 1 hộp Gambly .5 chuẩn.`
     ].filter(Boolean).join('\n');
   }
 
@@ -12760,6 +12892,8 @@
     setComputeBusy: (on) => setComputeBusyV88(on),
     getManualOverrideSig: () => getManualOverrideSigV62(),
     auditNFLGuardrailsV89: (legs) => auditCrossLegCorrelations(legs || currentLegs),
+    auditNBAGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
+    auditAllGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
     nflGuardrailsConfigV89: {
       version: '8.9',
       secondaryLowRecYds: 20.5,
@@ -12769,9 +12903,18 @@
       heavyJuiceMinCushion: 20,
       extremeJuiceMinCushion: 25,
       maxRushingLegsPerRB: 1
+    },
+    nbaGuardrailsConfigV90: {
+      version: '9.0',
+      maxSameTeamOverCombos: 2,
+      maxSameTeamGuardWingOvers: 2,
+      blockPrimaryHandlerSlumpUnder: true,
+      primaryHandlerUnderSeasonCushionReq: 25,
+      h2hShutdownRatioCap: 0.72,
+      recentUsageDropPctCap: 0.20
     }
   };
 </script>
-<script src="./simulator.js?v=89"></script>
+<script src="./simulator.js?v=91"></script>
 </body>
 </html>
