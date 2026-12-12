@@ -11076,7 +11076,7 @@
               - ((b._nbaUsageDropPctV90 || 0) * 40);
             return scB - scA;
           });
-          const guardWingCountV90 = tLegs.filter(x => x._nbaPosBucketV90 === 'GUARD' || x._nbaPosBucketV90 === 'WING' || /·\s*(PG|SG|SF|G)/i.test((x.playersBrief || []).join(' '))).length;
+          const guardWingCountV90 = tLegs.filter(x => x._nbaPosBucketV90 === 'GUARD' || x._nbaPosBucketV90 === 'WING' || /·\s*(PG|SG|SF|G)\b/i.test((x.playersBrief || []).join(' '))).length;
 
           rankedTmV90.slice(2).forEach(extraLeg => {
             extraLeg.safeRoleGreen = false;
@@ -12915,6 +12915,6 @@
     }
   };
 </script>
-<script src="./simulator.js?v=91"></script>
+<script src="./simulator.js?v=94"></script>
 </body>
 </html>
