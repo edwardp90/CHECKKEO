@@ -1,10 +1,10 @@
-// Check Kèo v10.5.6 — Whole-Slate 1-Click Gemini Pack + Position Cheat Sheets (QB/RB/WR · PTS/AST/REB/3PM · 2+ SOG) + Pure-Math Sim Core & Strict 3-Sport Isolation — Zero-Bias Live Prop Odds (DK/FD/FAN) + 60FPS Engine
+// Check Kèo v10.5.7 — Calibrated NFL Core (Pass/Rush D · OL Crisis · Dry Cold · Exclusive QB Style · Zero Cache Drift) + Whole-Slate 1-Click Gemini Pack + Position Cheat Sheets (QB/RB/WR · PTS/AST/REB/3PM · 2+ SOG) + Pure-Math Sim Core & Strict 3-Sport Isolation — Zero-Bias Live Prop Odds (DK/FD/FAN) + 60FPS Engine
 // Pulls 100% REAL ESPN/NHL Player Stats + Master Homework (RV, Room Mismatch, 5-Bucket Intel, Weather, QB/RB Habits)
 // Runs 1,000 Fat-Tail Monte Carlo Sims -> Projects Final Score & Every Player's Boxscore -> 1-Click Slip Builder -> Gambly .5
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.5.6';
+  const SIM_VERSION = 'v10.5.7';
 
   const TEAM_COLORS = {
     NBA: {
@@ -80,7 +80,15 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v10.5.4-puremath';
+  const SIM_ENGINE_TAG = 'v10.5.7-puremath';
+
+  function clipWordSafeV1057(txt, maxLen = 460) {
+    const s = String(txt || '').replace(/\s+/g, ' ').trim();
+    if (s.length <= maxLen) return s;
+    const cut = s.slice(0, maxLen);
+    const spIdx = cut.lastIndexOf(' ');
+    return (spIdx > maxLen * 0.65 ? cut.slice(0, spIdx) : cut).replace(/[,;·\-–—]+$/, '') + '…';
+  }
 
   function canonName(s) {
     const b = bridge();
@@ -2074,20 +2082,27 @@
       const activeCatchers = actives.filter(p => p.pos === 'WR' || p.pos === 'TE');
       const ownAlerts = context.ownRoomAlerts || [];
       const ownWrDepleted = ownAlerts.some(a => a.tag === 'NFL_WR_DEPLETED') || outs.filter(o => normNflPos(o.pos) === 'WR').length >= 2;
+      const ownOlCrisis = ownAlerts.some(a => a.tag === 'NFL_OL_CRISIS');
       const oppRunFunnel = oppAlerts.some(a => a.tag === 'NFL_INTERIOR_RUN_FUNNEL');
       const oppCheckdownFunnel = oppAlerts.some(a => a.tag === 'NFL_MIDDLE_CHECKDOWN_FUNNEL');
       const myQbHabit = context.qbHabit || null;
       const qbPlan = (aiHw && aiHw.qbPlan && typeof aiHw.qbPlan === 'object') ? aiHw.qbPlan : null;
       const planStyle = qbPlan ? String(side === 'away' ? qbPlan.awayStyle : qbPlan.homeStyle || 'BALANCED').toUpperCase() : 'BALANCED';
-      const qbIsRusher = !!(myQbHabit && myQbHabit.isRusher) || planStyle === 'RUSHER';
-      const qbIsLowVol = !!(myQbHabit && myQbHabit.isLowPassVol) || planStyle === 'LOW_VOL';
-      const qbIsCheckdown = !!(myQbHabit && myQbHabit.isCheckdown) || planStyle === 'CHECKDOWN';
-      const qbIsDeepGun = !!(myQbHabit && myQbHabit.isDeepGun) || planStyle === 'DEEP_GUN';
+      // v10.5.7 Exclusive QB Style Lock (1 đội chỉ có ĐÚNG 1 phong cách QB — chấm dứt lỗi Checkdown + DeepGun / Checkdown + LowVol đá nhau!)
+      const espnQbStyle = myQbHabit
+        ? (myQbHabit.isRusher ? 'RUSHER' : (myQbHabit.isCheckdown ? 'CHECKDOWN' : (myQbHabit.isDeepGun ? 'DEEP_GUN' : (myQbHabit.isLowPassVol ? 'LOW_VOL' : 'BALANCED'))))
+        : 'BALANCED';
+      const resolvedQbStyle = (planStyle && planStyle !== 'BALANCED') ? planStyle : espnQbStyle;
+      const qbIsRusher = resolvedQbStyle === 'RUSHER';
+      const qbIsLowVol = resolvedQbStyle === 'LOW_VOL';
+      const qbIsCheckdown = resolvedQbStyle === 'CHECKDOWN';
+      const qbIsDeepGun = resolvedQbStyle === 'DEEP_GUN';
       const favTargetsList = (qbPlan && Array.isArray(qbPlan.favTargets)) ? qbPlan.favTargets : [];
       const fadeTargetsList = (qbPlan && Array.isArray(qbPlan.fadeTargets)) ? qbPlan.fadeTargets : [];
       const rzVulturesList = (qbPlan && Array.isArray(qbPlan.redZoneVultures)) ? qbPlan.redZoneVultures : [];
       const rolePromosList = (qbPlan && Array.isArray(qbPlan.rolePromotions)) ? qbPlan.rolePromotions : [];
-      const qbWrDepMult = ownWrDepleted ? 0.87 : 1.0;
+      const qbWrDepMult = ownWrDepleted ? 0.89 : 1.0;
+      const qbOlCrisisMult = ownOlCrisis ? 0.94 : 1.0;
 
       actives.forEach(p => {
         p.tags = [];
@@ -2095,6 +2110,7 @@
         const intelMod = checkIntelMod(p.name);
         if (intelMod.badge) p.tags.push(intelMod.badge);
         if (ownWrDepleted && p.pos === 'QB') p.tags.push('⚠️ Thiếu WR');
+        if (ownOlCrisis && p.pos === 'QB') p.tags.push('⚠️ OL Mỏng');
         if (p.pos === 'QB') {
           if (qbIsRusher) p.tags.push('⚡ Dual-Threat');
           else if (qbIsCheckdown) p.tags.push('🎯 Checkdown QB');
@@ -2104,15 +2120,27 @@
         }
 
         const lowVolQbPassM = (p.pos === 'QB' && qbIsLowVol && planStyle === 'LOW_VOL' && !(myQbHabit && myQbHabit.isLowPassVol)) ? 0.93 : 1.0;
-        p.passYds = +((p.basePassYds || 0) * gtdMult * intelMod.roleBoost * qbWrDepMult * lowVolQbPassM).toFixed(1);
-        p.passTd = +((p.basePassTd || 0) * gtdMult * intelMod.roleBoost * qbWrDepMult).toFixed(2);
-        p.passAtt = +((p.basePassAtt || 0) * gtdMult * (ownWrDepleted ? 0.91 : 1.0) * lowVolQbPassM).toFixed(1);
-        p.passComp = +((p.basePassComp || 0) * gtdMult * (ownWrDepleted ? 0.90 : 1.0) * lowVolQbPassM).toFixed(1);
+        p.passYds = +((p.basePassYds || 0) * gtdMult * intelMod.roleBoost * qbWrDepMult * qbOlCrisisMult * lowVolQbPassM).toFixed(1);
+        p.passTd = +((p.basePassTd || 0) * gtdMult * intelMod.roleBoost * qbWrDepMult * (ownOlCrisis ? 0.95 : 1.0)).toFixed(2);
+        p.passAtt = +((p.basePassAtt || 0) * gtdMult * (ownWrDepleted ? 0.92 : 1.0) * lowVolQbPassM).toFixed(1);
+        p.passComp = +((p.basePassComp || 0) * gtdMult * (ownWrDepleted ? 0.91 : 1.0) * (ownOlCrisis ? 0.97 : 1.0) * lowVolQbPassM).toFixed(1);
 
         let rushMm = 1.0, recMm = 1.0, recYdsExtraMm = 1.0, tdMm = 1.0;
-        if (oppRunFunnel && p.pos === 'RB') { rushMm *= 1.09; p.tags.push('🔥 Run Funnel'); }
-        if (ownWrDepleted && p.pos === 'RB' && p.starter) { rushMm *= 1.06; }
-        if (oppCheckdownFunnel && (p.pos === 'TE' || p.pos === 'RB')) { recMm *= 1.09; p.tags.push('🔥 Checkdown Funnel'); }
+        if (oppRunFunnel && p.pos === 'RB') { rushMm *= 1.07; p.tags.push('🔥 Run Funnel'); }
+        if (ownWrDepleted && p.pos === 'RB' && p.starter) { rushMm *= 1.04; }
+        if (oppCheckdownFunnel && (p.pos === 'TE' || p.pos === 'RB')) { recMm *= 1.08; p.tags.push('🔥 Checkdown Funnel'); }
+        // v10.5.7 OL Crisis Real Impact: Giảm YPA ném sâu & chặn chạy, đẩy bóng xả nhanh sang TE / RB checkdown!
+        if (ownOlCrisis) {
+          if (p.pos === 'WR' && p.nflHabit === 'DEEP_THREAT') recYdsExtraMm *= 0.93;
+          if (p.pos === 'TE' || (p.pos === 'RB' && (p.nflHabit === 'PASS_CATCHING_RB' || p.starter))) recMm *= 1.05;
+          if (p.pos === 'RB') rushMm *= 0.96;
+        }
+        // v10.5.7 Returning WR/TE Decoy Soft Brake (tránh định giá 100% tải cho WR vừa bình phục gân kheo/nghỉ dài)
+        if ((p.pos === 'WR' || p.pos === 'TE') && p.isReturningStar && p.status === 'ACTIVE') {
+          recMm *= 0.90;
+          recYdsExtraMm *= 0.92;
+          p.tags.push('🔄 Mới trở lại');
+        }
 
         // v10.3 QB HABIT COUPLING (Tier 1 ESPN Gamelogs + Tier 2 JSON qbPlan)
         if (qbIsRusher && p.pos === 'RB') {
@@ -2202,31 +2230,59 @@
         }
       });
 
-      // NFL Team RB Rush Yards Conservation Law (chặn phình tổng RB1+RB2 lên 165+ yds ở trận Pace chậm!)
+      // v10.5.7 NFL Returning RB1 Rebalance + Tightened RB Room Cap & Individual RB1 Soft Ceiling
       if (activeRbs.length > 0) {
+        // 1) Returning RB1 Rebalance: Khi RB1 chính (Depth Chart #1 · ACTIVE) vừa bình phục nhưng RB2 có L5 phình ảo (VD: Kyren Williams vs Blake Corum), thu hồi tải về RB1!
+        const healthyStarterRb = activeRbs.find(r => r.starter && r.status === 'ACTIVE');
+        const healthyBackupRbs = activeRbs.filter(r => r !== healthyStarterRb && r.status === 'ACTIVE');
+        if (healthyStarterRb && healthyBackupRbs.length > 0) {
+          const topBackup = [...healthyBackupRbs].sort((a, b) => (b.rushYds || 0) - (a.rushYds || 0))[0];
+          if (topBackup && (topBackup.rushYds || 0) > (healthyStarterRb.rushYds || 0) * 1.15 && (healthyStarterRb.baseRushYds || 0) >= 22) {
+            const combYds = (healthyStarterRb.rushYds || 0) + (topBackup.rushYds || 0);
+            const combAtt = (healthyStarterRb.rushAtt || 0) + (topBackup.rushAtt || 0);
+            healthyStarterRb.rushYds = +(combYds * 0.58).toFixed(1);
+            healthyStarterRb.rushAtt = +(combAtt * 0.58).toFixed(1);
+            topBackup.rushYds = +(combYds * 0.42).toFixed(1);
+            topBackup.rushAtt = +(combAtt * 0.42).toFixed(1);
+            if (!topBackup.tags.some(tg => /RB1 Trở Lại/i.test(tg))) topBackup.tags.push('⚠️ RB1 Trở Lại');
+          }
+        }
+
+        // 2) Tightened Team RB Room Cap (76-122 yds — chặn phình RB1 lên 115–133 yds!)
         const effTgtPts = targetPts >= 10 ? targetPts : 21.5;
         const rbRoomCap = clamp(
-          (106 + Math.max(0, effTgtPts - 18) * 2.3) * (0.84 + 0.16 * paceEnv) * (oppRunFunnel ? 1.08 : 1.0) * (ownWrDepleted ? 1.06 : 1.0),
-          88,
-          144
+          (92 + Math.max(0, effTgtPts - 18) * 1.75) * (0.86 + 0.14 * paceEnv) * (oppRunFunnel ? 1.06 : 1.0) * (ownWrDepleted ? 1.04 : 1.0) * (ownOlCrisis ? 0.96 : 1.0),
+          76,
+          122
         );
         const activeRbRushSum = activeRbs.reduce((s, r) => s + (r.rushYds || 0), 0);
         if (activeRbRushSum > rbRoomCap) {
-          const sortedRbs = [...activeRbs].sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || (b.baseRushYds || 0) - (a.baseRushYds || 0));
-          const rbScale = clamp(rbRoomCap / activeRbRushSum, 0.54, 1.0);
+          const sortedRbs = [...activeRbs].sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || (b.rushYds || 0) - (a.rushYds || 0));
+          const rbScale = clamp(rbRoomCap / activeRbRushSum, 0.56, 1.0);
           sortedRbs.forEach((rb, idx) => {
-            const extraRb2Trim = (idx >= 1 && sortedRbs[0].status === 'ACTIVE' && (sortedRbs[0].baseRushYds || 0) >= 62) ? 0.80 : 1.0;
-            const effSc = clamp(rbScale * extraRb2Trim, 0.44, 1.0);
+            const extraRb2Trim = (idx >= 1 && sortedRbs[0].status === 'ACTIVE' && (sortedRbs[0].baseRushYds || 0) >= 62) ? 0.82 : 1.0;
+            const effSc = clamp(rbScale * extraRb2Trim, 0.46, 1.0);
             rb.rushYds = +(rb.rushYds * effSc).toFixed(1);
             rb.rushAtt = +(rb.rushAtt * effSc).toFixed(1);
           });
           const newRbSum = sortedRbs.reduce((s, r) => s + (r.rushYds || 0), 0);
           if (newRbSum < rbRoomCap * 0.96 && sortedRbs[0]) {
-            const leadBump = Math.min(rbRoomCap - newRbSum, sortedRbs[0].rushYds * 0.14);
+            const leadBump = Math.min(rbRoomCap - newRbSum, sortedRbs[0].rushYds * 0.10);
             sortedRbs[0].rushYds = +(sortedRbs[0].rushYds + leadBump).toFixed(1);
             sortedRbs[0].rushAtt = +(sortedRbs[0].rushAtt + leadBump / 4.4).toFixed(1);
           }
         }
+
+        // 3) Individual RB1 Soft Ceiling (> 92 yds compresses smoothly so bellcow RB1s land realistically around 80-102 yds!)
+        activeRbs.forEach(rb => {
+          if ((rb.rushYds || 0) > 92.0) {
+            const oldY = rb.rushYds;
+            const cappedY = +(92.0 + (oldY - 92.0) * 0.36).toFixed(1);
+            const rRatio = cappedY / Math.max(1, oldY);
+            rb.rushYds = cappedY;
+            rb.rushAtt = +(rb.rushAtt * Math.pow(rRatio, 0.70)).toFixed(1);
+          }
+        });
       }
     }
 
@@ -2523,6 +2579,36 @@
     simState.tuners.nflWrDepletedHome = (sport === 'NFL') && roomAlerts.some(a => a.team === gameObj.homeAbbr && a.tag === 'NFL_WR_DEPLETED');
     simState.tuners.awayQbHabit = (sport === 'NFL' && p37 && p37.teamQbHabitMap) ? (p37.teamQbHabitMap[gameObj.awayAbbr] || null) : null;
     simState.tuners.homeQbHabit = (sport === 'NFL' && p37 && p37.teamQbHabitMap) ? (p37.teamQbHabitMap[gameObj.homeAbbr] || null) : null;
+    // v10.5.7 Separate NFL Pass D vs Rush D Tuners (tách phễu Thủ Chạy & Thủ Ném từ Room Alerts + 13 BOX Scheme)
+    if (sport === 'NFL') {
+      const schemeTxt = normStr((aiHw && aiHw.boxSchemeMatchup) || '');
+      const calcSplitDef = (tmAbbr, baseDefVal) => {
+        let rushD = baseDefVal;
+        let passD = baseDefVal;
+        if (roomAlerts.some(a => a.team === tmAbbr && a.tag === 'NFL_INTERIOR_RUN_FUNNEL')) rushD -= 0.07;
+        if (roomAlerts.some(a => a.team === tmAbbr && a.tag === 'NFL_MIDDLE_CHECKDOWN_FUNNEL')) passD -= 0.05;
+        const tmLow = normStr(tmAbbr);
+        if (schemeTxt && schemeTxt.includes(tmLow)) {
+          if (/(?:top|elite|strong|#1|#2|#3|#4|#5|tough|stout|chặt|cứng)\s*(?:run|rushing|chạy)/i.test(schemeTxt)) rushD += 0.05;
+          if (/(?:weak|soft|bottom|poor|depleted|hở|mỏng)\s*(?:secondary|cb|pass|passing|biên|ném)/i.test(schemeTxt)) passD -= 0.05;
+        }
+        return {
+          rushDef: clamp(+rushD.toFixed(2), 0.84, 1.18),
+          passDef: clamp(+passD.toFixed(2), 0.84, 1.18)
+        };
+      };
+      const aSplit = calcSplitDef(gameObj.awayAbbr, simState.tuners.awayDef);
+      const hSplit = calcSplitDef(gameObj.homeAbbr, simState.tuners.homeDef);
+      simState.tuners.awayRushDef = aSplit.rushDef;
+      simState.tuners.awayPassDef = aSplit.passDef;
+      simState.tuners.homeRushDef = hSplit.rushDef;
+      simState.tuners.homePassDef = hSplit.passDef;
+    } else {
+      simState.tuners.awayRushDef = simState.tuners.awayDef;
+      simState.tuners.awayPassDef = simState.tuners.awayDef;
+      simState.tuners.homeRushDef = simState.tuners.homeDef;
+      simState.tuners.homePassDef = simState.tuners.homeDef;
+    }
 
     // Build visible Homework Factor Chips
     const factors = [];
@@ -3170,6 +3256,28 @@
         simState.hwFactors.push({ text: `📈 L5 GF: ${gameObj.awayAbbr} ${aF.l5Gf} (${aF.l5Wins}-${aF.l5Count - aF.l5Wins}) vs ${gameObj.homeAbbr} ${hF.l5Gf} (${hF.l5Wins}-${hF.l5Count - hF.l5Wins})`, cls: '' });
       }
     }
+    // v10.5.7 Stage 1 <-> Stage 2 NFL Score-to-Roster Reconciliation (chống lệch tỉ số 29.4đ khi QB dự bị chỉ ném 140 pY!)
+    if (sport === 'NFL') {
+      const reconcileNflTarget = (rosterSide, curTgt, oppDefVal) => {
+        const act = (rosterSide || []).filter(p => p && p.status !== 'OUT');
+        const qb = act.find(p => normNflPos(p.pos) === 'QB');
+        const qbPass = qb ? (qb.passYds || 0) : 165;
+        const totRush = act.reduce((s, p) => s + (p.rushYds || 0), 0);
+        const totYds = qbPass + totRush;
+        if (totYds < 140) return curTgt;
+        const defAdj = clamp(1.0 / Math.max(0.84, oppDefVal || 1.0), 0.88, 1.14);
+        const impliedPts = clamp(((totYds * defAdj) - 92) / 11.4, 11.5, 33.5);
+        if (Math.abs(curTgt - impliedPts) >= 3.2) {
+          return +clamp(0.58 * curTgt + 0.42 * impliedPts, 10.5, 36.5).toFixed(1);
+        }
+        return curTgt;
+      };
+      simState.tuners.awayTargetPts = reconcileNflTarget(awayRoster, simState.tuners.awayTargetPts, simState.tuners.homeDef);
+      simState.tuners.homeTargetPts = reconcileNflTarget(homeRoster, simState.tuners.homeTargetPts, simState.tuners.awayDef);
+      simState.tuners.baseAwayTargetPts = simState.tuners.awayTargetPts;
+      simState.tuners.baseHomeTargetPts = simState.tuners.homeTargetPts;
+    }
+
     simState.rosters = { away: awayRoster, home: homeRoster };
     simState.hydratedGameKey = gKeyNow;
     simState.realStatsCount = [...awayRoster, ...homeRoster].filter(p => p.hasRealStats && p.status !== 'OUT').length;
@@ -3724,29 +3832,37 @@
       }
       isBlowout = Math.abs(awayScore - homeScore) >= 17;
 
-      // Stage 2: Simulate players coupled to the ACTUAL score & run/pass game script!
+      // Stage 2: Simulate players coupled to the ACTUAL score, Separate Pass/Rush D, OL Crisis & Run/Pass Script!
       ['away', 'home'].forEach(sd => {
         const simPts = sd === 'away' ? awayScore : homeScore;
         const targetPtsSide = sd === 'away' ? awayTarget : homeTarget;
         const myLead = sd === 'away' ? (awayScore - homeScore) : (homeScore - awayScore);
         const scoreFactor = clamp(simPts / Math.max(10, targetPtsSide), 0.48, 1.72);
-        const teamPerf = clamp(Math.pow(scoreFactor, 0.52) * randNorm(1.0, 0.08), 0.64, 1.44);
+        const teamPerf = clamp(Math.pow(scoreFactor, 0.50) * randNorm(1.0, 0.08), 0.65, 1.42);
+
+        const ownOlCrisisSim = sd === 'away' ? !!t.nflOlCrisisAway : !!t.nflOlCrisisHome;
+        const oppPassDefSim = sd === 'away' ? (t.homePassDef || t.homeDef || 1.0) : (t.awayPassDef || t.awayDef || 1.0);
+        const oppRushDefSim = sd === 'away' ? (t.homeRushDef || t.homeDef || 1.0) : (t.awayRushDef || t.awayDef || 1.0);
+        const oppBaseDefSim = sd === 'away' ? (t.baseHomeDef || 1.0) : (t.baseAwayDef || 1.0);
+        const sidePassDelta = Math.pow(paceDelta * (oppBaseDefSim / Math.max(0.78, oppPassDefSim)), 0.85);
+        const sideRushDelta = Math.pow(paceDelta * (oppBaseDefSim / Math.max(0.78, oppRushDefSim)), 0.85);
 
         // Leading big -> clock-kill run script; Trailing big -> pass-heavy catch-up script,
         // EXCEPT when offense stalls (<=13 pts -> three-and-out snap collapse starves pass & RB checkdown volume!)
         const offStallMultV89 = simPts <= 10 ? 0.74 : (simPts <= 14 ? 0.86 : 1.0);
-        const scriptRushMult = myLead >= 14 ? 1.18 : (myLead >= 7 ? 1.09 : (myLead <= -14 ? 0.78 : (myLead <= -7 ? 0.90 : 1.0)));
-        const rawScriptPassMult = myLead <= -14 ? 1.18 : (myLead <= -7 ? 1.09 : (myLead >= 14 ? 0.84 : (myLead >= 7 ? 0.93 : 1.0)));
-        const scriptPassMult = rawScriptPassMult * (simPts <= 13 ? 0.86 : 1.0);
+        const scriptRushMult = myLead >= 14 ? 1.12 : (myLead >= 7 ? 1.05 : (myLead <= -14 ? 0.80 : (myLead <= -7 ? 0.91 : 1.0)));
+        const rawScriptPassMult = myLead <= -14 ? 1.16 : (myLead <= -7 ? 1.08 : (myLead >= 14 ? 0.85 : (myLead >= 7 ? 0.94 : 1.0)));
+        const scriptPassMult = rawScriptPassMult * (simPts <= 13 ? 0.87 : 1.0);
 
         const actives = simState.rosters[sd].filter(p => p.status !== 'OUT');
         let qbSimPassYds = 0, qbBasePassYds = 220, qbTotalRatio = 1.0, qbPerfRatio = 1.0, qbSimPassComp = 0;
         const qb = actives.find(p => normNflPos(p.pos) === 'QB');
         if (qb) {
-          qbBasePassYds = Math.max(115, (qb.passYds || 215) * sideDelta[sd] * wxPass * scriptPassMult);
-          qbSimPassYds = Math.max(65, Math.round(randNorm(qbBasePassYds * Math.pow(teamPerf, 0.72), 42)));
-          // v10.5.4 De-Double-Count: qbTotalRatio holds weather+script+perf; qbPerfRatio isolates pure QB hot/cold efficiency!
-          qbTotalRatio = clamp(qbSimPassYds / Math.max(115, (qb.passYds || 215) * sideDelta[sd]), 0.55, 1.52);
+          const olPassSimM = ownOlCrisisSim ? 0.96 : 1.0;
+          qbBasePassYds = Math.max(115, (qb.passYds || 215) * sidePassDelta * wxPass * scriptPassMult * olPassSimM);
+          qbSimPassYds = Math.max(65, Math.round(randNorm(qbBasePassYds * Math.pow(teamPerf, 0.72), 41)));
+          // v10.5.7 De-Double-Count: qbTotalRatio holds weather+script+perf; qbPerfRatio isolates pure QB hot/cold efficiency!
+          qbTotalRatio = clamp(qbSimPassYds / Math.max(115, (qb.passYds || 215) * sidePassDelta), 0.55, 1.52);
           qbPerfRatio = clamp(qbSimPassYds / Math.max(95, qbBasePassYds), 0.58, 1.48);
         }
 
@@ -3784,14 +3900,14 @@
           let rushYds = 0;
           if ((p.rushAtt || 0) > 0 || (p.rushYds || 0) > 0) {
             const baseCar = (p.rushAtt || 0) > 0 ? p.rushAtt : Math.max(0.5, (p.rushYds || 0) / 4.4);
-            const expCar = baseCar * wxRush * pRushScript * Math.pow(teamPerf, 0.42);
+            const expCar = baseCar * wxRush * pRushScript * Math.pow(teamPerf, 0.28);
             rushAtt = expCar < 4.5
               ? randPoisson(Math.max(0.05, expCar))
-              : Math.max(0, Math.round(randNorm(expCar, Math.max(1.5, expCar * 0.25))));
+              : Math.max(0, Math.round(randNorm(expCar, Math.max(1.4, expCar * 0.23))));
             if (rushAtt > 0 && (p.rushYds || 0) > 0) {
-              const baseYpc = clamp((p.rushYds || 0) / Math.max(0.8, baseCar), 2.4, 7.2);
-              const rushMean = rushAtt * baseYpc * Math.pow(sideDelta[sd], 0.55) * Math.pow(teamPerf, 0.35);
-              const rushSd = Math.max(5.5, rushMean * (pPos === 'QB' ? 0.45 : 0.34));
+              const baseYpc = clamp((p.rushYds || 0) / Math.max(0.8, baseCar), 2.4, 6.6);
+              const rushMean = rushAtt * baseYpc * Math.pow(sideRushDelta, 0.65) * Math.pow(teamPerf, 0.20);
+              const rushSd = Math.max(5.5, rushMean * (pPos === 'QB' ? 0.44 : 0.33));
               rushYds = Math.max(0, Math.round(randLogNormal(rushMean, rushSd)));
             }
           }
@@ -3805,8 +3921,9 @@
           const rbTrailCheckdownBoost = (pPos === 'RB' && myLead <= -7)
             ? (pHabit === 'PASS_CATCHING_RB' ? 1.16 : (pHabit === 'POWER_GOAL_LINE_RB' ? 0.94 : 1.07))
             : 1.0;
-          // v10.5.4 Weather/Script already live inside qbTotalRatio — no duplicate wxPass/stall stacking!
-          const recCorr = Math.pow(qbTotalRatio, 0.78) * (pPos === 'RB' ? (Math.pow(offStallMultV89, 0.42) * rbTrailCheckdownBoost) : Math.pow(offStallMultV89, 0.28));
+          const olQuickCheckBoost = (ownOlCrisisSim && (pPos === 'TE' || (pPos === 'RB' && pHabit !== 'POWER_GOAL_LINE_RB'))) ? 1.05 : 1.0;
+          // v10.5.7 Weather/Script already live inside qbTotalRatio + OL Crisis shifts quick targets to TE/RB!
+          const recCorr = Math.pow(qbTotalRatio, 0.78) * olQuickCheckBoost * (pPos === 'RB' ? (Math.pow(offStallMultV89, 0.42) * rbTrailCheckdownBoost) : Math.pow(offStallMultV89, 0.28));
           let rec = 0;
           let recYdsRaw = 0;
           if ((p.rec || 0) > 0) {
@@ -8803,7 +8920,7 @@
   //  - Quét cuốn chiếu 1,500 Sims/trận + xả RAM ngay sau từng trận (chống đơ iPhone)
   //  - Lên trực tiếp 3 vé liên trận (0% thuế SGP) + Nút Dừng & Chốt Ngay + Đổi Bộ 0s
   // ============================================================================
-  const SIM_AUTOPILOT_KEY = 'checkkeo_autopilot_v101';
+  const SIM_AUTOPILOT_KEY = 'checkkeo_autopilot_v1057';
   const SIM_AUTOPILOT_TTL_MS = 20 * 60 * 1000;
   let autoPilotSeq = 0;
 
@@ -10402,6 +10519,10 @@
     ap.skippedStarted = elig.skippedStarted;
     ap.scannedGames = [];
     ap.pools = { core: [], mid: [], bomb: [], q1: [], sgpBombs: [], nflAltYards: [] };
+    if (layer2BySport[sp]) {
+      layer2BySport[sp].games = {};
+      layer2BySport[sp].slateDate = ap.slateDate;
+    }
     ap.reroll = { core: 0, mid: 0, bomb: 0, q1: 0 };
     ap.seenCooldown = { core: [], mid: [], bomb: [], q1: [] };
     ap.legSwaps = { core: {}, mid: {}, bomb: {}, q1: {} };
@@ -10499,7 +10620,7 @@
           const outShortV1055 = [fmtOutShortV1055('away', gObj.awayAbbr), fmtOutShortV1055('home', gObj.homeAbbr)].filter(Boolean).join(' | ');
           const factorsShortV1055 = (simState.hwFactors || []).map(f => f.text).filter(Boolean).slice(0, 7).join(' · ');
           const hwReadShortV1055 = simState.activeAiHw
-            ? [simState.activeAiHw.boxCoachAndRotation, simState.activeAiHw.boxGameScript].filter(Boolean).join(' | ').slice(0, 220)
+            ? clipWordSafeV1057([simState.activeAiHw.boxCoachAndRotation, simState.activeAiHw.boxGameScript].filter(Boolean).join(' | '), 460)
             : '';
           ap.scannedGames.push({
             gameKey: `${sp}:${gObj.awayAbbr}@${gObj.homeAbbr}`,
@@ -10515,6 +10636,8 @@
             awayWinPct: mc.awayWinPct,
             homeWinPct: mc.homeWinPct,
             blowoutPct: mc.blowoutPct,
+            marketSpread: gObj.spreadDetails || '',
+            marketTotal: Number(gObj.totalNum) || 0,
             weatherLabel: (simState.tuners && simState.tuners.weatherLabel) || '',
             outShort: outShortV1055,
             factorsShort: factorsShortV1055,
@@ -10628,7 +10751,7 @@
 
   function getSavedCountForSportV1055(sp) {
     const curDate = String((document.getElementById('slateDate')?.value) || '').trim();
-    const list = loadSimHistoryList().filter(x => x && x.sport === sp);
+    const list = loadSimHistoryList().filter(x => x && x.sport === sp && x.mcResults && x.mcResults.engineTag === SIM_ENGINE_TAG);
     if (curDate) {
       const sameDate = list.filter(x => x.gameDate === curDate);
       if (sameDate.length) return sameDate.length;
@@ -10640,7 +10763,7 @@
     const b = bridge();
     const ap = autoPilotBySport[sp];
     const curDate = String((document.getElementById('slateDate')?.value) || '').trim();
-    const histAll = loadSimHistoryList().filter(x => x && x.sport === sp);
+    const histAll = loadSimHistoryList().filter(x => x && x.sport === sp && x.mcResults && x.mcResults.engineTag === SIM_ENGINE_TAG);
     const histSameDate = curDate ? histAll.filter(x => x.gameDate === curDate) : histAll;
     const histUse = histSameDate.length ? histSameDate : histAll;
     const l2 = layer2BySport[sp];
@@ -10706,7 +10829,10 @@
         const topBox = (sg.topBox && (sg.topBox.away?.length || sg.topBox.home?.length))
           ? sg.topBox
           : (l2G ? { away: fmtFromL2Players(l2G.players, 'away', sp), home: fmtFromL2Players(l2G.players, 'home', sp) } : { away: [], home: [] });
-        const hwRead = sg.hwReadShort || (cachedHw ? [cachedHw.boxCoachAndRotation, cachedHw.boxGameScript].filter(Boolean).join(' | ').slice(0, 220) : '');
+        const hwRead = clipWordSafeV1057(sg.hwReadShort || (cachedHw ? [cachedHw.boxCoachAndRotation, cachedHw.boxGameScript].filter(Boolean).join(' | ') : ''), 460);
+        const cleanFactors = sp === 'NFL'
+          ? String(sg.factorsShort || '').replace(/\s*·?\s*🎙️ Coach Brain:[^·]*/g, '').replace(/^\s*·\s*/, '')
+          : (sg.factorsShort || '');
         byKey.set(sg.gameKey, {
           gameKey: sg.gameKey,
           awayAbbr, homeAbbr,
@@ -10717,9 +10843,11 @@
           avgTotal: sg.avgTotal ?? +(Number(sg.avgAway || 0) + Number(sg.avgHome || 0)).toFixed(1),
           awayWinPct: sg.awayWinPct, homeWinPct: sg.homeWinPct,
           blowoutPct: sg.blowoutPct,
+          marketSpread: sg.marketSpread || '',
+          marketTotal: Number(sg.marketTotal) || 0,
           weatherLabel: sg.weatherLabel || '',
           outShort: sg.outShort || '',
-          factorsShort: sg.factorsShort || '',
+          factorsShort: cleanFactors,
           hwReadShort: hwRead,
           topBox
         });
@@ -10738,9 +10866,11 @@
         };
         const outShort = [fmtOutSnap('away', sn.game.awayAbbr), fmtOutSnap('home', sn.game.homeAbbr)].filter(Boolean).join(' | ');
         const cachedHw = (b && b.getCachedGameHomework) ? b.getCachedGameHomework(sn.gameKey, sn.gameDate || curDate) : null;
-        const hwRead = cachedHw
-          ? [cachedHw.boxCoachAndRotation, cachedHw.boxGameScript].filter(Boolean).join(' | ').slice(0, 220)
-          : String(sn.hwNotesText || '').slice(0, 220);
+        const hwRead = clipWordSafeV1057(
+          cachedHw ? [cachedHw.boxCoachAndRotation, cachedHw.boxGameScript].filter(Boolean).join(' | ') : String(sn.hwNotesText || ''),
+          460
+        );
+        const cleanFactorsSnap = (sn.hwFactors || []).map(f => f.text).filter(tx => tx && !(sp === 'NFL' && tx.includes('Coach Brain'))).slice(0, 7).join(' · ');
         const entry = {
           gameKey: sn.gameKey,
           awayAbbr: sn.game.awayAbbr,
@@ -10754,9 +10884,11 @@
           awayWinPct: mc.awayWinPct,
           homeWinPct: mc.homeWinPct,
           blowoutPct: mc.blowoutPct,
+          marketSpread: sn.game.spreadDetails || '',
+          marketTotal: Number(sn.game.totalNum) || 0,
           weatherLabel: t.weatherLabel || '',
           outShort,
-          factorsShort: (sn.hwFactors || []).map(f => f.text).filter(Boolean).slice(0, 7).join(' · '),
+          factorsShort: cleanFactorsSnap,
           hwReadShort: hwRead,
           topBox: {
             away: fmtFromBoxForecast(mc.boxForecast && mc.boxForecast.away, sp),
@@ -10829,7 +10961,7 @@
     }
     // Also backfill from Saved History if Layer 2 doesn't have a saved game
     const curDate = String((document.getElementById('slateDate')?.value) || '').trim();
-    const hist = loadSimHistoryList().filter(x => x && x.sport === sp && (!curDate || x.gameDate === curDate));
+    const hist = loadSimHistoryList().filter(x => x && x.sport === sp && x.mcResults && x.mcResults.engineTag === SIM_ENGINE_TAG && (!curDate || x.gameDate === curDate));
     hist.forEach(sn => {
       const bf = sn.mcResults && sn.mcResults.boxForecast;
       if (!bf) return;
@@ -10972,7 +11104,14 @@
       const winPart = (gm.awayWinPct != null && gm.homeWinPct != null)
         ? ` (${gm.awayAbbr} ${gm.awayWinPct}% / ${gm.homeAbbr} ${gm.homeWinPct}%)`
         : '';
-      lines.push(`=== ${idx + 1}. ${gm.matchup}${gm.timeStr ? ` · ${gm.timeStr}` : ''} | Sim: **${gm.awayAbbr} ${gm.avgAway} - ${gm.avgHome} ${gm.homeAbbr}** (Tot ${gm.avgTotal}${winPart} · Blowout ${gm.blowoutPct}%) ===`);
+      const mktBits = [];
+      if (gm.marketSpread) mktBits.push(gm.marketSpread);
+      if (gm.marketTotal > 0) {
+        const dTot = +(Number(gm.avgTotal || 0) - gm.marketTotal).toFixed(1);
+        mktBits.push(`O/U ${gm.marketTotal} (ΔTot ${dTot >= 0 ? '+' : ''}${dTot})`);
+      }
+      const mktPart = mktBits.length ? ` | Mkt: ${mktBits.join(' · ')}` : '';
+      lines.push(`=== ${idx + 1}. ${gm.matchup}${gm.timeStr ? ` · ${gm.timeStr}` : ''} | Sim: **${gm.awayAbbr} ${gm.avgAway} - ${gm.avgHome} ${gm.homeAbbr}** (Tot ${gm.avgTotal}${winPart} · Blowout ${gm.blowoutPct}%)${mktPart} ===`);
       if (gm.weatherLabel) lines.push(`🌦️ ${gm.weatherLabel}`);
       if (gm.outShort) lines.push(`🏥 OUT: ${gm.outShort}`);
       if (gm.factorsShort) lines.push(`📌 ${gm.factorsShort}`);
@@ -12041,7 +12180,7 @@
   // Tầng 1 (Sim) chỉ chạy trên stats/minutes/injuries/def -> chụp bảng phân vị q21.
   // Tầng 2 (Builder & +EV) đọc q21 sau khi Sim xong để lọc & so với giá sàn thật.
   // ============================================================================
-  const SIM_LAYER2_KEY = 'checkkeo_layer2_v105';
+  const SIM_LAYER2_KEY = 'checkkeo_layer2_v1057';
   const SIM_LAYER2_TTL_MS = 12 * 60 * 60 * 1000;
 
   function makeEmptyLayer2State(sp) {

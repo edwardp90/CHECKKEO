@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
   <meta name="theme-color" content="#b91c1c" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v10.5.6 — Pure-Math Sim Core & Strict 3-Sport Isolation · Homework-First 13 BOX & Coach/QB Sim · Hũ Vàng 24K</title>
+  <title>Check Kèo v10.5.7 — Calibrated NFL Core (Pass/Rush D · OL Crisis · Dry Cold · Zero Cache Drift) · Hũ Vàng 24K</title>
   <style>
     :root {
       --bg: #b91c1c;
@@ -1237,7 +1237,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v10.5.6 · Whole-Slate</span>
+          <span class="ver-badge">v10.5.7 · Whole-Slate</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1567,7 +1567,7 @@
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v10.5.6...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v10.5.7...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -5758,13 +5758,20 @@
           rushMult = 1.10;
           icon = '⛈️';
           impactNote = 'BÁO ĐỘNG GIÓ LỐC / MƯA TUYẾT NẶNG (-8.0đ tổng): Cản trở mạnh ném xa & FG — Ưu tiên Under Pass/Total & Over RB Rush Attempts';
-        } else if (windMph >= 15 || (gustMph >= 28 && windMph >= 12) || precipIn3h >= 0.10 || snowIn3h >= 0.10 || tempF <= 26) {
+        } else if (windMph >= 15 || (gustMph >= 28 && windMph >= 12) || precipIn3h >= 0.10 || snowIn3h >= 0.10 || tempF <= 16 || (tempF <= 26 && windMph >= 11)) {
           impactTier = 'MODERATE_IMPACT';
           totalPtsAdj = -3.5;
           passMult = 0.91;
           rushMult = 1.05;
           icon = '🌬️';
-          impactNote = 'Gió/mưa mức trung bình (-3.5đ tổng) — giảm hiệu suất bóng dài (>20 yds) & FG xa';
+          impactNote = 'Gió/mưa hoặc lạnh kèm gió mức trung bình (-3.5đ tổng) — giảm hiệu suất bóng dài (>20 yds) & FG xa';
+        } else if (tempF <= 28 && precipIn3h < 0.02 && snowIn3h < 0.02) {
+          impactTier = 'COLD_DRY';
+          totalPtsAdj = -1.0;
+          passMult = 0.98;
+          rushMult = 1.02;
+          icon = '🥶';
+          impactNote = `Trời lạnh khô (${tempF}°F) nhưng đứng gió (${Math.round(windMph)} mph < 11 mph) — tác động nhẹ (-1.0đ tổng), KHÔNG bóp mạnh bài ném`;
         } else if (precipIn3h >= 0.02 || precipProb >= 40 || [51, 53, 55, 61, 80].includes(domCode)) {
           impactTier = 'LIGHT_WET';
           totalPtsAdj = -0.5;
@@ -12984,7 +12991,7 @@
 
 
   // ====== v10.5.3 STANDALONE HOMEWORK-FIRST 13 BOX + COACH/QB PLAN ENGINE (ZERO-SLIP REQUIRED!) ======
-  const HW13_CACHE_KEY_V1053 = 'checkkeo_hw13_cache_v1054';
+  const HW13_CACHE_KEY_V1053 = 'checkkeo_hw13_cache_v1057';
   const HW13_CACHE_TTL_MS = 45 * 60 * 1000;
 
   function loadHw13CacheMapV1053() {
@@ -13429,6 +13436,6 @@
     }
   };
 </script>
-<script src="./simulator.js?v=1056"></script>
+<script src="./simulator.js?v=1057"></script>
 </body>
 </html>
