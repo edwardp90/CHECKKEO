@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
   <meta name="theme-color" content="#b91c1c" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v10.5.3 — Homework-First 13 BOX Auto-Pump & Coach/QB Sim · — Homework-First Sim & Live Odds Edge · Hũ Vàng, Đồng Vàng & Mai Vàng Lấp Lánh 24K</title>
+  <title>Check Kèo v10.5.4 — Pure-Math Sim Core & Strict 3-Sport Isolation · Homework-First 13 BOX & Coach/QB Sim · Hũ Vàng 24K</title>
   <style>
     :root {
       --bg: #b91c1c;
@@ -1237,7 +1237,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v10.5.3 · Homework→Sim</span>
+          <span class="ver-badge">v10.5.4 · Pure-Math</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -11238,8 +11238,9 @@
         <div class="game-hw-row"><strong>♟️ BOX 5–8 (Sơ đồ Công-Thủ & Điểm yếu Matchup):</strong> ${escapeHtml(gh.boxSchemeMatchup || '—')}</div>
         <div class="game-hw-row"><strong>🎙️ BOX 9–11 (Coach Read, Xoay tua & Usage):</strong> ${escapeHtml(gh.boxCoachAndRotation || '—')}</div>
         <div class="game-hw-row"><strong>🎬 BOX 12–13 (Game Script 4 Hiệp & Rủi ro Q4):</strong> ${escapeHtml(gh.boxGameScript || '—')}</div>
-        ${gh.qbPlan ? `<div class="game-hw-row" style="color:#7dd3fc;"><strong>🏈 QB &amp; Habits → Sim v10.3:</strong> ${escapeHtml(gh.qbPlan.awayStyle)} / ${escapeHtml(gh.qbPlan.homeStyle)}${gh.qbPlan.favTargets && gh.qbPlan.favTargets.length ? ` · 🎯 Fav: ${escapeHtml(gh.qbPlan.favTargets.map(x => x.player).join(', '))}` : ''}${gh.qbPlan.redZoneVultures && gh.qbPlan.redZoneVultures.length ? ` · 🦅 RZ: ${escapeHtml(gh.qbPlan.redZoneVultures.join(', '))}` : ''}</div>` : ''}
-        ${gh.coachPlan ? `<div class="game-hw-row" style="color:#fef08a;"><strong>🧠 Coach Brain → Sim v10.3:</strong> Xoay tua ${gh.coachPlan.awayRotationDepth}/${gh.coachPlan.homeRotationDepth} người${gh.coachPlan.minuteShifts && gh.coachPlan.minuteShifts.length ? ` · Phút: ${escapeHtml(gh.coachPlan.minuteShifts.map(m => m.player + (m.cap ? ' ≤' + Math.round(m.cap) + 'p' : (m.delta ? (m.delta > 0 ? ' +' : ' ') + m.delta + 'p' : ''))).join(', '))}` : ''}${gh.coachPlan.staggerQ1 && gh.coachPlan.staggerQ1.length ? ` · Stagger Q1: ${escapeHtml(gh.coachPlan.staggerQ1.join(', '))}` : ''}</div>` : ''}
+        ${(gh.qbPlan && String(gh.gameKey || '').startsWith('NFL:')) ? `<div class="game-hw-row" style="color:#7dd3fc;"><strong>🏈 QB &amp; Habits → Sim v10.5.4:</strong> ${escapeHtml(gh.qbPlan.awayStyle)} / ${escapeHtml(gh.qbPlan.homeStyle)}${gh.qbPlan.favTargets && gh.qbPlan.favTargets.length ? ` · 🎯 Fav: ${escapeHtml(gh.qbPlan.favTargets.map(x => x.player).join(', '))}` : ''}${gh.qbPlan.redZoneVultures && gh.qbPlan.redZoneVultures.length ? ` · 🦅 RZ: ${escapeHtml(gh.qbPlan.redZoneVultures.join(', '))}` : ''}</div>` : ''}
+        ${(gh.coachPlan && String(gh.gameKey || '').startsWith('NBA:')) ? `<div class="game-hw-row" style="color:#fef08a;"><strong>🧠 Coach Brain → Sim v10.5.4:</strong> Xoay tua ${gh.coachPlan.awayRotationDepth}/${gh.coachPlan.homeRotationDepth} người${gh.coachPlan.minuteShifts && gh.coachPlan.minuteShifts.length ? ` · Phút: ${escapeHtml(gh.coachPlan.minuteShifts.map(m => m.player + (m.cap ? ' ≤' + Math.round(m.cap) + 'p' : (m.delta ? (m.delta > 0 ? ' +' : ' ') + m.delta + 'p' : ''))).join(', '))}` : ''}${gh.coachPlan.staggerQ1 && gh.coachPlan.staggerQ1.length ? ` · Stagger Q1: ${escapeHtml(gh.coachPlan.staggerQ1.join(', '))}` : ''}</div>` : ''}
+        ${(gh.coachPlan && String(gh.gameKey || '').startsWith('NHL:') && gh.coachPlan.usageShifts && gh.coachPlan.usageShifts.length) ? `<div class="game-hw-row" style="color:#fef08a;"><strong>🏒 Line Shifts → Sim v10.5.4:</strong> ${escapeHtml(gh.coachPlan.usageShifts.map(u => u.player + ' (' + u.mult + 'x)').join(', '))}</div>` : ''}
         ${(Array.isArray(gh.rolePivots) && gh.rolePivots.length) ? `<div class="game-hw-pivots"><strong>🎯 Đề xuất Role/Workload sáng cửa (v6):</strong><ul style="margin:4px 0 0 16px;padding:0;">${gh.rolePivots.map(pv => `<li style="margin-bottom:2px;">${escapeHtml(pv)}</li>`).join('')}</ul></div>` : ''}
       </div>
     `).join('');
@@ -11532,7 +11533,11 @@
             ...(sportPromptBlocksV8[activeSportV8] || sportPromptBlocksV8.NBA),
             '  * LUẬT CHUNG: Giữ `hardRedLock=true` là "red". Với chân `gameKey="UNMAPPED"` hoặc thiếu `statLog` thực tế -> KHÓA TRẦN "yellow", cấm bịa đội cũ hay số ảo. CẤM gợi ý đổi sang cửa giá rác ≤ -265. Khi khuyên mua Alt Spread an toàn, số điểm Spread phải dịch tăng lên (-3.5 -> -1.5; +4.5 -> +6.5).',
             '  * `aiAction`: "green" = "🟢 GIỮ KÈO — ..." | "yellow" = "🟡 CHỈNH LINE / ĐỔI CỬA — ..." | "red" = "🔴 CẮT BỎ — ...". Nếu chân "yellow"/"red" có người thay thế sáng cửa trong cùng trận, điền `pivotBet` (.5 chuẩn Gambly, không trùng cầu thủ đã có trên vé) & `pivotReason`.',
-            'Trả về đúng JSON: {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "...", "rolePivots": ["..."], "coachPlan": {"awayRotationDepth": 9, "homeRotationDepth": 9, "minuteShifts": [{"player": "...", "delta": 0, "cap": null, "floor": null, "reason": "..."}], "usageShifts": [{"player": "...", "mult": 1.0, "reason": "..."}], "staggerQ1": ["..."], "paceDelta": 0}, "qbPlan": {"awayStyle": "BALANCED", "homeStyle": "BALANCED", "favTargets": [{"player": "...", "mult": 1.10, "reason": "..."}], "fadeTargets": [{"player": "...", "mult": 0.88, "reason": "..."}], "redZoneVultures": ["..."]}}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "liveScratchFound": false, "qbSwitchTrap": false, "roleCompressed": false, "nonFavTargetTrap": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "...", "pivotBet": "", "pivotReason": ""}]}'
+            (activeSportV8 === 'NFL'
+              ? 'Trả về đúng JSON (NFL CHỈ dùng qbPlan, TUYỆT ĐỐI KHÔNG trả coachPlan hay paceDelta): {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "...", "rolePivots": ["..."], "qbPlan": {"awayStyle": "BALANCED", "homeStyle": "BALANCED", "favTargets": [{"player": "...", "mult": 1.10, "reason": "..."}], "fadeTargets": [{"player": "...", "mult": 0.88, "reason": "..."}], "redZoneVultures": ["..."]}}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "liveScratchFound": false, "qbSwitchTrap": false, "roleCompressed": false, "nonFavTargetTrap": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "...", "pivotBet": "", "pivotReason": ""}]}'
+              : (activeSportV8 === 'NHL'
+                ? 'Trả về đúng JSON (NHL CHỈ dùng usageShifts & paceDelta nhỏ, KHÔNG trả rotationDepth hay qbPlan): {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "...", "rolePivots": ["..."], "coachPlan": {"usageShifts": [{"player": "...", "mult": 1.0, "reason": "..."}], "paceDelta": 0}}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "liveScratchFound": false, "qbSwitchTrap": false, "roleCompressed": false, "nonFavTargetTrap": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "...", "pivotBet": "", "pivotReason": ""}]}'
+                : 'Trả về đúng JSON (NBA CHỈ dùng coachPlan, KHÔNG trả qbPlan): {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "...", "rolePivots": ["..."], "coachPlan": {"awayRotationDepth": 9, "homeRotationDepth": 9, "minuteShifts": [{"player": "...", "delta": 0, "cap": null, "floor": null, "reason": "..."}], "usageShifts": [{"player": "...", "mult": 1.0, "reason": "..."}], "staggerQ1": ["..."], "paceDelta": 0}}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "liveScratchFound": false, "qbSwitchTrap": false, "roleCompressed": false, "nonFavTargetTrap": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "...", "pivotBet": "", "pivotReason": ""}]}'))
           ].join('\\n');
 
           const intelMemForAiV76 = getRelevantIntelMemoryV76(currentLegs, gamesArr);
@@ -11677,8 +11682,18 @@
             if (aSt === 'BALANCED' && hSt === 'BALANCED' && !favTargets.length && !fadeTargets.length && !redZoneVultures.length) return null;
             return { awayStyle: aSt, homeStyle: hSt, favTargets, fadeTargets, redZoneVultures };
           };
-          const cleanCoachPlan = sanitizeCoachPlanV102(gh.coachPlan);
-          const cleanQbPlan = sanitizeQbPlanV103(gh.qbPlan);
+          const isNflG = !!(gh && gh.gameKey && String(gh.gameKey).startsWith('NFL:')) || activeSportV8 === 'NFL';
+          const isNbaG = !isNflG && !isNhlG;
+          let cleanCoachPlan = null;
+          if (isNbaG) {
+            cleanCoachPlan = sanitizeCoachPlanV102(gh.coachPlan);
+          } else if (isNhlG) {
+            const rawNhlCp = sanitizeCoachPlanV102(gh.coachPlan);
+            if (rawNhlCp && (rawNhlCp.usageShifts.length || Math.abs(rawNhlCp.paceDelta || 0) >= 0.01)) {
+              cleanCoachPlan = { awayRotationDepth: null, homeRotationDepth: null, minuteShifts: [], usageShifts: rawNhlCp.usageShifts, staggerQ1: [], paceDelta: Math.max(-0.04, Math.min(0.04, rawNhlCp.paceDelta || 0)) };
+            }
+          }
+          const cleanQbPlan = isNflG ? sanitizeQbPlanV103(gh.qbPlan) : null;
           return { ...gh, rolePivots: cleanPivots, coachPlan: cleanCoachPlan, qbPlan: cleanQbPlan };
         });
         currentSearchMeta = searchMeta;
@@ -12969,7 +12984,7 @@
 
 
   // ====== v10.5.3 STANDALONE HOMEWORK-FIRST 13 BOX + COACH/QB PLAN ENGINE (ZERO-SLIP REQUIRED!) ======
-  const HW13_CACHE_KEY_V1053 = 'checkkeo_hw13_cache_v1053';
+  const HW13_CACHE_KEY_V1053 = 'checkkeo_hw13_cache_v1054';
   const HW13_CACHE_TTL_MS = 45 * 60 * 1000;
 
   function loadHw13CacheMapV1053() {
@@ -13003,6 +13018,9 @@
     if (!hit || !hit.gh) return null;
     if ((Date.now() - (hit.ts || 0)) > HW13_CACHE_TTL_MS) return null;
     if (rosterSig && hit.rosterSig && hit.rosterSig !== rosterSig) return null;
+    if (String(gameKey).startsWith('NFL:') && hit.gh.coachPlan) {
+      return { ...hit.gh, coachPlan: null };
+    }
     return hit.gh;
   }
 
@@ -13244,10 +13262,16 @@
       ]
     };
 
+    const schemaBySportV1054 = sp === 'NFL'
+      ? '{"gamesHomework":[{"gameKey":"...","matchup":"AWAY @ HOME","predScore":"AWAY X - Y HOME","boxEnvAndInjuries":"...","boxSchemeMatchup":"...","boxCoachAndRotation":"...","boxGameScript":"...","rolePivots":["..."],"qbPlan":{"awayStyle":"BALANCED","homeStyle":"BALANCED","favTargets":[],"fadeTargets":[],"redZoneVultures":[],"rolePromotions":[]}}]}'
+      : (sp === 'NHL'
+        ? '{"gamesHomework":[{"gameKey":"...","matchup":"AWAY @ HOME","predScore":"AWAY X - Y HOME","boxEnvAndInjuries":"...","boxSchemeMatchup":"...","boxCoachAndRotation":"...","boxGameScript":"...","rolePivots":["..."],"coachPlan":{"usageShifts":[],"paceDelta":0}}]}'
+        : '{"gamesHomework":[{"gameKey":"...","matchup":"AWAY @ HOME","predScore":"AWAY X - Y HOME","boxEnvAndInjuries":"...","boxSchemeMatchup":"...","boxCoachAndRotation":"...","boxGameScript":"...","rolePivots":["..."],"coachPlan":{"awayRotationDepth":9,"homeRotationDepth":9,"minuteShifts":[],"usageShifts":[],"staggerQ1":[],"paceDelta":0}}]}');
+
     const sysPrompt = [
       ...(sportSysV1053[sp] || sportSysV1053.NBA),
       'QUAN TRỌNG: Bắt buộc giữ đúng `gameKey` như trong input `games`. Trả về đúng JSON hợp lệ:',
-      '{"gamesHomework":[{"gameKey":"...","matchup":"AWAY @ HOME","predScore":"AWAY X - Y HOME","boxEnvAndInjuries":"...","boxSchemeMatchup":"...","boxCoachAndRotation":"...","boxGameScript":"...","rolePivots":["..."],"coachPlan":{"awayRotationDepth":9,"homeRotationDepth":9,"minuteShifts":[],"usageShifts":[],"staggerQ1":[],"paceDelta":0},"qbPlan":{"awayStyle":"BALANCED","homeStyle":"BALANCED","favTargets":[],"fadeTargets":[],"redZoneVultures":[],"rolePromotions":[]}}]}'
+      schemaBySportV1054
     ].join('\n');
 
     for (let bIdx = 0; bIdx < totalBatches; bIdx++) {
@@ -13323,8 +13347,17 @@
             ...gh,
             gameKey: gkFixed,
             rolePivots: Array.isArray(gh.rolePivots) ? gh.rolePivots.map(x => sanitizeIndependentText(x)).filter(Boolean).slice(0, 4) : [],
-            coachPlan: sanitizeCoachPlanGlobalV1053(gh.coachPlan),
-            qbPlan: sanitizeQbPlanGlobalV1053(gh.qbPlan),
+            coachPlan: (sp === 'NBA')
+              ? sanitizeCoachPlanGlobalV1053(gh.coachPlan)
+              : (sp === 'NHL'
+                ? (() => {
+                    const nhlCp = sanitizeCoachPlanGlobalV1053(gh.coachPlan);
+                    return (nhlCp && (nhlCp.usageShifts.length || Math.abs(nhlCp.paceDelta || 0) >= 0.01))
+                      ? { awayRotationDepth: null, homeRotationDepth: null, minuteShifts: [], usageShifts: nhlCp.usageShifts, staggerQ1: [], paceDelta: Math.max(-0.04, Math.min(0.04, nhlCp.paceDelta || 0)) }
+                      : null;
+                  })()
+                : null),
+            qbPlan: (sp === 'NFL') ? sanitizeQbPlanGlobalV1053(gh.qbPlan) : null,
             _usedSearch: !!reconText,
             _fromStandalone: true
           };
@@ -13396,6 +13429,6 @@
     }
   };
 </script>
-<script src="./simulator.js?v=1053"></script>
+<script src="./simulator.js?v=1054"></script>
 </body>
 </html>

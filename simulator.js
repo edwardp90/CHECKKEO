@@ -1,10 +1,10 @@
-// Check Kèo v10.3 — Player & QB Habits Engine (NFL QB/WR/TE/RB Habits + JSON qbPlan + NBA Shot-Diet Variance + Coach Brain) — Chuẩn Sàn + Thang 3 Mốc + Zero-Bias Live Prop Odds (DK/FD/FAN) + Chia Q1-Q4/H1 NBA + Guardrails NBA/NFL + 60FPS Engine
+// Check Kèo v10.5.4 — Pure-Math Sim Core & Strict 3-Sport Isolation (Log-Normal NFL Yards + Same-Sim Coupling + NBA 240-Min Conservation + Attribution Caps + NHL SOG Conservation) — Zero-Bias Live Prop Odds (DK/FD/FAN) + 60FPS Engine
 // Pulls 100% REAL ESPN/NHL Player Stats + Master Homework (RV, Room Mismatch, 5-Bucket Intel, Weather, QB/RB Habits)
 // Runs 1,000 Fat-Tail Monte Carlo Sims -> Projects Final Score & Every Player's Boxscore -> 1-Click Slip Builder -> Gambly .5
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.5.3';
+  const SIM_VERSION = 'v10.5.4';
 
   const TEAM_COLORS = {
     NBA: {
@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v10.5.3-hwfirst';
+  const SIM_ENGINE_TAG = 'v10.5.4-puremath';
 
   function canonName(s) {
     const b = bridge();
@@ -183,6 +183,17 @@
     while (v <= 1e-12) v = activeRng();
     const z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
     return mean + z * sd;
+  }
+
+  // v10.5.4 Pure-Math Right-Skewed Log-Normal Sampler (preserves exact mean E[X]=mean, zero negative truncation bias, realistic median < mean & breakaway P85 tail!)
+  function randLogNormal(mean, sd) {
+    const mu = Number(mean) || 0;
+    if (mu <= 0.01) return 0;
+    const cv = clamp((Number(sd) || 0) / mu, 0.05, 1.15);
+    const sig2 = Math.log(1 + cv * cv);
+    const sig = Math.sqrt(sig2);
+    const z = clamp(randNorm(0, 1), -3.2, 3.2);
+    return Math.exp(Math.log(mu) - 0.5 * sig2 + sig * z);
   }
 
   function randPoisson(lambda) {
@@ -1566,7 +1577,7 @@
     const oppAlerts = context.oppRoomAlerts || [];
     const intelItems = context.intelItems || [];
     const aiHw = context.aiHw || null;
-    const coachPlan = (aiHw && aiHw.coachPlan && typeof aiHw.coachPlan === 'object') ? aiHw.coachPlan : null;
+    const coachPlan = (sport !== 'NFL' && aiHw && aiHw.coachPlan && typeof aiHw.coachPlan === 'object') ? aiHw.coachPlan : null;
     const targetPts = context.targetPts || 0;
     const paceEnv = (simState.tuners && simState.tuners.pace) || 1.0;
 
@@ -1892,9 +1903,13 @@
         const rebVac = vacReb * (isBig ? wMin * 0.85 : wMin * 0.25) * vacGate;
         const astVac = vacAst * (isPlaymaker ? wMin * 0.85 : wMin * 0.22) * vacGate;
 
-        p.pts = +(((p.basePts * minScale) + ptsVac * gtdMult) * intelMod.roleBoost * mmPts).toFixed(1);
-        p.reb = +(((p.baseReb * minScale) + rebVac * gtdMult) * mmReb).toFixed(1);
-        p.ast = +(((p.baseAst * minScale) + astVac * gtdMult) * intelMod.roleBoost * mmAst).toFixed(1);
+        // v10.5.4 Hard Attribution Cap (prevents stacked double-counting across 5-Bucket + Coach Brain + Mismatch)
+        const nbaPtsAttr = clamp(intelMod.roleBoost * mmPts, 0.82, 1.18);
+        const nbaRebAttr = clamp(mmReb, 0.84, 1.18);
+        const nbaAstAttr = clamp(intelMod.roleBoost * mmAst, 0.82, 1.18);
+        p.pts = +(((p.basePts * minScale) + ptsVac * gtdMult) * nbaPtsAttr).toFixed(1);
+        p.reb = +(((p.baseReb * minScale) + rebVac * gtdMult) * nbaRebAttr).toFixed(1);
+        p.ast = +(((p.baseAst * minScale) + astVac * gtdMult) * nbaAstAttr).toFixed(1);
       });
 
       // Step 3: v10.0 HIERARCHICAL NBA CONSERVATION (Nén dự bị dư trước -> Starter phụ -> BẢO VỆ TRỤ CỘT!)
@@ -2013,12 +2028,29 @@
         if (oppThinD && p.starter) p.tags.push('🔥 Thủ Đối Thủ Mỏng');
         const isStayHomeD = String(p.pos || '').toUpperCase() === 'D' && !isNhlOffPp1D(p);
         const vacOffShare = isStayHomeD ? 0.25 : 1.0;
+        const nhlSogAttr = clamp(intelMod.roleBoost * sogMm, 0.85, 1.15);
+        const nhlOffAttr = clamp(intelMod.roleBoost, 0.85, 1.15);
         p.min = clamp(+((p.baseMin + (vacSog > 1 ? 0.9 * w * 5 : 0)) * gtdMult * intelMod.minCap).toFixed(1), 9, 25.5);
-        p.sog = +((p.baseSog + vacSog * w * 0.35 * (isStayHomeD ? 0.50 : 1.0)) * gtdMult * intelMod.roleBoost * sogMm).toFixed(2);
-        p.goals = +((p.baseGoals + vacPts * w * 0.14 * vacOffShare) * gtdMult * intelMod.roleBoost).toFixed(2);
-        p.ast = +((p.baseAst + vacPts * w * 0.20 * vacOffShare) * gtdMult * intelMod.roleBoost).toFixed(2);
+        p.sog = +((p.baseSog + vacSog * w * 0.35 * (isStayHomeD ? 0.50 : 1.0)) * gtdMult * nhlSogAttr).toFixed(2);
+        p.goals = +((p.baseGoals + vacPts * w * 0.14 * vacOffShare) * gtdMult * nhlOffAttr).toFixed(2);
+        p.ast = +((p.baseAst + vacPts * w * 0.20 * vacOffShare) * gtdMult * nhlOffAttr).toFixed(2);
         p.pts = +(p.goals + p.ast).toFixed(2);
       });
+
+      // v10.5.4 NHL Top-Skater SOG Conservation Law (prevents stacked team shot-volume bloat)
+      const activeSogSum = skatersOnly.reduce((s, p) => s + (p.sog || 0), 0);
+      const effNhlTgt = targetPts >= 1.5 ? targetPts : 3.05;
+      const sogRoomCap = clamp(
+        (21.2 + Math.max(0, effNhlTgt - 2.6) * 2.6) * (0.88 + 0.12 * paceEnv) * (oppThinD ? 1.05 : 1.0) * Math.min(1.0, skatersOnly.length / 10),
+        17.5,
+        27.5
+      );
+      if (skatersOnly.length >= 6 && activeSogSum > sogRoomCap * 1.03) {
+        const sogScale = clamp(sogRoomCap / activeSogSum, 0.82, 1.0);
+        skatersOnly.forEach(p => {
+          p.sog = +(p.sog * sogScale).toFixed(2);
+        });
+      }
 
       const activeGoalsSum = skatersOnly.reduce((s, p) => s + (p.goals || 0), 0);
       if (targetPts >= 1.1 && activeGoalsSum > 0.5) {
@@ -2135,11 +2167,16 @@
 
         const rbBoost = (p.pos === 'RB' && activeRbs.length) ? (vacRush * 0.45 / activeRbs.length) : 0;
         const recBoost = ((p.pos === 'WR' || p.pos === 'TE') && activeCatchers.length) ? (vacRec * 0.45 / activeCatchers.length) : 0;
-        p.rushYds = +(((p.baseRushYds || 0) + rbBoost) * gtdMult * intelMod.roleBoost * rushMm).toFixed(1);
-        p.rushAtt = +(((p.baseRushAtt || 0) + rbBoost / 4.4) * gtdMult * rushMm).toFixed(1);
-        p.recYds = +(((p.baseRecYds || 0) + recBoost) * gtdMult * intelMod.roleBoost * recMm * recYdsExtraMm).toFixed(1);
-        p.rec = +(((p.baseRec || 0) + recBoost / 11.2) * gtdMult * intelMod.roleBoost * recMm).toFixed(1);
-        p.td = +(((p.baseTd || 0) + (rbBoost + recBoost) / 150) * gtdMult * intelMod.roleBoost * tdMm).toFixed(2);
+        // v10.5.4 Hard Attribution Cap for NFL (prevents Funnel x QB Habit x FavTarget x 5-Bucket over-stacking!)
+        const effRushAttr = clamp(intelMod.roleBoost * rushMm, 0.82, 1.18);
+        const effRecAttr = clamp(intelMod.roleBoost * recMm, 0.82, 1.18);
+        const effRecYdsAttr = clamp(intelMod.roleBoost * recMm * recYdsExtraMm, 0.80, 1.20);
+        const effTdAttr = clamp(intelMod.roleBoost * tdMm, 0.78, 1.24);
+        p.rushYds = +(((p.baseRushYds || 0) + rbBoost) * gtdMult * effRushAttr).toFixed(1);
+        p.rushAtt = +(((p.baseRushAtt || 0) + rbBoost / 4.4) * gtdMult * effRushAttr).toFixed(1);
+        p.recYds = +(((p.baseRecYds || 0) + recBoost) * gtdMult * effRecYdsAttr).toFixed(1);
+        p.rec = +(((p.baseRec || 0) + recBoost / 11.2) * gtdMult * effRecAttr).toFixed(1);
+        p.td = +(((p.baseTd || 0) + (rbBoost + recBoost) / 150) * gtdMult * effTdAttr).toFixed(2);
         p.tackles = +((p.baseTackles || 0) * gtdMult).toFixed(1);
 
         // v10.5.3 COACH ROLE PROMOTION (chỉ kích hoạt khi Homework 13 BOX + 5 Hộc xác nhận đôn vai thật!)
@@ -2424,10 +2461,11 @@
       simState.tuners.awayDef = clamp(+(simState.tuners.baseAwayDef * 1.03).toFixed(2), 0.88, 1.20);
       simState.tuners.homeDef = clamp(+(simState.tuners.baseHomeDef * 1.03).toFixed(2), 0.88, 1.20);
     }
-    // v10.2 Coach Plan Pace Shift (from Master Homework JSON coachPlan)
-    const aiCoachPlan = (aiHw && aiHw.coachPlan && typeof aiHw.coachPlan === 'object') ? aiHw.coachPlan : null;
+    // v10.5.4 Strict 3-Sport Isolation: coachPlan & paceDelta apply ONLY to NBA (±0.08) and NHL (±0.04), NEVER to NFL!
+    const aiCoachPlan = (sport !== 'NFL' && aiHw && aiHw.coachPlan && typeof aiHw.coachPlan === 'object') ? aiHw.coachPlan : null;
     if (aiCoachPlan && Number.isFinite(Number(aiCoachPlan.paceDelta)) && Math.abs(Number(aiCoachPlan.paceDelta)) >= 0.01) {
-      const pDelta = clamp(Number(aiCoachPlan.paceDelta), -0.08, 0.08);
+      const maxPd = sport === 'NHL' ? 0.04 : 0.08;
+      const pDelta = clamp(Number(aiCoachPlan.paceDelta), -maxPd, maxPd);
       simState.tuners.pace = clamp(+(simState.tuners.pace + pDelta).toFixed(2), 0.80, 1.16);
     }
     simState.tuners.rvDeltaAway = 0;
@@ -2500,12 +2538,14 @@
       factors.push({ text: `🔥 ${a.team ? a.team + ' ' : ''}${a.tag}`, cls: 'hot' });
     });
     if (gameIntel.length) factors.push({ text: `🧠 ${gameIntel.length} tin 5 Hộc khớp trận`, cls: 'hot' });
-    if (aiCoachPlan) {
+    if (sport === 'NBA' && aiCoachPlan) {
       const aD = Number(aiCoachPlan.awayRotationDepth) || 9;
       const hD = Number(aiCoachPlan.homeRotationDepth) || 9;
       const mCnt = Array.isArray(aiCoachPlan.minuteShifts) ? aiCoachPlan.minuteShifts.length : 0;
       const qCnt = Array.isArray(aiCoachPlan.staggerQ1) ? aiCoachPlan.staggerQ1.length : 0;
       factors.push({ text: `🎙️ Coach Brain: ${aD}/${hD} người${mCnt ? ` · ${mCnt} chỉnh phút` : ''}${qCnt ? ` · ${qCnt} Stagger Q1` : ''}`, cls: 'hot' });
+    } else if (sport === 'NHL' && aiCoachPlan && Array.isArray(aiCoachPlan.usageShifts) && aiCoachPlan.usageShifts.length) {
+      factors.push({ text: `🏒 Line Shifts: ${aiCoachPlan.usageShifts.length} chỉnh line/PP`, cls: 'hot' });
     }
     if (sport === 'NFL' && (simState.tuners.awayQbHabit || simState.tuners.homeQbHabit)) {
       const fmtQb = (ab, qh) => {
@@ -3266,12 +3306,14 @@
         const sideSumBase = actives.reduce((s, p) => s + (p.pts || 0) * sideDelta[sd], 0);
         const expectedRotTeamPts = Math.max(40, sideSumBase * teamPerf * teamShootingSwing);
 
-        // Pass 1: Draw minutes + calibrated individual scoring (v9.7: no +1.8% fake boost, realistic blowout cut & zero double-variance)
-        const draws = actives.map((p, idx) => {
+        // Pass 1A: v10.5.4 Draw raw NBA minutes + Per-Sim 240-Minute Budget Conservation (foul trouble minutes redistribute to active bench/teammates!)
+        const targetRotMin = actives.reduce((s, p) => s + (p.min || 0), 0);
+        const minDraws = actives.map((p, idx) => {
           const isStar = idx === starIdx || (p.pts >= 20.5 || p.fga >= 15.0);
           const foulProb = (t.tightRef ? 1.45 : 1.0) * ((p.pfRate || 2.3) / 18.0);
           const foulRoll = activeRng();
           const rawFoul = foulRoll < (foulProb * 0.35) ? 0.78 : (foulRoll < foulProb ? 0.90 : 1.0);
+          const inFoulTrouble = rawFoul < 0.99;
           const foulTrouble = t.tightRef ? rawFoul : (rawFoul / Math.max(0.90, 1.0 - foulProb * 0.142));
           const starterFlowMult = (isBlowout && t.blowoutQ4) ? (absEstMargin >= 22.0 ? 0.73 : 0.78) : starterCloseMult;
           const benchFlowMult = (isBlowout && t.blowoutQ4) ? (absEstMargin >= 22.0 ? 1.24 : 1.17) : benchCloseMult;
@@ -3281,12 +3323,46 @@
 
           // v10.2 Coach Brain Minute Draw: Deep Reserves (#10-#12) stay 0-6p in close games & unlock Garbage Time in blowouts!
           let min;
+          const maxCap = p.isDeepReserve && !p.starter ? (isBlowout ? 20.0 : 10.5) : (p.starter ? 41.0 : 35.0);
+          const minFloor = p.isDeepReserve && !p.starter ? 0.0 : (p.starter ? 12.0 : 4.0);
           if (p.isDeepReserve && !p.starter) {
             const garbAdd = (isBlowout && t.blowoutQ4) ? (absEstMargin >= 22.0 ? 8.0 : 4.5) : 0;
-            min = clamp(randNorm((p.min || 3.0) * (isBlowout ? 1.15 : 0.88) + garbAdd, isBlowout ? 3.2 : 2.1), 0, isBlowout ? 20.0 : 10.5);
+            min = clamp(randNorm((p.min || 3.0) * (isBlowout ? 1.15 : 0.88) + garbAdd, isBlowout ? 3.2 : 2.1), minFloor, maxCap);
           } else {
-            min = clamp(randNorm((p.min || 24) * minMult, 3.5), p.starter ? 12.0 : 4.0, 41.0);
+            min = clamp(randNorm((p.min || 24) * minMult, 3.5), minFloor, maxCap);
           }
+          return { p, idx, isStar, inFoulTrouble, min, minFloor, maxCap, blitzPtsMult, blitzAstMult };
+        });
+
+        if (targetRotMin >= 140 && minDraws.length >= 6) {
+          const simMinSum = minDraws.reduce((s, d) => s + d.min, 0);
+          const diffMin = targetRotMin - simMinSum;
+          if (diffMin > 2.0) {
+            const addPool = diffMin * 0.82;
+            const eligible = minDraws.filter(d => !d.inFoulTrouble && (d.maxCap - d.min) > 0.5 && (isBlowout || !d.p.isDeepReserve || d.p.starter));
+            const totHeadroom = eligible.reduce((s, d) => s + (d.maxCap - d.min) * (d.p.starter ? 0.65 : 1.25), 0);
+            if (totHeadroom > 0.5) {
+              eligible.forEach(d => {
+                const w = ((d.maxCap - d.min) * (d.p.starter ? 0.65 : 1.25)) / totHeadroom;
+                d.min = Math.min(d.maxCap, d.min + addPool * w);
+              });
+            }
+          } else if (diffMin < -2.0) {
+            const cutPool = (-diffMin) * 0.82;
+            const eligible = minDraws.filter(d => (d.min - d.minFloor) > 0.5);
+            const totSlack = eligible.reduce((s, d) => s + (d.min - d.minFloor), 0);
+            if (totSlack > 0.5) {
+              eligible.forEach(d => {
+                const w = (d.min - d.minFloor) / totSlack;
+                d.min = Math.max(d.minFloor, d.min - cutPool * w);
+              });
+            }
+          }
+        }
+
+        // Pass 1B: Calibrated individual scoring using conserved minutes (zero double-variance, exact Poisson floor for deep reserves)
+        const draws = minDraws.map(md => {
+          const { p, isStar, min, blitzPtsMult, blitzAstMult } = md;
           const minRatio = clamp(min / Math.max(4, p.min || 24), 0.0, 2.6);
           const hotRoll = activeRng();
           const isMicrowave3p = p.shotHabit === 'THREE_POINT_MICROWAVE';
@@ -3301,14 +3377,12 @@
             : Math.max(1.5, (p.pts || 8) * sideDelta[sd]);
           const rawPtsMean = expPtsBase * minRatio * teamPerf * teamShootingSwing * blitzPtsMult * hotHandMult;
           const ptsMean = isLowMinReserve ? Math.max(0, rawPtsMean) : Math.max(0.5, rawPtsMean);
-          // v10.5.1 Deep Reserve Poisson Fix: Loại hoàn toàn điểm ảo (+4→+6đ/trận) do cắt đuôi âm randNorm ở cầu thủ 0–5 phút; giữ nguyên 100% lõi Starter/Core Bench!
           let rawPts;
           if (min < 0.25) {
             rawPts = 0;
           } else if (isLowMinReserve || ptsMean < 4.0) {
             rawPts = randPoisson(ptsMean);
           } else {
-            // v10.3 Shot-Diet Habit Variance: 3PT Microwave (Naz Reid/Klay) has wider boom/bust spread; FT Paint Driver (SGA/Giannis) has tighter floor!
             const empPtsSd = p.ptsSd || Math.max(2.6, Math.sqrt(Math.max(4, ptsMean)) * 1.25);
             const explainedPtsVar = Math.pow(0.165 * expPtsBase, 2);
             const shotDietSdMult = isMicrowave3p ? 1.13 : (isFtPaint ? 0.90 : 1.0);
@@ -3665,12 +3739,14 @@
         const scriptPassMult = rawScriptPassMult * (simPts <= 13 ? 0.86 : 1.0);
 
         const actives = simState.rosters[sd].filter(p => p.status !== 'OUT');
-        let qbSimPassYds = 0, qbBasePassYds = 220, qbPassFactor = 1.0;
+        let qbSimPassYds = 0, qbBasePassYds = 220, qbTotalRatio = 1.0, qbPerfRatio = 1.0, qbSimPassComp = 0;
         const qb = actives.find(p => normNflPos(p.pos) === 'QB');
         if (qb) {
           qbBasePassYds = Math.max(115, (qb.passYds || 215) * sideDelta[sd] * wxPass * scriptPassMult);
-          qbSimPassYds = Math.max(65, Math.round(randNorm(qbBasePassYds * Math.pow(teamPerf, 0.75), 42)));
-          qbPassFactor = clamp(qbSimPassYds / Math.max(115, (qb.passYds || 215) * sideDelta[sd]), 0.55, 1.52);
+          qbSimPassYds = Math.max(65, Math.round(randNorm(qbBasePassYds * Math.pow(teamPerf, 0.72), 42)));
+          // v10.5.4 De-Double-Count: qbTotalRatio holds weather+script+perf; qbPerfRatio isolates pure QB hot/cold efficiency!
+          qbTotalRatio = clamp(qbSimPassYds / Math.max(115, (qb.passYds || 215) * sideDelta[sd]), 0.55, 1.52);
+          qbPerfRatio = clamp(qbSimPassYds / Math.max(95, qbBasePassYds), 0.58, 1.48);
         }
 
         // v8.9 ZERO-INFLATED SECONDARY TARGET & TE1/WR1 CANNIBALIZATION MODEL
@@ -3690,19 +3766,34 @@
           const pPos = normNflPos(p.pos);
           const pHabit = p.nflHabit || 'BALANCED';
           const passYds = (p === qb) ? qbSimPassYds : 0;
-          const passAtt = (p === qb) ? Math.max(14, Math.round(randNorm((p.passAtt || 31) * paceDelta * wxPass * scriptPassMult * Math.pow(qbPassFactor, 0.30) * offStallMultV89, 4.6))) : 0;
-          const passComp = (p === qb) ? clamp(Math.round(passAtt * clamp(randNorm(qbRealCompPct * Math.pow(qbPassFactor, 0.16), 0.052), 0.45, 0.85)), 6, passAtt) : 0;
-          const passTd = (p === qb) ? randPoisson(Math.max(0.25, (p.passTd || 1.4) * sideDelta[sd] * wxPass * Math.pow(scoreFactor, 0.65) * Math.pow(qbPassFactor, 0.45))) : 0;
+          // v10.5.4 Single-Application Weather/Script/Stall + Pure QB Efficiency Coupling
+          const passAtt = (p === qb) ? Math.max(14, Math.round(randNorm((p.passAtt || 31) * paceDelta * wxPass * rawScriptPassMult * offStallMultV89 * Math.pow(qbPerfRatio, 0.30), 4.6))) : 0;
+          const passComp = (p === qb) ? clamp(Math.round(passAtt * clamp(randNorm(qbRealCompPct * Math.pow(qbPerfRatio, 0.16), 0.052), 0.45, 0.85)), 6, passAtt) : 0;
+          if (p === qb) qbSimPassComp = passComp;
+          const passTd = (p === qb) ? randPoisson(Math.max(0.25, (p.passTd || 1.4) * sideDelta[sd] * Math.pow(scoreFactor, 0.55) * Math.pow(qbTotalRatio, 0.45))) : 0;
 
-          // v10.3 RB Habit Game-Script Sensitivity (Bellcow resists negative script; Power RB spikes when leading; Pass-Catching RB surges when trailing!)
+          // v10.3 RB Habit Game-Script Sensitivity + v10.5.4 Physical rushAtt -> Log-Normal rushYds Coupling!
           let pRushScript = scriptRushMult;
           if (pPos === 'RB') {
             if (pHabit === 'BELLCOW_RB' && myLead <= -14) pRushScript = 0.88;
             else if (pHabit === 'POWER_GOAL_LINE_RB') pRushScript = myLead >= 7 ? scriptRushMult * 1.07 : (myLead <= -14 ? 0.72 : scriptRushMult);
             else if (pHabit === 'PASS_CATCHING_RB' && myLead <= -7) pRushScript = Math.max(0.84, scriptRushMult);
           }
-          const rushAtt = (p.rushAtt || 0) > 0 ? Math.max(0, Math.round(randNorm((p.rushAtt || 0) * wxRush * pRushScript * Math.pow(teamPerf, 0.45), Math.max(1.5, (p.rushAtt || 1) * 0.25)))) : 0;
-          const rushYds = (p.rushYds || 0) > 0 ? Math.max(0, Math.round(randNorm((p.rushYds || 0) * sideDelta[sd] * wxRush * pRushScript * teamPerf, Math.max(10, (p.rushYds || 10) * 0.36)))) : 0;
+          let rushAtt = 0;
+          let rushYds = 0;
+          if ((p.rushAtt || 0) > 0 || (p.rushYds || 0) > 0) {
+            const baseCar = (p.rushAtt || 0) > 0 ? p.rushAtt : Math.max(0.5, (p.rushYds || 0) / 4.4);
+            const expCar = baseCar * wxRush * pRushScript * Math.pow(teamPerf, 0.42);
+            rushAtt = expCar < 4.5
+              ? randPoisson(Math.max(0.05, expCar))
+              : Math.max(0, Math.round(randNorm(expCar, Math.max(1.5, expCar * 0.25))));
+            if (rushAtt > 0 && (p.rushYds || 0) > 0) {
+              const baseYpc = clamp((p.rushYds || 0) / Math.max(0.8, baseCar), 2.4, 7.2);
+              const rushMean = rushAtt * baseYpc * Math.pow(sideDelta[sd], 0.55) * Math.pow(teamPerf, 0.35);
+              const rushSd = Math.max(5.5, rushMean * (pPos === 'QB' ? 0.45 : 0.34));
+              rushYds = Math.max(0, Math.round(randLogNormal(rushMean, rushSd)));
+            }
+          }
 
           const isSecondaryTeV89 = (pPos === 'TE' && te1NameV89 && p.name !== te1NameV89);
           const isSecondaryWrV89 = (pPos === 'WR' && !topWrSetV89.has(p.name));
@@ -3713,7 +3804,8 @@
           const rbTrailCheckdownBoost = (pPos === 'RB' && myLead <= -7)
             ? (pHabit === 'PASS_CATCHING_RB' ? 1.16 : (pHabit === 'POWER_GOAL_LINE_RB' ? 0.94 : 1.07))
             : 1.0;
-          const recCorr = Math.pow(qbPassFactor, 0.72) * (pPos === 'RB' ? (offStallMultV89 * rbTrailCheckdownBoost) : Math.pow(offStallMultV89, 0.65));
+          // v10.5.4 Weather/Script already live inside qbTotalRatio — no duplicate wxPass/stall stacking!
+          const recCorr = Math.pow(qbTotalRatio, 0.78) * (pPos === 'RB' ? (Math.pow(offStallMultV89, 0.42) * rbTrailCheckdownBoost) : Math.pow(offStallMultV89, 0.28));
           let rec = 0;
           let recYdsRaw = 0;
           if ((p.rec || 0) > 0) {
@@ -3725,36 +3817,81 @@
               const adjZeroP = clamp(baseZeroP + scriptZeroAdd, 0.06, 0.78);
               if (activeRng() >= adjZeroP) {
                 const secScale = clamp(1.0 - 0.14 * primaryDomZ, 0.65, 1.32);
-                rec = randPoisson(Math.max(0.18, (p.rec || 0) * sideDelta[sd] * wxPass * recCorr * secScale));
+                rec = randPoisson(Math.max(0.18, (p.rec || 0) * sideDelta[sd] * recCorr * secScale));
               }
             } else {
               const primScale = isPrimaryTargetV89 ? clamp(1.0 + 0.10 * primaryDomZ, 0.78, 1.24) : 1.0;
-              rec = randPoisson(Math.max(0.2, (p.rec || 0) * sideDelta[sd] * wxPass * recCorr * primScale));
+              rec = randPoisson(Math.max(0.2, (p.rec || 0) * sideDelta[sd] * recCorr * primScale));
             }
-            const ypr = (p.rec || 0) > 0 ? ((p.recYds || 20) / Math.max(1, p.rec)) : 11;
-            // v10.3 Receiver Habit Variance: Deep Threat WR = boom/bust wide tail; Slot Possession WR/TE = tight chain-mover floor!
-            const recSdFloor = pHabit === 'DEEP_THREAT' ? 10.0 : (pHabit === 'SLOT_POSSESSION' ? 5.5 : 7.0);
-            const recSdPerCatch = pHabit === 'DEEP_THREAT' ? 4.4 : (pHabit === 'SLOT_POSSESSION' ? 2.4 : 3.4);
-            const qbPassExp = pHabit === 'DEEP_THREAT' ? 0.26 : (pHabit === 'SLOT_POSSESSION' ? 0.12 : 0.18);
-            recYdsRaw = rec > 0 ? Math.max(0, randNorm(rec * ypr * Math.pow(qbPassFactor, qbPassExp), Math.max(recSdFloor, rec * recSdPerCatch))) : 0;
+            const ypr = (p.rec || 0) > 0 ? clamp((p.recYds || 20) / Math.max(0.8, p.rec), 4.5, 22.0) : 11;
+            // v10.5.4 Right-Skewed Log-Normal Receiving Yards (authentic median < mean & deep-threat boom tail, zero truncation bias!)
+            const recSdFloor = pHabit === 'DEEP_THREAT' ? 9.5 : (pHabit === 'SLOT_POSSESSION' ? 5.0 : 6.5);
+            const recSdPerCatch = pHabit === 'DEEP_THREAT' ? 4.3 : (pHabit === 'SLOT_POSSESSION' ? 2.3 : 3.3);
+            const qbPassExp = pHabit === 'DEEP_THREAT' ? 0.24 : (pHabit === 'SLOT_POSSESSION' ? 0.10 : 0.16);
+            if (rec > 0) {
+              const recMeanYds = rec * ypr * Math.pow(qbPerfRatio, qbPassExp);
+              recYdsRaw = randLogNormal(recMeanYds, Math.max(recSdFloor, rec * recSdPerCatch));
+            }
           }
           rawRecMap[p.name] = recYdsRaw;
           rawRecYdsSum += recYdsRaw;
           const rzHabitMult = (pHabit === 'REDZONE_TARGET' || (pHabit === 'POWER_GOAL_LINE_RB' && myLead >= 7)) ? 1.08 : 1.0;
-          const tdDriveMult = pPos === 'RB' ? (Math.pow(scoreFactor, 0.72) * Math.pow(pRushScript, 0.5) * rzHabitMult) : (Math.pow(scoreFactor, 0.65) * Math.pow(qbPassFactor, 0.45) * rzHabitMult);
+          const tdDriveMult = pPos === 'RB' ? (Math.pow(scoreFactor, 0.72) * Math.pow(pRushScript, 0.5) * rzHabitMult) : (Math.pow(scoreFactor, 0.60) * Math.pow(qbTotalRatio, 0.45) * rzHabitMult);
           const td = (p.td || 0) > 0 ? randPoisson(Math.max(0.02, (p.td || 0) * sideDelta[sd] * tdDriveMult)) : 0;
           const defPlayMult = myLead <= -7 ? 1.10 : (myLead >= 10 ? 0.90 : 1.0);
           const tackles = (p.tackles || 0) > 0 ? randPoisson(Math.max(1, (p.tackles || 0) * paceDelta * defPlayMult)) : 0;
           box[sd][p.name] = { passYds, passAtt, passComp, passTd, rushAtt, rushYds, rec, recYds: Math.round(recYdsRaw), td, tackles };
         });
 
-        // Softly reconcile team receiving yards toward QB's simulated passing yards (prevents QB 160 vs WRs 250!)
+        // v10.5.4 Reconcile Team Receptions <-> QB Simulated Completions (prevents QB 15 comp vs WRs 24 rec!)
+        if (qb && qbSimPassComp >= 6) {
+          const targetRecCnt = Math.max(4, Math.round(qbSimPassComp * 0.90));
+          const catchersNow = actives.filter(p => box[sd][p.name] && (p.rec || 0) > 0);
+          let curRecSum = catchersNow.reduce((s, p) => s + (box[sd][p.name].rec || 0), 0);
+          let guardLoops = 0;
+          while (curRecSum > targetRecCnt + 2 && guardLoops < 12) {
+            guardLoops++;
+            const withCatches = catchersNow.filter(p => box[sd][p.name].rec > 0);
+            if (!withCatches.length) break;
+            const pick = weightedPick(withCatches, p => box[sd][p.name].rec, activeRng);
+            if (!pick) break;
+            const row = box[sd][pick.name];
+            const oldR = row.rec;
+            row.rec = oldR - 1;
+            const scaledY = oldR > 1 ? rawRecMap[pick.name] * (row.rec / oldR) : 0;
+            rawRecYdsSum += (scaledY - rawRecMap[pick.name]);
+            rawRecMap[pick.name] = scaledY;
+            row.recYds = Math.round(scaledY);
+            curRecSum--;
+          }
+          guardLoops = 0;
+          while (curRecSum < targetRecCnt - 3 && guardLoops < 10) {
+            guardLoops++;
+            const elig = catchersNow.filter(p => (p.rec || 0) >= 1.2);
+            if (!elig.length) break;
+            const pick = weightedPick(elig, p => (p.rec || 0.5), activeRng);
+            if (!pick) break;
+            const row = box[sd][pick.name];
+            const oldR = row.rec;
+            row.rec = oldR + 1;
+            const yprP = clamp((pick.recYds || 18) / Math.max(0.8, pick.rec || 2), 5.0, 18.0);
+            const addY = randLogNormal(yprP, yprP * 0.45);
+            rawRecMap[pick.name] = (rawRecMap[pick.name] || 0) + addY;
+            rawRecYdsSum += addY;
+            row.recYds = Math.round(rawRecMap[pick.name]);
+            curRecSum++;
+          }
+        }
+
+        // Softly reconcile team receiving yards toward QB's simulated passing yards (prevents QB 160 vs WRs 250; preserves rec=0 => recYds=0!)
         if (qb && qbSimPassYds > 0 && rawRecYdsSum > 25) {
           const targetRecSum = qbSimPassYds * 0.88;
           const recPull = clamp(Math.pow(targetRecSum / rawRecYdsSum, 0.60), 0.70, 1.32);
           actives.forEach(p => {
-            if (box[sd][p.name] && rawRecMap[p.name] > 0) {
+            if (box[sd][p.name] && box[sd][p.name].rec > 0 && rawRecMap[p.name] > 0) {
               box[sd][p.name].recYds = Math.max(0, Math.round(rawRecMap[p.name] * recPull));
+            } else if (box[sd][p.name] && box[sd][p.name].rec === 0) {
+              box[sd][p.name].recYds = 0;
             }
           });
         }
@@ -10874,8 +11011,9 @@
             ${simState.activeAiHw.boxSchemeMatchup ? `<div style="margin-bottom:4px;"><strong style="color:#fde047;">♟️ BOX 5–8:</strong> ${esc(simState.activeAiHw.boxSchemeMatchup)}</div>` : ''}
             ${simState.activeAiHw.boxCoachAndRotation ? `<div style="margin-bottom:4px;"><strong style="color:#fde047;">🎙️ BOX 9–11 (Coach):</strong> ${esc(simState.activeAiHw.boxCoachAndRotation)}</div>` : ''}
             ${simState.activeAiHw.boxGameScript ? `<div style="margin-bottom:4px;"><strong style="color:#fde047;">🎬 BOX 12–13:</strong> ${esc(simState.activeAiHw.boxGameScript)}</div>` : ''}
-            ${simState.activeAiHw.qbPlan ? `<div style="margin-top:4px;color:#7dd3fc;"><strong>🎯 QB Plan:</strong> ${esc(simState.activeAiHw.qbPlan.awayStyle)}/${esc(simState.activeAiHw.qbPlan.homeStyle)}${simState.activeAiHw.qbPlan.favTargets?.length ? ` · ⭐ Fav: ${esc(simState.activeAiHw.qbPlan.favTargets.map(x => x.player).join(', '))}` : ''}${simState.activeAiHw.qbPlan.redZoneVultures?.length ? ` · 🦅 RZ: ${esc(simState.activeAiHw.qbPlan.redZoneVultures.join(', '))}` : ''}${simState.activeAiHw.qbPlan.rolePromotions?.length ? ` · 🚀 Đôn vai: ${esc(simState.activeAiHw.qbPlan.rolePromotions.map(x => x.player + ' (' + (x.role || '1') + ')').join(', '))}` : ''}</div>` : ''}
-            ${simState.activeAiHw.coachPlan ? `<div style="margin-top:4px;color:#fef08a;"><strong>🧠 Coach Brain:</strong> Xoay tua ${simState.activeAiHw.coachPlan.awayRotationDepth}/${simState.activeAiHw.coachPlan.homeRotationDepth}${simState.activeAiHw.coachPlan.minuteShifts?.length ? ` · Phút: ${esc(simState.activeAiHw.coachPlan.minuteShifts.map(m => m.player + (m.cap ? ' ≤' + m.cap + 'p' : (m.delta ? (m.delta > 0 ? ' +' : ' ') + m.delta + 'p' : ''))).join(', '))}` : ''}</div>` : ''}
+            ${(simState.sport === 'NFL' && simState.activeAiHw.qbPlan) ? `<div style="margin-top:4px;color:#7dd3fc;"><strong>🎯 QB Plan:</strong> ${esc(simState.activeAiHw.qbPlan.awayStyle)}/${esc(simState.activeAiHw.qbPlan.homeStyle)}${simState.activeAiHw.qbPlan.favTargets?.length ? ` · ⭐ Fav: ${esc(simState.activeAiHw.qbPlan.favTargets.map(x => x.player).join(', '))}` : ''}${simState.activeAiHw.qbPlan.redZoneVultures?.length ? ` · 🦅 RZ: ${esc(simState.activeAiHw.qbPlan.redZoneVultures.join(', '))}` : ''}${simState.activeAiHw.qbPlan.rolePromotions?.length ? ` · 🚀 Đôn vai: ${esc(simState.activeAiHw.qbPlan.rolePromotions.map(x => x.player + ' (' + (x.role || '1') + ')').join(', '))}` : ''}</div>` : ''}
+            ${(simState.sport === 'NBA' && simState.activeAiHw.coachPlan) ? `<div style="margin-top:4px;color:#fef08a;"><strong>🧠 Coach Brain:</strong> Xoay tua ${simState.activeAiHw.coachPlan.awayRotationDepth}/${simState.activeAiHw.coachPlan.homeRotationDepth}${simState.activeAiHw.coachPlan.minuteShifts?.length ? ` · Phút: ${esc(simState.activeAiHw.coachPlan.minuteShifts.map(m => m.player + (m.cap ? ' ≤' + m.cap + 'p' : (m.delta ? (m.delta > 0 ? ' +' : ' ') + m.delta + 'p' : ''))).join(', '))}` : ''}</div>` : ''}
+            ${(simState.sport === 'NHL' && simState.activeAiHw.coachPlan && simState.activeAiHw.coachPlan.usageShifts?.length) ? `<div style="margin-top:4px;color:#fef08a;"><strong>🏒 Line Shifts:</strong> ${esc(simState.activeAiHw.coachPlan.usageShifts.map(u => u.player + ' (' + u.mult + 'x)').join(', '))}</div>` : ''}
           </div>
         </details>
       ` : ''}
