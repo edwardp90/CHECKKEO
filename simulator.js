@@ -1,10 +1,10 @@
-// Check Kèo v10.5.5 — Whole-Slate 1-Click Gemini Pack + Position Cheat Sheets (QB/RB/WR · PTS/AST/REB/3PM · 2+ SOG) + Pure-Math Sim Core & Strict 3-Sport Isolation — Zero-Bias Live Prop Odds (DK/FD/FAN) + 60FPS Engine
+// Check Kèo v10.5.6 — Whole-Slate 1-Click Gemini Pack + Position Cheat Sheets (QB/RB/WR · PTS/AST/REB/3PM · 2+ SOG) + Pure-Math Sim Core & Strict 3-Sport Isolation — Zero-Bias Live Prop Odds (DK/FD/FAN) + 60FPS Engine
 // Pulls 100% REAL ESPN/NHL Player Stats + Master Homework (RV, Room Mismatch, 5-Bucket Intel, Weather, QB/RB Habits)
 // Runs 1,000 Fat-Tail Monte Carlo Sims -> Projects Final Score & Every Player's Boxscore -> 1-Click Slip Builder -> Gambly .5
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.5.5';
+  const SIM_VERSION = 'v10.5.6';
 
   const TEAM_COLORS = {
     NBA: {
@@ -11016,8 +11016,7 @@
     }
 
     lines.push(`👉 Gemini hãy chấm tổng thể toàn bộ ${games.length} trận ${sp} trên (đối chiếu thời tiết, chấn thương, QB/Coach Plan & Cheat Sheet vị trí), loại kèo bẫy và chốt 3 vé tối ưu kèm hộp EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE (.5 chuẩn Gambly).`);
-    return lines.join('
-');
+    return lines.join('\n');
   }
 
   function renderPositionCheatSheetCardHtmlV1055(sp) {
