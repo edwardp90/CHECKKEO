@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
   <meta name="theme-color" content="#b91c1c" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v10.5.1 — Tầng 2 Bộ Lọc +EV & QB Habits · — Homework-First Sim & Live Odds Edge · Hũ Vàng, Đồng Vàng & Mai Vàng Lấp Lánh 24K</title>
+  <title>Check Kèo v10.5.2 — Tầng 2 Bộ Lọc +EV & QB Habits · — Homework-First Sim & Live Odds Edge · Hũ Vàng, Đồng Vàng & Mai Vàng Lấp Lánh 24K</title>
   <style>
     :root {
       --bg: #b91c1c;
@@ -1237,7 +1237,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v10.5.1 · Bộ Lọc +EV</span>
+          <span class="ver-badge">v10.5.2 · Bộ Lọc +EV</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1780,7 +1780,8 @@
       const el = document.getElementById('sportCnt_' + sp);
       if (!el) return;
       const g = getSportGamesV8(sp);
-      const cnt = sp === 'NFL' ? g.all.length : g.today.length;
+      // v10.5.2: Đếm đúng số trận của ngày đang chọn cho cả 3 môn (không cộng gộp MNF ngày hôm sau vào Chủ Nhật!)
+      const cnt = g.today.length;
       el.textContent = cnt;
     });
   }
@@ -2441,7 +2442,8 @@
     for (const g of allSlateGames) {
       const lg = String(g.league || '').toUpperCase();
       if (!['NBA', 'NHL', 'NFL'].includes(lg)) continue;
-      if (g.dayOffset && g.dayOffset > 0 && lg !== 'NFL') continue;
+      const hasTodayForLg = (hubDB.games || []).some(x => String(x.league || '').toUpperCase() === lg);
+      if (g.dayOffset && g.dayOffset > 0 && (lg !== 'NFL' || hasTodayForLg)) continue;
       const hw = g.homework || {};
       const aOut = (hw.awayOut || []).filter(p => p && p.name);
       const hOut = (hw.homeOut || []).filter(p => p && p.name);
@@ -3683,9 +3685,9 @@
     const box = document.getElementById('slateContent');
     if (!box) return;
     const spGames = getSportGamesV8(activeSportV8);
-    const renderList = activeSportV8 === 'NFL'
-      ? spGames.all
-      : (spGames.today.length ? spGames.today : spGames.next);
+    const renderList = spGames.today.length
+      ? spGames.today
+      : (activeSportV8 === 'NFL' ? spGames.all : spGames.next);
     if (!renderList.length) {
       box.innerHTML = `<div style="padding:14px;text-align:center;color:var(--muted);">Chưa có trận <strong>${activeSportV8}</strong> cho ngày đã chọn — thử đổi ngày ở góc trên.</div>`;
       return;
@@ -13013,6 +13015,6 @@
     }
   };
 </script>
-<script src="./simulator.js?v=1051"></script>
+<script src="./simulator.js?v=1052"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.5.1';
+  const SIM_VERSION = 'v10.5.2';
 
   const TEAM_COLORS = {
     NBA: {
@@ -8721,10 +8721,18 @@
   function getEligibleGamesForAutoPilotV94(sp, windowFilter = 'all', includeStarted = false) {
     const b = bridge();
     const spGamesObj = (b && b.getSportGames) ? b.getSportGames(sp) : { today: [], all: [] };
-    const rawList = sp === 'NFL'
-      ? (spGamesObj.all || [])
-      : ((spGamesObj.today && spGamesObj.today.length) ? spGamesObj.today : (spGamesObj.all || []));
-    const realList = rawList.filter(g => g && !g._isDemo && g.awayAbbr && g.homeAbbr);
+    const selDateStr = String((document.getElementById('slateDate') && document.getElementById('slateDate').value) || '').trim();
+    const todayOnly = (Array.isArray(spGamesObj.today) ? spGamesObj.today : []).filter(g => {
+      if (!g || g._isDemo || !g.awayAbbr || !g.homeAbbr) return false;
+      if (g.isNextDay || (Number(g.dayOffset) || 0) > 0) return false;
+      if (selDateStr && g.gameDate && g.gameDate !== selDateStr) return false;
+      return true;
+    });
+    const multiDayAll = (Array.isArray(spGamesObj.all) ? spGamesObj.all : []).filter(g => g && !g._isDemo && g.awayAbbr && g.homeAbbr);
+    // v10.5.2 STRICT SINGLE-DAY LOCK: Đánh thật chỉ lấy ĐÚNG các trận của ngày đang chọn (không lọt MNF / ngày hôm sau). Chỉ khi bật Backtest (includeStarted=true) mới mở nhiều ngày!
+    const realList = includeStarted
+      ? (multiDayAll.length ? multiDayAll : todayOnly)
+      : todayOnly;
 
     const openAll = [];
     const openEarly = [];
@@ -8839,7 +8847,7 @@
   function extractAutoPilotCandidatesFromMcV94(mc, gameObj, sp, liveEvBundle = null) {
     if (!mc || !gameObj) return { core: [], mid: [], bomb: [], q1: [] };
     const gk = `${sp}:${gameObj.awayAbbr}@${gameObj.homeAbbr}`;
-    const matchup = `${gameObj.awayAbbr} @ ${gameObj.homeAbbr}`;
+    const matchup = `${gameObj.awayAbbr} @ ${gameObj.homeAbbr}${gameObj.isNextDay && gameObj.gameDate ? ` (${gameObj.gameDate.slice(5)})` : ''}`;
     const boPct = Number(mc.blowoutPct) || 18;
     // v10.1.3 ZERO-BIAS STRICT: Lọc Blowout & Nhịp độ (Pace / Sim Total) 100% từ mô phỏng của Sim!
     const simSpreadAbs = Math.abs((Number(mc.avgAway) || 0) - (Number(mc.avgHome) || 0));
@@ -10477,7 +10485,7 @@
     host.innerHTML = `
       <div style="padding:10px;border-radius:13px;margin-bottom:10px;background:rgba(64,8,12,0.86);border:1.4px solid ${ap.testMode ? 'rgba(251,191,36,0.92)' : 'rgba(254,240,138,0.62)'};">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px;">
-          <strong style="font-size:11.6px;color:#fef08a;">${ap.testMode ? `🧪 BACKTEST TỰ LÁI · ${esc(sp)} (${elig.openAll.length}/${elig.totalSlate} trận cả ngày)` : `⚡ TỰ LÁI TOÀN NGÀY · ${esc(sp)} (${elig.openAll.length} trận chưa đá)`}</strong>
+          <strong style="font-size:11.6px;color:#fef08a;">${ap.testMode ? `🧪 BACKTEST NHIỀU NGÀY · ${esc(sp)} (${elig.openAll.length}/${elig.totalSlate} trận)` : `⚡ TỰ LÁI ĐÚNG NGÀY · ${esc(sp)} (${elig.openAll.length} trận chưa đá)`}</strong>
           ${!ap.testMode && elig.skippedStarted > 0
             ? `<span style="font-size:10px;color:#fca5a5;font-weight:800;">🔒 Đã tự bỏ ${elig.skippedStarted} trận đang/đã đá</span>`
             : (ap.testMode
@@ -10486,7 +10494,7 @@
         </div>
 
         <button type="button" class="sim-backtest-bar ${ap.testMode ? 'on' : ''}" style="width:100%;text-align:left;" onclick="window.CheckKeoSimulator.toggleAutoPilotTestMode()">
-          <span><strong>🧪 Chế độ Test (Gồm trận đã/đang đá)</strong>${elig.startedCount > 0 && !ap.testMode ? ` · Có ${elig.startedCount} trận để test` : ''}</span>
+          <span><strong>🧪 Chế độ Backtest (Trận đã/đang đá + nhiều ngày)</strong>${elig.startedCount > 0 && !ap.testMode ? ` · Có ${elig.startedCount} trận để test` : ''}</span>
           <span style="padding:2px 8px;border-radius:999px;font-weight:900;font-size:10px;background:${ap.testMode ? '#fbbf24' : 'rgba(255,255,255,0.14)'};color:${ap.testMode ? '#450a0a' : '#fef3c7'};">${ap.testMode ? 'ĐANG BẬT' : 'TẮT (Đánh thật)'}</span>
         </button>
         ${sp === 'NBA' ? `
@@ -12447,7 +12455,8 @@
     const sp = (b && b.getActiveSport) ? b.getActiveSport() : 'NBA';
 
     const spGamesObj = (b && b.getSportGames) ? b.getSportGames(sp) : { today: [], all: [] };
-    let list = sp === 'NFL' ? (spGamesObj.all || []) : ((spGamesObj.today && spGamesObj.today.length) ? spGamesObj.today : (spGamesObj.all || []));
+    // v10.5.2: Khi ngày đang chọn đã có trận thì chỉ nạp đúng trận của ngày đó cho cả 3 môn (chỉ fallback sang ngày kế khi ngày chọn trống lịch)
+    let list = (spGamesObj.today && spGamesObj.today.length) ? spGamesObj.today : (spGamesObj.all || []);
     const hasRealSlate = list.length > 0;
     if (opts.sportSwitch && !hasRealSlate && !simState.mounted) {
       simState.sport = sp;
@@ -13142,8 +13151,8 @@
       const b = bridge();
       if (b && b.showToast) {
         b.showToast(ap.testMode
-          ? '🧪 Đã BẬT Chế độ Test — mở cả trận đã/đang đá để chạy Backtest!'
-          : '🔒 Đã TẮT Chế độ Test — quay về chế độ Đánh Thật (tự khóa trận đã đá).');
+          ? '🧪 Đã BẬT Backtest — mở cả trận đã/đang đá & lịch nhiều ngày (T→T+2)!'
+          : '🔒 Đã TẮT Backtest — quay về Đánh Thật (chỉ quét đúng ngày đang chọn, khóa trận đã đá).');
       }
     },
     toggleAutoPilotPlayoffPace() {
