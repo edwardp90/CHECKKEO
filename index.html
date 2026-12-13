@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
   <meta name="theme-color" content="#b91c1c" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v10.1.3 — Homework-First Sim & Live Odds Edge · Hũ Vàng, Đồng Vàng & Mai Vàng Lấp Lánh 24K</title>
+  <title>Check Kèo v10.2 — Coach Brain · — Homework-First Sim & Live Odds Edge · Hũ Vàng, Đồng Vàng & Mai Vàng Lấp Lánh 24K</title>
   <style>
     :root {
       --bg: #b91c1c;
@@ -1237,7 +1237,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v10.1.3 · Zero-Bias</span>
+          <span class="ver-badge">v10.2 · Coach Brain</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -11210,6 +11210,7 @@
         <div class="game-hw-row"><strong>♟️ BOX 5–8 (Sơ đồ Công-Thủ & Điểm yếu Matchup):</strong> ${escapeHtml(gh.boxSchemeMatchup || '—')}</div>
         <div class="game-hw-row"><strong>🎙️ BOX 9–11 (Coach Read, Xoay tua & Usage):</strong> ${escapeHtml(gh.boxCoachAndRotation || '—')}</div>
         <div class="game-hw-row"><strong>🎬 BOX 12–13 (Game Script 4 Hiệp & Rủi ro Q4):</strong> ${escapeHtml(gh.boxGameScript || '—')}</div>
+        ${gh.coachPlan ? `<div class="game-hw-row" style="color:#fef08a;"><strong>🧠 Coach Brain → Sim v10.2:</strong> Xoay tua ${gh.coachPlan.awayRotationDepth}/${gh.coachPlan.homeRotationDepth} người${gh.coachPlan.minuteShifts && gh.coachPlan.minuteShifts.length ? ` · Phút: ${escapeHtml(gh.coachPlan.minuteShifts.map(m => m.player + (m.cap ? ' ≤' + Math.round(m.cap) + 'p' : (m.delta ? (m.delta > 0 ? ' +' : ' ') + m.delta + 'p' : ''))).join(', '))}` : ''}${gh.coachPlan.staggerQ1 && gh.coachPlan.staggerQ1.length ? ` · Stagger Q1: ${escapeHtml(gh.coachPlan.staggerQ1.join(', '))}` : ''}</div>` : ''}
         ${(Array.isArray(gh.rolePivots) && gh.rolePivots.length) ? `<div class="game-hw-pivots"><strong>🎯 Đề xuất Role/Workload sáng cửa (v6):</strong><ul style="margin:4px 0 0 16px;padding:0;">${gh.rolePivots.map(pv => `<li style="margin-bottom:2px;">${escapeHtml(pv)}</li>`).join('')}</ul></div>` : ''}
       </div>
     `).join('');
@@ -11460,6 +11461,7 @@
               '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương OUT/GTD sát giờ (ưu tiên tuyệt đối `manualInjuryOverrides`), B2B, phòng vị trí rỗng (`positionalRoomAlerts`: NBA_BIG_WIPEOUT / NBA_GUARD_THIN / NBA_WING_THIN).',
               '  * `boxSchemeMatchup` (BOX 5-8): Sơ đồ phòng ngự đối thủ (Drop/Switch, bảo vệ sơn, thả 3PT góc) & `comparableOpponents` (2–3 đối thủ cùng hồ sơ).',
               '  * `boxCoachAndRotation` (BOX 9-11): Ý đồ HLV, rotation & phân bổ phút/FGA theo `activeRoleLineups` và `cleanL5CoachHabit` (đã loại blowout ≥16đ).',
+              '  * `coachPlan` (JSON cho Giả Lập Coach Brain v10.2): BẮT BUỘC số hóa ý đồ HLV mỗi trận: `awayRotationDepth` & `homeRotationDepth` (7–10 người thực đánh trận cân), `minuteShifts` (tối đa 4 cầu thủ có biến động phút thật: `{"player":"Tên","delta":+4,"cap":null,"floor":null,"reason":"..."}`, đặc biệt gắn `cap` 14–18 cho cầu thủ dự bị vừa trở lại sau chấn thương), `usageShifts` (`{"player":"Tên","mult":1.08,"reason":"..."}`), `staggerQ1` (mảng tên Starter hay bị HLV rút sớm phút 5–6 Q1 như stretch big ném 3 để xoay tua đầu Q2), `paceDelta` (-0.06 đến +0.06). Không chắc thì để mảng rỗng `[]` và depth `9`.',
               '  * `boxGameScript` (BOX 12-13): Kịch bản 4 hiệp, rủi ro rút trụ cột Q4 khi dẫn sâu & chốt `predScore` thống nhất. Thêm `rolePivots` (2–3 cầu thủ NBA khỏe mạnh ≥24p hưởng lợi workload).',
               'GIAI ĐOẠN 2 (`results` — thẩm định từng chân NBA, trả đúng `legId` và `bet` gốc):',
               `  * ${cushionRuleV8}`,
@@ -11500,7 +11502,7 @@
             ...(sportPromptBlocksV8[activeSportV8] || sportPromptBlocksV8.NBA),
             '  * LUẬT CHUNG: Giữ `hardRedLock=true` là "red". Với chân `gameKey="UNMAPPED"` hoặc thiếu `statLog` thực tế -> KHÓA TRẦN "yellow", cấm bịa đội cũ hay số ảo. CẤM gợi ý đổi sang cửa giá rác ≤ -265. Khi khuyên mua Alt Spread an toàn, số điểm Spread phải dịch tăng lên (-3.5 -> -1.5; +4.5 -> +6.5).',
             '  * `aiAction`: "green" = "🟢 GIỮ KÈO — ..." | "yellow" = "🟡 CHỈNH LINE / ĐỔI CỬA — ..." | "red" = "🔴 CẮT BỎ — ...". Nếu chân "yellow"/"red" có người thay thế sáng cửa trong cùng trận, điền `pivotBet` (.5 chuẩn Gambly, không trùng cầu thủ đã có trên vé) & `pivotReason`.',
-            'Trả về đúng JSON: {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "...", "rolePivots": ["..."]}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "liveScratchFound": false, "qbSwitchTrap": false, "roleCompressed": false, "nonFavTargetTrap": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "...", "pivotBet": "", "pivotReason": ""}]}'
+            'Trả về đúng JSON: {"slipOverview": "...", "gamesHomework": [{"gameKey": "...", "matchup": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "boxEnvAndInjuries": "...", "boxSchemeMatchup": "...", "boxCoachAndRotation": "...", "boxGameScript": "...", "rolePivots": ["..."], "coachPlan": {"awayRotationDepth": 9, "homeRotationDepth": 9, "minuteShifts": [{"player": "...", "delta": 0, "cap": null, "floor": null, "reason": "..."}], "usageShifts": [{"player": "...", "mult": 1.0, "reason": "..."}], "staggerQ1": ["..."], "paceDelta": 0}}], "results": [{"index": 0, "legId": "leg_xxx", "bet": "Exact bet text", "aiLight": "green|yellow|red", "liveScratchFound": false, "qbSwitchTrap": false, "roleCompressed": false, "nonFavTargetTrap": false, "scriptFit": "KHỚP HOMEWORK", "matchupLabel": "AWAY @ HOME", "predScore": "AWAY X - Y HOME", "predScript": "...", "predRole": "...", "predMinutes": "...", "aiProjNum": 3.5, "projNote": "...", "blindProj": "...", "aiAction": "...", "pivotBet": "", "pivotReason": ""}]}'
           ].join('\\n');
 
           const intelMemForAiV76 = getRelevantIntelMemoryV76(currentLegs, gamesArr);
@@ -11577,12 +11579,50 @@
         });
 
         slipAiOverview = sanitizeIndependentText(aiData.slipOverview || '');
+        const sanitizeCoachPlanV102 = (cp) => {
+          if (!cp || typeof cp !== 'object') return null;
+          const clampN = (v, lo, hi, fb) => {
+            const n = Number(v);
+            return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fb;
+          };
+          const aD = Math.round(clampN(cp.awayRotationDepth, 7, 11, 9));
+          const hD = Math.round(clampN(cp.homeRotationDepth, 7, 11, 9));
+          const mShifts = Array.isArray(cp.minuteShifts) ? cp.minuteShifts.slice(0, 8).map(x => {
+            if (!x || !x.player || String(x.player).trim().length < 3 || x.player === '...') return null;
+            const d = Number(x.delta);
+            const c = x.cap === null || x.cap === undefined || x.cap === '' ? null : Number(x.cap);
+            const fl = x.floor === null || x.floor === undefined || x.floor === '' ? null : Number(x.floor);
+            return {
+              player: String(x.player).trim(),
+              delta: Number.isFinite(d) ? Math.max(-8, Math.min(7, d)) : 0,
+              cap: Number.isFinite(c) ? Math.max(8, Math.min(38, c)) : null,
+              floor: Number.isFinite(fl) ? Math.max(12, Math.min(36, fl)) : null,
+              reason: String(x.reason || '').slice(0, 80)
+            };
+          }).filter(Boolean) : [];
+          const uShifts = Array.isArray(cp.usageShifts) ? cp.usageShifts.slice(0, 6).map(x => {
+            if (!x || !x.player || String(x.player).trim().length < 3 || x.player === '...') return null;
+            const m = Number(x.mult);
+            if (!Number.isFinite(m) || Math.abs(m - 1.0) < 0.02) return null;
+            return {
+              player: String(x.player).trim(),
+              mult: Math.max(0.82, Math.min(1.18, +m.toFixed(2))),
+              reason: String(x.reason || '').slice(0, 80)
+            };
+          }).filter(Boolean) : [];
+          const stagQ1 = Array.isArray(cp.staggerQ1)
+            ? cp.staggerQ1.map(s => String(s || '').trim()).filter(s => s.length >= 3 && s !== '...').slice(0, 6)
+            : [];
+          const pDelta = clampN(cp.paceDelta, -0.08, 0.08, 0);
+          return { awayRotationDepth: aD, homeRotationDepth: hD, minuteShifts: mShifts, usageShifts: uShifts, staggerQ1: stagQ1, paceDelta: +pDelta.toFixed(3) };
+        };
         currentGamesHomework = (Array.isArray(aiData.gamesHomework) ? aiData.gamesHomework : []).map(gh => {
           const isNhlG = !!(gh && gh.gameKey && String(gh.gameKey).startsWith('NHL:'));
           const cleanPivots = Array.isArray(gh.rolePivots)
             ? gh.rolePivots.map(pv => capNhlSogPivotTextV6(pv, isNhlG)).filter(Boolean)
             : [];
-          return { ...gh, rolePivots: cleanPivots };
+          const cleanCoachPlan = sanitizeCoachPlanV102(gh.coachPlan);
+          return { ...gh, rolePivots: cleanPivots, coachPlan: cleanCoachPlan };
         });
         currentSearchMeta = searchMeta;
 
@@ -12918,6 +12958,6 @@
     }
   };
 </script>
-<script src="./simulator.js?v=1013"></script>
+<script src="./simulator.js?v=1020"></script>
 </body>
 </html>

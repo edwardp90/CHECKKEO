@@ -1,10 +1,10 @@
-// Check Kèo v10.1.3 — Chuẩn Sàn + Thang 3 Mốc + Zero-Bias Live Prop Odds (DK/FD/FAN) + Chia Q1-Q4/H1 NBA + Guardrails NBA/NFL + 60FPS Engine
+// Check Kèo v10.2 — Coach Brain Engine (JSON CoachPlan + 9-Man Rotation + Focused Mismatch + Q1 Stint Guard) — Chuẩn Sàn + Thang 3 Mốc + Zero-Bias Live Prop Odds (DK/FD/FAN) + Chia Q1-Q4/H1 NBA + Guardrails NBA/NFL + 60FPS Engine
 // Pulls 100% REAL ESPN/NHL Player Stats + Master Homework (RV, Room Mismatch, 5-Bucket Intel, Weather, QB/RB Habits)
 // Runs 1,000 Fat-Tail Monte Carlo Sims -> Projects Final Score & Every Player's Boxscore -> 1-Click Slip Builder -> Gambly .5
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.1.3';
+  const SIM_VERSION = 'v10.2';
 
   const TEAM_COLORS = {
     NBA: {
@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v10.1.3-hybrid-return-guard';
+  const SIM_ENGINE_TAG = 'v10.2-coach-brain';
 
   function canonName(s) {
     const b = bridge();
@@ -653,9 +653,12 @@
         compactStats[k] = { mean: v.mean, p20: v.p20, p50: v.p50, p80: v.p80, p90: v.p90 ?? v.p80, p1Plus: v.p1Plus ?? 0 };
       });
       return {
-        name: r.name, pos: r.pos, starter: !!r.starter, status: r.status,
+        name: r.name, pos: r.pos, posBucket: r.posBucket || '', starter: !!r.starter, status: r.status,
         line: r.line || '', pp1: !!r.pp1, tags: r.tags || [],
-        hasRealStats: !!r.hasRealStats, tpa: r.tpa || 0,
+        hasRealStats: !!r.hasRealStats,
+        baseMin: r.baseMin || 0, basePts: r.basePts || 0, baseAst: r.baseAst || 0,
+        baseFta: r.baseFta || 0, baseFga: r.baseFga || 0, baseTpa: r.baseTpa || r.tpa || 0,
+        tpa: r.tpa || 0, isPrimaryHandler: !!r.isPrimaryHandler, coachStaggerQ1: !!r.coachStaggerQ1,
         stats: compactStats
       };
     });
@@ -1473,7 +1476,18 @@
     return list;
   }
 
-  // ====== HOMEWORK-DRIVEN ROLE & MISMATCH REBALANCER (OUT VACUUM + ROOM FUNNEL + 5-BUCKET INTEL) ======
+  // ====== v10.2 COACH BRAIN & MISMATCH REBALANCER (TIER 1 HARD COACH RULES + TIER 2 JSON coachPlan) ======
+  function matchCoachPlayerNameV102(targetName, candidateName) {
+    const tNorm = normStr(targetName);
+    const cNorm = normStr(candidateName);
+    if (!tNorm || !cNorm) return false;
+    if (tNorm === cNorm) return true;
+    const tCan = canonName(targetName);
+    const cCan = canonName(candidateName);
+    if (tCan && cCan && tCan === cCan) return true;
+    return cNorm.length >= 6 && (tNorm.includes(cNorm) || cNorm.includes(tNorm));
+  }
+
   function applyHomeworkAndRebalance(teamArr, sport, side, context = {}) {
     if (!teamArr || !teamArr.length) return;
     const outs = teamArr.filter(p => p.status === 'OUT');
@@ -1483,41 +1497,93 @@
     const oppAlerts = context.oppRoomAlerts || [];
     const intelItems = context.intelItems || [];
     const aiHw = context.aiHw || null;
+    const coachPlan = (aiHw && aiHw.coachPlan && typeof aiHw.coachPlan === 'object') ? aiHw.coachPlan : null;
     const targetPts = context.targetPts || 0;
     const paceEnv = (simState.tuners && simState.tuners.pace) || 1.0;
 
     const hwPivotStr = aiHw && Array.isArray(aiHw.rolePivots) ? normStr(aiHw.rolePivots.join(' | ')) : '';
     const hwCoachRaw = aiHw ? `${aiHw.boxCoachAndRotation || ''} ${aiHw.boxGameScript || ''}` : '';
     const hwCoachNorm = normStr(hwCoachRaw);
+    const coachMinuteShifts = (coachPlan && Array.isArray(coachPlan.minuteShifts)) ? coachPlan.minuteShifts : [];
+    const coachUsageShifts = (coachPlan && Array.isArray(coachPlan.usageShifts)) ? coachPlan.usageShifts : [];
+    const coachStaggerQ1List = (coachPlan && Array.isArray(coachPlan.staggerQ1)) ? coachPlan.staggerQ1 : [];
 
     const checkIntelMod = (pName) => {
       const pn = normStr(pName);
-      if (!pn || pn.length < 4) return { roleBoost: 1.0, minCap: 1.0, badge: '' };
-      let roleBoost = 1.0, minCap = 1.0, badge = '';
-      // Master Homework 13 BOX signals (rolePivots + Coach Rotation / Minute Limit)
+      if (!pn || pn.length < 4) return { roleBoost: 1.0, minCap: 1.0, minDelta: 0, hardCapMin: null, hardFloorMin: null, coachStaggerQ1: false, badge: '' };
+      let roleBoost = 1.0, minCap = 1.0, minDelta = 0, hardCapMin = null, hardFloorMin = null, coachStaggerQ1 = false, badge = '';
+
+      // Tier 2A: Structured JSON coachPlan from Master Homework AI (highest priority!)
+      for (const ms of coachMinuteShifts) {
+        if (!ms || !ms.player || !matchCoachPlayerNameV102(pName, ms.player)) continue;
+        const dVal = Number(ms.delta);
+        if (Number.isFinite(dVal) && Math.abs(dVal) >= 0.5) {
+          minDelta = clamp(minDelta + dVal, -8.0, 7.0);
+        }
+        const cVal = Number(ms.cap);
+        if (Number.isFinite(cVal) && cVal >= 8 && cVal <= 38) {
+          hardCapMin = hardCapMin === null ? cVal : Math.min(hardCapMin, cVal);
+        }
+        const fVal = Number(ms.floor);
+        if (Number.isFinite(fVal) && fVal >= 12 && fVal <= 36) {
+          hardFloorMin = hardFloorMin === null ? fVal : Math.max(hardFloorMin, fVal);
+        }
+        if (hardCapMin !== null) badge = `🧠 Coach ≤${Math.round(hardCapMin)}p`;
+        else if (minDelta >= 1.5) badge = `🧠 Coach +${Math.round(minDelta)}p`;
+        else if (minDelta <= -1.5) badge = `🧠 Coach ${Math.round(minDelta)}p`;
+      }
+      for (const us of coachUsageShifts) {
+        if (!us || !us.player || !matchCoachPlayerNameV102(pName, us.player)) continue;
+        const mVal = Number(us.mult);
+        if (Number.isFinite(mVal) && mVal >= 0.75 && mVal <= 1.25) {
+          roleBoost = clamp(roleBoost * mVal, 0.82, 1.18);
+          if (!badge) badge = mVal >= 1.03 ? `🧠 Coach +${Math.round((mVal - 1) * 100)}% Usg` : (mVal <= 0.97 ? `🧠 Coach ${Math.round((mVal - 1) * 100)}% Usg` : '');
+        }
+      }
+      if (coachStaggerQ1List.some(nm => matchCoachPlayerNameV102(pName, nm))) {
+        coachStaggerQ1 = true;
+      }
+
+      // Tier 2B: Natural-Language Coach Read fallback from Master Homework 13 BOX + 5-Bucket Intel
       if (hwPivotStr && hwPivotStr.includes(pn)) {
         roleBoost = Math.max(roleBoost, 1.05);
-        badge = '📘 HW Role';
+        if (!badge) badge = '📘 HW Role';
       }
-      if (hwCoachNorm && hwCoachNorm.includes(pn) && /giới hạn phút|minute(?:s)?\s*(?:limit|cap|restriction)|cắt phút|hạn chế phút/i.test(hwCoachRaw)) {
-        minCap = Math.min(minCap, 0.86);
-        badge = '⏱️ HW Min Cap';
+      if (hwCoachNorm && hwCoachNorm.includes(pn)) {
+        if (/giới hạn phút|minute(?:s)?\s*(?:limit|cap|restriction)|cắt phút|hạn chế phút|ramp(?:ing)?\s*up/i.test(hwCoachRaw)) {
+          minCap = Math.min(minCap, 0.85);
+          if (!badge) badge = '⏱️ HW Min Cap';
+        }
+        if (/stagger|rút sớm q1|ngồi sớm q1|first sub|early sub|đội hình 2 đầu q2/i.test(hwCoachRaw)) {
+          coachStaggerQ1 = true;
+        }
       }
       for (const it of intelItems) {
         const hay = normStr(`${it.title || ''} ${it.summary || ''} ${(it.entities || []).join(' ')}`);
         if (!hay.includes(pn)) continue;
-        if (/minutes\s*(?:limit|restriction|cap)|limited\s*minutes/i.test(`${it.title} ${it.summary}`)) {
+        if (/minutes\s*(?:limit|restriction|cap)|limited\s*minutes|ramp\s*up/i.test(`${it.title} ${it.summary}`)) {
           minCap = Math.min(minCap, 0.84);
-          badge = '⏱️ Min Limit';
+          if (!badge) badge = '⏱️ Min Limit';
         } else if (it.signalQuality === 'REAL_SHIFT' && /\b(larger role|bigger role|more touches|get the ball|get him the ball|every-down|90%|will start|starting|bellcow|pp1|line 1|step up|featured)\b/i.test(`${it.title} ${it.summary}`)) {
           roleBoost = Math.max(roleBoost, 1.06);
-          badge = '🧠 5 Hộc Boost';
+          if (!badge) badge = '🧠 5 Hộc Boost';
         }
       }
-      return { roleBoost, minCap, badge };
+      return { roleBoost, minCap, minDelta, hardCapMin, hardFloorMin, coachStaggerQ1, badge };
     };
 
     if (sport === 'NBA') {
+      // Tier 1 Rule 0: Strict 5-Starter Coach Lock (fix 6-starter ESPN glitches like ORL Carter + Bitadze!)
+      const activeStartersRaw = actives.filter(p => p.starter);
+      if (activeStartersRaw.length > 5) {
+        activeStartersRaw.sort((a, b) =>
+          (b.confirmed ? 1 : 0) - (a.confirmed ? 1 : 0) ||
+          ((b.status === 'ACTIVE') ? 1 : 0) - ((a.status === 'ACTIVE') ? 1 : 0) ||
+          (b.baseMin || 0) - (a.baseMin || 0)
+        );
+        activeStartersRaw.slice(5).forEach(ex => { ex.starter = false; });
+      }
+
       // Only redistribute RECENT/MANUAL OUT vacuum (weighted by outWeight so long-term OUTs are NOT double-counted!)
       const vacMin = Math.min(42, outs.reduce((s, p) => s + (p.baseMin || 0) * (p.outWeight ?? 0.2), 0));
       const vacPts = Math.min(26, outs.reduce((s, p) => s + (p.basePts || 0) * (p.outWeight ?? 0.2), 0));
@@ -1541,99 +1607,146 @@
       const activeBigsCount = actives.filter(isBigProfile).length;
       const ownBigOut = activeCentersCount <= 1 && activeBigsCount <= 2 && outs.some(o => (/^(C|PF)$/i.test(o.pos || '') && ((o.baseMin || 0) >= 22.0 || (o.baseReb || 0) >= 6.5)) || (o.baseReb || 0) >= 7.2);
 
-      // Step 1: Compute raw projected minutes & enforce NBA 48-Minute Center Cap + 240-Minute Conservation Law
+      // Determine Coach Rotation Depth (default 9 men in close NBA games; honors coachPlan & playoffPace!)
+      const rawPlanDepth = coachPlan ? Number(side === 'away' ? coachPlan.awayRotationDepth : coachPlan.homeRotationDepth) : NaN;
+      let coachDepth = Number.isFinite(rawPlanDepth) && rawPlanDepth >= 7 && rawPlanDepth <= 11
+        ? Math.round(rawPlanDepth)
+        : (context.playoffPace ? 8 : (outs.length >= 3 ? 10 : 9));
+      if (!Number.isFinite(rawPlanDepth) && hwCoachRaw) {
+        const mDepth = hwCoachRaw.match(/\b([789]|10)\s*(?:nguoi|người|man|player)\s*(?:rotation|xoay tua)?/i);
+        if (mDepth) coachDepth = clamp(parseInt(mDepth[1], 10), 7, 10);
+      }
+
+      // Step 1: Compute raw projected minutes with Coach Brain Returning-Bench Cap & Coach Plan Shifts
       actives.forEach(p => {
         p.tags = [];
         p._isBackupCProtected = false;
+        p.isDeepReserve = false;
+        p.coachStaggerQ1 = false;
         const gtdMult = p.status === 'GTD' ? 0.90 : 1.0;
         const intelMod = checkIntelMod(p.name);
         p._intelMod = intelMod;
+        if (intelMod.coachStaggerQ1) p.coachStaggerQ1 = true;
         if (intelMod.badge) p.tags.push(intelMod.badge);
+
         const wMin = Math.max(8, p.baseMin || 18) / totW;
-        const retRamp = p.isReturningStar ? (p.status === 'GTD' ? 0.78 : 0.82) : 1.0;
-        if (p.isReturningStar) p.tags.push('🔄 Vừa trở lại');
-        const rawNewMin = (p.baseMin + vacMin * wMin * 0.45) * gtdMult * intelMod.minCap * retRamp;
-        p.min = clamp(+rawNewMin.toFixed(1), p.starter ? 14.0 : 5.5, p.starter ? 38.5 : 32.5);
+        // Tier 1 Rule 1: Returning Bench Cap (chặn lỗi dự bị vừa trở lại kiểu Cormac Ryan ăn 27.7p > 4 Starter!)
+        let retRamp = 1.0;
+        if (p.isReturningStar) {
+          retRamp = p.starter ? (p.status === 'GTD' ? 0.80 : 0.85) : (p.status === 'GTD' ? 0.64 : 0.72);
+          p.tags.push('🔄 Vừa trở lại');
+        }
+        const vacWeight = p.isReturningStar && !p.starter ? 0.15 : 0.45;
+        let rawNewMin = (p.baseMin + vacMin * wMin * vacWeight) * gtdMult * intelMod.minCap * retRamp + (intelMod.minDelta || 0);
+        if (p.isReturningStar && !p.starter && actives.length >= 8 && intelMod.hardFloorMin === null) {
+          rawNewMin = Math.min(rawNewMin, 18.5);
+        }
+        if (p.isReturningStar && p.starter && intelMod.hardFloorMin === null) {
+          rawNewMin = Math.min(rawNewMin, 30.5);
+        }
+        if (intelMod.hardCapMin !== null) rawNewMin = Math.min(rawNewMin, intelMod.hardCapMin);
+        if (intelMod.hardFloorMin !== null) rawNewMin = Math.max(rawNewMin, intelMod.hardFloorMin);
+        p.min = clamp(+rawNewMin.toFixed(1), p.starter ? 18.0 : 3.5, p.starter ? 38.5 : 31.0);
       });
 
-      // Step 1.0: NBA 48-Minute Center Position Cap (chặn lỗi 3 Center ngốn 70.6p ở UTA & bảo vệ C2 thực tế như Rob Williams / Thomas Bryant!)
+      // Step 1.0: NBA 48-Minute Center Position Cap (protect Starting Center C1 like Zach Edey + real Backup C2!)
       const pureCenters = actives
         .filter(p => /^C$/i.test(p.pos || ''))
         .sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || ((b.playedInL5 || 0) >= 2 ? 1 : 0) - ((a.playedInL5 || 0) >= 2 ? 1 : 0) || (b.baseMin || 0) - (a.baseMin || 0));
       if (pureCenters.length >= 2) {
         const c1 = pureCenters[0];
         const c2 = pureCenters[1];
-        if (!c2.starter && (c2.baseMin || 0) >= 13.0 && (c2.playedInL5 || 0) >= 2) {
+        // Protect Starting Center floor (chặn lỗi ép Zach Edey xuống 19.2p kém cả 3 bench!)
+        if (c1.starter && c1.status === 'ACTIVE' && !c1.isReturningStar && (!c1._intelMod || c1._intelMod.hardCapMin === null)) {
+          const c1MinFloor = clamp(Math.max(22.5, (c1.baseMin || 24.0) * 0.94), 22.0, 31.0);
+          if ((c1.pfRate || 2.5) < 3.5) c1.min = Math.max(c1.min, +c1MinFloor.toFixed(1));
+        }
+        if (!c2.starter && (c2.baseMin || 0) >= 13.0 && (c2.playedInL5 || 0) >= 2 && !c2.isReturningStar) {
           c2._isBackupCProtected = true;
           const c2Target = clamp(c2.baseMin, 13.5, Math.max(14.5, 48.0 - Math.min(34.5, c1.min)));
           c2.min = Math.max(c2.min, +c2Target.toFixed(1));
         }
-        // Cap 3rd-string Centers (C3+ like Mo Bamba / Micah Potter) to reserve minutes (<= 6.5p)
         pureCenters.slice(2).forEach(cExtra => {
-          if (!cExtra.starter) cExtra.min = Math.min(cExtra.min, 6.5);
+          if (!cExtra.starter) {
+            cExtra.min = Math.min(cExtra.min, 5.5);
+            cExtra.isDeepReserve = true;
+          }
         });
-        // Reconcile C1 + C2 within realistic 50.5-min Center pool (allows slight twin-tower overlap without inflating to 60+)
         const sumC12 = c1.min + c2.min;
         if (sumC12 > 50.5 && !c2.starter) {
           const cExcess = sumC12 - 50.5;
-          const c1Cut = Math.min(cExcess * 0.55, Math.max(0, c1.min - 26.5));
+          const c1FloorGuard = c1.starter ? Math.min(26.5, Math.max(22.5, (c1.baseMin || 25) * 0.90)) : 24.0;
+          const c1Cut = Math.min(cExcess * 0.40, Math.max(0, c1.min - c1FloorGuard));
           c1.min = +(c1.min - c1Cut).toFixed(1);
           const remC = cExcess - c1Cut;
           if (remC > 0.1) c2.min = +Math.max(12.5, c2.min - remC).toFixed(1);
         }
       }
 
-      // Cap total active rotation minutes inside 240.0 NBA game minutes — trim Deep Bench (slots 8-12) FIRST, protect Backup C2 & Returning Regulars!
-      const rotMinTarget = actives.length >= 11 ? 239.0 : (actives.length === 10 ? 237.5 : (actives.length === 9 ? 233.5 : (actives.length === 8 ? 224.0 : Math.min(210.0, actives.length * 31.5))));
+      // Step 1.1: Coach Rotation Depth Lock (slots 1..coachDepth share the real game; slots > coachDepth capped to 2-5p garbage-time reserves!)
+      const coachRanked = [...actives].sort((a, b) =>
+        (b.starter ? 1 : 0) - (a.starter ? 1 : 0) ||
+        (b._isBackupCProtected ? 1 : 0) - (a._isBackupCProtected ? 1 : 0) ||
+        ((b._intelMod && (b._intelMod.minDelta >= 1.5 || b._intelMod.hardFloorMin)) ? 1 : 0) - ((a._intelMod && (a._intelMod.minDelta >= 1.5 || a._intelMod.hardFloorMin)) ? 1 : 0) ||
+        (a.isReturningStar ? 1 : 0) - (b.isReturningStar ? 1 : 0) ||
+        ((b.playedInL5 || 0) >= 2 ? 1 : 0) - ((a.playedInL5 || 0) >= 2 ? 1 : 0) ||
+        (b.min || 0) - (a.min || 0)
+      );
+      const starters = coachRanked.filter(p => p.starter).slice(0, 5);
+      const nonStarters = coachRanked.filter(p => !starters.includes(p));
+      const coreBenchSlots = Math.max(2, coachDepth - starters.length);
+      const coreBench = nonStarters.slice(0, coreBenchSlots);
+      const deepReserves = nonStarters.slice(coreBenchSlots);
+
+      // Lock Deep Reserves (players #10-#12) to realistic close-game spot minutes so they NEVER dilute Starters!
+      deepReserves.forEach((p, idx) => {
+        if (p._isBackupCProtected || (p._intelMod && p._intelMod.hardFloorMin !== null)) return;
+        p.isDeepReserve = true;
+        const maxSpotMin = idx === 0 ? 5.5 : (idx === 1 ? 3.5 : 2.5);
+        p.min = Math.min(p.min, maxSpotMin);
+      });
+
+      // Step 1.2: Reconcile 240.0 NBA Game Minutes (Trim Deep Reserves -> Core Bench -> Protect Starters!)
+      const rotMinTarget = actives.length >= 10 ? 238.5 : (actives.length === 9 ? 236.0 : (actives.length === 8 ? 228.0 : Math.min(215.0, actives.length * 32.0)));
       let sumRawMin = actives.reduce((s, p) => s + (p.min || 0), 0);
       if (sumRawMin > rotMinTarget) {
         let excess = sumRawMin - rotMinTarget;
-        const byRole = [...actives].sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || (b._isBackupCProtected ? 1 : 0) - (a._isBackupCProtected ? 1 : 0) || (b.min || 0) - (a.min || 0));
-        const starters = byRole.slice(0, Math.min(5, byRole.length));
-        const bench = byRole.slice(starters.length);
-        const coreBench = bench.slice(0, 2);   // 6th & 7th man (includes protected Backup C2)
-        const deepBench = bench.slice(2);      // 8th-12th man
 
-        // 1A: Trim Deep Bench (slots 8-12) FIRST down to realistic floors (8th >= 9.5p, 9th >= 6.5p, 10th >= 5.0p, 11th >= 3.5p, 12th >= 2.5p)
-        if (deepBench.length > 0 && excess > 0.1) {
-          const deepFloors = deepBench.map((p, idx) => {
-            if (p._isBackupCProtected) return Math.min(p.min, 13.5);
-            if (p.isReturningStar && (p.baseMin || 0) >= 15.0) return Math.min(p.min, 11.0);
-            if (idx === 0) return Math.min(p.min, 9.5);
-            if (idx === 1) return Math.min(p.min, 6.5);
-            if (idx === 2) return Math.min(p.min, 5.0);
-            if (idx === 3) return Math.min(p.min, 3.5);
-            return Math.min(p.min, 2.5);
-          });
-          const deepSlacks = deepBench.map((p, idx) => Math.max(0, p.min - deepFloors[idx]));
-          const totDeepSlack = deepSlacks.reduce((a, b) => a + b, 0);
-          if (totDeepSlack > 0.1) {
-            const deepRatio = Math.min(1.0, excess / totDeepSlack);
-            deepBench.forEach((p, idx) => {
-              p.min = +(p.min - deepSlacks[idx] * deepRatio).toFixed(1);
-            });
-            excess = Math.max(0, excess - totDeepSlack * deepRatio);
+        // 1A: Trim Deep Reserves down to 1.5-3.0p FIRST
+        if (deepReserves.length > 0 && excess > 0.1) {
+          const dFloors = deepReserves.map((p, idx) => Math.min(p.min, idx === 0 ? 3.0 : 1.5));
+          const dSlacks = deepReserves.map((p, idx) => Math.max(0, p.min - dFloors[idx]));
+          const totDSlack = dSlacks.reduce((a, b) => a + b, 0);
+          if (totDSlack > 0.1) {
+            const rD = Math.min(1.0, excess / totDSlack);
+            deepReserves.forEach((p, idx) => { p.min = +(p.min - dSlacks[idx] * rD).toFixed(1); });
+            excess = Math.max(0, excess - totDSlack * rD);
           }
         }
 
-        // 1B: Only if excess remains, gently trim Core Bench (6th man >= 20.5p, 7th man >= 15.0p)
+        // 1B: Trim Core Bench (6th man >= 19.5p, 7th >= 15.0p, 8th >= 11.5p, 9th >= 8.5p)
         if (coreBench.length > 0 && excess > 0.1) {
-          const coreFloors = coreBench.map((p, idx) => p._isBackupCProtected ? Math.min(p.min, 14.5) : (idx === 0 ? Math.min(p.min, 20.5) : Math.min(p.min, 15.0)));
-          const coreSlacks = coreBench.map((p, idx) => Math.max(0, p.min - coreFloors[idx]));
-          const totCoreSlack = coreSlacks.reduce((a, b) => a + b, 0);
-          if (totCoreSlack > 0.1) {
-            const coreRatio = Math.min(1.0, excess / totCoreSlack);
-            coreBench.forEach((p, idx) => {
-              p.min = +(p.min - coreSlacks[idx] * coreRatio).toFixed(1);
-            });
-            excess = Math.max(0, excess - totCoreSlack * coreRatio);
+          const cFloors = coreBench.map((p, idx) => {
+            if (p._isBackupCProtected) return Math.min(p.min, 14.5);
+            if (p.isReturningStar) return Math.min(p.min, 11.0);
+            if (idx === 0) return Math.min(p.min, 19.5);
+            if (idx === 1) return Math.min(p.min, 15.0);
+            if (idx === 2) return Math.min(p.min, 11.5);
+            return Math.min(p.min, 8.5);
+          });
+          const cSlacks = coreBench.map((p, idx) => Math.max(0, p.min - cFloors[idx]));
+          const totCSlack = cSlacks.reduce((a, b) => a + b, 0);
+          if (totCSlack > 0.1) {
+            const rC = Math.min(1.0, excess / totCSlack);
+            coreBench.forEach((p, idx) => { p.min = +(p.min - cSlacks[idx] * rC).toFixed(1); });
+            excess = Math.max(0, excess - totCSlack * rC);
           }
         }
 
-        // 1C: Only if excess still remains after Bench hits floor, shave Starters down to min(baseMin, 28.5)
+        // 1C: Last resort — gently shave Starters while protecting true Starter floors (>= 23.0p for regulars!)
         if (excess > 0.2 && starters.length > 0) {
           const stSlacks = starters.map(p => {
-            const stFloor = Math.min(28.5, Math.max(18.0, (p.baseMin || 26.0) - 1.5));
+            const stFloor = Math.min(30.5, Math.max(22.5, (p.baseMin || 27.0) - 1.5));
             return Math.max(0, p.min - stFloor);
           });
           const totStSlack = stSlacks.reduce((a, b) => a + b, 0);
@@ -1644,20 +1757,52 @@
             });
           }
         }
+      } else if (sumRawMin < rotMinTarget - 4.0 && starters.length > 0) {
+        // If deep reserves were capped and total minutes are below 234, give realistic minutes BACK to healthy Starters & top Core Bench (fixes Cam Spencer 25.6p & Edey 19.2p!)
+        let deficit = Math.min(18.0, rotMinTarget - sumRawMin);
+        const boostPool = [...starters, ...coreBench.slice(0, 2)].filter(p => p.status === 'ACTIVE' && !p.isReturningStar && (!p._intelMod || p._intelMod.hardCapMin === null));
+        const boostHeadrooms = boostPool.map(p => {
+          const capUp = p.starter ? Math.min(36.5, (p.baseMin || 28.0) + 3.5) : Math.min(26.5, (p.baseMin || 20.0) + 2.5);
+          return Math.max(0, capUp - p.min);
+        });
+        const totHead = boostHeadrooms.reduce((a, b) => a + b, 0);
+        if (totHead > 0.2) {
+          const rUp = Math.min(1.0, deficit / totHead);
+          boostPool.forEach((p, idx) => { p.min = +(p.min + boostHeadrooms[idx] * rUp).toFixed(1); });
+        }
       }
 
-      // Step 2: Project per-minute stats + modest mismatch/vacuum (NO double-counting minScale + huge vac!)
+      // Step 2A: Tier 1 Rule 3 — Focused Coach-Targeted Mismatch Selection (MAX 2 per weak room, MAX 3 total per team, MIN >= 20p — fixes 11/12 MIL Mismatch spam!)
+      const mmAssign = new Map(); // playerName -> { tag, ptsM, rebM, astM }
+      const pickTopMismatch = (eligFn, tagLabel, ptsM, rebM, astM, maxPerRoom = 2) => {
+        const cands = actives
+          .filter(p => !p.isDeepReserve && (p.min || 0) >= 20.0 && eligFn(p) && !mmAssign.has(p.name))
+          .sort((a, b) =>
+            ((b.starter ? 18 : 0) + (b.min || 0) * 0.6 + (b.basePts || 0) * 0.85) -
+            ((a.starter ? 18 : 0) + (a.min || 0) * 0.6 + (a.basePts || 0) * 0.85)
+          );
+        for (const c of cands.slice(0, maxPerRoom)) {
+          if (mmAssign.size >= 3) break;
+          mmAssign.set(c.name, { tag: tagLabel, ptsM, rebM, astM });
+        }
+      };
+      if (oppBigWipeout) pickTopMismatch(isBigProfile, '🔥 Mismatch Big', 1.06, 1.07, 1.0, 2);
+      else if (oppCenterOut) pickTopMismatch(isBigProfile, '🔥 Mismatch C', 1.05, 1.06, 1.0, 2);
+      if (oppGuardThin) pickTopMismatch(p => /^(PG|SG|G)$/i.test(p.pos || ''), '🔥 Mismatch Guard', 1.04, 1.0, 1.05, 2);
+      if (oppWingThin) pickTopMismatch(p => !isBigProfile(p) && !/^(PG|SG|G)$/i.test(p.pos || ''), '🔥 Mismatch Wing', 1.04, 1.0, 1.0, 2);
+
+      // Step 2B: Project per-minute stats + focused mismatch/vacuum (NO double-counting!)
+      const sumActMin = actives.reduce((s, x) => s + Math.max(3, x.min || 10), 0) || 1;
       actives.forEach(p => {
         const gtdMult = p.status === 'GTD' ? 0.90 : 1.0;
         const intelMod = p._intelMod || { roleBoost: 1.0 };
-        const wMin = Math.max(5, p.min || 16) / (actives.reduce((s, x) => s + Math.max(5, x.min || 16), 0) || 1);
-        const wUsage = Math.max(3, p.baseFga || 8) / totFga;
+        const wMin = Math.max(3, p.min || 10) / sumActMin;
+        const wUsage = Math.max(2, p.baseFga || 6) / totFga;
         const isBig = isBigProfile(p);
         const isGuardPos = /^(PG|SG|G)$/i.test(p.pos || '');
         const isPlaymaker = isGuardPos || (p.baseAst || 0) >= 4.8;
-        const isWingPos = !isBig && !isGuardPos;
 
-        const minScale = clamp(p.min / Math.max(10, p.baseMin || 18), 0.55, 1.24);
+        const minScale = clamp(p.min / Math.max(8, p.baseMin || 18), 0.18, 1.28);
         let mmPts = 1.0, mmReb = 1.0, mmAst = 1.0;
         const isSmallBallFrontcourt = ownBigOut && (isBig || (/^F$/i.test(p.pos || '') && p.starter && (p.baseReb || 0) >= 4.2));
         p.bigOutRebRole = !!isSmallBallFrontcourt;
@@ -1665,24 +1810,27 @@
           mmReb *= 1.11;
           if (p.starter) p.tags.push('🛡️ Gánh Board (Big OUT)');
         }
-        if (oppBigWipeout && isBig) { mmPts *= 1.06; mmReb *= 1.07; p.tags.push('🔥 Mismatch Big'); }
-        else if (oppCenterOut && isBig) { mmPts *= 1.05; mmReb *= 1.06; p.tags.push('🔥 Mismatch C'); }
-        if (oppGuardThin && isGuardPos) { mmPts *= 1.04; mmAst *= 1.05; p.tags.push('🔥 Mismatch Guard'); }
-        if (oppWingThin && isWingPos) { mmPts *= 1.04; p.tags.push('🔥 Mismatch Wing'); }
+        const mmHit = mmAssign.get(p.name);
+        if (mmHit) {
+          mmPts *= mmHit.ptsM;
+          mmReb *= mmHit.rebM;
+          mmAst *= mmHit.astM;
+          p.tags.push(mmHit.tag);
+        }
 
-        const ptsVac = vacPts * wUsage * 0.30;
-        const rebVac = vacReb * (isBig ? wMin * 0.85 : wMin * 0.25);
-        const astVac = vacAst * (isPlaymaker ? wMin * 0.85 : wMin * 0.22);
+        const vacGate = p.isDeepReserve ? 0.15 : 1.0;
+        const ptsVac = vacPts * wUsage * 0.30 * vacGate;
+        const rebVac = vacReb * (isBig ? wMin * 0.85 : wMin * 0.25) * vacGate;
+        const astVac = vacAst * (isPlaymaker ? wMin * 0.85 : wMin * 0.22) * vacGate;
 
-        // v9.7: minScale already includes Step 1 gtdMult (0.90) — do NOT double-penalize GTD!
         p.pts = +(((p.basePts * minScale) + ptsVac * gtdMult) * intelMod.roleBoost * mmPts).toFixed(1);
         p.reb = +(((p.baseReb * minScale) + rebVac * gtdMult) * mmReb).toFixed(1);
         p.ast = +(((p.baseAst * minScale) + astVac * gtdMult) * intelMod.roleBoost * mmAst).toFixed(1);
       });
 
-      // Step 3: v10.0 HIERARCHICAL NBA CONSERVATION (Nén dự bị dư trước -> Starter phụ -> BẢO VỆ TRỤ CỘT, không chém oan ngôi sao!)
+      // Step 3: v10.0 HIERARCHICAL NBA CONSERVATION (Nén dự bị dư trước -> Starter phụ -> BẢO VỆ TRỤ CỘT!)
       const activePtsSum = actives.reduce((s, p) => s + (p.pts || 0), 0);
-      const rotPtsShare = actives.length >= 10 ? 0.97 : (actives.length === 9 ? 0.955 : (actives.length === 8 ? 0.915 : 0.87));
+      const rotPtsShare = actives.length >= 10 ? 0.975 : (actives.length === 9 ? 0.96 : (actives.length === 8 ? 0.92 : 0.88));
       const effTargetPts = targetPts >= 88 ? targetPts : 112.0;
       const rotPtsTarget = effTargetPts * rotPtsShare;
       if (activePtsSum > rotPtsTarget * 1.015) {
@@ -1740,7 +1888,6 @@
         actives.forEach(p => { p.reb = +(p.reb * rebScaleUp).toFixed(1); });
       }
 
-      // v8.8-p21 FIX A: Protect Primary Playmakers (PG/Nhạc trưởng) when trimming excess team AST!
       const activeAstSum = actives.reduce((s, p) => s + (p.ast || 0), 0);
       const teamAstTarget = 26.2 * clamp(effTargetPts / 113.8, 0.84, 1.18);
       const rotAstTarget = teamAstTarget * (actives.length >= 10 ? 0.97 : (actives.length === 9 ? 0.95 : 0.90));
@@ -1749,14 +1896,12 @@
         const isPrimaryPm = (p) => p.starter && ((p.baseAst || 0) >= 4.8 || (/^(PG|G)$/i.test(p.pos || '') && (p.baseAst || 0) >= 4.0));
         const nonPm = actives.filter(p => !isPrimaryPm(p));
         const primPm = actives.filter(isPrimaryPm);
-        // 1) Trim bench & off-ball non-playmakers first (floor 0.68x)
         const nonPmSlack = nonPm.reduce((s, p) => s + Math.max(0, (p.ast || 0) * 0.32), 0);
         if (nonPmSlack > 0.1 && astExcess > 0.1) {
           const cutR = Math.min(1.0, astExcess / nonPmSlack);
           nonPm.forEach(p => { p.ast = +(p.ast * (1 - 0.32 * cutR)).toFixed(1); });
           astExcess = Math.max(0, astExcess - nonPmSlack * cutR);
         }
-        // 2) Only if excess still remains, gently shave Primary Playmakers by at most 6% (never crush Brunson/Haliburton!)
         if (astExcess > 0.2 && primPm.length > 0) {
           const pmSlack = primPm.reduce((s, p) => s + Math.max(0, (p.ast || 0) * 0.06), 0);
           if (pmSlack > 0.05) {
@@ -1771,15 +1916,15 @@
 
       // Finalize 3PM / FGA / FTA / BLK / STL & Role Delta tags AFTER conservation scaling
       actives.forEach(p => {
-        const ratio = clamp(p.pts / Math.max(1, p.basePts), 0.72, 1.26);
-        const mScale = clamp(p.min / Math.max(12, p.baseMin || 20), 0.72, 1.24);
+        const ratio = clamp(p.pts / Math.max(1, p.basePts), 0.18, 1.30);
+        const mScale = clamp(p.min / Math.max(8, p.baseMin || 20), 0.18, 1.28);
         p.tpm = +(p.baseTpm * Math.pow(ratio, 0.45)).toFixed(2);
         p.tpa = +(p.baseTpa * Math.pow(ratio, 0.45)).toFixed(1);
         p.fga = +(p.baseFga * ratio).toFixed(1);
         p.fta = +(p.baseFta * ratio).toFixed(1);
         p.blk = +((p.baseBlk || 0.4) * mScale).toFixed(2);
         p.stl = +((p.baseStl || 0.6) * mScale).toFixed(2);
-        if (p.pts - p.basePts >= 2.0) p.tags.push(`🚀 +${(p.pts - p.basePts).toFixed(1)}đ Role`);
+        if (p.pts - p.basePts >= 2.0 && !p.isDeepReserve) p.tags.push(`🚀 +${(p.pts - p.basePts).toFixed(1)}đ Role`);
         delete p._intelMod;
       });
     } else if (sport === 'NHL') {
@@ -2093,6 +2238,12 @@
       simState.tuners.awayDef = clamp(+(simState.tuners.baseAwayDef * 1.03).toFixed(2), 0.88, 1.20);
       simState.tuners.homeDef = clamp(+(simState.tuners.baseHomeDef * 1.03).toFixed(2), 0.88, 1.20);
     }
+    // v10.2 Coach Plan Pace Shift (from Master Homework JSON coachPlan)
+    const aiCoachPlan = (aiHw && aiHw.coachPlan && typeof aiHw.coachPlan === 'object') ? aiHw.coachPlan : null;
+    if (aiCoachPlan && Number.isFinite(Number(aiCoachPlan.paceDelta)) && Math.abs(Number(aiCoachPlan.paceDelta)) >= 0.01) {
+      const pDelta = clamp(Number(aiCoachPlan.paceDelta), -0.08, 0.08);
+      simState.tuners.pace = clamp(+(simState.tuners.pace + pDelta).toFixed(2), 0.80, 1.16);
+    }
     simState.tuners.rvDeltaAway = 0;
     simState.tuners.rvDeltaHome = 0;
     simState.tuners.blowoutQ4 = true;
@@ -2161,6 +2312,13 @@
       factors.push({ text: `🔥 ${a.team ? a.team + ' ' : ''}${a.tag}`, cls: 'hot' });
     });
     if (gameIntel.length) factors.push({ text: `🧠 ${gameIntel.length} tin 5 Hộc khớp trận`, cls: 'hot' });
+    if (aiCoachPlan) {
+      const aD = Number(aiCoachPlan.awayRotationDepth) || 9;
+      const hD = Number(aiCoachPlan.homeRotationDepth) || 9;
+      const mCnt = Array.isArray(aiCoachPlan.minuteShifts) ? aiCoachPlan.minuteShifts.length : 0;
+      const qCnt = Array.isArray(aiCoachPlan.staggerQ1) ? aiCoachPlan.staggerQ1.length : 0;
+      factors.push({ text: `🎙️ Coach Brain: ${aD}/${hD} người${mCnt ? ` · ${mCnt} chỉnh phút` : ''}${qCnt ? ` · ${qCnt} Stagger Q1` : ''}`, cls: 'hot' });
+    }
     if (simState.tuners.weatherLabel) factors.push({ text: `🌦️ ${simState.tuners.weatherLabel}`, cls: '' });
     simState.hwFactors = factors;
 
@@ -2733,6 +2891,7 @@
         oppCenterOut: oppHasStartingCenterOut,
         intelItems: gameIntel,
         aiHw,
+        playoffPace: !!opts.playoffPace,
         targetPts,
         qbHabit: p37 && p37.teamQbHabitMap ? p37.teamQbHabitMap[teamAbbr] : null
       });
@@ -2913,8 +3072,15 @@
           const blitzPtsMult = (idx === starIdx && t.blitzStar > 0) ? (1 - 0.12 * t.blitzStar) : 1.0;
           const blitzAstMult = (idx === starIdx && t.blitzStar > 0) ? (1 + 0.14 * t.blitzStar) : 1.0;
 
-          const min = clamp(randNorm((p.min || 24) * minMult, 3.6), 6, 41.0);
-          const minRatio = min / Math.max(10, p.min || 24);
+          // v10.2 Coach Brain Minute Draw: Deep Reserves (#10-#12) stay 0-6p in close games & unlock Garbage Time in blowouts!
+          let min;
+          if (p.isDeepReserve && !p.starter) {
+            const garbAdd = (isBlowout && t.blowoutQ4) ? (absEstMargin >= 22.0 ? 8.0 : 4.5) : 0;
+            min = clamp(randNorm((p.min || 3.0) * (isBlowout ? 1.15 : 0.88) + garbAdd, isBlowout ? 3.2 : 2.1), 0, isBlowout ? 20.0 : 10.5);
+          } else {
+            min = clamp(randNorm((p.min || 24) * minMult, 3.5), p.starter ? 12.0 : 4.0, 41.0);
+          }
+          const minRatio = clamp(min / Math.max(4, p.min || 24), 0.0, 2.6);
           const hotRoll = activeRng();
           const tailProb = isStar ? 0.13 : 0.09;
           const hotHandMult = hotRoll < tailProb ? 1.12 : (hotRoll > (1 - tailProb) ? 0.88 : 1.0);
@@ -3468,13 +3634,45 @@
     H1: '1st Half ', H2: '2nd Half ', P1: '1st Period '
   };
 
-  function getNbaPeriodShareV91(isStarter, periodCode, blowoutPct = 18) {
+  function isStretchBigQ1TrapV1014(pObj) {
+    if (!pObj) return false;
+    // v10.2: Coach Brain JSON staggerQ1 flag overrides immediately!
+    if (pObj.coachStaggerQ1) return true;
+    const posStr = String(pObj.pos || '').toUpperCase();
+    const isBigLike = /^(C|PF|F|F-C|C-F)$/.test(posStr) || String(pObj.posBucket || '').toUpperCase() === 'BIG';
+    if (!isBigLike) return false;
+    const tpa = Number(pObj.baseTpa ?? pObj.tpa ?? 0);
+    const fga = Number(pObj.baseFga ?? pObj.fga ?? 0);
+    const fta = Number(pObj.baseFta ?? pObj.fta ?? 0);
+    const ast = Number(pObj.baseAst ?? pObj.ast ?? 0);
+    const threeRate = fga > 0 ? (tpa / fga) : 0;
+    const isPrimary = !!(pObj.isPrimaryHandler || ast >= 4.8);
+    // Stretch big sống bằng ném 3 (ít câu lỗi phạt FTA, không cầm bóng chính) -> hay bị rút sớm giữa Q1 để xoay tua sang đầu Q2
+    return !isPrimary && fta < 4.5 && (tpa >= 4.8 || (tpa >= 3.5 && threeRate >= 0.42));
+  }
+
+  function getNbaPeriodShareV91(isStarter, periodCode, blowoutPct = 18, playerObj = null) {
     const p = String(periodCode || 'FULL').toUpperCase();
     if (p === 'FULL') return 1.0;
     const boExtra = Math.max(0, Number(blowoutPct || 18) - 18);
     if (isStarter) {
-      if (p === 'Q1') return 0.295; // Starters start at 0:00, play ~9-10.5 min, 0% blowout risk
-      if (p === 'Q2') return 0.225; // Rests first 5-6 min of Q2
+      const bMin = Number(playerObj?.baseMin ?? playerObj?.min ?? playerObj?.stats?.min?.mean ?? 31);
+      const bFta = Number(playerObj?.baseFta ?? playerObj?.fta ?? 0);
+      const bPts = Number(playerObj?.basePts ?? playerObj?.pts ?? playerObj?.stats?.pts?.mean ?? 0);
+      const isStretchTrap = isStretchBigQ1TrapV1014(playerObj);
+      const isShortStarter = !!playerObj && bMin > 0 && bMin < 27.5;
+      const isWorkhorse = !!playerObj && bMin >= 33.0 && !isStretchTrap && (playerObj.isPrimaryHandler || bFta >= 4.5 || bPts >= 22.0);
+      if (p === 'Q1') {
+        if (isStretchTrap) return 0.240;   // v10.1.4: Stretch big hay bị rút sớm phút 5–6 Q1 (giảm từ 29.5% -> 24%)
+        if (isShortStarter) return 0.245;  // v10.1.4: Starter phút ngắn (<27.5p) giảm share Q1
+        if (isWorkhorse) return 0.300;     // Trục cày phút nặng (AD/Trae/Franz/Maxey...) đứng sân 9.5–11p Q1
+        return 0.285;
+      }
+      if (p === 'Q2') {
+        if (isStretchTrap) return 0.275;   // Stretch big nghỉ sớm Q1 -> quay lại gánh đầu Q2 nhiều hơn
+        if (isShortStarter) return 0.255;
+        return 0.225;
+      }
       if (p === 'Q3') return 0.280; // Starts 2nd half fresh
       if (p === 'Q4') return clamp(0.200 - boExtra * 0.0022, 0.145, 0.215);
       if (p === 'H1') return 0.520;
@@ -3544,11 +3742,14 @@
     const allRungs = [];
     ['away', 'home'].forEach(sd => {
       const teamAbbr = sd === 'away' ? activeGame.awayAbbr : activeGame.homeAbbr;
-      const list = (rosters[sd] || []).filter(p => p && p.status !== 'OUT' && p.status !== 'GTD' && p.starter && p.hasRealStats);
+      const list = (rosters[sd] || [])
+        .filter(p => p && p.status !== 'OUT' && p.status !== 'GTD' && p.starter && p.hasRealStats)
+        .sort((a, b) => (Number(b.baseMin || b.min || 0) - Number(a.baseMin || a.min || 0)))
+        .slice(0, 5); // v10.1.4: Khóa tối đa 5 Starter/đội (tránh lỗi ESPN gắn 6 starter)
       list.forEach(p => {
         const pMap = playerDist[sd] && playerDist[sd][p.name];
         if (!pMap) return;
-        const share = getNbaPeriodShareV91(true, 'Q1', blowoutPct);
+        const share = getNbaPeriodShareV91(true, 'Q1', blowoutPct, p);
 
         const evalMetricQ1 = (metricKey, statKey, lineList, weightBonus = 0, is3pmFlag = false) => {
           const fullArr = pMap[statKey];
@@ -3556,8 +3757,10 @@
           const pRng = makeMulberry32(hashSeedStr(`Q1|${p.name}|${metricKey}|${activeGame.awayAbbr}@${activeGame.homeAbbr}`));
           const q1Arr = new Float32Array(effSims);
           let sum = 0;
+          const hookProb = isStretchBigQ1TrapV1014(p) ? 0.24 : ((Number(p.baseMin || p.min || 30) < 31.5 && !p.isPrimaryHandler) ? 0.13 : 0.05);
           for (let i = 0; i < effSims; i++) {
-            const v = thinValForPeriodV91(fullArr[i], share, pRng);
+            const effShare = pRng() < hookProb ? (share * 0.62) : share;
+            const v = thinValForPeriodV91(fullArr[i], effShare, pRng);
             q1Arr[i] = v;
             sum += v;
           }
@@ -3578,10 +3781,17 @@
         };
 
         const isTrueQ1Creator = !!(p.isPrimaryHandler || (p.baseAst || 0) >= 5.2);
-        if (isTrueQ1Creator && (p.baseAst || 0) >= 4.5) evalMetricQ1('AST', 'ast', [1.5, 2.5], 6, false);
-        if ((p.baseReb || 0) >= 6.8) evalMetricQ1('REB', 'reb', [1.5, 2.5, 3.5], 5, false);
-        if ((p.basePts || 0) >= 13.5) evalMetricQ1('PTS', 'pts', [3.5, 5.5], 4, false);
-        if ((p.baseTpa || p.tpa || 0) >= 6.5) evalMetricQ1('3PM', 'tpm', [0.5], 2, true);
+        const q1BaseMin = Number(p.baseMin || p.min || 0);
+        const q1BaseFta = Number(p.baseFta || p.fta || 0);
+        const isStretchTrap = isStretchBigQ1TrapV1014(p);
+        const hasPaintOrBallPressure = !!(isTrueQ1Creator || q1BaseFta >= 4.2 || (p.basePts || 0) >= 20.0);
+        if (isTrueQ1Creator && q1BaseMin >= 29.0 && (p.baseAst || 0) >= 4.5) evalMetricQ1('AST', 'ast', [1.5, 2.5], 6.5, false);
+        if (q1BaseMin >= 28.0 && (p.baseReb || 0) >= 6.8) evalMetricQ1('REB', 'reb', [1.5, 2.5, 3.5], 5.5, false);
+        // v10.1.4 Q1 PTS GUARD: Chỉ nhận Starter cày >=30 phút gốc & CẤM stretch big sống bằng ném 3 (kiểu Naz Reid hay bị rút sớm phút 5-6)
+        if (!isStretchTrap && q1BaseMin >= 30.0 && (p.basePts || 0) >= 15.0) {
+          evalMetricQ1('PTS', 'pts', [3.5, 5.5], hasPaintOrBallPressure ? 6.0 : 3.5, false);
+        }
+        if ((p.baseTpa || p.tpa || 0) >= 6.5 && q1BaseMin >= 29.0) evalMetricQ1('3PM', 'tpm', [0.5], 2, true);
       });
     });
 
@@ -4652,7 +4862,7 @@
       let val = getPropStatValue(res.box, pr.side, pr.player, pr.metric, res.awayScore, res.homeScore);
       if (pr.periodScope && sp === 'NBA') {
         const rMatch = ((simState.rosters[pr.side] || []).find(rp => normStr(rp.name) === normStr(pr.player))) || null;
-        const share = getNbaPeriodShareV91(rMatch ? !!rMatch.starter : true, pr.periodScope, 18);
+        const share = getNbaPeriodShareV91(rMatch ? !!rMatch.starter : true, pr.periodScope, 18, rMatch);
         val = thinValForPeriodV91(val, share, activeRng);
       }
       ctx.propBuckets[idx][i] = val;
@@ -4699,9 +4909,13 @@
           const stats = {};
           statKeys.forEach(k => { stats[k] = summarizeArr(d[k]); });
           boxForecast[sd].push({
-            name: p.name, pos: p.pos, starter: p.starter, status: p.status,
+            name: p.name, pos: p.pos, posBucket: p.posBucket || '', starter: p.starter, status: p.status,
             line: p.line || '', pp1: !!p.pp1, tags: p.tags || [],
-            hasRealStats: !!p.hasRealStats, tpa: p.tpa || 0,
+            hasRealStats: !!p.hasRealStats,
+            baseMin: p.baseMin || p.min || 0, basePts: p.basePts || p.pts || 0,
+            baseAst: p.baseAst || p.ast || 0, baseFta: p.baseFta || p.fta || 0,
+            baseFga: p.baseFga || p.fga || 0, baseTpa: p.baseTpa || p.tpa || 0,
+            tpa: p.tpa || 0, isPrimaryHandler: !!p.isPrimaryHandler, coachStaggerQ1: !!p.coachStaggerQ1,
             stats
           });
 
@@ -9661,7 +9875,8 @@
           <thead><tr><th>Cầu thủ</th><th>MIN</th><th>PTS (P20–P80)</th><th>REB</th><th>AST</th><th>3PM</th><th>BLK</th><th>STL</th><th>PRA</th></tr></thead>
           <tbody>${rows.map(r => {
             const st = r.stats;
-            const sh = getNbaPeriodShareV91(!!r.starter, curPer, mc.blowoutPct || 18);
+            const sh = getNbaPeriodShareV91(!!r.starter, curPer, mc.blowoutPct || 18, r);
+            const q1WarnBadge = (curPer === 'Q1' && r.starter && isStretchBigQ1TrapV1014(r)) ? '<span class="sim-badge-mini warn">⚠️ Xoay tua Q1</span>' : '';
             const pMin = curPer === 'FULL' ? st.min.mean : +(Math.min(curPer === 'H1' ? 23.0 : 11.8, (st.min.mean || 0) * sh)).toFixed(1);
             const ptsS = calcPeriodStatSummaryV91(st.pts, sh, `${r.name}|PTS|${curPer}`);
             const rebS = calcPeriodStatSummaryV91(st.reb, sh, `${r.name}|REB|${curPer}`);
@@ -9672,7 +9887,7 @@
             const praS = calcPeriodStatSummaryV91(st.pra, sh, `${r.name}|PRA|${curPer}`);
             const tagsHtml = (r.tags || []).slice(0, 2).map(tg => `<span class="sim-badge-mini ${tg.includes('Limit') ? 'warn' : ''}">${esc(tg)}</span>`).join('');
             return `<tr>
-              <td><strong>${esc(r.name)}</strong>${r.status === 'GTD' ? '<span class="sim-badge-mini warn">⚠️ GTD</span>' : ''}${tagsHtml}<span class="sim-p-sub">${esc(r.pos)}${r.starter ? ' · Starter' : ' · Bench'}${curPer !== 'FULL' ? ` · ${Math.round(sh * 100)}%` : ''}</span></td>
+              <td><strong>${esc(r.name)}</strong>${r.status === 'GTD' ? '<span class="sim-badge-mini warn">⚠️ GTD</span>' : ''}${q1WarnBadge}${tagsHtml}<span class="sim-p-sub">${esc(r.pos)}${r.starter ? ' · Starter' : ' · Bench'}${curPer !== 'FULL' ? ` · ${Math.round(sh * 100)}%` : ''}</span></td>
               <td>${pMin}</td>
               <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','PTS',${ptsS.mean},'${perScopeArg}')"><strong style="color:#fef08a;">${ptsS.mean}</strong><span class="sim-p-sub">${ptsS.p20}–${ptsS.p80}</span></td>
               <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','REB',${rebS.mean},'${perScopeArg}')"><strong>${rebS.mean}</strong><span class="sim-p-sub">${rebS.p20}–${rebS.p80}</span></td>
@@ -11175,6 +11390,7 @@
           oppRoomAlerts: roomAlerts.filter(a => a.team === oppAbbr),
           oppCenterOut: oppHasCenterOut,
           intelItems,
+          aiHw: ((b && b.getGamesHomework) ? b.getGamesHomework() : []).find(gh => gh && (gh.gameKey === simState.selectedGameKey || normStr(gh.matchup).includes(normStr(g.awayAbbr)))),
           targetPts: sideKey === 'away' ? simState.tuners.awayTargetPts : simState.tuners.homeTargetPts
         });
       });
