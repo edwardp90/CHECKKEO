@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
   <meta name="theme-color" content="#b91c1c" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v10.5.7 — Calibrated NFL Core (Pass/Rush D · OL Crisis · Dry Cold · Zero Cache Drift) · Hũ Vàng 24K</title>
+  <title>Check Kèo v10.5.8 — Anti-Hang 13-BOX Batching (2-Game Chunks · 28s Cap · Skip-to-Sim · WakeLock) · Hũ Vàng 24K</title>
   <style>
     :root {
       --bg: #b91c1c;
@@ -1237,7 +1237,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v10.5.7 · Whole-Slate</span>
+          <span class="ver-badge">v10.5.8 · Anti-Hang</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1567,7 +1567,7 @@
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v10.5.7...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v10.5.8...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -3839,19 +3839,33 @@
   }
 
   async function fetchWithHardTimeout(url, options = {}, timeoutMs = 8500, externalCtrl = null) {
-    const ctrl = externalCtrl || new AbortController();
+    if (externalCtrl && externalCtrl.signal && externalCtrl.signal.aborted) {
+      throw new Error('Đã hủy theo yêu cầu');
+    }
+    const localCtrl = new AbortController();
+    let timedOut = false;
+    const onExternalAbort = () => {
+      try { localCtrl.abort(); } catch (e) {}
+    };
+    if (externalCtrl && externalCtrl.signal) {
+      externalCtrl.signal.addEventListener('abort', onExternalAbort, { once: true });
+    }
     const timer = setTimeout(() => {
-      try { ctrl.abort(); } catch (e) {}
+      timedOut = true;
+      try { localCtrl.abort(); } catch (e) {}
     }, timeoutMs);
     try {
-      return await fetch(url, { ...options, signal: ctrl.signal });
+      return await fetch(url, { ...options, signal: localCtrl.signal });
     } catch (err) {
       if (err && err.name === 'AbortError') {
-        throw new Error(`Quá thời gian chờ (${Math.round(timeoutMs / 1000)}s)`);
+        throw new Error(timedOut ? `Quá thời gian chờ (${Math.round(timeoutMs / 1000)}s)` : 'Đã hủy theo yêu cầu');
       }
       throw err;
     } finally {
       clearTimeout(timer);
+      if (externalCtrl && externalCtrl.signal) {
+        try { externalCtrl.signal.removeEventListener('abort', onExternalAbort); } catch (e) {}
+      }
     }
   }
 
@@ -3945,7 +3959,7 @@
   }
 
   // NHỊP 2A (v5.0.13): Chạy Google Search Live tách riêng dạng text siêu gọn (~4-7s, tự nhảy qua 404, không bao giờ làm gãy Nhịp 2B!)
-  async function runLiveGoogleSearchReconV501(models, apiKey, slateDateVal, gamesList, compactLegs, externalAbortCtrl = null) {
+  async function runLiveGoogleSearchReconV501(models, apiKey, slateDateVal, gamesList, compactLegs, externalAbortCtrl = null, maxModels = 5, timeoutMs = 10500) {
     const searchCandidates = models.filter(m => !deadGeminiModels.has(m) && !m.includes('lite')).concat(
       models.filter(m => !deadGeminiModels.has(m) && m.includes('lite'))
     );
@@ -3963,7 +3977,7 @@
       `3) THÓI QUEN QB & CHIA BÓNG (NFL/NCAAF): QB xuất phát hay tự chạy (scrambler/dual-threat) hay đứng pocket? Top 2 mục tiêu ruột (Fav Targets) của QB? Xu hướng đánh dọc ra biên hay xả checkdown cho RB/TE? Backfield chia carry 50/50 hay RB1 độc chiếm?`
     ].join('\n');
 
-    for (const modelId of searchCandidates.slice(0, 5)) {
+    for (const modelId of searchCandidates.slice(0, Math.max(1, maxModels))) {
       if (externalAbortCtrl && externalAbortCtrl.signal && externalAbortCtrl.signal.aborted) break;
       if (deadGeminiModels.has(modelId)) continue;
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -3978,7 +3992,7 @@
             tools: [{ google_search: {} }],
             generationConfig: cfg1
           })
-        }, 10500, externalAbortCtrl);
+        }, timeoutMs, externalAbortCtrl);
 
         if (res.status === 400 && tryNoThink) {
           res = await fetchWithHardTimeout(url, {
@@ -3989,7 +4003,7 @@
               tools: [{ google_search: {} }],
               generationConfig: { temperature: 0.15, maxOutputTokens: 900 }
             })
-          }, 10500, externalAbortCtrl);
+          }, timeoutMs, externalAbortCtrl);
         }
 
         if (res.status === 404) {
@@ -4033,9 +4047,10 @@
   }
 
   // NHỊP 2B (v5.0.13): Đóng khung JSON 13 BOX + Chấm từng Leg bằng Structured JSON 100% chuẩn cú pháp, tự vượt mọi model 404!
-  async function runStructuredHomeworkJsonV501(models, apiKey, sysText, payloadObj, timeoutMs = 14000, externalAbortCtrl = null) {
+  async function runStructuredHomeworkJsonV501(models, apiKey, sysText, payloadObj, timeoutMs = 14000, externalAbortCtrl = null, maxModels = 6) {
     const errors = [];
-    const aliveList = models.filter(m => !deadGeminiModels.has(m));
+    let rateLimitHits = 0;
+    const aliveList = models.filter(m => !deadGeminiModels.has(m)).slice(0, Math.max(1, maxModels));
     for (const modelId of aliveList) {
       if (externalAbortCtrl && externalAbortCtrl.signal && externalAbortCtrl.signal.aborted) throw new Error('Đã dừng AI để chạy 3,000 Sims');
       if (deadGeminiModels.has(modelId)) continue;
@@ -4059,7 +4074,9 @@
         if (!gRes.ok) {
           errors.push(`${modelId}:HTTP ${gRes.status}`);
           if (gRes.status === 429 || gRes.status === 503) {
-            await new Promise(r => setTimeout(r, 280));
+            rateLimitHits += 1;
+            if (rateLimitHits >= 2) break;
+            await new Promise(r => setTimeout(r, 350));
           }
           continue;
         }
@@ -13239,8 +13256,13 @@
     if (!models.length) return [...resolvedMap.values()];
 
     const wantSearch = !opts.skipSearch && (!document.getElementById('liveSearchToggle') || document.getElementById('liveSearchToggle').checked);
-    const batchSize = missing.length <= 2 ? missing.length : 4;
+    const batchSize = 2;
     const totalBatches = Math.ceil(missing.length / batchSize);
+    const extAbortCtrl = opts.abortCtrl || null;
+    const isAbortedNow = () => !!(
+      (opts.shouldAbort && opts.shouldAbort()) ||
+      (extAbortCtrl && extAbortCtrl.signal && extAbortCtrl.signal.aborted)
+    );
 
     const sportSysV1053 = {
       NBA: [
@@ -13282,54 +13304,68 @@
     ].join('\n');
 
     for (let bIdx = 0; bIdx < totalBatches; bIdx++) {
-      if (opts.shouldAbort && opts.shouldAbort()) break;
+      if (isAbortedNow()) break;
       const chunk = missing.slice(bIdx * batchSize, (bIdx + 1) * batchSize);
       const labels = chunk.map(g => `${g.awayAbbr}@${g.homeAbbr}`).join(', ');
       if (opts.onProgress) {
-        opts.onProgress(`🧠 Bước 1/2 · Master Homework 13 BOX + Coach/QB (${bIdx + 1}/${totalBatches}: ${labels})...`);
+        opts.onProgress(`🧠 Bước 1/2 · 13 BOX + Coach/QB (${bIdx + 1}/${totalBatches}: ${labels}) · Trần 28s/nhóm...`);
       }
 
-      // Ensure Tầng 1 (injuries, depth charts, weather, QB/RB habits) ready for every game in this batch first
-      await Promise.all(chunk.map(g => Promise.race([
-        ensureGameV37Ready(g).catch(() => null),
-        new Promise(res => setTimeout(() => res(null), 4500))
-      ])));
-      if (opts.shouldAbort && opts.shouldAbort()) break;
-
-      const gamesPayload = chunk.map(g => buildStandaloneGamePayloadV1053(g, slateDateVal));
-
-      // Relevant 5-Bucket Intel filtered strictly to this batch's teams
-      const batchTokens = new Set();
-      chunk.forEach(g => [g.awayAbbr, g.homeAbbr, g.awayName, g.homeName].filter(Boolean).forEach(x => batchTokens.add(norm(x))));
-      const batchIntel = (intelRadarStateV76.items || [])
-        .filter(it => it && !it.archived && String(it.sport || '').toUpperCase() === sp)
-        .filter(it => {
-          const hay = ` ${norm(`${it.title || ''} ${it.summary || ''} ${(it.entities || []).join(' ')}`)} `;
-          return [...batchTokens].some(tk => tk.length <= 3 ? hay.includes(` ${tk} `) : hay.includes(tk));
-        })
-        .slice(0, 18)
-        .map(it => ({
-          sport: it.sport,
-          buckets: it.buckets || [],
-          signalQuality: it.signalQuality || 'NEUTRAL',
-          title: it.title,
-          summary: clipClean(it.summary || '', 190),
-          entities: (it.entities || []).slice(0, 6)
-        }));
-
-      let reconText = '';
-      if (wantSearch) {
-        try {
-          const recon = await runLiveGoogleSearchReconV501(models, clientApiKey, slateDateVal, gamesPayload, [], null);
-          if (recon && recon.intelText) {
-            reconText = recon.intelText;
-            autoLearnFromSearchReconV76(reconText, gamesPayload);
-          }
-        } catch (e) {}
+      // v10.5.8 Per-batch hard AbortController (28s cap + instant cancel when user clicks Stop or Skip-to-Sim!)
+      const batchCtrl = new AbortController();
+      const onExtCancel = () => { try { batchCtrl.abort(); } catch (e) {} };
+      if (extAbortCtrl && extAbortCtrl.signal) {
+        extAbortCtrl.signal.addEventListener('abort', onExtCancel, { once: true });
       }
-      if (opts.shouldAbort && opts.shouldAbort()) break;
+      const batchHardTimer = setTimeout(() => { try { batchCtrl.abort(); } catch (e) {} }, 28000);
 
       try {
+        // Ensure Tầng 1 (injuries, depth charts, weather, QB/RB habits) ready for every game in this batch first
+        await Promise.all(chunk.map(g => Promise.race([
+          ensureGameV37Ready(g).catch(() => null),
+          new Promise(res => setTimeout(() => res(null), 4000))
+        ])));
+        if (isAbortedNow() || batchCtrl.signal.aborted) {
+          if (isAbortedNow()) break;
+          continue;
+        }
+
+        const gamesPayload = chunk.map(g => buildStandaloneGamePayloadV1053(g, slateDateVal));
+
+        // Relevant 5-Bucket Intel filtered strictly to this batch's teams
+        const batchTokens = new Set();
+        chunk.forEach(g => [g.awayAbbr, g.homeAbbr, g.awayName, g.homeName].filter(Boolean).forEach(x => batchTokens.add(norm(x))));
+        const batchIntel = (intelRadarStateV76.items || [])
+          .filter(it => it && !it.archived && String(it.sport || '').toUpperCase() === sp)
+          .filter(it => {
+            const hay = ` ${norm(`${it.title || ''} ${it.summary || ''} ${(it.entities || []).join(' ')}`)} `;
+            return [...batchTokens].some(tk => tk.length <= 3 ? hay.includes(` ${tk} `) : hay.includes(tk));
+          })
+          .slice(0, 14)
+          .map(it => ({
+            sport: it.sport,
+            buckets: it.buckets || [],
+            signalQuality: it.signalQuality || 'NEUTRAL',
+            title: it.title,
+            summary: clipClean(it.summary || '', 170),
+            entities: (it.entities || []).slice(0, 6)
+          }));
+
+        let reconText = '';
+        if (wantSearch && !batchCtrl.signal.aborted) {
+          try {
+            const recon = await runLiveGoogleSearchReconV501(models, clientApiKey, slateDateVal, gamesPayload, [], batchCtrl, 2, 7500);
+            if (recon && recon.intelText) {
+              reconText = recon.intelText;
+              autoLearnFromSearchReconV76(reconText, gamesPayload);
+            }
+          } catch (e) {}
+        }
+        if (isAbortedNow() || batchCtrl.signal.aborted) {
+          if (isAbortedNow()) break;
+          continue;
+        }
+
         const outJson = await runStructuredHomeworkJsonV501(
           models,
           clientApiKey,
@@ -13341,7 +13377,9 @@
             liveGoogleSearchIntel: reconText || 'Dùng dữ liệu thực tế 7 cổng & Bộ Nhớ 5 Hộc bên dưới.',
             games: gamesPayload
           },
-          chunk.length >= 3 ? 16000 : 12500
+          11500,
+          batchCtrl,
+          2
         );
         const arr = (outJson && outJson.data && Array.isArray(outJson.data.gamesHomework)) ? outJson.data.gamesHomework : [];
         const cleanedBatch = arr.filter(gh => gh && (gh.gameKey || gh.matchup)).map(gh => {
@@ -13376,6 +13414,15 @@
         }
       } catch (err) {
         // Keep moving smoothly to next batch / Tầng 1 fallback
+      } finally {
+        clearTimeout(batchHardTimer);
+        if (extAbortCtrl && extAbortCtrl.signal) {
+          try { extAbortCtrl.signal.removeEventListener('abort', onExtCancel); } catch (e) {}
+        }
+      }
+
+      if (bIdx + 1 < totalBatches && !isAbortedNow()) {
+        await new Promise(r => setTimeout(r, 420));
       }
     }
 
@@ -13436,6 +13483,6 @@
     }
   };
 </script>
-<script src="./simulator.js?v=1057"></script>
+<script src="./simulator.js?v=1058"></script>
 </body>
 </html>

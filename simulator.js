@@ -1,10 +1,10 @@
-// Check Kèo v10.5.7 — Calibrated NFL Core (Pass/Rush D · OL Crisis · Dry Cold · Exclusive QB Style · Zero Cache Drift) + Whole-Slate 1-Click Gemini Pack + Position Cheat Sheets (QB/RB/WR · PTS/AST/REB/3PM · 2+ SOG) + Pure-Math Sim Core & Strict 3-Sport Isolation — Zero-Bias Live Prop Odds (DK/FD/FAN) + 60FPS Engine
+// Check Kèo v10.5.8 — Anti-Hang 13-BOX Batching (2-Game Chunks · 28s Cap · Skip-to-Sim · WakeLock) + Calibrated NFL Core (Pass/Rush D · OL Crisis · Dry Cold · Exclusive QB Style · Zero Cache Drift) + Whole-Slate 1-Click Gemini Pack + Position Cheat Sheets (QB/RB/WR · PTS/AST/REB/3PM · 2+ SOG) + Pure-Math Sim Core & Strict 3-Sport Isolation — Zero-Bias Live Prop Odds (DK/FD/FAN) + 60FPS Engine
 // Pulls 100% REAL ESPN/NHL Player Stats + Master Homework (RV, Room Mismatch, 5-Bucket Intel, Weather, QB/RB Habits)
 // Runs 1,000 Fat-Tail Monte Carlo Sims -> Projects Final Score & Every Player's Boxscore -> 1-Click Slip Builder -> Gambly .5
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.5.7';
+  const SIM_VERSION = 'v10.5.8';
 
   const TEAM_COLORS = {
     NBA: {
@@ -2450,14 +2450,14 @@
         renderHeaderOnly();
       }
       try {
-        const hwArr = await Promise.race([
-          b.ensureGameHomework13Box([gameObj], {
-            force: !!opts.forceAiHw,
-            skipSearch: !!opts.skipSearch,
-            getRosterSig: (gm, sp2) => computeGameRosterSig(gm, sp2)
-          }),
-          new Promise(res => setTimeout(() => res([]), 22000))
-        ]);
+        const singleHwCtrl = new AbortController();
+        const singleHwTimer = setTimeout(() => { try { singleHwCtrl.abort(); } catch (e) {} }, 22000);
+        const hwArr = await b.ensureGameHomework13Box([gameObj], {
+          force: !!opts.forceAiHw,
+          skipSearch: !!opts.skipSearch,
+          abortCtrl: singleHwCtrl,
+          getRosterSig: (gm, sp2) => computeGameRosterSig(gm, sp2)
+        }).catch(() => []).finally(() => clearTimeout(singleHwTimer));
         if (seq !== simState.hydrateSeq) return;
         const freshHit = (hwArr || []).find(gh => gh && gh.gameKey === gk)
           || (b.getCachedGameHomework ? b.getCachedGameHomework(gk, gameObj.gameDate, curRSig) : null);
@@ -10508,6 +10508,13 @@
 
     ap.running = true;
     ap.aborted = false;
+    ap.hwPhase = false;
+    ap._hwAbortCtrl = null;
+    ap._runAbortCtrl = new AbortController();
+    ap._wakeLock = null;
+    if (navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+      navigator.wakeLock.request('screen').then(wl => { ap._wakeLock = wl; }).catch(() => {});
+    }
     ap.wasBacktest = isTestRun;
     ap.wasPlayoffPace = (sp === 'NBA') && !!ap.playoffPace;
     ap.grading = false;
@@ -10536,15 +10543,18 @@
     ap.liveEvMatchedCount = 0;
     ap.hw13InjectedCount = 0;
     try {
-      // v10.5.3 BƯỚC 1/2: Tự chạy Master Homework 13 BOX + Coach/QB Plan cho toàn bộ trận trước khi Sim (không cần dán vé!)
+      // v10.5.8 BƯỚC 1/2: Tự chạy Master Homework 13 BOX + Coach/QB Plan theo nhóm 2 trận (trần 28s/nhóm + nút nhảy thẳng sang Sim!)
       if (ap.useAiHomework !== false && b && b.ensureGameHomework13Box && b.hasAiKeyReady && b.hasAiKeyReady()) {
-        ap.progressText = `🧠 Bước 1/2: Đang làm Master Homework 13 BOX + Coach/QB Plan cho ${gamesToScan.length} trận ${sp}...`;
+        ap.hwPhase = true;
+        ap._hwAbortCtrl = new AbortController();
+        ap.progressText = `🧠 Bước 1/2: Đang làm Master Homework 13 BOX + Coach/QB cho ${gamesToScan.length} trận ${sp} (2 trận/nhóm)...`;
         renderAutoPilotTab();
         try {
           const hwBatchRes = await b.ensureGameHomework13Box(gamesToScan, {
             skipSearch: isTestRun,
+            abortCtrl: ap._hwAbortCtrl,
             getRosterSig: (gm, sp2) => computeGameRosterSig(gm, sp2),
-            shouldAbort: () => (mySeq !== autoPilotSeq || ap.aborted),
+            shouldAbort: () => (mySeq !== autoPilotSeq || ap.aborted || !!(ap._hwAbortCtrl && ap._hwAbortCtrl.signal.aborted)),
             onProgress: (msg) => {
               ap.progressText = msg;
               renderAutoPilotTab();
@@ -10559,7 +10569,10 @@
             });
             ap.hw13InjectedCount = hwBatchRes.length;
           }
-        } catch (hwErr) {}
+        } catch (hwErr) {} finally {
+          ap.hwPhase = false;
+          ap._hwAbortCtrl = null;
+        }
       }
 
       for (let i = 0; i < gamesToScan.length; i++) {
@@ -10703,6 +10716,13 @@
       }
     } finally {
       ap.running = false;
+      ap.hwPhase = false;
+      ap._hwAbortCtrl = null;
+      ap._runAbortCtrl = null;
+      if (ap._wakeLock) {
+        try { ap._wakeLock.release(); } catch (e) {}
+        ap._wakeLock = null;
+      }
       ap.scannedAt = Date.now();
       try {
         ap.scannedAtStr = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit' }) + ' CST';
@@ -11377,9 +11397,12 @@
         </div>
 
         ${ap.running ? `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-            <span style="font-size:11.2px;color:#fef9c3;font-weight:800;">⏳ ${esc(ap.progressText)}</span>
-            <button type="button" class="sim-btn" style="padding:5px 10px;font-size:10.8px;border-color:#4ade80;color:#bbf7d0;" onclick="window.CheckKeoSimulator.stopAutoPilotScan()">⏹ Dừng &amp; Chốt Ngay</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+            <span style="font-size:11.2px;color:#fef9c3;font-weight:800;flex:1;min-width:160px;">⏳ ${esc(ap.progressText)}</span>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              ${ap.hwPhase ? `<button type="button" class="sim-btn gold" style="padding:5px 9px;font-size:10.5px;" onclick="window.CheckKeoSimulator.skipAutoPilotHwToSim()">⏭️ Bỏ 13 BOX → Sim Ngay</button>` : ''}
+              <button type="button" class="sim-btn" style="padding:5px 10px;font-size:10.8px;border-color:#4ade80;color:#bbf7d0;" onclick="window.CheckKeoSimulator.stopAutoPilotScan()">⏹ Dừng &amp; Chốt Ngay</button>
+            </div>
           </div>
           <div class="sim-ap-prog-bg"><div class="sim-ap-prog-fill" style="width:${pctDone}%;"></div></div>
         ` : `
@@ -11471,7 +11494,7 @@
           `;
         })()}
         <div style="padding:14px 12px;border-radius:13px;background:rgba(56,6,10,0.78);border:1.2px dashed rgba(254,240,138,0.48);text-align:center;font-size:11.5px;color:#fef3c7;line-height:1.5;">
-          <div style="font-size:12.6px;font-weight:900;color:#fef08a;margin-bottom:5px;">${ap.testMode ? '🧪 Chế độ Backtest v10.1.3 (Zero-Bias) đã tự mở!' : '⚡ Tự Lái v10.1.2 — Master Homework → Pure Sim 100% → So Giá Sàn!'}</div>
+          <div style="font-size:12.6px;font-weight:900;color:#fef08a;margin-bottom:5px;">${ap.testMode ? '🧪 Chế độ Backtest v10.1.3 (Zero-Bias) đã tự mở!' : '⚡ Tự Lái v10.5.8 — 13 BOX Chống Treo (2 trận/nhóm) → Pure Sim 100%!'}</div>
           ${ap.testMode
             ? `Bấm nút vàng phía trên để chạy <strong>1,500 Sims/trận</strong> cho toàn bộ <strong>${elig.selected.length} trận ${esc(sp)}</strong> của ngày đang chọn, sau đó bấm <strong>📊 Chấm Kết Quả Thật</strong> để đối chiếu Box Score ESPN 🟢/🔴!`
             : `Bấm nút vàng phía trên để máy tự mô phỏng <strong>100% độc lập khỏi Market</strong> (1,500 Sims/trận) rồi tự nhả 3 vé chuẩn:<br/><strong>💎 Vé 1 Hit Rate Cao (63.5–74% · đệm dương)</strong> · <strong>🚀 Vé 2 Ít Chân Giá Trị / Săn Sàn Bỏ Quên (4 chân · line &lt; Proj)</strong> · <strong>💣 Vé 3 SGP Bom Tấn 1 Trận (+5K→+15K · 4 chân PTS·3PM·AST·REB)</strong>${sp === 'NBA' ? ' · <strong>⚡ Vé 4 Q1 NBA</strong>' : ''}.`}
@@ -13612,7 +13635,15 @@
       simState.hydrateSeq++;
       slipAuditSeq++;
       autoPilotSeq++;
-      if (autoPilotBySport[sp]) { autoPilotBySport[sp].aborted = true; autoPilotBySport[sp].running = false; }
+      if (autoPilotBySport[sp]) {
+        const apR = autoPilotBySport[sp];
+        apR.aborted = true;
+        apR.running = false;
+        apR.hwPhase = false;
+        if (apR._hwAbortCtrl) { try { apR._hwAbortCtrl.abort(); } catch (e) {} apR._hwAbortCtrl = null; }
+        if (apR._runAbortCtrl) { try { apR._runAbortCtrl.abort(); } catch (e) {} apR._runAbortCtrl = null; }
+        if (apR._wakeLock) { try { apR._wakeLock.release(); } catch (e) {} apR._wakeLock = null; }
+      }
       simState.loadingRoster = false;
       if (simState.live && simState.live.rafId) {
         cancelAnimationFrame(simState.live.rafId);
@@ -14092,11 +14123,28 @@
           : '🏀 Đã TẮT Nhịp Playoff — quay về nhịp Regular Season chuẩn.');
       }
     },
+    skipAutoPilotHwToSim() {
+      const ap = autoPilotBySport[simState.sport];
+      if (ap && ap.running && ap.hwPhase) {
+        if (ap._hwAbortCtrl) {
+          try { ap._hwAbortCtrl.abort(); } catch (e) {}
+        }
+        ap.hwPhase = false;
+        ap.progressText = '⏭️ Đang chuyển thẳng sang Bước 2/2 (Pure Sim 1,500 sims/trận)...';
+        renderAutoPilotTab();
+        const b = bridge();
+        if (b && b.showToast) b.showToast('⏭️ Đã bỏ qua phần 13 BOX còn lại — chuyển thẳng sang chạy Sim!');
+      }
+    },
     stopAutoPilotScan() {
       const ap = autoPilotBySport[simState.sport];
       if (ap && ap.running) {
         ap.aborted = true;
         autoPilotSeq++;
+        if (ap._hwAbortCtrl) { try { ap._hwAbortCtrl.abort(); } catch (e) {} }
+        if (ap._runAbortCtrl) { try { ap._runAbortCtrl.abort(); } catch (e) {} }
+        ap.progressText = '⏹ Đang dừng & chốt ngay kết quả đã quét...';
+        renderAutoPilotTab();
       }
     },
     setAutoPilotWindow(win) {
