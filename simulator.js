@@ -1,10 +1,10 @@
-// Check Kèo v10.5.9 — Calibrated NFL Defense Tiering (78–120%) + OL_CRISIS Mobile QB Scramble (+16–22%) + NEW_PLAYCALLER Spike + Close-Game +3.5 Spread Cushion + Anti-Hang 13-BOX Batching (2-Game Chunks · 28s Cap · Skip-to-Sim · WakeLock) + Pure-Math Sim Core
+// Check Kèo v10.6.0 — Market-Matched Odds Builder (Mainline+Alt) + Smart P80 Ceiling Grading + NFL RB2 Zero-Inflated Fix + Streamlined 4-Tab UI + Pure-Math Sim Core
 // Pulls 100% REAL ESPN/NHL Player Stats + Master Homework (RV, Room Mismatch, 5-Bucket Intel, Weather, QB/RB Habits)
 // Runs 1,000 Fat-Tail Monte Carlo Sims -> Projects Final Score & Every Player's Boxscore -> 1-Click Slip Builder -> Gambly .5
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.5.9';
+  const SIM_VERSION = 'v10.6.0';
 
   const TEAM_COLORS = {
     NBA: {
@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v10.5.9-puremath';
+  const SIM_ENGINE_TAG = 'v10.6.0-puremath';
 
   function clipWordSafeV1057(txt, maxLen = 460) {
     const s = String(txt || '').replace(/\s+/g, ' ').trim();
@@ -978,9 +978,9 @@
         border:1.5px solid rgba(254,240,138,0.85); border-radius:11px;
         padding:8px 10px; font-size:12.4px; font-weight:800; font-family:inherit;
       }
-      .sim-subtabs { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; margin-bottom:10px; }
+      .sim-subtabs { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-bottom:10px; }
       .sim-subtab {
-        padding:6.5px 1px; border-radius:10px; font-size:9.3px; font-weight:800; white-space:nowrap;
+        padding:8px 4px; border-radius:10px; font-size:10.8px; font-weight:800; white-space:nowrap;
         overflow:hidden; text-overflow:ellipsis;
         background:rgba(82,10,14,0.65); color:#fef3c7; border:1px solid rgba(253,224,71,0.38);
       }
@@ -3929,6 +3929,7 @@
         // v8.9 ZERO-INFLATED SECONDARY TARGET & TE1/WR1 CANNIBALIZATION MODEL
         const activeTesV89 = actives.filter(x => normNflPos(x.pos) === 'TE').sort((a, b) => (b.baseRec || b.rec || 0) - (a.baseRec || a.rec || 0));
         const te1NameV89 = activeTesV89.length ? activeTesV89[0].name : '';
+        const activeRb1V106 = actives.find(x => normNflPos(x.pos) === 'RB' && x.starter) || null;
         const activeWrsV89 = actives.filter(x => normNflPos(x.pos) === 'WR').sort((a, b) => (b.baseRec || b.rec || 0) - (a.baseRec || a.rec || 0));
         const topWrSetV89 = new Set(activeWrsV89.slice(0, 2).map(x => x.name));
         const primaryDomZ = clamp(randNorm(0, 1.0), -2.2, 2.2);
@@ -3960,14 +3961,30 @@
           let rushYds = 0;
           if ((p.rushAtt || 0) > 0 || (p.rushYds || 0) > 0) {
             const baseCar = (p.rushAtt || 0) > 0 ? p.rushAtt : Math.max(0.5, (p.rushYds || 0) / 4.4);
+            const isBackupRbV106 = (pPos === 'RB' && !p.starter && activeRb1V106 && activeRb1V106 !== p && (p.baseRushAtt || baseCar) < 10.5);
             const expCar = baseCar * wxRush * pRushScript * Math.pow(teamPerf, 0.28);
-            rushAtt = expCar < 4.5
-              ? randPoisson(Math.max(0.05, expCar))
-              : Math.max(0, Math.round(randNorm(expCar, Math.max(1.4, expCar * 0.23))));
+            if (isBackupRbV106) {
+              // v10.6.0 Zero-Inflated Backup RB Hurdle: captures real NFL 0-carry decoy/pass-pro games (prevents fake 98% on RB2 7+ rush yds!)
+              const rb2ZeroP = clamp(
+                0.34 - (baseCar * 0.024) + (myLead <= -7 ? 0.11 : (myLead < 7 ? 0.06 : -0.10)),
+                0.08,
+                0.50
+              );
+              if (activeRng() < rb2ZeroP) {
+                rushAtt = 0;
+              } else {
+                const condExpCar = expCar / Math.max(0.50, 1.0 - rb2ZeroP * 0.72);
+                rushAtt = randPoisson(Math.max(0.4, condExpCar));
+              }
+            } else {
+              rushAtt = expCar < 4.5
+                ? randPoisson(Math.max(0.05, expCar))
+                : Math.max(0, Math.round(randNorm(expCar, Math.max(1.4, expCar * 0.23))));
+            }
             if (rushAtt > 0 && (p.rushYds || 0) > 0) {
               const baseYpc = clamp((p.rushYds || 0) / Math.max(0.8, baseCar), 2.4, 6.6);
               const rushMean = rushAtt * baseYpc * Math.pow(sideRushDelta, 0.65) * Math.pow(teamPerf, 0.20);
-              const rushSd = Math.max(5.5, rushMean * (pPos === 'QB' ? 0.44 : 0.33));
+              const rushSd = Math.max(5.5, rushMean * (pPos === 'QB' ? 0.44 : (isBackupRbV106 ? 0.42 : 0.33)));
               rushYds = Math.max(0, Math.round(randLogNormal(rushMean, rushSd)));
             }
           }
@@ -4687,6 +4704,7 @@
     const evCands = [];
     const coreEvCands = [];
     const bombEvCands = [];
+    const allMatched = [];
 
     const findPlayerDistAndMeta = (pName) => {
       const ck = canonName(pName) || normStr(pName);
@@ -4758,9 +4776,17 @@
         fairOdd,
         evPct,
         secretInfoFlag,
+        isAlt: !!pr.isAlt,
+        pos: String(rObj.pos || '').toUpperCase(),
+        starter: !!rObj.starter,
+        baseRushAtt: Number(rObj.baseRushAtt) || 0,
+        isRb2DecoyTrap: (sp === 'NFL' && normNflPos(rObj.pos) === 'RB' && !rObj.starter && pr.dir === 'OVER' && ((pr.metric === 'RUSH_YDS' && pr.line <= 15.5) || (pr.metric === 'RUSH_ATT' && pr.line <= 4.5))),
+        inP80: pr.dir === 'UNDER' ? (pr.line >= (bfStat ? bfStat.p20 : 0)) : (pr.line <= (bfStat ? bfStat.p80 : 0)),
+        inP90: pr.dir === 'UNDER' ? (pr.line >= (bfStat ? bfStat.p20 : 0)) : (pr.line <= (bfStat ? (bfStat.p90 ?? bfStat.p80) : 0)),
         books: pr.books || {}
       };
       lookup[lkKey] = enriched;
+      allMatched.push(enriched);
 
       if (sp === 'NHL' && pr.metric === 'SOG' && pr.dir === 'OVER' && pr.line > 1.6) return;
       const inSimMeanEnvelope = (pr.dir === 'UNDER') ? (pr.line >= meanVal) : (pr.line <= meanVal);
@@ -4796,7 +4822,232 @@
     const evPicks = dedupeTop(evCands, 8);
     const coreEvPicks = dedupeTop(coreEvCands, 6);
     const bombEvPicks = dedupeTop(bombEvCands, 6);
-    return { evPicks, coreEvPicks, bombEvPicks, lookup };
+    return { evPicks, coreEvPicks, bombEvPicks, allMatched, lookup };
+  }
+
+  // ====== v10.6.0 MARKET-MATCHED ODDS BUILDER (ĐÚNG MỐC SÀN MAINLINE + ALT · 0% ÉP LINE GAMBLY) ======
+  const SIM_MKT_PREFS_KEY = 'checkkeo_mkt_builder_v106';
+  const mktBuilderPrefs = {
+    book: 'best',        // 'best' | 'draftkings' | 'fanduel' | 'fanatics'
+    targetTier: '2500',  // '500' (+300→+1000) | '2500' (+1500→+4500) | '7500' (+5000→+10000+)
+    legs: 0,             // 0 = Auto | 3 | 4 | 5 | 6 | 8
+    dir: 'all',          // 'all' | 'over' | 'under'
+    includeAlt: true,
+    onlyGoodEv: true,    // Keep EV >= -3% (blocks terrible juice traps)
+    rerollIdx: 0,
+    legSwaps: {}
+  };
+  try {
+    const svM = JSON.parse(localStorage.getItem(SIM_MKT_PREFS_KEY) || 'null');
+    if (svM && typeof svM === 'object') {
+      if (['best', 'draftkings', 'fanduel', 'fanatics'].includes(svM.book)) mktBuilderPrefs.book = svM.book;
+      if (['500', '2500', '7500'].includes(String(svM.targetTier))) mktBuilderPrefs.targetTier = String(svM.targetTier);
+      if ([0, 3, 4, 5, 6, 8].includes(Number(svM.legs))) mktBuilderPrefs.legs = Number(svM.legs);
+      if (['all', 'over', 'under'].includes(svM.dir)) mktBuilderPrefs.dir = svM.dir;
+      if (typeof svM.includeAlt === 'boolean') mktBuilderPrefs.includeAlt = svM.includeAlt;
+      if (typeof svM.onlyGoodEv === 'boolean') mktBuilderPrefs.onlyGoodEv = svM.onlyGoodEv;
+    }
+  } catch (e) {}
+
+  function saveMktBuilderPrefsV106() {
+    try {
+      localStorage.setItem(SIM_MKT_PREFS_KEY, JSON.stringify({
+        book: mktBuilderPrefs.book,
+        targetTier: mktBuilderPrefs.targetTier,
+        legs: mktBuilderPrefs.legs,
+        dir: mktBuilderPrefs.dir,
+        includeAlt: mktBuilderPrefs.includeAlt,
+        onlyGoodEv: mktBuilderPrefs.onlyGoodEv
+      }));
+    } catch (e) {}
+  }
+
+  function buildMarketMatchedTicketV106(gk) {
+    const lo = gk && liveOddsByGame[gk];
+    const mc = simState.mcResults;
+    const sp = simState.sport;
+    if (!lo || !Array.isArray(lo.allMatched) || !lo.allMatched.length || !mc) return null;
+
+    const bookKey = mktBuilderPrefs.book || 'best';
+    const tierKey = String(mktBuilderPrefs.targetTier || '2500');
+    const targetOddNum = tierKey === '500' ? 650 : (tierKey === '7500' ? 7500 : 2800);
+    const targetDec = 1 + targetOddNum / 100;
+    const targetLegs = Number(mktBuilderPrefs.legs) || (tierKey === '500' ? 4 : (tierKey === '7500' ? 6 : 4));
+    const minSimHit = tierKey === '500' ? 50.0 : (tierKey === '7500' ? 20.0 : 26.0);
+    const maxSimHit = tierKey === '500' ? 84.0 : (tierKey === '7500' ? 76.0 : 78.0);
+    const minEvReq = mktBuilderPrefs.onlyGoodEv ? -3 : -15;
+
+    // 1. Project every matched prop onto the EXACT chosen sportsbook's live price (skip if book doesn't offer this line!)
+    const bookRows = [];
+    lo.allMatched.forEach(item => {
+      if (!item || item.isRb2DecoyTrap) return;
+      if (sp === 'NHL' && item.metric === 'SOG' && item.dir === 'OVER' && item.line > 1.6 && tierKey === '500') return;
+      if (mktBuilderPrefs.dir === 'over' && item.dir !== 'OVER') return;
+      if (mktBuilderPrefs.dir === 'under' && item.dir !== 'UNDER') return;
+
+      let useBook = item.bestBook;
+      let useOdd = item.bestOdd;
+      let useDec = item.bestDec;
+      if (bookKey !== 'best') {
+        const bSlot = item.books && item.books[bookKey];
+        if (!bSlot || !Number.isFinite(Number(bSlot.odd))) return;
+        useBook = bookKey;
+        useOdd = Number(bSlot.odd);
+        useDec = Number(bSlot.dec) || americanToDecV105(useOdd);
+      }
+      if (!Number.isFinite(useDec) || useDec <= 1.08) return;
+      if (useOdd <= -420) return;
+
+      const simProb = clamp((Number(item.simHitPct) || 0) / 100, 0.01, 0.99);
+      const evPct = Math.round(((simProb * useDec) - 1) * 100);
+      const impliedPct = +((1 / useDec) * 100).toFixed(1);
+      if (item.simHitPct < minSimHit || item.simHitPct > maxSimHit) return;
+      if (evPct < minEvReq) return;
+      // Ceiling discipline: never pick an Over above P90 or an Under below P20
+      if (item.dir === 'OVER' && !item.inP90 && !['ANYTIME_TD', 'GOALS'].includes(item.metric)) return;
+      if (item.dir === 'UNDER' && !item.inP80) return;
+
+      bookRows.push({
+        ...item,
+        useBook,
+        useBookLbl: shortBookLabelV91(useBook),
+        useOdd,
+        useOddStr: formatAmericanOddV91(useOdd),
+        useDec,
+        useImpliedPct: impliedPct,
+        useEvPct: evPct
+      });
+    });
+
+    if (!bookRows.length) return { emptyReason: `Chưa có chân đạt chuẩn trên sàn ${bookKey === 'best' ? 'DK/FD/FAN' : shortBookLabelV91(bookKey)} với bộ lọc hiện tại (thử tắt "+EV" hoặc đổi sàn/mục tiêu Odd).`, legs: [] };
+
+    // 2. Score each exact book rung by EV + closeness to needed per-leg multiplier + ceiling safety
+    const needPerLegDec = Math.pow(targetDec, 1 / Math.max(2, targetLegs));
+    const scoredAll = bookRows.map(r => {
+      const decDist = Math.abs(Math.log(r.useDec) - Math.log(needPerLegDec));
+      const ceilBonus = r.inP80 ? 8 : 2;
+      const evScore = clamp(r.useEvPct, -10, 35) * 1.45;
+      const hitAnchor = tierKey === '500' ? (r.simHitPct * 0.25) : (r.simHitPct * 0.10);
+      const sc = evScore + ceilBonus + hitAnchor - decDist * 18.0;
+      return { ...r, _mktScore: +sc.toFixed(2) };
+    }).sort((a, b) => b._mktScore - a._mktScore || b.useEvPct - a.useEvPct);
+
+    // Group best rung per player for clean selection (and keep alt rungs for swapping!)
+    const reroll = Number(mktBuilderPrefs.rerollIdx) || 0;
+    const pool = reroll > 0 && scoredAll.length > targetLegs
+      ? [...scoredAll.slice((reroll * 2) % scoredAll.length), ...scoredAll.slice(0, (reroll * 2) % scoredAll.length)]
+      : scoredAll;
+
+    const chosen = [];
+    const usedPlayers = new Set();
+    const qbUnderTeams = new Set();
+    const wrOverCountByTeam = {};
+    const teamScoringOvers = {};
+
+    const canAddMkt = (c) => {
+      const pk = normStr(c.player);
+      if (usedPlayers.has(pk)) return false;
+      // Avoid conflicting same-team scripts (NFL QB Pass Under vs 2 WR Rec Overs)
+      if (sp === 'NFL' && c.dir === 'UNDER' && c.metric === 'PASS_YDS' && (wrOverCountByTeam[c.teamAbbr] || 0) >= 2) return false;
+      if (sp === 'NFL' && c.dir === 'OVER' && ['REC', 'REC_YDS'].includes(c.metric) && qbUnderTeams.has(c.teamAbbr)) return false;
+      // NBA: max 3 scoring overs same team
+      if (sp === 'NBA' && c.dir === 'OVER' && ['PTS', 'PRA', 'PR', 'PA', '3PM'].includes(c.metric) && (teamScoringOvers[c.teamAbbr] || 0) >= 3) return false;
+      return true;
+    };
+
+    const scoreWithSynergy = (c) => {
+      let s = c._mktScore;
+      for (const ex of chosen) {
+        if (ex.side === c.side) {
+          if (sp === 'NFL' && ((ex.metric === 'PASS_YDS' && c.dir === 'OVER' && ['REC_YDS', 'REC', 'ANYTIME_TD'].includes(c.metric)) || (c.metric === 'PASS_YDS' && ex.dir === 'OVER' && ['REC_YDS', 'REC', 'ANYTIME_TD'].includes(ex.metric)))) {
+            s += 7;
+          }
+          if (sp === 'NBA' && ((ex.metric === 'AST' && ['PTS', '3PM'].includes(c.metric)) || (c.metric === 'AST' && ['PTS', '3PM'].includes(ex.metric)))) {
+            s += 6;
+          }
+        } else {
+          if (sp === 'NFL' && ((ex.metric === 'RUSH_ATT' && c.metric === 'TACKLES') || (c.metric === 'RUSH_ATT' && ex.metric === 'TACKLES'))) {
+            s += 6;
+          }
+        }
+      }
+      return s;
+    };
+
+    while (chosen.length < targetLegs) {
+      const nextBest = pool
+        .filter(canAddMkt)
+        .sort((a, b) => scoreWithSynergy(b) - scoreWithSynergy(a))[0];
+      if (!nextBest) break;
+      chosen.push(nextBest);
+      usedPlayers.add(normStr(nextBest.player));
+      if (sp === 'NFL' && nextBest.dir === 'UNDER' && nextBest.metric === 'PASS_YDS') qbUnderTeams.add(nextBest.teamAbbr);
+      if (sp === 'NFL' && nextBest.dir === 'OVER' && ['REC', 'REC_YDS'].includes(nextBest.metric)) wrOverCountByTeam[nextBest.teamAbbr] = (wrOverCountByTeam[nextBest.teamAbbr] || 0) + 1;
+      if (sp === 'NBA' && nextBest.dir === 'OVER' && ['PTS', 'PRA', 'PR', 'PA', '3PM'].includes(nextBest.metric)) teamScoringOvers[nextBest.teamAbbr] = (teamScoringOvers[nextBest.teamAbbr] || 0) + 1;
+    }
+
+    if (!chosen.length) return null;
+
+    // Apply individual slot swaps cleanly
+    const swaps = mktBuilderPrefs.legSwaps || {};
+    const finalLegs = [];
+    const finalUsedP = new Set();
+    for (let idx = 0; idx < chosen.length; idx++) {
+      const baseLg = chosen[idx];
+      const sw = Number(swaps[idx]) || 0;
+      let pick = baseLg;
+      if (sw > 0) {
+        const reserved = new Set(chosen.filter((_, i) => i !== idx).map(x => normStr(x.player)));
+        const alts = scoredAll.filter(c => {
+          const ck = normStr(c.player);
+          const sameExact = (ck === normStr(baseLg.player) && c.metric === baseLg.metric && c.dir === baseLg.dir && c.line === baseLg.line);
+          if (sameExact) return false;
+          if (ck !== normStr(baseLg.player) && (finalUsedP.has(ck) || reserved.has(ck))) return false;
+          return true;
+        });
+        if (alts.length) {
+          const rotP = [baseLg, ...alts.slice(0, 12)];
+          pick = rotP[sw % rotP.length];
+        }
+      }
+      finalUsedP.add(normStr(pick.player));
+      finalLegs.push(pick);
+    }
+
+    // Calculate Exact Correlated 3,000-Sim Joint Hit% + Estimated Raw Book Parlay Odds
+    const pDist = mc._playerDist;
+    const effSims = mc.nSims || 3000;
+    const jInfo = pDist
+      ? calcCorrelatedJointForLegs(finalLegs.map(l => ({ ...l, hitPct: l.simHitPct })), pDist, effSims)
+      : (() => {
+          let p = 1.0;
+          finalLegs.forEach(l => { p *= clamp((l.simHitPct || 40) / 100, 0.01, 0.99); });
+          return { jointHitPct: +(p * 100).toFixed(2), indepHitPct: +(p * 100).toFixed(2), corrDelta: 0, fairOddsStr: probToFairOddStr(p) };
+        })();
+
+    let rawBookDec = 1.0;
+    finalLegs.forEach(l => { rawBookDec *= (Number(l.useDec) || 1.9); });
+    // Realistic ~15% SGP correlation haircut estimate for same-game multi-leg parlay
+    const sgpEstDec = finalLegs.length >= 3 ? Math.max(1.2, 1 + (rawBookDec - 1) * 0.85) : rawBookDec;
+    const rawBookOddsStr = decToAmericanStrV105(rawBookDec);
+    const sgpEstOddsStr = decToAmericanStrV105(sgpEstDec);
+    const jointEvPct = Math.round(((clamp(jInfo.jointHitPct / 100, 0.0005, 0.99) * sgpEstDec) - 1) * 100);
+    const gamblyLines = finalLegs.map(l => `- ${l.player} ${l.dir === 'UNDER' ? 'Under' : 'Over'} ${l.line} ${formatGamblyMetricLabel(l.metric, l.line)}`);
+
+    return {
+      bookKey,
+      bookLabel: bookKey === 'best' ? 'Tốt Nhất (DK/FD/FAN)' : shortBookLabelV91(bookKey),
+      legCount: finalLegs.length,
+      totalBookProps: bookRows.length,
+      jointHitPct: jInfo.jointHitPct,
+      corrDelta: jInfo.corrDelta,
+      fairOddsStr: jInfo.fairOddsStr,
+      rawBookOddsStr,
+      sgpEstOddsStr,
+      jointEvPct,
+      legs: finalLegs,
+      gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${gamblyLines.join('\n')}`
+    };
   }
 
   function lookupLiveOddForLegV91(lg) {
@@ -6589,9 +6840,10 @@
 
         const greenHitReq = cProf.mode === 'safe' ? 66 : 58;
         const greenCushReq = cProf.mode === 'safe' ? 16 : 9;
+        const insideP80Env = pr.dir === 'UNDER' ? (pr.line >= p20) : (pr.line <= p80);
         let verdict = 'yellow';
         if (hitPct >= greenHitReq && cushPct >= greenCushReq) verdict = 'green';
-        else if (hitPct < 46 || cushPct < -4) verdict = 'red';
+        else if (hitPct < 28 || (!insideP80Env && hitPct < 44)) verdict = 'red';
 
         return { ...pr, mean: +mean.toFixed(1), p20, p50, p80, hitPct, cushPct: Math.round(cushPct), hist, verdict };
       });
@@ -6770,6 +7022,7 @@
       if (curGkOdds && liveOddsByGame[curGkOdds] && liveOddsByGame[curGkOdds].rawPayload) {
         const evalRes = evaluateLiveOddsAgainstSimsV91(liveOddsByGame[curGkOdds].rawPayload, simState.mcResults, simState.rosters, sp);
         liveOddsByGame[curGkOdds].evPicks = evalRes.evPicks;
+        liveOddsByGame[curGkOdds].allMatched = evalRes.allMatched || [];
         liveOddsByGame[curGkOdds].lookup = evalRes.lookup;
       }
       try {
@@ -7763,8 +8016,11 @@
       el.innerHTML = simState.loadingRoster
         ? `<span>⏳ Đang kéo chỉ số thật ESPN/NHL &amp; nạp toàn bộ Homework...</span>
            <button type="button" class="sim-btn" style="padding:4px 9px;font-size:10.6px;border-color:#f87171;color:#fecaca;" onclick="window.CheckKeoSimulator.resetSimScan()">⏹ Dừng &amp; Xóa</button>`
-        : `<span>${esc(simState.autoSourceTag)}</span>
-           <button type="button" class="sim-btn" style="padding:4px 9px;font-size:10.6px;" onclick="window.CheckKeoSimulator.syncFromCheckKeo({ force: true, manual: true })">🔄 Đồng bộ lại</button>`;
+        : `<span style="flex:1;min-width:150px;">${esc(simState.autoSourceTag)}</span>
+           <div style="display:flex;gap:4px;">
+             <button type="button" class="sim-btn" style="padding:4px 8px;font-size:10.5px;" onclick="window.CheckKeoSimulator.syncFromCheckKeo({ force: true, manual: true })">🔄</button>
+             <button type="button" class="sim-btn" style="padding:4px 8px;font-size:10.5px;border-color:#f87171;color:#fecaca;" onclick="window.CheckKeoSimulator.resetSimScan()" title="Xóa phiên quét hiện tại">🧹</button>
+           </div>`;
     }
   }
 
@@ -8293,17 +8549,19 @@
     const greenHitReq = isTeamMkt ? 60 : (cProf.mode === 'safe' ? 66 : 58);
     const greenCushReq = cProf.mode === 'safe' ? 16 : 9;
 
+    const insideP80Envelope = sLeg.dir === 'UNDER' ? (sLeg.line >= p20) : (sLeg.line <= p80);
+    const fairOddNow = probToFairOddStr(clamp(cur.hitPct / 100, 0.01, 0.99));
     let verdict = 'yellow';
     if (isTeamMkt) {
       const minPts = sp === 'NHL' ? 0.45 : (sp === 'NFL' ? 2.0 : 2.5);
       if (cur.hitPct >= 62 || (cur.hitPct >= 58 && cur.cushPts >= minPts)) verdict = 'green';
-      else if (cur.hitPct < 47) verdict = 'red';
+      else if (cur.hitPct < 44) verdict = 'red';
     } else if (isBinaryProp) {
-      if (cur.hitPct >= 58) verdict = 'green';
-      else if (cur.hitPct < 38) verdict = 'red';
+      if (cur.hitPct >= 52) verdict = 'green';
+      else if (cur.hitPct < 24) verdict = 'red';
     } else {
       if (cur.hitPct >= greenHitReq && cur.cushPct >= greenCushReq) verdict = 'green';
-      else if (cur.hitPct < 46 || cur.cushPct < -4) verdict = 'red';
+      else if (cur.hitPct < 28 || (!insideP80Envelope && cur.hitPct < 44)) verdict = 'red';
     }
     if (sp === 'NHL' && sLeg.metric === 'SOG' && sLeg.dir === 'OVER' && sLeg.line > 1.6) {
       verdict = sLeg.line > 2.6 ? 'red' : 'yellow';
@@ -8393,12 +8651,14 @@
         needAdjustReason = '🚨 Luật cứng NHL cấm đánh Game Total — bấm ✕ cắt khỏi vé!';
       } else if (verdict === 'red') {
         needAdjustReason = autoFix
-          ? `🔴 Ngược Sim (${cur.hitPct}% · TB ${mean}) → Nên cắt bỏ hoặc bấm chỉnh về mốc đạt 🟢`
+          ? `🔴 Vượt trần P80 / Ngược Sim (${cur.hitPct}% · Fair ${fairOddNow} · TB ${mean}) → Nên cắt bỏ hoặc hạ mốc`
           : `🔴 Ngược Sim sâu (${cur.hitPct}% · TB ${mean}) → Nên bấm ✕ cắt khỏi vé!`;
+      } else if (!isTeamMkt && insideP80Envelope && cur.hitPct < 52) {
+        needAdjustReason = `⚡ Kèo Trần / Alt Value (${cur.hitPct}% · Fair ${fairOddNow} · P20–P80: ${p20}–${p80}) — hợp vé Odd cao nếu giá sàn trả cao hơn ${fairOddNow}, hoặc bấm hạ về đệm dày`;
       } else {
         needAdjustReason = autoFix
-          ? `🟡 Mốc sát (${cur.hitPct}% · Đệm ${isTeamMkt ? (cur.cushPts >= 0 ? '+' : '') + cur.cushPts : cur.cushPct + '%'}) → Chạm nút Chỉnh Chuẩn hoặc -1/+1`
-          : `🟡 Cần cân nhắc (${cur.hitPct}% · TB ${mean})${sLeg.isGtd ? ' · Cầu thủ đang GTD!' : ''}`;
+          ? `🟡 Mốc sát (${cur.hitPct}% · Fair ${fairOddNow} · Đệm ${isTeamMkt ? (cur.cushPts >= 0 ? '+' : '') + cur.cushPts : cur.cushPct + '%'}) → Giữ cho vé Odd cao hoặc bấm Chỉnh Chuẩn`
+          : `🟡 Cần cân nhắc (${cur.hitPct}% · Fair ${fairOddNow} · TB ${mean})${sLeg.isGtd ? ' · Cầu thủ đang GTD!' : ''}`;
       }
     }
 
@@ -8443,9 +8703,29 @@
         const isLowLine = (rLeg.metric === 'REC_YDS' && Number(rLeg.line) <= 20.5) ||
                           (rLeg.metric === 'REC' && Number(rLeg.line) <= 2.5);
         if (isLowLine && hasPrimaryRec && hasLeadOrRun) {
-          rLeg.verdict = 'red';
-          rLeg.autoFix = null;
-          rLeg.needAdjustReason = `🚨 V8.9 GUARDRAIL (BẪY CẦU THỦ PHỤ): ${rLeg.player} Over ${rLeg.line} dễ ăn trứng khi đi chung mục tiêu chính + kịch bản chạy cày giờ — bấm ✕ cắt bỏ!`;
+          const beyondCeiling = (rLeg.hitPct < 28) || (rLeg.p80 != null && rLeg.p80 < rLeg.line);
+          if (beyondCeiling) {
+            rLeg.verdict = 'red';
+            rLeg.autoFix = null;
+            rLeg.needAdjustReason = `🚨 BẪY CẦU THỦ PHỤ: ${rLeg.player} Over ${rLeg.line} vượt trần P80 (${rLeg.p80}) & dễ ăn trứng — nên cắt bỏ!`;
+          } else {
+            if (rLeg.verdict === 'green') rLeg.verdict = 'yellow';
+            rLeg.needAdjustReason = `⚠️ Role phụ (P80=${rLeg.p80} · Sim ${rLeg.hitPct}%): rủi ro ăn trứng cao hơn trụ cột, chỉ hợp làm chân kéo Odd SGP vốn nhỏ!`;
+          }
+        }
+      });
+
+      // v10.6.0 RULE 4 (BẪY RB DỰ BỊ — ca Kaleb Johnson 2 snap làm mồi 0 carries!):
+      tLegs.filter(l => l.dir === 'OVER' && (l.metric === 'RUSH_YDS' || l.metric === 'RUSH_ATT')).forEach(rbLeg => {
+        const sideRos = (rbLeg.side === 'away' || rbLeg.side === 'home') ? (simState.rosters[rbLeg.side] || []) : [...(simState.rosters.away || []), ...(simState.rosters.home || [])];
+        const pHit = sideRos.find(p => p && (normStr(p.name) === normStr(rbLeg.player) || canonName(p.name) === canonName(rbLeg.player)));
+        const hasActiveRb1 = sideRos.some(p => p && p.status !== 'OUT' && normNflPos(p.pos) === 'RB' && p.starter && p !== pHit);
+        if (pHit && normNflPos(pHit.pos) === 'RB' && !pHit.starter && hasActiveRb1) {
+          const isLowRbLine = (rbLeg.metric === 'RUSH_YDS' && Number(rbLeg.line) <= 15.5) || (rbLeg.metric === 'RUSH_ATT' && Number(rbLeg.line) <= 4.5);
+          if (isLowRbLine) {
+            rbLeg.verdict = rbLeg.hitPct < 55 ? 'red' : 'yellow';
+            rbLeg.needAdjustReason = `⚠️ BẪY RB DỰ BỊ (v10.6): ${rbLeg.player} ngồi sau RB1 khỏe — dễ vào sân 1–2 snap làm mồi (0 carries, MẤT VOID)! Cân nhắc cắt bỏ.`;
+          }
         }
       });
 
@@ -11757,12 +12037,10 @@
         <button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ Chỉnh GTD → OUT</button>
       </div>` : ''}
 
-      <div style="display:flex;gap:6px;margin-bottom:7px;flex-wrap:wrap;">
-        <button type="button" class="sim-btn gold" style="flex:1;" onclick="window.CheckKeoSimulator.runMonteCarlo(3000)">🔒 Chốt Lại 3,000 Sims</button>
-        <button type="button" class="sim-btn" style="border-color:#4ade80;color:#bbf7d0;" onclick="window.CheckKeoSimulator.refreshGameHomework13Box()" title="Chạy lại AI 13 BOX + Search Live + Coach/QB Plan rồi Sim lại 3,000 trận">🧠 13 BOX</button>
-        <button type="button" class="sim-btn" onclick="window.CheckKeoSimulator.saveNow()">💾 Lưu</button>
-        <button type="button" class="sim-btn" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ OUT/Pace</button>
-        <button type="button" class="sim-btn" onclick="window.CheckKeoSimulator.switchSubTab('live')">🏟️ Live</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:8px;">
+        <button type="button" class="sim-btn" style="padding:7px 6px;font-size:10.9px;border-color:#4ade80;color:#bbf7d0;" onclick="window.CheckKeoSimulator.refreshGameHomework13Box()" title="Làm mới AI 13 BOX + Search Live + Coach/QB Plan">🧠 13 BOX</button>
+        <button type="button" class="sim-btn gold" style="padding:7px 6px;font-size:10.9px;" onclick="window.CheckKeoSimulator.copySimReportForGemini('mc', false)">📋 Copy Gemini</button>
+        <button type="button" class="sim-btn" style="padding:7px 6px;font-size:10.9px;" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ OUT / Pace</button>
       </div>
       ${simState.activeAiHw ? `
         <details class="sim-fold-v94">
@@ -11778,71 +12056,103 @@
           </div>
         </details>
       ` : ''}
-      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px;">
-        <button type="button" class="btn-copy-table" style="padding:9px 11px;font-size:12px;" onclick="window.CheckKeoSimulator.copySimReportForGemini('mc', false)">📋 COPY RIÊNG TRẬN NÀY (${esc(g.awayAbbr)} @ ${esc(g.homeAbbr)})</button>
-        <button type="button" class="sim-btn" style="padding:9px 11px;font-size:12.5px;" title="Share iOS" onclick="window.CheckKeoSimulator.copySimReportForGemini('mc', true)">📤</button>
-      </div>
-      ${(() => {
-        const multiEntries = getWholeSlateGameEntriesV1055(sp, 'auto');
-        const totalSlateCnt = (simState.gamesList || []).filter(x => x && !x._isDemo).length;
-        return `
-          <div style="display:grid;grid-template-columns:${multiEntries.length >= 2 ? '1fr auto' : '1fr'};gap:6px;margin-bottom:10px;">
-            ${multiEntries.length >= 2 ? `<button type="button" class="sim-btn" style="padding:8px 10px;font-size:11.3px;background:linear-gradient(135deg, rgba(22,163,74,0.38), rgba(21,128,61,0.52));border-color:#4ade80;color:#dcfce7;" onclick="window.CheckKeoSimulator.copyWholeSlatePackForGemini('auto', false)">📚 COPY HẾT ${multiEntries.length} TRẬN ${esc(sp)} + CHEAT SHEET GỬI GEMINI</button>` : ''}
-            <button type="button" class="sim-btn" style="padding:8px 10px;font-size:11.2px;border-color:#fde047;color:#fef08a;" onclick="window.CheckKeoSimulator.switchSubTab('auto')">⚡ Quét Cả ${totalSlateCnt || ''} Trận (Tự Lái)</button>
-          </div>
-        `;
-      })()}
 
-      <!-- 1A. v9.1 ZERO-BIAS LIVE PROP ODDS OVERLAY (DK · FANDUEL · FANATICS · GẬP GỌN v9.4) -->
+      <!-- 1A. v10.6.0 MARKET-MATCHED ODDS BUILDER (MỞ SẴN · ĐÚNG MỐC SÀN MAINLINE + ALT · 0% ÉP LINE GAMBLY!) -->
       ${(() => {
         const gk = simState.selectedGameKey;
         const lo = (gk && liveOddsByGame[gk]) || null;
         const hasKey = !!getSavedOddsApiKeyV91();
-        const bkArr = liveOddsBooks || ['draftkings', 'fanduel', 'fanatics'];
-        const evList = (lo && Array.isArray(lo.evPicks)) ? lo.evPicks : [];
-        const openOdds = !!(lo && (lo.loading || lo.rawPayload || lo.error));
+        const mktTk = (lo && lo.rawPayload) ? buildMarketMatchedTicketV106(gk) : null;
+        const mktBook = mktBuilderPrefs.book || 'best';
+        const mktTier = String(mktBuilderPrefs.targetTier || '2500');
+        const mktLegs = Number(mktBuilderPrefs.legs) || 0;
+        const mktDir = mktBuilderPrefs.dir || 'all';
         return `
-        <details class="sim-fold-v94" ${openOdds ? 'open' : ''}>
-          <summary><span>📡 Giá Sàn Trực Tiếp DK · FD · FAN (+EV%)${evList.length ? ' · ' + evList.length + ' kèo +EV' : ''}</span><span>▾</span></summary>
-          <div class="sim-fold-body-v94">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-            <strong style="font-size:10.8px;color:#fde68a;">Chọn sàn đối chiếu:</strong>
-            <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-              <button type="button" class="sim-book-pill ${bkArr.includes('draftkings') ? 'active' : ''}" onclick="window.CheckKeoSimulator.toggleOddsBook('draftkings')">DK</button>
-              <button type="button" class="sim-book-pill ${bkArr.includes('fanduel') ? 'active' : ''}" onclick="window.CheckKeoSimulator.toggleOddsBook('fanduel')">FD</button>
-              <button type="button" class="sim-book-pill ${bkArr.includes('fanatics') ? 'active' : ''}" onclick="window.CheckKeoSimulator.toggleOddsBook('fanatics')">FAN</button>
-              <button type="button" class="sim-step-btn" onclick="window.CheckKeoSimulator.configureOddsApiKey()" title="Gắn The Odds API Key miễn phí">${hasKey ? '🔑 Đã có Key' : '🔑 Gắn Key'}</button>
+        <div style="padding:11px;border-radius:14px;margin-bottom:10px;background:linear-gradient(180deg, rgba(16,68,48,0.42), rgba(52,6,10,0.93));border:1.6px solid rgba(74,222,128,0.82);box-shadow:0 6px 20px rgba(20,5,8,0.45);">
+          <div class="sim-panel-title" style="margin-bottom:6px;flex-wrap:wrap;">
+            <span style="color:#bbf7d0;font-size:11.6px;">📡 SĂN ODD MARKET &amp; BUILD VÉ ĐÚNG MỐC SÀN</span>
+            <div style="display:flex;gap:4px;align-items:center;">
+              <button type="button" class="sim-book-pill ${mktBuilderPrefs.includeAlt ? 'active' : ''}" onclick="window.CheckKeoSimulator.toggleMktBuilderFlag('includeAlt')" title="Kéo thêm bậc Alt (40+, 50+, 60+, TD) để build vé +2K→+10K">${mktBuilderPrefs.includeAlt ? '🔥 Alt: BẬT' : 'Mainline'}</button>
+              <button type="button" class="sim-step-btn" onclick="window.CheckKeoSimulator.configureOddsApiKey()">${hasKey ? '🔑 Key' : '🔑 Gắn Key'}</button>
             </div>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <button type="button" class="sim-btn gold" style="flex:1;padding:6.5px 10px;font-size:11.2px;" onclick="window.CheckKeoSimulator.fetchLivePropOdds(false)">${lo && lo.loading ? '⏳ Đang kéo giá sàn DK · FD · FAN...' : '📡 Quét Giá Sàn & Tìm +EV% Trận Này'}</button>
-            ${lo && lo.rawPayload ? `<button type="button" class="sim-btn" style="padding:6.5px 9px;font-size:10.8px;" onclick="window.CheckKeoSimulator.fetchLivePropOdds(true)" title="Ép tải mới">🔄</button>` : ''}
+
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px;">
+            ${[
+              { k: 'best', l: 'Tốt nhất' },
+              { k: 'draftkings', l: 'DK' },
+              { k: 'fanduel', l: 'FD' },
+              { k: 'fanatics', l: 'FAN' }
+            ].map(bk => `<button type="button" class="sim-lotto-pill ${mktBook === bk.k ? 'active' : ''}" style="padding:4.5px 2px;text-align:center;font-size:10.2px;" onclick="window.CheckKeoSimulator.setMktBuilderPref('book','${bk.k}')">${bk.l}</button>`).join('')}
           </div>
-          ${lo && lo.error ? `<div style="margin-top:6px;font-size:10.7px;color:${lo.needsKey ? '#fef08a' : '#fca5a5'};line-height:1.4;">${lo.needsKey ? '🔑 ' : '⚠️ '}${esc(lo.error)}</div>` : ''}
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:6px;">
+            <button type="button" class="sim-lotto-pill ${mktTier === '500' ? 'active' : ''}" style="padding:5px 2px;text-align:center;font-size:10.1px;" onclick="window.CheckKeoSimulator.setMktBuilderPref('targetTier','500')">🎯 +300→+1K</button>
+            <button type="button" class="sim-lotto-pill ${mktTier === '2500' ? 'active' : ''}" style="padding:5px 2px;text-align:center;font-size:10.1px;" onclick="window.CheckKeoSimulator.setMktBuilderPref('targetTier','2500')">🔥 +1.5K→+4.5K</button>
+            <button type="button" class="sim-lotto-pill ${mktTier === '7500' ? 'active' : ''}" style="padding:5px 2px;text-align:center;font-size:10.1px;" onclick="window.CheckKeoSimulator.setMktBuilderPref('targetTier','7500')">💣 +5K→+10K</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:4px;margin-bottom:8px;">
+            <select class="sim-b-select" style="padding:5px 6px;font-size:10.5px;" onchange="window.CheckKeoSimulator.setMktBuilderPref('legs', Number(this.value))">
+              <option value="0" ${mktLegs === 0 ? 'selected' : ''}>Số chân: Tự động</option>
+              <option value="3" ${mktLegs === 3 ? 'selected' : ''}>3 Chân</option>
+              <option value="4" ${mktLegs === 4 ? 'selected' : ''}>4 Chân</option>
+              <option value="5" ${mktLegs === 5 ? 'selected' : ''}>5 Chân</option>
+              <option value="6" ${mktLegs === 6 ? 'selected' : ''}>6 Chân</option>
+              <option value="8" ${mktLegs === 8 ? 'selected' : ''}>8 Chân</option>
+            </select>
+            <select class="sim-b-select" style="padding:5px 6px;font-size:10.5px;" onchange="window.CheckKeoSimulator.setMktBuilderPref('dir', this.value)">
+              <option value="all" ${mktDir === 'all' ? 'selected' : ''}>🔀 Mix O/U</option>
+              <option value="over" ${mktDir === 'over' ? 'selected' : ''}>🔼 Chỉ Over/TD</option>
+              <option value="under" ${mktDir === 'under' ? 'selected' : ''}>🔽 Chỉ Under</option>
+            </select>
+            <button type="button" class="sim-lotto-pill ${mktBuilderPrefs.onlyGoodEv ? 'active' : ''}" style="padding:5px 7px;font-size:10px;" onclick="window.CheckKeoSimulator.toggleMktBuilderFlag('onlyGoodEv')">${mktBuilderPrefs.onlyGoodEv ? '✅ Lọc +EV' : 'Mọi giá'}</button>
+          </div>
+
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="sim-btn gold" style="flex:1;padding:8px 10px;font-size:11.5px;" onclick="window.CheckKeoSimulator.fetchLivePropOdds(false)">${lo && lo.loading ? '⏳ Đang quét Market & khớp 3,000 Sims...' : '📡 Quét Market & Build Vé Đúng Mốc Sàn'}</button>
+            ${lo && lo.rawPayload ? `<button type="button" class="sim-btn" style="padding:8px 9px;font-size:11px;" onclick="window.CheckKeoSimulator.fetchLivePropOdds(true)" title="Tải mới giá sàn">🔄</button>` : `<button type="button" class="sim-btn" style="padding:8px 9px;font-size:10.8px;" onclick="window.CheckKeoSimulator.openPasteEvMode()" title="Dán kèo từ app sàn miễn phí 0đ">📋 Dán (0đ)</button>`}
+          </div>
+
+          ${lo && lo.error ? `<div style="margin-top:6px;font-size:10.6px;color:${lo.needsKey ? '#fef08a' : '#fca5a5'};line-height:1.4;">${lo.needsKey ? '🔑 ' : '⚠️ '}${esc(lo.error)}</div>` : ''}
+
           ${lo && lo.rawPayload ? `
-            <div style="margin-top:6px;font-size:10.3px;color:#fde68a;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
-              <span>✅ Đã đối chiếu <strong>${lo.rawPayload.propCount || 0}</strong> mốc thật (${(lo.booksFound || []).map(shortBookLabelV91).join(' · ') || '—'})${lo.fanaticsPaidNote ? ' · <em>FAN cần gói trả phí trên Odds API</em>' : ''}</span>
-              ${lo.remainingQuota != null ? `<span>Quota còn: <strong>${lo.remainingQuota}</strong></span>` : ''}
+            <div style="margin-top:6px;font-size:10.1px;color:#fde68a;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+              <span>✅ Đã khớp <strong>${(lo.allMatched || []).length}/${lo.rawPayload.propCount || 0}</strong> mốc thật (${(lo.booksFound || []).map(shortBookLabelV91).join('·') || '—'}${lo.altLoaded ? ' · Có Alt' : ''})</span>
+              ${lo.remainingQuota != null ? `<span>Quota: <strong>${lo.remainingQuota}</strong></span>` : ''}
             </div>
-            ${evList.length ? `
-              <div style="display:flex;flex-direction:column;gap:4.5px;margin-top:7px;">
-                ${evList.map((ev, eIdx) => `
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:5.5px 8px;border-radius:9px;background:rgba(22,101,52,0.28);border-left:3px solid ${ev.secretInfoFlag ? '#f59e0b' : '#4ade80'};font-size:11px;">
-                    <div style="min-width:0;flex:1;">
-                      <strong>${esc(ev.player)}</strong> <span style="color:#fde68a;font-size:9.8px;">(${esc(ev.teamAbbr)})</span> · <strong style="color:${ev.dir === 'UNDER' ? '#7dd3fc' : '#fef08a'};">${ev.dir} ${ev.line} ${esc(SHORT_METRIC[ev.metric] || ev.metric)}</strong>
-                      <div style="font-size:10px;color:#fef3c7;">
-                        Sàn: <strong>${esc(ev.bestBookLbl)} ${esc(ev.bestOddStr)}</strong> (Hàm ý ${ev.impliedPct}%) · Sim: <strong style="color:#4ade80;">${ev.simHitPct}%</strong> (Fair ${esc(ev.fairOdd)}) · <span class="sim-ev-badge">+${ev.evPct}% EV</span>
-                        ${ev.secretInfoFlag ? '<span class="sim-badge-mini warn">🚩 Lệch sâu — check tin sát giờ!</span>' : ''}
+
+            ${mktTk && mktTk.legs && mktTk.legs.length ? `
+              <div style="margin-top:8px;padding:8px;border-radius:11px;background:rgba(42,5,9,0.88);border:1.2px solid rgba(254,240,138,0.68);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;font-size:11.2px;">
+                  <strong style="color:#fef08a;">🎟️ VÉ KHỚP SÀN ${esc(mktTk.bookLabel)} (${mktTk.legCount} CHÂN)</strong>
+                  <span style="color:#4ade80;font-weight:900;">Sàn ~${esc(mktTk.sgpEstOddsStr)} · Fair ${esc(mktTk.fairOddsStr)} (${mktTk.jointHitPct}%)</span>
+                </div>
+                <div style="font-size:9.9px;color:#dcfce7;margin-bottom:6px;">
+                  🛡️ 100% đúng mốc đang mở trên sàn (0% bị Gambly ép line) · Gộp EV ước tính: <strong style="color:${mktTk.jointEvPct >= 0 ? '#4ade80' : '#fde047'};">${mktTk.jointEvPct >= 0 ? '+' : ''}${mktTk.jointEvPct}%</strong>${mktTk.corrDelta > 0.2 ? ` · 🔗 Tương quan thuận +${mktTk.corrDelta}%` : ''}
+                </div>
+                <div style="display:flex;flex-direction:column;gap:4.5px;margin-bottom:8px;">
+                  ${mktTk.legs.map((lg, idx) => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5.5px 7px;border-radius:8px;background:rgba(68,10,14,0.82);border-left:3px solid ${lg.useEvPct >= 0 ? '#4ade80' : '#fbbf24'};font-size:10.9px;">
+                      <div style="min-width:0;flex:1;">
+                        <strong>${idx + 1}. ${esc(lg.player)}</strong> <span style="color:#fde68a;font-size:9.8px;">(${esc(lg.teamAbbr)}${lg.isAlt ? '·Alt' : ''})</span> · <strong style="color:${lg.dir === 'UNDER' ? '#7dd3fc' : '#fef08a'};">${lg.dir} ${lg.line} ${esc(SHORT_METRIC[lg.metric] || lg.metric)}</strong>
+                        <div style="font-size:9.9px;color:#fef3c7;margin-top:1px;">
+                          <strong>${esc(lg.useBookLbl)} ${esc(lg.useOddStr)}</strong> · Sim <strong style="color:#4ade80;">${lg.simHitPct}%</strong> (Fair ${esc(lg.fairOdd)}) · Proj ${lg.mean} (${lg.p20}–${lg.p80}) · <span class="sim-ev-badge ${lg.useEvPct < 0 ? 'neg' : ''}">${lg.useEvPct >= 0 ? '+' : ''}${lg.useEvPct}% EV</span>
+                        </div>
                       </div>
+                      <button type="button" class="sim-step-btn" style="padding:3px 6px;font-size:10px;" onclick="window.CheckKeoSimulator.swapMktBuilderLeg(${idx})" title="Đổi chân này sang mốc/người khác trên sàn">⇄</button>
                     </div>
-                    <button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.addLiveEvPick(${eIdx})">+ Chọn</button>
-                  </div>
-                `).join('')}
+                  `).join('')}
+                </div>
+                <div style="display:grid;grid-template-columns:1fr auto auto;gap:5px;">
+                  <button type="button" class="sim-btn gold" style="padding:7.5px 9px;font-size:11.2px;" onclick="window.CheckKeoSimulator.copyMktBuilderGambly()">⚡ Copy Đúng Mốc Sàn (.5)</button>
+                  <button type="button" class="sim-btn" style="padding:7.5px 8px;font-size:10.6px;border-color:#fbbf24;color:#fef08a;" onclick="window.CheckKeoSimulator.addMktBuilderToSgpx()">➕ SGPx</button>
+                  <button type="button" class="sim-btn" style="padding:7.5px 8px;font-size:10.6px;" onclick="window.CheckKeoSimulator.rerollMktBuilder()">🔄</button>
+                </div>
               </div>
-            ` : `<div style="margin-top:6px;font-size:10.8px;color:#fde68a;">Chưa có kèo nào đạt ngưỡng +3% EV trên 3,000 Sims (giá sàn hiện đang khá sát mô hình).</div>`}
+            ` : `<div style="margin-top:6px;font-size:10.6px;color:#fde68a;">${esc((mktTk && mktTk.emptyReason) || 'Chưa khớp đủ chân — thử chọn sàn "Tốt nhất" hoặc tắt "Lọc +EV".')}</div>`}
           ` : ''}
-          </div>
-        </details>`;
+        </div>`;
       })()}
 
       <!-- 1B. v9.3 4-TIER AUTO-DRAFT (SĂN ODD · CHUẨN SÀN · MAINLINE · AN TOÀN) + THANG 3 MỐC 1 CHẠM + CẶP 1-1 + SGPx! -->
@@ -11899,12 +12209,11 @@
           ? (bookCombDec >= 2 ? `+${Math.round((bookCombDec - 1) * 100)}` : `${-Math.round(100 / (bookCombDec - 1))}`)
           : '';
 
+        const hasLiveMktLoaded = !!(simState.selectedGameKey && liveOddsByGame[simState.selectedGameKey] && liveOddsByGame[simState.selectedGameKey].rawPayload);
         return `
-        <div style="padding:11px;border-radius:14px;margin-bottom:11px;background:${bgTone};border:1.5px solid ${borderTone};box-shadow:0 6px 18px rgba(20,5,8,0.45);">
-          <div class="sim-panel-title" style="margin-bottom:6px;flex-wrap:wrap;">
-            <span style="color:${isShootout ? '#fed7aa' : (curDir === 'under' ? '#bae6fd' : '#bbf7d0')};font-size:11.4px;">${(isShootout && sp === 'NBA') ? '💣' : (isSharp && !isShootout ? '💎' : '🎯')} VÉ NHÁP ${dirTag} (${activeDraft ? activeDraft.legCount : 0} CHÂN · v10.4)</span>
-            <span style="font-size:10.5px;color:#fef08a;font-weight:900;">${activeDraft ? `Ăn gộp ${activeDraft.jointHitPct}% · Fair ${esc(activeDraft.fairOddsStr)}${bookCombStr ? ` · Sàn ~${esc(bookCombStr)}` : ''}` : 'Chưa đủ chân'}</span>
-          </div>
+        <details class="sim-fold-v94" ${hasLiveMktLoaded ? '' : 'open'}>
+          <summary><span>🎯 Vé Nháp Pure-Sim (${dirTag} · ${activeDraft ? activeDraft.legCount + ' chân · Fair ' + esc(activeDraft.fairOddsStr) : '0 chân'})</span><span>▾</span></summary>
+          <div class="sim-fold-body-v94" style="background:${bgTone};">
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px;">
             <button type="button" class="sim-lotto-pill ${curDir === 'mix' ? 'active' : ''}" style="padding:5px 4px;text-align:center;font-size:10.5px;" onclick="window.CheckKeoSimulator.setAutoDraftDir('mix')">🔀 Phối Hợp (${cntMix})</button>
@@ -11981,24 +12290,11 @@
                 <button type="button" class="sim-btn" style="padding:6.5px 9px;font-size:10.8px;" onclick="window.CheckKeoSimulator.copyAutoDraftForGemini()">📋 Gemini</button>
               </div>
             ` : `
-              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px;">
-                <button type="button" class="sim-btn gold" style="flex:1;padding:7px 10px;font-size:11.2px;" onclick="window.CheckKeoSimulator.copyAutoDraftGambly()">⚡ Copy Vé ${activeDraft.legCount} Chân (.5)</button>
-                <button type="button" class="sim-btn" style="padding:7px 9px;font-size:10.8px;border-color:#4ade80;color:#bbf7d0;" onclick="window.CheckKeoSimulator.loadAutoDraftToSlip()">🎫 Bộ Chỉnh</button>
-                <button type="button" class="sim-btn" style="padding:7px 9px;font-size:10.8px;" onclick="window.CheckKeoSimulator.copyAutoDraftForGemini()">📋 Gemini</button>
+              <div style="display:grid;grid-template-columns:1fr auto auto;gap:5px;">
+                <button type="button" class="sim-btn gold" style="padding:7.5px 10px;font-size:11.2px;" onclick="window.CheckKeoSimulator.copyAutoDraftGambly()">⚡ Copy Vé ${activeDraft.legCount} Chân (.5)</button>
+                <button type="button" class="sim-btn" style="padding:7.5px 9px;font-size:10.6px;border-color:#fbbf24;color:#fef08a;" onclick="window.CheckKeoSimulator.addDraftToSgpx(2)">➕ SGPx</button>
+                <button type="button" class="sim-btn" style="padding:7.5px 9px;font-size:10.6px;border-color:#4ade80;color:#bbf7d0;" onclick="window.CheckKeoSimulator.loadAutoDraftToSlip()">🎫 Chỉnh</button>
               </div>
-              ${activeDraft.legCount >= 1 ? `
-                <div style="display:grid;grid-template-columns:repeat(${Math.min(3, activeDraft.legCount)}, 1fr);gap:5px;">
-                  <button type="button" class="sim-btn" style="padding:6px 5px;font-size:10.5px;border-color:#fbbf24;color:#fef08a;" onclick="window.CheckKeoSimulator.addDraftToSgpx(1)">➕ 1 Chân → SGPx</button>
-                  ${activeDraft.legCount >= 2 ? `<button type="button" class="sim-btn" style="padding:6px 5px;font-size:10.5px;border-color:#fbbf24;color:#fef08a;" onclick="window.CheckKeoSimulator.addDraftToSgpx(2)">➕ 2 Chân${activeDraft.top2Joint ? ' (' + activeDraft.top2Joint.jointHitPct + '%)' : ''}</button>` : ''}
-                  ${activeDraft.legCount >= 3 ? `<button type="button" class="sim-btn" style="padding:6px 5px;font-size:10.5px;border-color:#fbbf24;color:#fef08a;" onclick="window.CheckKeoSimulator.addDraftToSgpx(3)">➕ 3 Chân${activeDraft.top3Joint ? ' (' + activeDraft.top3Joint.jointHitPct + '%)' : ''}</button>` : ''}
-                </div>
-              ` : ''}
-              ${activeDraft.legCount >= 3 ? `
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px;">
-                  <button type="button" class="sim-btn" style="padding:5.5px 6px;font-size:10.4px;border-color:#4ade80;color:#bbf7d0;" onclick="window.CheckKeoSimulator.copyAutoDraftTopN(2)">⚡ Copy Xiên 2 Chân${activeDraft.top2Joint ? ' (' + esc(activeDraft.top2Joint.fairOddsStr) + ')' : ''}</button>
-                  <button type="button" class="sim-btn" style="padding:5.5px 6px;font-size:10.4px;border-color:#4ade80;color:#bbf7d0;" onclick="window.CheckKeoSimulator.copyAutoDraftTopN(3)">⚡ Copy Xiên 3 Chân${activeDraft.top3Joint ? ' (' + esc(activeDraft.top3Joint.fairOddsStr) + ')' : ''}</button>
-                </div>
-              ` : ''}
             `}
           ` : `
             <div style="padding:8px;border-radius:9px;background:rgba(48,6,10,0.72);font-size:11px;color:#fde68a;text-align:center;">
@@ -12006,7 +12302,8 @@
             </div>
           `}
           `}
-        </div>
+          </div>
+        </details>
         `;
       })()}
       ${autoDraftDir === 'shootout' ? `${renderLottoSgpxBasketBox()}${renderSgpxBasketBox()}` : `${renderSgpxBasketBox()}${renderLottoSgpxBasketBox()}`}
@@ -12292,6 +12589,9 @@
       <div class="sim-roster-grid">
         ${renderTeamRoster('away', g.awayAbbr)}
         ${renderTeamRoster('home', g.homeAbbr)}
+      </div>
+      <div style="margin-top:10px;text-align:center;">
+        <button type="button" class="sim-btn" style="font-size:10.8px;" onclick="window.CheckKeoSimulator.switchSubTab('live')">🏟️ Mở Mô Phỏng Sân 60FPS (Tùy chọn)</button>
       </div>
     `;
   }
@@ -13315,9 +13615,8 @@
                 }).join('');
               })()}
             </select>
-            <button type="button" class="sim-btn gold" onclick="window.CheckKeoSimulator.runMonteCarlo(3000)">🎲 Dự Báo</button>
-            <button type="button" class="sim-btn" style="border-color:#f87171;color:#fecaca;" onclick="window.CheckKeoSimulator.resetSimScan()" title="Dừng &amp; xóa sạch quá trình quét hiện tại">🧹 Xóa Quét</button>
-            <button type="button" class="sim-btn" id="ckSimHistBtn" onclick="window.CheckKeoSimulator.toggleHistoryDrawer()">💾 Đã Lưu</button>
+            <button type="button" class="sim-btn gold" onclick="window.CheckKeoSimulator.runMonteCarlo(3000)">🎲 Sim</button>
+            <button type="button" class="sim-btn" id="ckSimHistBtn" onclick="window.CheckKeoSimulator.toggleHistoryDrawer()">💾 Lưu</button>
           </div>
 
           <div id="ckSimHistDrawer" style="display:none;"></div>
@@ -13326,10 +13625,8 @@
           <div class="sim-subtabs">
             <button type="button" class="sim-subtab ${simState.subTab === 'auto' ? 'active' : ''}" onclick="window.CheckKeoSimulator.switchSubTab('auto')">⚡ Tự Lái</button>
             <button type="button" class="sim-subtab ${simState.subTab === 'mc' ? 'active' : ''}" onclick="window.CheckKeoSimulator.switchSubTab('mc')">📊 1 Trận</button>
-            <button type="button" class="sim-subtab ${simState.subTab === 'builder' ? 'active' : ''}" onclick="window.CheckKeoSimulator.switchSubTab('builder')">🔎 Bộ Lọc</button>
-            <button type="button" class="sim-subtab ${simState.subTab === 'lotto' ? 'active' : ''}" onclick="window.CheckKeoSimulator.switchSubTab('lotto')">🎰 Loto</button>
-            <button type="button" class="sim-subtab ${simState.subTab === 'live' ? 'active' : ''}" onclick="window.CheckKeoSimulator.switchSubTab('live')">🏟️ Live</button>
-            <button type="button" class="sim-subtab ${simState.subTab === 'hw' ? 'active' : ''}" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ Đội</button>
+            <button type="button" class="sim-subtab ${simState.subTab === 'builder' ? 'active' : ''}" onclick="window.CheckKeoSimulator.switchSubTab('builder')">🔎 So +EV</button>
+            <button type="button" class="sim-subtab ${simState.subTab === 'hw' || simState.subTab === 'live' ? 'active' : ''}" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ Đội</button>
           </div>
 
           <!-- PANE 0: v9.4 AUTO-PILOT WHOLE-SLATE 3-TICKET GENERATOR -->
@@ -14754,7 +15051,8 @@
       try {
         const userKey = getSavedOddsApiKeyV91();
         const booksParam = (liveOddsBooks && liveOddsBooks.length ? liveOddsBooks : ['draftkings', 'fanduel', 'fanatics']).join(',');
-        const url = `/api/prop-odds?sport=${encodeURIComponent(sp)}&away=${encodeURIComponent(g.awayAbbr)}&home=${encodeURIComponent(g.homeAbbr)}&awayName=${encodeURIComponent(g.awayName || '')}&homeName=${encodeURIComponent(g.homeName || '')}&books=${encodeURIComponent(booksParam)}${forceFresh ? '&fresh=1' : ''}`;
+        const altParam = mktBuilderPrefs.includeAlt ? '&includeAlt=1' : '';
+        const url = `/api/prop-odds?sport=${encodeURIComponent(sp)}&away=${encodeURIComponent(g.awayAbbr)}&home=${encodeURIComponent(g.homeAbbr)}&awayName=${encodeURIComponent(g.awayName || '')}&homeName=${encodeURIComponent(g.homeName || '')}&books=${encodeURIComponent(booksParam)}${altParam}${forceFresh ? '&fresh=1' : ''}`;
         const headers = userKey ? { 'X-Odds-Api-Key': userKey } : {};
         const res = await fetch(url, { headers, cache: 'no-store' });
         const data = await res.json();
@@ -14778,11 +15076,15 @@
           fanaticsPaidNote: !!data.fanaticsPaidNote,
           remainingQuota: data.remainingQuota,
           evPicks: evalRes.evPicks,
+          allMatched: evalRes.allMatched || [],
+          altLoaded: !!data.includeAlt,
           lookup: evalRes.lookup,
           fetchedAt: Date.now()
         };
+        mktBuilderPrefs.rerollIdx = 0;
+        mktBuilderPrefs.legSwaps = {};
         renderMcTab();
-        if (b && b.showToast) b.showToast(`📡 Đã chấm ${data.propCount || 0} mốc thật · Tìm thấy ${evalRes.evPicks.length} kèo +EV%!`);
+        if (b && b.showToast) b.showToast(`📡 Đã khớp ${(evalRes.allMatched || []).length}/${data.propCount || 0} mốc thật (${data.includeAlt ? 'Mainline + Alt' : 'Mainline'}) & tự build vé theo Odd!`);
       } catch (err) {
         liveOddsByGame[gk] = {
           loading: false,
@@ -14791,6 +15093,76 @@
         };
         renderMcTab();
       }
+    },
+    setMktBuilderPref(key, val) {
+      if (!key) return;
+      mktBuilderPrefs[key] = val;
+      mktBuilderPrefs.rerollIdx = 0;
+      mktBuilderPrefs.legSwaps = {};
+      saveMktBuilderPrefsV106();
+      renderMcTab();
+    },
+    toggleMktBuilderFlag(key) {
+      if (!key) return;
+      mktBuilderPrefs[key] = !mktBuilderPrefs[key];
+      mktBuilderPrefs.rerollIdx = 0;
+      mktBuilderPrefs.legSwaps = {};
+      saveMktBuilderPrefsV106();
+      renderMcTab();
+    },
+    rerollMktBuilder() {
+      mktBuilderPrefs.rerollIdx = (Number(mktBuilderPrefs.rerollIdx) || 0) + 1;
+      mktBuilderPrefs.legSwaps = {};
+      renderMcTab();
+    },
+    swapMktBuilderLeg(idx) {
+      if (!mktBuilderPrefs.legSwaps) mktBuilderPrefs.legSwaps = {};
+      mktBuilderPrefs.legSwaps[idx] = (Number(mktBuilderPrefs.legSwaps[idx]) || 0) + 1;
+      renderMcTab();
+    },
+    copyMktBuilderGambly() {
+      const b = bridge();
+      const tk = buildMarketMatchedTicketV106(simState.selectedGameKey);
+      if (!tk || !tk.gamblyText) return;
+      if (b && b.copyText) b.copyText(tk.gamblyText, `⚡ Đã copy Vé ${tk.legCount} chân ĐÚNG MỐC SÀN ${tk.bookLabel} (~${tk.sgpEstOddsStr})!`);
+    },
+    addMktBuilderToSgpx() {
+      const b = bridge();
+      const sp = simState.sport;
+      const g = simState.activeGame;
+      const gk = simState.selectedGameKey || (g ? `${sp}:${g.awayAbbr}@${g.homeAbbr}` : '');
+      const tk = buildMarketMatchedTicketV106(gk);
+      if (!tk || !tk.legs || !tk.legs.length || !g) return;
+      const entry = {
+        sport: sp,
+        gameKey: gk,
+        matchup: `${g.awayAbbr} @ ${g.homeAbbr}`,
+        mode: 'market',
+        dir: mktBuilderPrefs.dir === 'all' ? 'mix' : mktBuilderPrefs.dir,
+        legs: tk.legs.map(l => ({
+          player: l.player, side: l.side, teamAbbr: l.teamAbbr,
+          metric: l.metric, dir: l.dir, line: l.line,
+          mean: l.mean, p20: l.p20, p80: l.p80,
+          hitPct: l.simHitPct, fairOdd: l.useOddStr
+        })),
+        clusterJointPct: tk.jointHitPct,
+        clusterFairOdd: tk.sgpEstOddsStr
+      };
+      const exIdx = sgpxBasketUnified.findIndex(x => x.gameKey === gk);
+      if (exIdx !== -1) sgpxBasketUnified[exIdx] = entry;
+      else sgpxBasketUnified.push(entry);
+      saveSgpxBasket();
+      renderMcTab();
+      if (b && b.showToast) b.showToast(`🧺 Đã gửi ${tk.legCount} chân Đúng Mốc Sàn (${entry.matchup}) vào Giỏ SGPx!`);
+    },
+    openPasteEvMode() {
+      const sp = simState.sport;
+      if (simState.activeGame && simState.mcResults && !isMcForecastSynthetic(simState.mcResults)) {
+        captureLayer2FromMcV105(sp, simState.activeGame, simState.mcResults, simState.rosters, simState.tuners);
+      }
+      if (layer2BySport[sp]) layer2BySport[sp].ui.view = 'ev';
+      simState.subTab = 'builder';
+      renderAll();
     },
     addLiveEvPick(eIdx) {
       const b = bridge();
