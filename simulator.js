@@ -1,10 +1,10 @@
-// Check Kèo v10.8.3 — Kalshi 8-10 Leg Floor Combo (7 Floors + 3 Anchors + Double-Double + Correlated Pair) + NBA 8-Player Box Export + Market Blending & Calibrated Guardrails
+// Check Kèo v10.8.4 — Kalshi Slate Ranker (Top 3 Games) + Cross-Game Kalshi Floor Combo (8-12 Legs) + Anti-Stat-Cannibalization Lock + NBA 8-Player Box Export + Market Blending
 // Pulls 100% REAL ESPN/NHL Player Stats + Master Homework (RV, Room Mismatch, 5-Bucket Intel, Weather, QB/RB Habits)
 // Runs 1,000 Fat-Tail Monte Carlo Sims -> Projects Final Score & Every Player's Boxscore -> 1-Click Slip Builder -> Gambly .5
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.8.3';
+  const SIM_VERSION = 'v10.8.4';
 
   const TEAM_COLORS = {
     NBA: {
@@ -80,7 +80,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v10.8.3-kalshi';
+  const SIM_ENGINE_TAG = 'v10.8.4-kalshi-slate';
 
   function clipWordSafeV1057(txt, maxLen = 460) {
     const s = String(txt || '').replace(/\s+/g, ' ').trim();
@@ -5468,23 +5468,77 @@
     return +(clamp(approx, 0, 0.96) * 100).toFixed(1);
   }
 
-  function buildKalshiFloorComboTicketV1083(mc, sp, activeGame, tierCfg) {
+  // v10.8.4 Anti-Stat-Cannibalization Lock (prevents 3-4 teammates fighting for same REB/AST/PTS/RB-Rush bucket!)
+  function canAddKalshiTeamStatV1084(cand, teamStatCnt, sp, maxPerTeam = 0) {
+    if (!cand) return false;
+    const tk = `${cand.gameKey || ''}::${cand.teamAbbr || cand.side || ''}`;
+    const st = teamStatCnt[tk] || { total: 0, REB: 0, AST: 0, PTS: 0, TPM: 0, RB_RUSH: 0, REC: 0 };
+    if (maxPerTeam > 0 && st.total >= maxPerTeam) return false;
+    if (sp === 'NBA') {
+      if (cand.metric === 'REB' && st.REB >= 2) return false;
+      if (cand.metric === 'DD') {
+        if (cand.ddBias === 'AST') {
+          if (st.AST >= 2 || st.PTS >= 3) return false;
+        } else {
+          if (st.REB >= 2 || st.PTS >= 3) return false;
+        }
+      }
+      if (cand.metric === 'AST' && st.AST >= 2) return false;
+      if (cand.metric === 'PTS' && st.PTS >= 2) return false;
+      if (cand.metric === 'PRA' && st.PTS >= 3) return false;
+      if (cand.metric === '3PM' && st.TPM >= 2) return false;
+    } else if (sp === 'NFL') {
+      const pPos = normNflPos(cand.playerPos || cand.pos || '');
+      if (pPos === 'RB' && ['RUSH_YDS', 'RUSH_ATT', 'RUSH_REC_YDS'].includes(cand.metric) && st.RB_RUSH >= 1) return false;
+      if (['REC', 'REC_YDS'].includes(cand.metric) && st.REC >= 2) return false;
+    }
+    return true;
+  }
+
+  function commitKalshiTeamStatV1084(cand, teamStatCnt, sp) {
+    if (!cand) return;
+    const tk = `${cand.gameKey || ''}::${cand.teamAbbr || cand.side || ''}`;
+    if (!teamStatCnt[tk]) teamStatCnt[tk] = { total: 0, REB: 0, AST: 0, PTS: 0, TPM: 0, RB_RUSH: 0, REC: 0 };
+    const st = teamStatCnt[tk];
+    st.total += 1;
+    if (sp === 'NBA') {
+      if (cand.metric === 'REB') st.REB += 1;
+      else if (cand.metric === 'DD') {
+        st.PTS += 1;
+        if (cand.ddBias === 'AST') st.AST += 1;
+        else st.REB += 1;
+      } else if (cand.metric === 'AST') st.AST += 1;
+      else if (cand.metric === 'PTS') st.PTS += 1;
+      else if (cand.metric === 'PRA') st.PTS += 1;
+      else if (cand.metric === '3PM') st.TPM += 1;
+    } else if (sp === 'NFL') {
+      const pPos = normNflPos(cand.playerPos || cand.pos || '');
+      if (pPos === 'RB' && ['RUSH_YDS', 'RUSH_ATT', 'RUSH_REC_YDS'].includes(cand.metric)) st.RB_RUSH += 1;
+      if (['REC', 'REC_YDS'].includes(cand.metric)) st.REC += 1;
+    }
+  }
+
+  function buildKalshiFloorComboTicketV1083(mc, sp, activeGame, tierCfg, opts = {}) {
     if (!mc || !mc.boxForecast || !activeGame) return null;
     const blockedLegs = [];
-    const targetLegs = Number(mktBuilderPrefs.legs) || (sp === 'NBA' ? 10 : (sp === 'NFL' ? 8 : 6));
-    const reroll = Number(mktBuilderPrefs.rerollIdx) || 0;
+    const targetLegs = Number(opts.forceTargetLegs) || Number(mktBuilderPrefs.legs) || (sp === 'NBA' ? 10 : (sp === 'NFL' ? 8 : 6));
+    const reroll = opts.rerollOverride !== undefined ? Number(opts.rerollOverride) : (Number(mktBuilderPrefs.rerollIdx) || 0);
+    const gKeyCur = `${sp}:${activeGame.awayAbbr}@${activeGame.homeAbbr}`;
+    const matchupCur = `${activeGame.awayAbbr} @ ${activeGame.homeAbbr}`;
 
     // NHL Strict Rule: Strictly 2+ SOG (Over 1.5 SOG) volume props only — never invent Goals/Totals!
     if (sp === 'NHL') {
       const sRes = generateSimRungsV107(mc, sp, activeGame);
       const sogPool = (sRes.rows || [])
         .filter(r => r && r.metric === 'SOG' && r.dir === 'OVER' && r.line <= 1.6 && r.simHitPct >= 56)
+        .map(r => ({ ...r, gameKey: gKeyCur, matchup: matchupCur, kalshiRole: 'floor', ceilTag: '🛡️ 2+ SOG', _kScore: r.simHitPct + (r.starter ? 5 : 0) }))
         .sort((a, b) => b.simHitPct - a.simHitPct);
       const chosenNhl = sogPool.slice(0, Math.min(targetLegs, sogPool.length));
       if (!chosenNhl.length) {
         return {
           sourceMode: 'sim', sourceLabel: '🔥 Kalshi Combo (Khóa NHL 2+ SOG)', bookLabel: 'Sim 3,000 Fair (0đ)',
           tierCfg, ceilMode: 'mean', isKalshiCombo: true, totalPool: 0, blockedLegs: sRes.blocked.slice(0, 15), legs: [],
+          _kalshiPool: opts.returnPool ? { anchors: [], floors: [] } : undefined,
           emptyReason: 'NHL giữ kỷ luật cứng chỉ đánh 2+ SOG (Over 1.5 · TOI ≥ 15p) — trận này chưa đủ tay sút đạt chuẩn.'
         };
       }
@@ -5498,12 +5552,13 @@
         blockedLegs: sRes.blocked.slice(0, 15), jointHitPct: jInfo.jointHitPct, corrDelta: jInfo.corrDelta,
         fairOddsStr: jInfo.fairOddsStr, rawBookOddsStr: jInfo.fairOddsStr, sgpEstOddsStr: jInfo.fairOddsStr, jointEvPct: 0,
         oddShortfallNote: 'Khóa kỷ luật NHL: chỉ gom tay sút Top-6/PP1 mốc Over 1.5 SOG (TOI ≥ 15p), không trộn Goals hay Tổng bàn.',
-        legs: chosenNhl.map(l => ({ ...l, ceilTag: '🛡️ 2+ SOG' })),
+        legs: chosenNhl,
+        _kalshiPool: opts.returnPool ? { anchors: [], floors: sogPool.slice(0, 10) } : undefined,
         gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${gamblyLines.join('\n')}`
       };
     }
 
-    // Detect Injury Vacuum side (team missing >= 2 meaningful players OUT -> prioritizes beneficiaries like Reaves/Grimes/Kessler/LaRavia/Ziaire!)
+    // Detect Injury Vacuum side (team missing >= 2 meaningful players OUT -> prioritizes beneficiaries)
     const outCountBySide = {
       away: (simState.rosters.away || []).filter(p => p && p.status === 'OUT').length,
       home: (simState.rosters.home || []).filter(p => p && p.status === 'OUT').length
@@ -5514,7 +5569,7 @@
     const floorCands = [];
     const seenCand = new Set();
 
-    const makeRow = (p, sd, teamAbbr, metric, line, mean, p20, p80, p90, hitPct, roleKind, tagLabel, vacBonus = 0) => {
+    const makeRow = (p, sd, teamAbbr, metric, line, mean, p20, p80, p90, hitPct, roleKind, tagLabel, vacBonus = 0, extra = {}) => {
       const rk = `${roleKind}::${normStr(p.name)}::${metric}::${line}`;
       if (seenCand.has(rk)) return null;
       seenCand.add(rk);
@@ -5522,16 +5577,18 @@
       const estDec = Math.max(1.10, +((1 / prob) * 0.96).toFixed(3));
       const estOdd = Number(decToAmericanStrV105(estDec));
       return {
+        gameKey: gKeyCur, matchup: matchupCur,
         player: p.name, side: sd, teamAbbr, playerPos: p.pos || '', starter: !!p.starter,
         metric, dir: 'OVER', line, mean, p20, p80, p90,
-        simHitPct: hitPct, fairOdd: probToFairOddStr(prob),
+        simHitPct: hitPct, hitPct, fairOdd: probToFairOddStr(prob),
         useBook: 'sim', useBookLbl: 'Sim Fair', useOdd: estOdd, useOddStr: formatAmericanOddV91(estOdd),
         useDec: estDec, useImpliedPct: +((1 / estDec) * 100).toFixed(1), useEvPct: 0,
         isAlt: roleKind === 'floor', isSimSynth: true,
         inMean: line <= mean + 0.01, inP80: line <= p80 + 0.01, inP90: line <= p90 + 0.01,
         ceilTag: tagLabel,
         kalshiRole: roleKind,
-        _kScore: (roleKind === 'floor' ? (hitPct * 0.85) : (58 - Math.abs(hitPct - 46) * 1.1)) + (p.starter ? 5 : 1) + vacBonus
+        ddBias: extra.ddBias || '',
+        _kScore: +(((roleKind === 'floor' ? (hitPct * 0.85) : (58 - Math.abs(hitPct - 46) * 1.1)) + (p.starter ? 5 : 1) + vacBonus)).toFixed(2)
       };
     };
 
@@ -5562,7 +5619,7 @@
           if (ptsM >= 9.0 && (rebM >= 7.5 || astM >= 7.5)) {
             const ddPct = evalNbaDoubleDoublePctV1083(mc, sd, p);
             if (ddPct >= 28.0 && ddPct <= 70.0) {
-              const rDd = makeRow(p, sd, teamAbbr, 'DD', 0.5, +(ddPct / 100).toFixed(2), 0, 1, 1, ddPct, 'anchor', '🔥 Trục DD', vacBonus + 10);
+              const rDd = makeRow(p, sd, teamAbbr, 'DD', 0.5, +(ddPct / 100).toFixed(2), 0, 1, 1, ddPct, 'anchor', '🔥 Trục DD', vacBonus + 10, { ddBias: astM > rebM ? 'AST' : 'REB' });
               if (rDd) anchorCands.push(rDd);
             }
           }
@@ -5591,8 +5648,7 @@
             }
           }
 
-          // --- B. FLOOR CANDIDATES (Chân Sàn dưới Mean — mở khóa 2+ REB cho cánh 15+p kiểu Ziaire Williams & Jalen Green!) ---
-          // 1) Deep PTS Floor (10+, 15+, 20+, 25+)
+          // --- B. FLOOR CANDIDATES (Chân Sàn dưới Mean — cân bằng PTS / REB / AST) ---
           if (ptsM >= 12.0) {
             const ptsFloorTargets = [24.5, 19.5, 14.5, 9.5].filter(ln => ln <= ptsM - 1.5);
             for (const lnPt of ptsFloorTargets) {
@@ -5604,7 +5660,6 @@
               }
             }
           }
-          // 2) Deep REB Floor (2+ = 1.5, 4+ = 3.5, 6+ = 5.5) — unlocks bench wings >=15p with >=2.2 REB!
           if (rebM >= 2.2) {
             const rebFloorTargets = [5.5, 3.5, 1.5].filter(ln => ln <= rebM - 0.55);
             for (const lnRb of rebFloorTargets) {
@@ -5616,7 +5671,6 @@
               }
             }
           }
-          // 3) Deep AST Floor (2+ = 1.5, 4+ = 3.5)
           if (astM >= 3.2) {
             const astFloorTargets = [3.5, 1.5].filter(ln => ln <= astM - 1.0);
             for (const lnAs of astFloorTargets) {
@@ -5630,7 +5684,6 @@
           }
         } else if (sp === 'NFL') {
           const nPos = normNflPos(p.pos || '');
-          // Anchors: Anytime TD + Core Yards
           if (stAll.td && Number(stAll.td.mean || 0) >= 0.28 && ['RB', 'WR', 'TE', 'QB'].includes(nPos)) {
             const trashTd = getTrashPropBlockReasonV1071(p, 'ANYTIME_TD', 'OVER', 0.5, stAll.td.mean, sp, list);
             if (!trashTd) {
@@ -5679,75 +5732,96 @@
     const fPool = rotArr(floorCands, reroll * 2);
 
     const nAnchorsTarget = Math.min(3, Math.max(2, Math.round(targetLegs * 0.30)));
+    const maxPerTeamSingle = Math.max(4, Math.ceil(targetLegs * 0.55));
     const chosen = [];
     const usedPlayers = new Set();
+    const teamStatCnt = {};
     let correlatedPairUsed = false;
 
-    // Step 1: Pick 3 diverse Anchors (DD -> 3PM -> PRA/REB/TD)
+    // Step 1: Pick 2-3 diverse Anchors (DD -> 3PM -> PRA/REB/TD) with Anti-Stat-Cannibalization Lock!
     const usedAnchorMetrics = new Set();
     for (const a of aPool) {
       if (chosen.length >= nAnchorsTarget) break;
       const pk = normStr(a.player);
       if (usedPlayers.has(pk)) continue;
-      if (usedAnchorMetrics.has(a.metric) && aPool.some(x => !usedPlayers.has(normStr(x.player)) && !usedAnchorMetrics.has(x.metric))) continue;
+      if (!canAddKalshiTeamStatV1084(a, teamStatCnt, sp, maxPerTeamSingle)) continue;
+      if (usedAnchorMetrics.has(a.metric) && aPool.some(x => !usedPlayers.has(normStr(x.player)) && !usedAnchorMetrics.has(x.metric) && canAddKalshiTeamStatV1084(x, teamStatCnt, sp, maxPerTeamSingle))) continue;
       chosen.push(a);
       usedPlayers.add(pk);
       usedAnchorMetrics.add(a.metric);
+      commitKalshiTeamStatV1084(a, teamStatCnt, sp);
     }
 
-    // Step 2: Optional 1 correlated positive pair (NBA only, e.g. Derik Queen 6+ REB + 15+ PRA!)
+    // Step 2: Optional 1 correlated positive pair (NBA only, e.g. PRA + REB same player, still passing team REB cap!)
     if (sp === 'NBA' && chosen.length < targetLegs && !correlatedPairUsed) {
       const praAnchor = chosen.find(c => c.metric === 'PRA');
       if (praAnchor) {
         const pairReb = [...anchorCands, ...floorCands].find(c =>
-          normStr(c.player) === normStr(praAnchor.player) && c.metric === 'REB' && c.line >= 3.5 && c.simHitPct >= 44
+          normStr(c.player) === normStr(praAnchor.player) && c.metric === 'REB' && c.line >= 3.5 && c.simHitPct >= 44 &&
+          canAddKalshiTeamStatV1084(c, teamStatCnt, sp, maxPerTeamSingle)
         );
         if (pairReb) {
           chosen.push({ ...pairReb, ceilTag: '🔗 Cặp Thuận' });
+          commitKalshiTeamStatV1084(pairReb, teamStatCnt, sp);
           correlatedPairUsed = true;
         }
       }
     }
 
-    // Step 3: Fill remaining slots with Alt Floors (distinct players, balanced across PTS/REB/AST)
+    // Step 3: Fill remaining slots with Alt Floors (distinct players + anti-stat-cannibalization: max 2 REB/AST/PTS per team!)
     for (const f of fPool) {
       if (chosen.length >= targetLegs) break;
       const pk = normStr(f.player);
       if (usedPlayers.has(pk)) continue;
+      if (!canAddKalshiTeamStatV1084(f, teamStatCnt, sp, maxPerTeamSingle)) continue;
       chosen.push(f);
       usedPlayers.add(pk);
+      commitKalshiTeamStatV1084(f, teamStatCnt, sp);
     }
-    // Step 4: If still short on legs (thin injury roster), allow remaining anchors on distinct players
+    // Step 4: If still short on legs, allow remaining anchors on distinct players still respecting stat caps
     for (const a of aPool) {
       if (chosen.length >= targetLegs) break;
       const pk = normStr(a.player);
       if (usedPlayers.has(pk)) continue;
+      if (!canAddKalshiTeamStatV1084(a, teamStatCnt, sp, maxPerTeamSingle)) continue;
       chosen.push(a);
       usedPlayers.add(pk);
+      commitKalshiTeamStatV1084(a, teamStatCnt, sp);
     }
 
     if (!chosen.length) {
       return {
-        sourceMode: 'sim', sourceLabel: '🔥 Kalshi Combo (7 Sàn + 3 Trục)', bookLabel: 'Sim 3,000 Fair (0đ)',
+        sourceMode: 'sim', sourceLabel: '🔥 Kalshi Combo (Khóa Chống Tranh Stat)', bookLabel: 'Sim 3,000 Fair (0đ)',
         tierCfg, ceilMode: 'p80', isKalshiCombo: true, totalPool: 0, blockedLegs: blockedLegs.slice(0, 15), legs: [],
+        _kalshiPool: opts.returnPool ? { anchors: anchorCands.slice(0, 6), floors: floorCands.slice(0, 10) } : undefined,
         emptyReason: 'Chưa đủ cầu thủ Active trong trận này để ghép Combo Sàn 8–10 chân.'
       };
     }
 
-    // Apply per-leg manual swap if user clicked ⇄
+    // Apply per-leg manual swap if user clicked ⇄ (anti-duplicate player lock!)
     const allSwappable = [...anchorCands, ...floorCands];
-    const swaps = mktBuilderPrefs.legSwaps || {};
-    const finalLegs = chosen.map((baseLg, idx) => {
+    const swaps = opts.skipManualSwaps ? {} : (mktBuilderPrefs.legSwaps || {});
+    const finalLegs = [];
+    const finalUsedP = new Set();
+    for (let idx = 0; idx < chosen.length; idx++) {
+      const baseLg = chosen[idx];
       const sw = Number(swaps[idx]) || 0;
-      if (sw <= 0) return baseLg;
-      const sameRole = allSwappable.filter(c =>
-        c.kalshiRole === baseLg.kalshiRole &&
-        !(normStr(c.player) === normStr(baseLg.player) && c.metric === baseLg.metric && c.line === baseLg.line)
-      );
-      if (!sameRole.length) return baseLg;
-      const rotP = [baseLg, ...sameRole.slice(0, 14)];
-      return rotP[sw % rotP.length];
-    });
+      let picked = baseLg;
+      if (sw > 0) {
+        const reserved = new Set(chosen.filter((_, i) => i !== idx).map(x => normStr(x.player)));
+        const sameRole = allSwappable.filter(c =>
+          c.kalshiRole === baseLg.kalshiRole &&
+          !(normStr(c.player) === normStr(baseLg.player) && c.metric === baseLg.metric && c.line === baseLg.line) &&
+          (normStr(c.player) === normStr(baseLg.player) || (!finalUsedP.has(normStr(c.player)) && !reserved.has(normStr(c.player))))
+        );
+        if (sameRole.length) {
+          const rotP = [baseLg, ...sameRole.slice(0, 14)];
+          picked = rotP[sw % rotP.length];
+        }
+      }
+      finalUsedP.add(normStr(picked.player));
+      finalLegs.push(picked);
+    }
 
     const pDist = mc._playerDist;
     const effSims = mc.nSims || 3000;
@@ -5768,7 +5842,7 @@
 
     return {
       sourceMode: 'sim',
-      sourceLabel: `🔥 Kalshi Combo (${floorCnt} Sàn + ${anchorCnt} Trục)`,
+      sourceLabel: `🔥 Kalshi Combo (${floorCnt} Sàn + ${anchorCnt} Trục · Chống Tranh Stat)`,
       hasRealOdds: false,
       bookKey: 'sim',
       bookLabel: 'Sim 3,000 Fair (0đ)',
@@ -5776,6 +5850,8 @@
       ceilMode: 'p80',
       isKalshiCombo: true,
       legCount: finalLegs.length,
+      anchorCount: anchorCnt,
+      floorCount: floorCnt,
       totalBookProps: anchorCands.length + floorCands.length,
       blockedLegs: blockedLegs.slice(0, 15),
       jointHitPct: jInfo.jointHitPct,
@@ -5786,6 +5862,7 @@
       jointEvPct: 0,
       oddShortfallNote: '',
       legs: finalLegs,
+      _kalshiPool: opts.returnPool ? { anchors: anchorCands.slice(0, 6), floors: floorCands.slice(0, 10) } : undefined,
       gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${gamblyLines.join('\n')}`
     };
   }
@@ -10404,7 +10481,7 @@
   //  - Quét cuốn chiếu 1,500 Sims/trận + xả RAM ngay sau từng trận (chống đơ iPhone)
   //  - Lên trực tiếp 3 vé liên trận (0% thuế SGP) + Nút Dừng & Chốt Ngay + Đổi Bộ 0s
   // ============================================================================
-  const SIM_AUTOPILOT_KEY = 'checkkeo_autopilot_v1059';
+  const SIM_AUTOPILOT_KEY = 'checkkeo_autopilot_v1084';
   const SIM_AUTOPILOT_TTL_MS = 20 * 60 * 1000;
   let autoPilotSeq = 0;
 
@@ -10417,6 +10494,7 @@
       legMode: 'auto',     // v9.6: 'auto' (Điểm ngọt 4-4-3) | '3' | '4' | '5'
       bombStyle: 'mix',    // NBA: 'mix' | 'reb' | '3pm'
       nflBombMode: 'td',   // v10.5 NFL Vé 3: 'td' (Thuần TD) | 'alt_yards' (Trần Alt Yards P80–P90)
+      kalshiLegCount: sp === 'NBA' ? 10 : (sp === 'NFL' ? 8 : 6), // v10.8.4: Kalshi Combo Liên Trận (8/10/12 chân)
       playoffPace: false,  // v9.6.2: Công tắc Nhịp Playoff / Siết Thủ (-8% Pace) cho chung kết / tâm điểm thủ chặt
       wasPlayoffPace: false,
       useAiHomework: true, // v10.5.3: Tự chạy Master Homework 13 BOX + Coach/QB Plan cho toàn bộ trận TRƯỚC khi chạy Sims!
@@ -10435,11 +10513,11 @@
       gamesTotal: 0,
       skippedStarted: 0,
       scannedGames: [],
-      pools: { core: [], mid: [], bomb: [], q1: [], sgpBombs: [], nflAltYards: [] },
-      reroll: { core: 0, mid: 0, bomb: 0, q1: 0 },
-      seenCooldown: { core: [], mid: [], bomb: [], q1: [] },
-      legSwaps: { core: {}, mid: {}, bomb: {}, q1: {} },
-      tickets: { core: null, mid: null, bomb: null, q1: null }
+      pools: { core: [], mid: [], bomb: [], q1: [], sgpBombs: [], nflAltYards: [], kalshiGames: [], kalshiLegs: [] },
+      reroll: { core: 0, mid: 0, bomb: 0, q1: 0, kalshi: 0 },
+      seenCooldown: { core: [], mid: [], bomb: [], q1: [], kalshi: [] },
+      legSwaps: { core: {}, mid: {}, bomb: {}, q1: {}, kalshi: {} },
+      tickets: { core: null, mid: null, bomb: null, q1: null, kalshi: null }
     };
   }
 
@@ -10509,9 +10587,9 @@
       // Chọn ngày quá khứ -> tự mở Backtest (không còn bị khóa 0 trận); về hôm nay -> tự tắt để bảo vệ lúc đánh thật!
       ap.testMode = (curDate < todayCst);
       if (ap.slateDate && ap.slateDate !== curDate && !ap.running) {
-        ap.tickets = { core: null, mid: null, bomb: null, q1: null };
+        ap.tickets = { core: null, mid: null, bomb: null, q1: null, kalshi: null };
         ap.scannedGames = [];
-        ap.pools = { core: [], mid: [], bomb: [], q1: [], sgpBombs: [], nflAltYards: [] };
+        ap.pools = { core: [], mid: [], bomb: [], q1: [], sgpBombs: [], nflAltYards: [], kalshiGames: [], kalshiLegs: [] };
         ap.gradeResults = {};
         ap.gradedAtStr = '';
       }
@@ -10585,6 +10663,7 @@
         legMode: ap.legMode || 'auto',
         bombStyle: ap.bombStyle,
         nflBombMode: ap.nflBombMode || 'td',
+        kalshiLegCount: Number(ap.kalshiLegCount) || (sp === 'NBA' ? 10 : (sp === 'NFL' ? 8 : 6)),
         playoffPace: !!ap.playoffPace,
         wasPlayoffPace: !!ap.wasPlayoffPace,
         useAiHomework: ap.useAiHomework !== false,
@@ -10619,6 +10698,7 @@
         ap.legMode = ['auto', '3', '4', '5'].includes(String(s.legMode || '')) ? String(s.legMode) : 'auto';
         ap.bombStyle = s.bombStyle || 'mix';
         ap.nflBombMode = (s.nflBombMode === 'alt_yards') ? 'alt_yards' : 'td';
+        ap.kalshiLegCount = Number(s.kalshiLegCount) || (sp === 'NBA' ? 10 : (sp === 'NFL' ? 8 : 6));
         ap.playoffPace = !!s.playoffPace;
         ap.wasPlayoffPace = !!s.wasPlayoffPace;
         ap.useAiHomework = s.useAiHomework !== false;
@@ -10634,11 +10714,13 @@
           bomb: Array.isArray(s.pools.bomb) ? s.pools.bomb : [],
           q1: Array.isArray(s.pools.q1) ? s.pools.q1 : [],
           sgpBombs: Array.isArray(s.pools.sgpBombs) ? s.pools.sgpBombs : [],
-          nflAltYards: Array.isArray(s.pools.nflAltYards) ? s.pools.nflAltYards : []
-        } : { core: [], mid: [], bomb: [], q1: [], sgpBombs: [], nflAltYards: [] };
-        ap.reroll = { core: 0, mid: 0, bomb: 0, q1: 0, ...(s.reroll || {}) };
-        ap.seenCooldown = { core: [], mid: [], bomb: [], q1: [], ...(s.seenCooldown || {}) };
-        ap.legSwaps = { core: {}, mid: {}, bomb: {}, q1: {}, ...(s.legSwaps || {}) };
+          nflAltYards: Array.isArray(s.pools.nflAltYards) ? s.pools.nflAltYards : [],
+          kalshiGames: Array.isArray(s.pools.kalshiGames) ? s.pools.kalshiGames : [],
+          kalshiLegs: Array.isArray(s.pools.kalshiLegs) ? s.pools.kalshiLegs : []
+        } : { core: [], mid: [], bomb: [], q1: [], sgpBombs: [], nflAltYards: [], kalshiGames: [], kalshiLegs: [] };
+        ap.reroll = { core: 0, mid: 0, bomb: 0, q1: 0, kalshi: 0, ...(s.reroll || {}) };
+        ap.seenCooldown = { core: [], mid: [], bomb: [], q1: [], kalshi: [], ...(s.seenCooldown || {}) };
+        ap.legSwaps = { core: {}, mid: {}, bomb: {}, q1: {}, kalshi: {}, ...(s.legSwaps || {}) };
         ap.gradedAtStr = s.gradedAtStr || '';
         ap.gradeResults = (s.gradeResults && typeof s.gradeResults === 'object') ? s.gradeResults : {};
         buildAutoPilotTicketsV94(ap);
@@ -11343,6 +11425,302 @@
     };
   }
 
+  // ====== v10.8.4 KALSHI SLATE RANKER + CROSS-GAME KALSHI COMBO (8–12 CHÂN) ======
+  function extractKalshiSlateFromMcV1084(mc, gameObj, sp) {
+    if (!mc || !gameObj || !mc.boxForecast) return { gameCard: null, legs: [] };
+    const gk = `${sp}:${gameObj.awayAbbr}@${gameObj.homeAbbr}`;
+    const matchup = `${gameObj.awayAbbr} @ ${gameObj.homeAbbr}${gameObj.isNextDay && gameObj.gameDate ? ` (${gameObj.gameDate.slice(5)})` : ''}`;
+    const avgAway = Number(mc.avgAway) || 0;
+    const avgHome = Number(mc.avgHome) || 0;
+    const avgTotal = Number(mc.avgTotal) || +(avgAway + avgHome).toFixed(1);
+    const spreadAbs = +Math.abs(avgAway - avgHome).toFixed(1);
+    const boPct = Number(mc.blowoutPct) || 18;
+    const gtdCount = Array.isArray(mc.gtdPlayers) ? mc.gtdPlayers.length : 0;
+    const isSevereWx = sp === 'NFL' && (String(simState.tuners?.weatherLabel || '').includes('SEVERE_IMPACT') || (Number(simState.tuners?.weatherPassMult) || 1) <= 0.85);
+
+    const singleTarget = sp === 'NBA' ? 8 : (sp === 'NFL' ? 7 : 5);
+    const tk = buildKalshiFloorComboTicketV1083(mc, sp, gameObj, EV_TIERS_V107.kalshi_combo, {
+      forceTargetLegs: singleTarget,
+      rerollOverride: 0,
+      skipManualSwaps: true,
+      returnPool: true
+    });
+
+    const legsSingle = (tk && Array.isArray(tk.legs)) ? tk.legs : [];
+    const poolObj = (tk && tk._kalshiPool) ? tk._kalshiPool : { anchors: [], floors: [] };
+
+    // Compute Kalshi Suitability Score (0–100) for ranking top games on the slate
+    let score = 0;
+    const tags = [];
+    if (sp === 'NBA') {
+      if (spreadAbs <= 4.5) { score += 36; tags.push(`Spread sát ${spreadAbs}đ`); }
+      else if (spreadAbs <= 6.5) { score += 30; tags.push(`Spread ổn ${spreadAbs}đ`); }
+      else if (spreadAbs <= 8.5) { score += 20; }
+      else if (spreadAbs <= 11.0) { score += 10; }
+      else { score += 2; tags.push(`⚠️ Dễ blowout (${spreadAbs}đ)`); }
+      if (boPct >= 26) score -= 9;
+
+      if (avgTotal >= 228) { score += 24; tags.push(`Total cao ${avgTotal}`); }
+      else if (avgTotal >= 222) { score += 20; tags.push(`Nhịp tốt ${avgTotal}`); }
+      else if (avgTotal >= 216) { score += 14; }
+      else { score += 7; }
+    } else if (sp === 'NFL') {
+      if (spreadAbs <= 4.5) { score += 36; tags.push(`Spread sát ${spreadAbs}đ`); }
+      else if (spreadAbs <= 7.0) { score += 28; tags.push(`Trận cân ${spreadAbs}đ`); }
+      else if (spreadAbs <= 10.0) { score += 16; }
+      else { score += 5; }
+      if (avgTotal >= 46) { score += 24; tags.push(`Total cao ${avgTotal}`); }
+      else if (avgTotal >= 42) { score += 18; }
+      else { score += 10; }
+      if (isSevereWx) { score -= 14; tags.push('🌧️ Bão/Gió lớn'); }
+    } else {
+      if (boPct <= 22) { score += 32; tags.push('Thế trận cân'); }
+      else { score += 20; }
+      if (avgTotal >= 6.2) { score += 24; tags.push(`Nhịp sút cao (${avgTotal})`); }
+      else if (avgTotal >= 5.8) { score += 18; }
+      else { score += 12; }
+    }
+
+    const hasDdAnchor = legsSingle.some(l => l.metric === 'DD');
+    const has3pmOrTd = legsSingle.some(l => l.metric === '3PM' || l.metric === 'ANYTIME_TD');
+    const bothSides = new Set(legsSingle.map(l => l.teamAbbr)).size >= 2;
+    if (legsSingle.length >= singleTarget) score += 16;
+    else if (legsSingle.length >= Math.max(4, singleTarget - 2)) score += 10;
+    else if (legsSingle.length >= 3) score += 5;
+    if (hasDdAnchor) { score += 6; tags.push('Có Trục DD'); }
+    else if (has3pmOrTd) { score += 4; }
+    if (bothSides) score += 6;
+
+    if (gtdCount === 0) { score += 12; tags.push('0 GTD'); }
+    else if (gtdCount === 1) score += 8;
+    else if (gtdCount === 2) score += 4;
+    else tags.push(`⚠️ ${gtdCount} GTD`);
+
+    const kalshiScore = clamp(Math.round(score), 10, 99);
+
+    const compactLeg = (l) => ({
+      id: `kl_${gk}_${normStr(l.player)}_${l.metric}_${l.line}`,
+      gameKey: gk,
+      matchup,
+      timeStr: gameObj.timeStr || '',
+      player: l.player,
+      side: l.side || 'away',
+      teamAbbr: l.teamAbbr || '',
+      playerPos: l.playerPos || '',
+      starter: !!l.starter,
+      metric: l.metric,
+      dir: 'OVER',
+      line: l.line,
+      mean: l.mean,
+      p20: l.p20,
+      p80: l.p80,
+      hitPct: l.simHitPct ?? l.hitPct ?? 50,
+      simHitPct: l.simHitPct ?? l.hitPct ?? 50,
+      fairOdd: l.fairOdd || probToFairOddStr(clamp((l.simHitPct || 50) / 100, 0.01, 0.98)),
+      ceilTag: l.ceilTag || '',
+      noteTag: l.ceilTag || '',
+      kalshiRole: l.kalshiRole || 'floor',
+      ddBias: l.ddBias || '',
+      blowoutPct: boPct,
+      spreadAbs,
+      kalshiGameScore: kalshiScore,
+      _kScore: +(((Number(l._kScore) || 50) + (kalshiScore - 60) * 0.35)).toFixed(2)
+    });
+
+    const gameCard = legsSingle.length >= 3 ? {
+      gameKey: gk,
+      matchup,
+      timeStr: gameObj.timeStr || '',
+      avgAway, avgHome, avgTotal, spreadAbs, blowoutPct: boPct, gtdCount,
+      kalshiScore,
+      tags: tags.slice(0, 4),
+      legCount: legsSingle.length,
+      anchorCount: tk ? (tk.anchorCount || 0) : 0,
+      floorCount: tk ? (tk.floorCount || legsSingle.length) : legsSingle.length,
+      fairOddsStr: tk ? tk.fairOddsStr : '—',
+      jointHitPct: tk ? tk.jointHitPct : 0,
+      gamblyText: tk ? tk.gamblyText : '',
+      legs: legsSingle.map(compactLeg)
+    } : null;
+
+    const extractedLegs = [];
+    const seenL = new Set();
+    const pushL = (rawL) => {
+      if (!rawL || !rawL.player) return;
+      const cl = compactLeg(rawL);
+      const dk = `${cl.kalshiRole}::${normStr(cl.player)}::${cl.metric}::${cl.line}`;
+      if (seenL.has(dk)) return;
+      seenL.add(dk);
+      extractedLegs.push(cl);
+    };
+    (poolObj.anchors || []).slice(0, 5).forEach(pushL);
+    (poolObj.floors || []).slice(0, 9).forEach(pushL);
+
+    return { gameCard, legs: extractedLegs };
+  }
+
+  function buildCrossGameKalshiTicketV1084(ap) {
+    if (!ap || !ap.pools) return null;
+    const sp = ap.sport;
+    const rawLegs = Array.isArray(ap.pools.kalshiLegs) ? ap.pools.kalshiLegs : [];
+    if (!rawLegs.length) return null;
+
+    const defaultLegs = sp === 'NBA' ? 10 : (sp === 'NFL' ? 8 : 6);
+    const targetLegs = Number(ap.kalshiLegCount) || defaultLegs;
+    const nGames = (ap.scannedGames || []).length || new Set(rawLegs.map(x => x.gameKey)).size;
+    const rerollIdx = Number(ap.reroll && ap.reroll.kalshi) || 0;
+    const swaps = (ap.legSwaps && ap.legSwaps.kalshi) || {};
+    const cdSet = new Set((ap.seenCooldown && Array.isArray(ap.seenCooldown.kalshi)) ? ap.seenCooldown.kalshi : []);
+
+    const sortWithCooldown = (arr, rotMult = 1) => {
+      const sorted = [...arr].sort((a, b) => (b._kScore || 0) - (a._kScore || 0) || (b.hitPct || 0) - (a.hitPct || 0));
+      const fresh = cdSet.size ? sorted.filter(x => !cdSet.has(normStr(x.player))) : sorted;
+      const stale = cdSet.size ? sorted.filter(x => cdSet.has(normStr(x.player))) : [];
+      const rot = (rerollIdx > 0 && fresh.length > 3) ? ((rerollIdx * rotMult) % fresh.length) : 0;
+      const rotFresh = rot > 0 ? [...fresh.slice(rot), ...fresh.slice(0, rot)] : fresh;
+      return [...rotFresh, ...stale];
+    };
+
+    const chosen = [];
+    const usedPlayers = new Set();
+    const gameCnt = {};
+    const teamStatCnt = {};
+
+    if (sp === 'NHL') {
+      const sogPool = sortWithCooldown(rawLegs.filter(x => x && x.metric === 'SOG' && x.line <= 1.6), 2);
+      const capG = nGames >= targetLegs ? 1 : (nGames >= 3 ? 2 : 4);
+      const tryNhl = (gCap) => {
+        for (const c of sogPool) {
+          if (chosen.length >= targetLegs) break;
+          const pk = normStr(c.player);
+          if (usedPlayers.has(pk) || (gameCnt[c.gameKey] || 0) >= gCap) continue;
+          chosen.push(c);
+          usedPlayers.add(pk);
+          gameCnt[c.gameKey] = (gameCnt[c.gameKey] || 0) + 1;
+        }
+      };
+      tryNhl(capG);
+      if (chosen.length < targetLegs) tryNhl(Math.max(capG + 1, 4));
+    } else {
+      const anchorPool = sortWithCooldown(rawLegs.filter(x => x && x.kalshiRole === 'anchor'), 2);
+      const floorPool = sortWithCooldown(rawLegs.filter(x => x && x.kalshiRole === 'floor'), 3);
+      const nAnchorsTarget = Math.min(4, Math.max(2, Math.round(targetLegs * 0.30)));
+      const maxPerGame = nGames >= 5 ? 2 : (nGames >= 3 ? 3 : 5);
+      const maxAnchorPerGame = nGames >= 3 ? 1 : 2;
+      const anchorGameCnt = {};
+      const usedAnchorMetrics = new Set();
+
+      // Pass 1: Pick 2–3 diverse Anchors spread across different games (DD / 3PM / PRA / TD)
+      for (const a of anchorPool) {
+        if (chosen.length >= nAnchorsTarget) break;
+        const pk = normStr(a.player);
+        if (usedPlayers.has(pk)) continue;
+        if ((anchorGameCnt[a.gameKey] || 0) >= maxAnchorPerGame) continue;
+        if ((gameCnt[a.gameKey] || 0) >= maxPerGame) continue;
+        if (!canAddKalshiTeamStatV1084(a, teamStatCnt, sp, 3)) continue;
+        if (usedAnchorMetrics.has(a.metric) && anchorPool.some(x =>
+          !usedPlayers.has(normStr(x.player)) && !usedAnchorMetrics.has(x.metric) &&
+          (anchorGameCnt[x.gameKey] || 0) < maxAnchorPerGame && canAddKalshiTeamStatV1084(x, teamStatCnt, sp, 3)
+        )) continue;
+        chosen.push(a);
+        usedPlayers.add(pk);
+        usedAnchorMetrics.add(a.metric);
+        gameCnt[a.gameKey] = (gameCnt[a.gameKey] || 0) + 1;
+        anchorGameCnt[a.gameKey] = (anchorGameCnt[a.gameKey] || 0) + 1;
+        commitKalshiTeamStatV1084(a, teamStatCnt, sp);
+      }
+
+      // Pass 2: Fill remaining slots with Alt Floors (max 2/game on 5+ game slates, anti-blowout + anti-stat-cannibalization!)
+      const tryFloors = (gCap, allowHighBo) => {
+        for (const f of floorPool) {
+          if (chosen.length >= targetLegs) break;
+          const pk = normStr(f.player);
+          if (usedPlayers.has(pk)) continue;
+          if (!allowHighBo && sp === 'NBA' && f.starter && Number(f.blowoutPct || 0) >= 28) continue;
+          if ((gameCnt[f.gameKey] || 0) >= gCap) continue;
+          if (!canAddKalshiTeamStatV1084(f, teamStatCnt, sp, Math.max(2, gCap))) continue;
+          chosen.push(f);
+          usedPlayers.add(pk);
+          gameCnt[f.gameKey] = (gameCnt[f.gameKey] || 0) + 1;
+          commitKalshiTeamStatV1084(f, teamStatCnt, sp);
+        }
+      };
+      tryFloors(maxPerGame, false);
+      if (chosen.length < targetLegs) tryFloors(maxPerGame, true);
+      if (chosen.length < targetLegs) tryFloors(maxPerGame + 1, true);
+      if (chosen.length < targetLegs) {
+        for (const a of anchorPool) {
+          if (chosen.length >= targetLegs) break;
+          const pk = normStr(a.player);
+          if (usedPlayers.has(pk)) continue;
+          if ((gameCnt[a.gameKey] || 0) >= maxPerGame + 1) continue;
+          if (!canAddKalshiTeamStatV1084(a, teamStatCnt, sp, maxPerGame + 1)) continue;
+          chosen.push(a);
+          usedPlayers.add(pk);
+          gameCnt[a.gameKey] = (gameCnt[a.gameKey] || 0) + 1;
+          commitKalshiTeamStatV1084(a, teamStatCnt, sp);
+        }
+      }
+    }
+
+    if (!chosen.length) return null;
+
+    // Apply per-slot manual swap ⇄ cleanly (zero duplicate players!)
+    const allSwappable = sortWithCooldown(rawLegs, 1);
+    const finalLegs = [];
+    const finalUsedP = new Set();
+    for (let idx = 0; idx < chosen.length; idx++) {
+      const baseLg = chosen[idx];
+      const sw = Number(swaps[idx]) || 0;
+      let picked = baseLg;
+      if (sw > 0) {
+        const reserved = new Set(chosen.filter((_, i) => i !== idx).map(x => normStr(x.player)));
+        const alts = allSwappable.filter(c =>
+          c.kalshiRole === baseLg.kalshiRole &&
+          !(normStr(c.player) === normStr(baseLg.player) && c.metric === baseLg.metric && c.line === baseLg.line) &&
+          !finalUsedP.has(normStr(c.player)) &&
+          !reserved.has(normStr(c.player))
+        );
+        if (alts.length) {
+          const rotP = [baseLg, ...alts.slice(0, 14)];
+          picked = rotP[sw % rotP.length];
+        }
+      }
+      finalUsedP.add(normStr(picked.player));
+      finalLegs.push(picked);
+    }
+
+    let combProb = 1.0;
+    const uniqGames = new Set();
+    finalLegs.forEach(lg => {
+      combProb *= clamp((Number(lg.hitPct) || 55) / 100, 0.005, 0.98);
+      uniqGames.add(lg.gameKey);
+    });
+    const combPctNum = combProb * 100;
+    const combPctStr = combPctNum >= 1 ? combPctNum.toFixed(1) : combPctNum.toFixed(2);
+    const fairOddsStr = probToFairOddStr(combProb);
+    const anchorCount = finalLegs.filter(l => l.kalshiRole === 'anchor').length;
+    const floorCount = finalLegs.length - anchorCount;
+    const gamblyLines = finalLegs.map(lg => {
+      if (lg.metric === 'DD') return `- ${lg.player} Double-Double`;
+      return `- ${lg.player} Over ${lg.line} ${formatGamblyMetricLabel(lg.metric, lg.line)}`;
+    });
+
+    return {
+      legs: finalLegs,
+      legCount: finalLegs.length,
+      targetLegs,
+      anchorCount,
+      floorCount,
+      gameCount: uniqGames.size,
+      isZeroSgpTax: uniqGames.size === finalLegs.length,
+      combPctStr,
+      fairOddsStr,
+      shortfallNote: finalLegs.length < targetLegs ? `Đạt ${finalLegs.length}/${targetLegs} chân sạch` : '',
+      gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${gamblyLines.join('\n')}`
+    };
+  }
+
   function buildAutoPilotTicketsV94(ap) {
     if (!ap) return;
     const sp = ap.sport;
@@ -11533,6 +11911,9 @@
     } else {
       ap.tickets.q1 = null;
     }
+
+    // Ticket 5: 🔥 Vé Kalshi Combo Liên Trận (v10.8.4 — rải đều nhiều trận + khóa chống tranh stat cùng đội!)
+    ap.tickets.kalshi = buildCrossGameKalshiTicketV1084(ap);
   }
 
   // ====== v9.5 REAL ESPN BOXSCORE BACKTEST GRADER (NBA · NHL · NFL) ======
@@ -11745,6 +12126,7 @@
     if (m === 'PR') return row.pr || ((row.pts || 0) + (row.reb || 0));
     if (m === 'PA') return row.pa || ((row.pts || 0) + (row.ast || 0));
     if (m === 'RA') return row.ra || ((row.reb || 0) + (row.ast || 0));
+    if (m === 'DD') return [(row.pts || 0), (row.reb || 0), (row.ast || 0), (row.blk || 0), (row.stl || 0)].filter(v => v >= 10).length >= 2 ? 1 : 0;
     if (m === 'SOG') return row.sog || 0;
     if (m === 'GOALS' || m === 'ANYTIME_GOAL') return row.goals || 0;
     if (m === 'PASS_YDS') return row.passYds || 0;
@@ -11839,7 +12221,7 @@
     };
 
     (ap.scannedGames || []).forEach(sg => addNeeded(sg.gameKey, sg.eventId, sg.gameDate));
-    ['core', 'mid', 'bomb', 'q1'].forEach(k => {
+    ['core', 'mid', 'bomb', 'q1', 'kalshi'].forEach(k => {
       const tk = ap.tickets && ap.tickets[k];
       if (tk && Array.isArray(tk.legs)) tk.legs.forEach(lg => addNeeded(lg.gameKey, '', ap.slateDate));
     });
@@ -11926,7 +12308,7 @@
 
       // Compute quick toast summary across all 3 tickets
       let wCnt = 0, lCnt = 0, vCnt = 0, liveCnt = 0;
-      ['core', 'mid', 'bomb', 'q1'].forEach(k => {
+      ['core', 'mid', 'bomb', 'q1', 'kalshi'].forEach(k => {
         const tk = ap.tickets && ap.tickets[k];
         if (!tk || !tk.legs) return;
         tk.legs.forEach(lg => {
@@ -12007,15 +12389,15 @@
     ap.gamesTotal = gamesToScan.length;
     ap.skippedStarted = elig.skippedStarted;
     ap.scannedGames = [];
-    ap.pools = { core: [], mid: [], bomb: [], q1: [], sgpBombs: [], nflAltYards: [] };
+    ap.pools = { core: [], mid: [], bomb: [], q1: [], sgpBombs: [], nflAltYards: [], kalshiGames: [], kalshiLegs: [] };
     if (layer2BySport[sp]) {
       layer2BySport[sp].games = {};
       layer2BySport[sp].slateDate = ap.slateDate;
     }
-    ap.reroll = { core: 0, mid: 0, bomb: 0, q1: 0 };
-    ap.seenCooldown = { core: [], mid: [], bomb: [], q1: [] };
-    ap.legSwaps = { core: {}, mid: {}, bomb: {}, q1: {} };
-    ap.tickets = { core: null, mid: null, bomb: null, q1: null };
+    ap.reroll = { core: 0, mid: 0, bomb: 0, q1: 0, kalshi: 0 };
+    ap.seenCooldown = { core: [], mid: [], bomb: [], q1: [], kalshi: [] };
+    ap.legSwaps = { core: {}, mid: {}, bomb: {}, q1: {}, kalshi: {} };
+    ap.tickets = { core: null, mid: null, bomb: null, q1: null, kalshi: null };
     ap.progressText = `${isTestRun ? '🧪 Backtest ' : 'Đang quét '}0/${gamesToScan.length} trận (1,500 Sims/trận · xả RAM tức thì)...`;
     renderAutoPilotTab();
 
@@ -12190,6 +12572,9 @@
               });
           }
           if (cands.q1 && cands.q1.length) ap.pools.q1.push(...cands.q1);
+          const kSlate = extractKalshiSlateFromMcV1084(mc, gObj, sp);
+          if (kSlate.gameCard) ap.pools.kalshiGames.push(kSlate.gameCard);
+          if (kSlate.legs && kSlate.legs.length) ap.pools.kalshiLegs.push(...kSlate.legs);
           stripHeavyArraysFromMc(mc);
           buildAutoPilotTicketsV94(ap);
         }
@@ -12870,11 +13255,11 @@
       ap.wasBacktest = includeStarted;
       ap.slateDate = slateDateVal;
       ap.scannedGames = [];
-      ap.pools = { core: [], mid: [], bomb: [], q1: [], sgpBombs: [], nflAltYards: [] };
-      ap.reroll = { core: 0, mid: 0, bomb: 0, q1: 0 };
-      ap.seenCooldown = { core: [], mid: [], bomb: [], q1: [] };
-      ap.legSwaps = { core: {}, mid: {}, bomb: {}, q1: {} };
-      ap.tickets = { core: null, mid: null, bomb: null, q1: null };
+      ap.pools = { core: [], mid: [], bomb: [], q1: [], sgpBombs: [], nflAltYards: [], kalshiGames: [], kalshiLegs: [] };
+      ap.reroll = { core: 0, mid: 0, bomb: 0, q1: 0, kalshi: 0 };
+      ap.seenCooldown = { core: [], mid: [], bomb: [], q1: [], kalshi: [] };
+      ap.legSwaps = { core: {}, mid: {}, bomb: {}, q1: {}, kalshi: {} };
+      ap.tickets = { core: null, mid: null, bomb: null, q1: null, kalshi: null };
       if (layer2BySport[sp]) {
         layer2BySport[sp].games = {};
         layer2BySport[sp].slateDate = slateDateVal;
@@ -12981,6 +13366,9 @@
           ap.pools.bomb.push(...cands.bomb);
           if (mc.sgpBomb && mc.sgpBomb.legs && mc.sgpBomb.legs.length) ap.pools.sgpBombs.push(mc.sgpBomb);
           if (cands.q1 && cands.q1.length) ap.pools.q1.push(...cands.q1);
+          const kSlateAll = extractKalshiSlateFromMcV1084(mc, gObj, sp);
+          if (kSlateAll.gameCard) ap.pools.kalshiGames.push(kSlateAll.gameCard);
+          if (kSlateAll.legs && kSlateAll.legs.length) ap.pools.kalshiLegs.push(...kSlateAll.legs);
           stripHeavyArraysFromMc(mc);
         }
         multiSportScanV108.doneTotal = idx + 1;
@@ -13082,7 +13470,7 @@
         }
       }
 
-      const borderCol = tKey === 'bomb' ? '#fb923c' : (tKey === 'mid' ? '#c084fc' : (tKey === 'q1' ? '#38bdf8' : '#4ade80'));
+      const borderCol = tKey === 'kalshi' ? '#f59e0b' : (tKey === 'bomb' ? '#fb923c' : (tKey === 'mid' ? '#c084fc' : (tKey === 'q1' ? '#38bdf8' : '#4ade80')));
       return `
         <div class="sim-ap-card ${cssCls}" ${tKey === 'q1' ? 'style="border-color:rgba(56,189,248,0.82);background:linear-gradient(180deg, rgba(12,74,110,0.42), rgba(46,5,9,0.95));"' : ''}>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
@@ -13109,7 +13497,7 @@
                   <span style="color:#fde68a;font-size:10px;"> (${esc(lg.matchup)})</span>
                   ${gr ? `<span class="sim-grade-pill ${gCls}">${esc(gr.badge)}</span>` : ''}
                   <div style="margin-top:1px;">
-                    <strong style="color:${lg.dir === 'UNDER' ? '#7dd3fc' : '#fef08a'};">${esc(perPrefix)}${lg.dir} ${lg.line} ${esc(SHORT_METRIC[lg.metric] || lg.metric)}</strong>
+                    <strong style="color:${lg.dir === 'UNDER' ? '#7dd3fc' : '#fef08a'};">${lg.metric === 'DD' ? 'Double-Double' : `${esc(perPrefix)}${lg.dir} ${lg.line} ${esc(SHORT_METRIC[lg.metric] || lg.metric)}`}</strong>
                     <span style="color:#fef3c7;font-size:10px;"> · Proj ${lg.mean} · Sim <strong style="color:#4ade80;">${lg.hitPct}%</strong> (${esc(lg.fairOdd)})${lg.noteTag ? ' · ' + esc(lg.noteTag) : ''}</span>
                   </div>
                 </div>
@@ -13133,14 +13521,53 @@
       </div>
     ` : '';
 
-    const hasAnyTicket = !!(ap.tickets.core || ap.tickets.mid || ap.tickets.bomb || ap.tickets.q1);
+    const rankedKalshiGames = [...((ap.pools && ap.pools.kalshiGames) || [])]
+      .sort((a, b) => (b.kalshiScore || 0) - (a.kalshiScore || 0));
+    const curKalshiLegs = Number(ap.kalshiLegCount) || (sp === 'NBA' ? 10 : (sp === 'NFL' ? 8 : 6));
+    const kalshiLegChoices = sp === 'NHL' ? [5, 6, 8] : [8, 10, 12];
+    const kalshiLegPillsHtml = `
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:7px;">
+        ${kalshiLegChoices.map(n => `<button type="button" class="sim-lotto-pill ${curKalshiLegs === n ? 'active' : ''}" style="padding:4.5px 4px;text-align:center;font-size:10.3px;" onclick="window.CheckKeoSimulator.setAutoPilotKalshiLegs(${n})">${n} Chân</button>`).join('')}
+      </div>
+    `;
+    const kalshiRankHtml = rankedKalshiGames.length ? `
+      <div class="sim-ap-card" style="border-color:rgba(251,191,36,0.88);background:linear-gradient(180deg, rgba(120,53,15,0.44), rgba(46,5,9,0.95));margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+          <strong style="font-size:11.8px;color:#fef08a;">🏆 TOP TRẬN ĐẸP KALSHI (${esc(sp)} · Xếp hạng ${rankedKalshiGames.length} trận)</strong>
+          <span style="font-size:9.8px;color:#bbf7d0;font-weight:800;">Chống tranh stat · Spread sát</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5.5px;">
+          ${rankedKalshiGames.slice(0, 3).map((kg, idx) => {
+            const rankIc = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : '🥉');
+            const scCol = kg.kalshiScore >= 78 ? '#4ade80' : (kg.kalshiScore >= 64 ? '#fde047' : '#fed7aa');
+            return `
+              <div style="padding:7px 8px;border-radius:10px;background:rgba(42,5,9,0.86);border:1px solid rgba(253,224,71,0.34);border-left:3.5px solid ${scCol};">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;font-size:11px;">
+                  <strong style="color:#fff;">${rankIc} ${esc(kg.matchup)} <span style="color:#fde68a;font-size:10px;">(Sim ${kg.avgAway}–${kg.avgHome} · Tot ${kg.avgTotal})</span></strong>
+                  <span style="font-weight:900;color:${scCol};font-size:11px;">${kg.kalshiScore}/100</span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">
+                  ${(kg.tags || []).map(t => `<span class="sim-badge-mini" style="margin-left:0;background:rgba(251,191,36,0.18);color:#fef08a;border-color:rgba(253,224,71,0.45);">${esc(t)}</span>`).join('')}
+                  <span class="sim-badge-mini" style="margin-left:0;">${kg.legCount} chân · Fair ${esc(kg.fairOddsStr)}</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr auto;gap:5px;">
+                  <button type="button" class="sim-btn gold" style="padding:6px 8px;font-size:10.7px;" onclick="window.CheckKeoSimulator.copyRankedKalshiGame('${esc(kg.gameKey)}')">🔥 Copy Kalshi Trận Này (.5 · ${kg.legCount} Chân)</button>
+                  <button type="button" class="sim-btn" style="padding:6px 9px;font-size:10.5px;" onclick="window.CheckKeoSimulator.openGameKalshiFromAutoPilot('${esc(kg.gameKey)}')">📊 Soi</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    ` : '';
+    const hasAnyTicket = !!(ap.tickets.core || ap.tickets.mid || ap.tickets.bomb || ap.tickets.q1 || ap.tickets.kalshi || rankedKalshiGames.length);
     const earlyLabel = sp === 'NFL' ? '☀️ Sớm (12h)' : '☀️ Khung Sớm';
     const lateLabel = sp === 'NFL' ? '🌙 Muộn (3h+)' : '🌙 Khung Muộn';
 
     let gradeBannerHtml = '';
     if (hasAnyTicket && hasGrades) {
       let totW = 0, totL = 0, totV = 0, totP = 0;
-      ['core', 'mid', 'bomb'].forEach(k => {
+      ['core', 'mid', 'bomb', 'kalshi'].forEach(k => {
         const tk = ap.tickets[k];
         if (!tk || !tk.legs) return;
         tk.legs.forEach(lg => {
@@ -13252,6 +13679,16 @@
           <button type="button" class="sim-btn" style="width:100%;padding:8.5px 11px;font-size:11.4px;background:linear-gradient(135deg, rgba(22,163,74,0.38), rgba(21,128,61,0.52));border-color:#4ade80;color:#dcfce7;" onclick="window.CheckKeoSimulator.gradeAutoPilotBacktest()" ${ap.grading ? 'disabled' : ''}>${ap.grading ? '⏳ Đang kéo Box Score thật từ ESPN để chấm...' : (hasGrades ? '🔄 Chấm Lại Box Score Thật (ESPN 🟢/🔴)' : '📊 Chấm Kết Quả Thật (Box Score ESPN 🟢/🔴)')}</button>
         </div>
         ${gradeBannerHtml}
+        ${kalshiRankHtml}
+        ${renderTicketCard(
+          'kalshi',
+          'ap-bomb',
+          sp === 'NHL' ? '🔥 VÉ KALSHI LIÊN TRẬN (2+ SOG)' : '🔥 VÉ KALSHI COMBO LIÊN TRẬN',
+          sp === 'NHL'
+            ? 'Khóa kỷ luật NHL: thuần Over 1.5 SOG rải nhiều trận (không trộn Goals/Tổng bàn)'
+            : `${ap.tickets.kalshi ? `${ap.tickets.kalshi.floorCount || 0} Sàn + ${ap.tickets.kalshi.anchorCount || 0} Trục · Rải ${ap.tickets.kalshi.gameCount || 1} trận · Chống blowout & tranh stat` : 'Rải nhiều trận · Chống blowout & chống tranh stat cùng đội'}`,
+          kalshiLegPillsHtml
+        )}
         ${renderTicketCard(
           'core',
           'ap-core',
@@ -15805,7 +16242,7 @@
       if (!ap || ap.running) return;
       simFoldOpen.apOpts = true;
       ap.legMode = ['3', '4', '5'].includes(String(lm)) ? String(lm) : 'auto';
-      ap.legSwaps = { core: {}, mid: {}, bomb: {}, q1: {} };
+      ap.legSwaps = { core: {}, mid: {}, bomb: {}, q1: {}, kalshi: {} };
       buildAutoPilotTicketsV94(ap);
       saveAutoPilotCacheV94(simState.sport);
       rerenderKeepScrollV1081(renderAutoPilotTab);
@@ -15815,7 +16252,7 @@
       if (!ap) return;
       ap.bombStyle = (st === 'reb' || st === '3pm' || st === 'blk') ? st : 'mix';
       ap.reroll.bomb = 0;
-      if (!ap.seenCooldown) ap.seenCooldown = { core: [], mid: [], bomb: [], q1: [] };
+      if (!ap.seenCooldown) ap.seenCooldown = { core: [], mid: [], bomb: [], q1: [], kalshi: [] };
       ap.seenCooldown.bomb = [];
       ap.legSwaps.bomb = {};
       buildAutoPilotTicketsV94(ap);
@@ -15827,7 +16264,7 @@
       if (!ap) return;
       ap.nflBombMode = (mode === 'alt_yards') ? 'alt_yards' : 'td';
       ap.reroll.bomb = 0;
-      if (!ap.seenCooldown) ap.seenCooldown = { core: [], mid: [], bomb: [], q1: [] };
+      if (!ap.seenCooldown) ap.seenCooldown = { core: [], mid: [], bomb: [], q1: [], kalshi: [] };
       ap.seenCooldown.bomb = [];
       ap.legSwaps.bomb = {};
       buildAutoPilotTicketsV94(ap);
@@ -16037,7 +16474,7 @@
     },
     rerollAutoPilotTicket(tKey) {
       const ap = autoPilotBySport[simState.sport];
-      if (!ap || !['core', 'mid', 'bomb', 'q1'].includes(tKey)) return;
+      if (!ap || !['core', 'mid', 'bomb', 'q1', 'kalshi'].includes(tKey)) return;
       if (tKey === 'bomb' && simState.sport === 'NBA' && ap.tickets && ap.tickets.bomb && ap.tickets.bomb.isSingleGameSgpBomb) {
         ap.reroll.bomb = (ap.reroll.bomb || 0) + 1;
         ap.legSwaps.bomb = {};
@@ -16048,12 +16485,12 @@
         if (b && b.showToast) b.showToast(`🔄 Đã xoay sang SGP Bom Tấn mới (${ap.tickets.bomb?.sgpMatchup || ''} · Fair ${ap.tickets.bomb?.fairOddsStr || ''})!`);
         return;
       }
-      if (!ap.seenCooldown) ap.seenCooldown = { core: [], mid: [], bomb: [], q1: [] };
+      if (!ap.seenCooldown) ap.seenCooldown = { core: [], mid: [], bomb: [], q1: [], kalshi: [] };
       const curTk = ap.tickets && ap.tickets[tKey];
       const curPlayers = (curTk && Array.isArray(curTk.legs)) ? curTk.legs.map(lg => normStr(lg.player)).filter(Boolean) : [];
       const cdSet = new Set(Array.isArray(ap.seenCooldown[tKey]) ? ap.seenCooldown[tKey] : []);
       curPlayers.forEach(pk => cdSet.add(pk));
-      const poolList = (ap.pools && ap.pools[tKey]) || [];
+      const poolList = (ap.pools && (tKey === 'kalshi' ? ap.pools.kalshiLegs : ap.pools[tKey])) || [];
       const uniqPoolPlayers = new Set(poolList.map(x => normStr(x.player)).filter(Boolean));
       const freshLeft = [...uniqPoolPlayers].filter(pk => !cdSet.has(pk)).length;
       const needLegs = (curTk && curTk.targetLegs) || 3;
@@ -16073,7 +16510,7 @@
     },
     swapAutoPilotLeg(tKey, slotIdx) {
       const ap = autoPilotBySport[simState.sport];
-      if (!ap || !['core', 'mid', 'bomb', 'q1'].includes(tKey)) return;
+      if (!ap || !['core', 'mid', 'bomb', 'q1', 'kalshi'].includes(tKey)) return;
       if (!ap.legSwaps[tKey]) ap.legSwaps[tKey] = {};
       ap.legSwaps[tKey][slotIdx] = (ap.legSwaps[tKey][slotIdx] || 0) + 1;
       buildAutoPilotTicketsV94(ap);
@@ -16085,7 +16522,7 @@
       const ap = autoPilotBySport[simState.sport];
       const tk = ap && ap.tickets && ap.tickets[tKey];
       if (!tk || !tk.gamblyText) return;
-      const lbl = tKey === 'bomb' ? 'Bom Tấn' : (tKey === 'mid' ? 'Săn +1.5K→+4K' : (tKey === 'q1' ? 'Q1 NBA' : 'Chuẩn Sàn'));
+      const lbl = tKey === 'kalshi' ? 'Kalshi Liên Trận' : (tKey === 'bomb' ? 'Bom Tấn' : (tKey === 'mid' ? 'Săn +1.5K→+4K' : (tKey === 'q1' ? 'Q1 NBA' : 'Chuẩn Sàn')));
       const btPrefix = ap.wasBacktest ? '🧪 [BACKTEST] ' : '⚡ ';
       if (b && b.copyText) b.copyText(tk.gamblyText, `${btPrefix}Đã copy Vé ${lbl} (${tk.legCount} chân · Fair ${tk.fairOddsStr}) sang Gambly!`);
     },
@@ -16118,11 +16555,43 @@
         '',
         fmtTk(sp === 'NBA' && ap.tickets.bomb && ap.tickets.bomb.isSingleGameSgpBomb ? `💣 VÉ 3 · SGP BOM TẤN 1 TRẬN (${ap.tickets.bomb.sgpMatchup || ''})` : '💣 VÉ 3 · BOM TẤN', ap.tickets.bomb),
         '',
-        fmtTk('⚡ VÉ 4 · Q1 SĂN ODD CAO', ap.tickets.q1)
+        fmtTk('⚡ VÉ 4 · Q1 SĂN ODD CAO', ap.tickets.q1),
+        '',
+        fmtTk('🔥 VÉ KALSHI COMBO LIÊN TRẬN', ap.tickets.kalshi)
       ].filter(Boolean).join('\n');
       if (b && b.copyText) b.copyText(out, `📋 Đã copy trọn bộ Vé Tự Lái${btTag} [${sp}] gửi Gemini!`);
     },
     openGameFromAutoPilot(gk) {
+      simState.subTab = 'mc';
+      this.selectGame(gk);
+    },
+    setAutoPilotKalshiLegs(n) {
+      const ap = autoPilotBySport[simState.sport];
+      if (!ap) return;
+      const val = Number(n);
+      if (![5, 6, 8, 10, 12].includes(val)) return;
+      ap.kalshiLegCount = val;
+      if (!ap.legSwaps) ap.legSwaps = { core: {}, mid: {}, bomb: {}, q1: {}, kalshi: {} };
+      ap.legSwaps.kalshi = {};
+      buildAutoPilotTicketsV94(ap);
+      saveAutoPilotCacheV94(simState.sport);
+      rerenderKeepScrollV1081(renderAutoPilotTab);
+    },
+    copyRankedKalshiGame(gk) {
+      const b = bridge();
+      const ap = autoPilotBySport[simState.sport];
+      const kg = ap && ap.pools && Array.isArray(ap.pools.kalshiGames)
+        ? ap.pools.kalshiGames.find(x => x && x.gameKey === gk)
+        : null;
+      if (!kg || !kg.gamblyText) return;
+      if (b && b.copyText) b.copyText(kg.gamblyText, `🔥 Đã copy Kalshi Combo trận ${kg.matchup} (${kg.legCount} chân · Điểm ${kg.kalshiScore}/100 · Fair ${kg.fairOddsStr})!`);
+    },
+    openGameKalshiFromAutoPilot(gk) {
+      simFoldOpen.evScanner = true;
+      mktBuilderPrefs.targetTier = 'kalshi_combo';
+      mktBuilderPrefs.rerollIdx = 0;
+      mktBuilderPrefs.legSwaps = {};
+      saveMktBuilderPrefsV106();
       simState.subTab = 'mc';
       this.selectGame(gk);
     },
@@ -17216,4 +17685,4 @@
     if (document.visibilityState === 'hidden') autoSaveOnHide();
   });
 })();
-// Check Keo v10.8.3
+// Check Keo v10.8.4
