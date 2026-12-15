@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
   <meta name="theme-color" content="#b91c1c" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v10.8.1 — Unified EV Scanner (0đ Fair-Sim · Paste Odds · 4 Mốc Odd <1K→25K+ · Khóa Trần P80/P90) · Hũ Vàng 24K</title>
+  <title>Check Kèo v10.8.2 — Market Blending · NHL 2+ SOG/TOI≥15p Lock · NBA Possession Conservation · NFL Newly-Signed · Hũ Vàng 24K</title>
   <style>
     :root {
       --bg: #b91c1c;
@@ -1237,7 +1237,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v10.8.1 · EV Scanner</span>
+          <span class="ver-badge">v10.8.2 · Calibrated</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1567,7 +1567,7 @@
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v10.8.1...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v10.8.2...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -3972,7 +3972,7 @@
     const reconPrompt = [
       `Môn thi đấu: ${activeSportV8} · Ngày: ${slateDateVal}. Hãy dùng Google Search tra cứu nhanh thông tin thực địa mới nhất CHỈ CHO ${activeSportV8} với các trận/cầu thủ sau: ${matchupList}.`,
       `Với mỗi trận, tóm tắt ngắn gọn 3 gạch đầu dòng thực tế (tổng cộng dưới 320 từ, văn bản thuần, KHÔNG viết JSON):`,
-      `1) Chấn thương/Inactives phút chót, đội hình xuất phát/tuyến đá thật hôm nay (NBA Starter, NHL Line 1-4/PP1, NFL Depth Chart #1) & giới hạn phút nếu có.`,
+      `1) Chấn thương/Inactives phút chót, TÂN BINH MỚI KÝ / ĐÔN PRACTICE SQUAD / VỪA KÍCH HOẠT (7 ngày qua), đội hình xuất phát/tuyến đá thật hôm nay (NBA Starter, NHL Line 1-4/PP1, NFL Depth Chart & Backfield chia tải) & giới hạn phút nếu có.`,
       `2) PHỄU PHÒNG NGỰ THEO VỊ TRÍ (Positional Matchup Funnel) & H2H: Hàng thủ đối thủ đang để hở vị trí nào nhất và khóa chặt vị trí nào (NFL: WR biên vs Slot vs TE vs RB checkdown; NBA: PG/Wing/Center/3PT góc; NHL: bóp trung lộ/slot hay hở cánh, đối đầu PP% vs PK%) & thời tiết gió/mưa nếu là NFL/NCAAF.`,
       `3) HLV ĐƯƠNG NHIỆM 2026, THÓI QUEN QB & CHIA BÓNG (NFL/NCAAF): Xác minh ĐÚNG tên HLV trưởng (HC) & OC đang cầm quân mùa 2026 (cấm dùng tên HLV cũ đã bị sa thải). QB xuất phát hay tự chạy (scrambler/dual-threat) hay đứng pocket? Top 2 mục tiêu ruột (Fav Targets) của QB? Xu hướng đánh dọc ra biên hay xả checkdown cho RB/TE? Backfield chia carry 50/50 hay RB1 độc chiếm?`
     ].join('\n');
@@ -6701,8 +6701,9 @@
       baseAway = (aPpg + hOppg - lgAvg) - 1.1 - (g.awayB2B ? 2.2 : 0);
       baseHome = (hPpg + aOppg - lgAvg) + 1.1 - (g.homeB2B ? 2.0 : 0);
 
-      adjAway = baseAway - awayOffLoss + homeDefLoss;
-      adjHome = baseHome - homeOffLoss + awayDefLoss;
+      // v10.8.2 Possession Conservation: bench replacements still use ~98-100 possessions (prevents -25 to -33pt total collapse while preserving spread impact!)
+      adjAway = baseAway - (awayOffLoss * 0.55) + homeDefLoss + (homeOffLoss * 0.25);
+      adjHome = baseHome - (homeOffLoss * 0.55) + awayDefLoss + (awayOffLoss * 0.25);
       awayInt = Math.round(adjAway);
       homeInt = Math.round(adjHome);
       if (awayInt === homeInt) {
@@ -6723,11 +6724,11 @@
       const hGf = hSched?.l5Gf != null ? (0.68 * hSeasonGf + 0.32 * clampNhlForm(hSched.l5Gf, hSeasonGf)) : hSeasonGf;
       const hGa = hSched?.l5Ga != null ? (0.68 * hSeasonGa + 0.32 * clampNhlForm(hSched.l5Ga, hSeasonGa)) : hSeasonGa;
 
-      // Tier Gap & Hot/Cold Streak boost when elite offense/contender meets struggling bottom-tier club
+      // v10.8.2 Calibrated NHL Tier Gap & Streak (prevents inflated 75-88% win probabilities!)
       const winGap = homeW - awayW; // positive = Home stronger
-      const tierNudge = Math.abs(winGap) >= 0.18 ? Math.max(-0.45, Math.min(0.45, winGap * 0.95)) : 0;
-      const aStreakAdj = aSched?.streak ? Math.max(-0.22, Math.min(0.24, aSched.streak * 0.045)) : 0;
-      const hStreakAdj = hSched?.streak ? Math.max(-0.22, Math.min(0.24, hSched.streak * 0.045)) : 0;
+      const tierNudge = Math.abs(winGap) >= 0.18 ? Math.max(-0.22, Math.min(0.22, winGap * 0.45)) : 0;
+      const aStreakAdj = aSched?.streak ? Math.max(-0.10, Math.min(0.10, aSched.streak * 0.02)) : 0;
+      const hStreakAdj = hSched?.streak ? Math.max(-0.10, Math.min(0.10, hSched.streak * 0.02)) : 0;
       const awayGoalieSvAdj = extra?.awayGoalieSvAdj || 0;
       const homeGoalieSvAdj = extra?.homeGoalieSvAdj || 0;
 
@@ -7348,11 +7349,11 @@
           ]);
           if (agProf?.avgs?.svPct) {
             awayGoalieSvPct = agProf.avgs.svPct;
-            awayGoalieSvAdj = Math.max(-0.38, Math.min(0.32, (0.903 - awayGoalieSvPct) * 11.0));
+            awayGoalieSvAdj = Math.max(-0.22, Math.min(0.20, (0.903 - awayGoalieSvPct) * 5.5));
           }
           if (hgProf?.avgs?.svPct) {
             homeGoalieSvPct = hgProf.avgs.svPct;
-            homeGoalieSvAdj = Math.max(-0.38, Math.min(0.32, (0.903 - homeGoalieSvPct) * 11.0));
+            homeGoalieSvAdj = Math.max(-0.22, Math.min(0.20, (0.903 - homeGoalieSvPct) * 5.5));
           }
         }
 
@@ -13282,11 +13283,11 @@
       NFL: [
         'Bạn là Chuyên Gia Master Homework 13 BOX + Coach/QB Brain — CHUYÊN KHOA NFL v10.5.3 (KHÔNG CẦN VÉ, LẬP HOMEWORK ĐỂ BƠM TRỰC TIẾP VÀO GIẢ LẬP 3,000 SIMS).',
         'Với MỖI trận NFL trong `games`, đọc kỹ chấn thương OUT/GTD, `positionalRoomAlerts` (OL_CRISIS, RUN_FUNNEL, CHECKDOWN_FUNNEL, WR_DEPLETED), `verifiedStadiumWeather`, `verifiedQbHabits`, `verifiedRbBackfields`, `liveIntelMemory` (5 Hộc) & Google Search để trả về 13 BOX + JSON `qbPlan`:',
-        '  * `boxEnvAndInjuries`: Chấn thương trọng yếu, OL/DL/WR/TE rỗng & đúng thời tiết `verifiedStadiumWeather` (cấm bịa mưa gió ở sân kín!).',
+        '  * `boxEnvAndInjuries`: Chấn thương trọng yếu, TÂN BINH MỚI KÝ / VỪA KÍCH HOẠT từ Practice Squad (7 ngày qua — bắt buộc ghi tên nếu ra sân chia tải!), OL/DL/WR/TE rỗng & đúng thời tiết `verifiedStadiumWeather` (cấm bịa mưa gió ở sân kín!).',
         '  * `boxSchemeMatchup`: Phễu phòng ngự đối thủ mở vị trí nào (Run vs WR biên vs Slot vs TE/RB checkdown).',
         '  * `boxCoachAndRotation`: BẮT BUỘC xác minh đúng tên HC & OC đương nhiệm mùa 2026 từ Google Search/5 Hộc (cấm dùng tên HLV cũ đã bị sa thải!). Ý đồ gọi bài (cày đất vs xả checkdown nhanh khi OL yếu, RB Bellcow vs Committee, ai được đôn vai khi RB1/TE1/WR1 nghỉ).',
         '  * `boxGameScript`: Kịch bản 4 hiệp & chốt `predScore`.',
-        '  * `qbPlan`: `awayStyle`/`homeStyle` ("CHECKDOWN"|"DEEP_GUN"|"RUSHER"|"LOW_VOL"|"BALANCED"), `favTargets` (Top 2-4 mục tiêu ruột của 2 QB: `[{"player":"Tên","mult":1.10,"reason":"..."}]`), `fadeTargets` (`[{"player":"Tên","mult":0.88,"reason":"..."}]`), `redZoneVultures` (mảng tên RB/TE chuyên ăn TD vạch vôi), `rolePromotions` (CHỈ điền khi 1 cầu thủ dự bị thực sự được đôn lên #1 nhờ chấn thương/5 Hộc, VD: `[{"player":"Sam Roush","role":"TE1","rushFloor":null,"recFloor":3.2,"recYdsFloor":32,"reason":"Loveland+Kmet OUT, 90% snaps"}]` hoặc `[{"player":"Dylan Sampson","role":"RB1","rushFloor":54,"recFloor":2.4,"recYdsFloor":18,"reason":"Judkins OUT + mưa"}]`). Không chắc thì để mảng rỗng `[]`.',
+        '  * `qbPlan`: `awayStyle`/`homeStyle` ("CHECKDOWN"|"DEEP_GUN"|"RUSHER"|"LOW_VOL"|"BALANCED"), `favTargets` (Top 2-4 mục tiêu ruột của 2 QB: `[{"player":"Tên","mult":1.10,"reason":"..."}]`), `fadeTargets` (`[{"player":"Tên","mult":0.88,"reason":"..."}]`), `redZoneVultures` (mảng tên RB/TE chuyên ăn TD vạch vôi), `rolePromotions` (Điền khi cầu thủ dự bị được đôn vai HOẶC tân binh mới ký/kích hoạt ra sân chia tải như RB2 mới ký, VD: `[{"player":"Sam Roush","role":"TE1","rushFloor":null,"recFloor":3.2,"recYdsFloor":32,"reason":"Loveland+Kmet OUT, 90% snaps"}]` hoặc `[{"player":"Dylan Sampson","role":"RB1","rushFloor":54,"recFloor":2.4,"recYdsFloor":18,"reason":"Judkins OUT + mưa"}]`). Không chắc thì để mảng rỗng `[]`.',
         '  * `rolePivots`: 2–3 cầu thủ NFL khỏe mạnh sáng cửa nhất trận.'
       ]
     };
@@ -13483,7 +13484,7 @@
     }
   };
 </script>
-<script src="./simulator.js?v=1081"></script>
+<script src="./simulator.js?v=1082"></script>
 </body>
 </html>
-<!-- Check Keo v10.8.1 -->
+<!-- Check Keo v10.8.2 -->
