@@ -1,10 +1,10 @@
-// Check Kèo v10.9.6 — Mode 1 Anti-Juice & Foul/Reb Cap + Mode 2 Anti-T30m/Cushion + Cheat Sheet Anti-Blowout + NBA Pace Balance
+// Check Kèo v10.9.7 — Mode 1 Big-REB & Anti-Juice Cap + Mode 2 Hard T-30m Clean Filter + Clause-Level MinCap & Lone-Center Floor
 // Pulls 100% REAL ESPN/NHL Player Stats + Master Homework (RV, Room Mismatch, 5-Bucket Intel, Weather, QB/RB Habits)
 // Runs 1,000 Fat-Tail Monte Carlo Sims -> Projects Final Score & Every Player's Boxscore -> 1-Click Slip Builder -> Gambly .5
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.9.6';
+  const SIM_VERSION = 'v10.9.7';
 
   const TEAM_COLORS = {
     NBA: {
@@ -95,7 +95,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v10.9.6-hardened';
+  const SIM_ENGINE_TAG = 'v10.9.7-hardened';
 
   function clipWordSafeV1057(txt, maxLen = 460) {
     const s = String(txt || '').replace(/\s+/g, ' ').trim();
@@ -1339,9 +1339,9 @@
     const hasRealLogs = (sport === 'NFL') ? (allLogs.length >= 1 || (a.passYds || 0) > 0 || (a.rushYds || 0) > 0 || (a.recYds || 0) > 0 || (a.tackles || 0) > 0) : (allLogs.length >= 1 || (a.mpg > 0 && (a.ppg > 0 || a.sog > 0)));
 
     if (sport === 'NBA') {
-      // v10.0 PURE SIM FIX: Chỉ lọc trận rời sân sớm do chấn thương; không xóa trận đánh ít phút thật của dự bị (tránh phình TB dự bị!)
-      const isHeavyReg = !!extra.starter || (a.mpg || extra.min || 0) >= 22.0;
-      const minCleanFloor = isHeavyReg ? 8 : 3;
+      // v10.9.7 PURE SIM FIX: Lọc trận rời sân sớm vì chấn thương/ejection (<14p) ở Starter/trụ cột >=24p; giữ nguyên trận ít phút thật của dự bị!
+      const isHeavyReg = !!extra.starter || (a.mpg || extra.min || 0) >= 24.0;
+      const minCleanFloor = isHeavyReg ? 14 : 3;
       const cleanLogs = allLogs.filter(g => (g.min || 0) >= minCleanFloor);
       const useLogs = cleanLogs.length >= 3 ? cleanLogs : allLogs;
       const mpg = blendRecentSeason(useLogs, g => g.min, a.mpg || extra.min || (extra.starter ? 28.5 : 8.5));
@@ -1728,11 +1728,15 @@
         if (!badge) badge = '📘 HW Role';
       }
       if (hwCoachNorm && hwCoachNorm.includes(pn)) {
-        if (/giới hạn phút|minute(?:s)?\s*(?:limit|cap|restriction)|cắt phút|hạn chế phút|ramp(?:ing)?\s*up/i.test(hwCoachRaw)) {
+        // v10.9.7 Clause-Level Guard: Chỉ áp minCap / staggerQ1 khi CÙNG CÂU/MỆNH ĐỀ chứa tên cầu thủ này (chặn cắt phút oan 15% kiểu Jalen Duren!)
+        const coachClauses = String(hwCoachRaw || '').split(/[.!?;|\n]+/).filter(Boolean);
+        const myClauses = coachClauses.filter(cl => normStr(cl).includes(pn));
+        const myClauseTxt = myClauses.join(' | ');
+        if (myClauseTxt && /giới hạn phút|minute(?:s)?\s*(?:limit|cap|restriction)|cắt phút|hạn chế phút|ramp(?:ing)?\s*up/i.test(myClauseTxt)) {
           minCap = Math.min(minCap, 0.85);
-          if (!badge) badge = '⏱️ HW Min Cap';
+          if (!badge || badge === '📘 HW Role') badge = '⏱️ HW Min Cap';
         }
-        if (/stagger|rút sớm q1|ngồi sớm q1|first sub|early sub|đội hình 2 đầu q2/i.test(hwCoachRaw)) {
+        if (myClauseTxt && /stagger|rút sớm q1|ngồi sớm q1|first sub|early sub|đội hình 2 đầu q2/i.test(myClauseTxt)) {
           coachStaggerQ1 = true;
         }
       }
@@ -1832,13 +1836,19 @@
       const pureCenters = actives
         .filter(p => /^C$/i.test(p.pos || ''))
         .sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || ((b.playedInL5 || 0) >= 2 ? 1 : 0) - ((a.playedInL5 || 0) >= 2 ? 1 : 0) || (b.baseMin || 0) - (a.baseMin || 0));
-      if (pureCenters.length >= 2) {
+      if (pureCenters.length === 1) {
+        const cOnly = pureCenters[0];
+        if (cOnly.starter && cOnly.status === 'ACTIVE' && !cOnly.isReturningStar && (!cOnly._intelMod || (cOnly._intelMod.hardCapMin === null && (cOnly._intelMod.minCap || 1.0) >= 0.99))) {
+          const cOnlyFloor = clamp(Math.max(24.0, (cOnly.baseMin || 26.0) * 0.92), 23.0, 32.5);
+          if ((cOnly.pfRate || 2.5) < 3.8) cOnly.min = Math.max(cOnly.min, +cOnlyFloor.toFixed(1));
+        }
+      } else if (pureCenters.length >= 2) {
         const c1 = pureCenters[0];
         const c2 = pureCenters[1];
-        // Protect Starting Center floor (chặn lỗi ép Zach Edey xuống 19.2p kém cả 3 bench!)
-        if (c1.starter && c1.status === 'ACTIVE' && !c1.isReturningStar && (!c1._intelMod || c1._intelMod.hardCapMin === null)) {
+        // Protect Starting Center floor (chặn lỗi ép Zach Edey / Jalen Duren xuống ~18-19p kém cả dự bị!)
+        if (c1.starter && c1.status === 'ACTIVE' && !c1.isReturningStar && (!c1._intelMod || (c1._intelMod.hardCapMin === null && (c1._intelMod.minCap || 1.0) >= 0.99))) {
           const c1MinFloor = clamp(Math.max(22.5, (c1.baseMin || 24.0) * 0.94), 22.0, 31.0);
-          if ((c1.pfRate || 2.5) < 3.5) c1.min = Math.max(c1.min, +c1MinFloor.toFixed(1));
+          if ((c1.pfRate || 2.5) < 3.7) c1.min = Math.max(c1.min, +c1MinFloor.toFixed(1));
         }
         if (!c2.starter && (c2.baseMin || 0) >= 13.0 && (c2.playedInL5 || 0) >= 2 && !c2.isReturningStar) {
           c2._isBackupCProtected = true;
@@ -7648,9 +7658,9 @@
       noteTag: `🛡️ Sim ${mc.avgTotal} (+${effPad}đ)${mktTot > 0 ? ` · Mkt ${mktTot}` : ''}`
     };
 
-    // v10.9.6 Mode 1 Hardened: Khóa Foul Risk + Cấm Heavy Juice (hitPct <= 79.5% ~ -388) + Trần chống ăn thịt REB/AST!
-    const minCond = sp === 'NBA' ? 69.0 : 76.0;
-    const maxUncond = sp === 'NBA' ? 79.5 : 83.0;
+    // v10.9.7 Mode 1 Hardened: Khóa Foul Risk + Cấm Heavy Juice (≤ -400 cả NBA 79.5% & NFL 80.0%) + Max 1 Big REB/đội!
+    const minCond = sp === 'NBA' ? 69.0 : 74.0;
+    const maxUncond = sp === 'NBA' ? 79.5 : 80.0;
     const cands = [];
     const fallbackCands = [];
     const hasT30mTeam = (mc.gtdPlayers && mc.gtdPlayers.length > 0);
@@ -7722,6 +7732,7 @@
             cushPct,
             fairOdd: probToFairOddStr(clamp(found.hitPct / 100, 0.02, 0.98)),
             isFoulRisk: !!r.isFoulRisk,
+            isBig: /^(C|PF)$/i.test(String(r.pos || '')) || String(r.posBucket || '').toUpperCase() === 'BIG',
             isPriceLag: !!r.isPriceLag,
             isT30m: !!r.isT30m,
             noteTag: notes.join(' · '),
@@ -7753,17 +7764,22 @@
     const usedNames = new Set();
     let awayCnt = 0, homeCnt = 0;
     const maxPerSide = Math.ceil(floorCount / 2) + 1;
-    // v10.9.6 Anti-Rebound-Cannibalization Cap: Tối đa 2 REB/đội (3 REB/trận) & tối đa 2 AST/đội ở NBA
+    // v10.9.7 Anti-Rebound-Cannibalization Cap: Tối đa 1 Big REB/đội, 2 REB/trận (3 khi ≥7 chân) & 2 AST/đội ở NBA
     const rebBySide = { away: 0, home: 0 };
+    const bigRebBySide = { away: 0, home: 0 };
     const astBySide = { away: 0, home: 0 };
     let totalRebPicked = 0;
-    const maxRebPerGame = 3;
+    const maxRebPerGame = floorCount <= 5 ? 2 : 3;
     const maxRebPerSide = 2;
+    const maxBigRebPerSide = 1;
     const maxAstPerSide = 2;
 
     const canPickMetricCap = (c) => {
       if (sp !== 'NBA') return true;
-      if (c.metric === 'REB' && (totalRebPicked >= maxRebPerGame || rebBySide[c.side] >= maxRebPerSide)) return false;
+      if (c.metric === 'REB') {
+        if (totalRebPicked >= maxRebPerGame || rebBySide[c.side] >= maxRebPerSide) return false;
+        if (c.isBig && bigRebBySide[c.side] >= maxBigRebPerSide) return false;
+      }
       if (c.metric === 'AST' && astBySide[c.side] >= maxAstPerSide) return false;
       return true;
     };
@@ -7772,7 +7788,11 @@
       usedNames.add(c.player);
       if (c.side === 'away') awayCnt++; else homeCnt++;
       if (sp === 'NBA') {
-        if (c.metric === 'REB') { rebBySide[c.side]++; totalRebPicked++; }
+        if (c.metric === 'REB') {
+          rebBySide[c.side]++;
+          totalRebPicked++;
+          if (c.isBig) bigRebBySide[c.side]++;
+        }
         if (c.metric === 'AST') astBySide[c.side]++;
       }
     };
@@ -7796,15 +7816,32 @@
 
     let legs = [underLeg, ...picked];
     let corr = calcCorrelatedJointForLegs(legs, playerDist, effSims);
-    // v10.9.4 Anti-Negative-Correlation Guard: Nếu NBA Under + Alt bị âm đồng pha (< 0), tự thay chân PTS đơn bằng chân REB/AST sạch!
+    // v10.9.7 Anti-Negative-Correlation Guard: Đổi chân PTS/PRA âm đồng pha sang REB/AST sạch NHƯNG vẫn khóa chặt trần REB/Big/AST!
     if (sp === 'NBA' && corr.corrDelta < 0) {
       const altNonPts = rotated.filter(c => !usedNames.has(c.player) && (c.metric === 'REB' || c.metric === 'AST') && !c.isFoulRisk);
       for (let swIdx = picked.length - 1; swIdx >= 0 && corr.corrDelta < 0 && altNonPts.length > 0; swIdx--) {
         if (picked[swIdx].metric === 'PTS' || picked[swIdx].metric === 'PRA' || picked[swIdx].isFoulRisk) {
-          const rep = altNonPts.shift();
-          usedNames.delete(picked[swIdx].player);
+          const repIdx = altNonPts.findIndex(c => !usedNames.has(c.player) && canPickMetricCap(c));
+          if (repIdx === -1) break;
+          const rep = altNonPts.splice(repIdx, 1)[0];
+          const oldLeg = picked[swIdx];
+          usedNames.delete(oldLeg.player);
+          if (oldLeg.metric === 'REB') {
+            rebBySide[oldLeg.side] = Math.max(0, rebBySide[oldLeg.side] - 1);
+            totalRebPicked = Math.max(0, totalRebPicked - 1);
+            if (oldLeg.isBig) bigRebBySide[oldLeg.side] = Math.max(0, bigRebBySide[oldLeg.side] - 1);
+          } else if (oldLeg.metric === 'AST') {
+            astBySide[oldLeg.side] = Math.max(0, astBySide[oldLeg.side] - 1);
+          }
           picked[swIdx] = rep;
           usedNames.add(rep.player);
+          if (rep.metric === 'REB') {
+            rebBySide[rep.side]++;
+            totalRebPicked++;
+            if (rep.isBig) bigRebBySide[rep.side]++;
+          } else if (rep.metric === 'AST') {
+            astBySide[rep.side]++;
+          }
           legs = [underLeg, ...picked];
           corr = calcCorrelatedJointForLegs(legs, playerDist, effSims);
         }
@@ -8214,10 +8251,13 @@
     }
 
     const exStar = !!v109Prefs.apExcludeStars;
-    const m2Ranked = games
+    const m2AllEligible = games
       .map(g => ({ g, tk: g && (exStar ? g.m2NoStar : g.m2All) }))
       .filter(x => x.tk && x.tk.legs && x.tk.legs.length >= 3)
       .sort((a, b) => (b.tk.syncScore || 0) - (a.tk.syncScore || 0));
+    // v10.9.7 Hard T-30m & Blowout Filter: Ưu tiên tuyệt đối trận sạch (<2 Starter GTD & Blowout <28%), chỉ fallback nếu cả ngày không có trận sạch!
+    const m2Clean = m2AllEligible.filter(x => (Number(x.tk.starterGtdCount) || 0) < 2 && (Number(x.tk.blowoutPct) || 0) < 28.0);
+    const m2Ranked = m2Clean.length ? m2Clean : m2AllEligible;
 
     if (m2Ranked.length) {
       const m2Shift = ((v109Prefs.apReroll && v109Prefs.apReroll.m2) || 0) % m2Ranked.length;
@@ -11479,7 +11519,7 @@
   //  - Quét cuốn chiếu 1,500 Sims/trận + xả RAM ngay sau từng trận (chống đơ iPhone)
   //  - Lên trực tiếp 3 vé liên trận (0% thuế SGP) + Nút Dừng & Chốt Ngay + Đổi Bộ 0s
   // ============================================================================
-  const SIM_AUTOPILOT_KEY = 'checkkeo_autopilot_v1090';
+  const SIM_AUTOPILOT_KEY = 'checkkeo_autopilot_v1097';
   const SIM_AUTOPILOT_TTL_MS = 20 * 60 * 1000;
   let autoPilotSeq = 0;
 
@@ -14788,7 +14828,7 @@
           isNhl ? '🏒 VÉ 1 · NHL 2+ SOG VOLUME' : '🛡️ VÉ 1 · UNDER + ALT-FLOOR (SGP+)',
           isNhl
             ? 'Khóa kỷ luật NHL: thuần Over 1.5 SOG rải nhiều trận'
-            : `Ghép ${(tk1 && tk1.gameCount) || 0} trận sạch nhất (${esc((tk1 && tk1.matchupsStr) || '')}) · ĐK nổ Under ≥${sp === 'NBA' ? '80%' : '76%'}`,
+            : `Ghép ${(tk1 && tk1.gameCount) || 0} trận sạch nhất (${esc((tk1 && tk1.matchupsStr) || '')}) · ĐK nổ Under ≥${sp === 'NBA' ? '69%' : '74%'} · Trần ≤ -400 · Chặn Foul Risk`,
           '#38bdf8',
           m1PillsHtml
         )}
@@ -15063,7 +15103,7 @@
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;font-size:10px;color:#fef3c7;margin-bottom:7px;">
                 <span>${curMode === 'under_floor'
-                  ? `Game Under +${sp === 'NBA' ? '5.5' : '5.0'}đ · ĐK nổ Under ≥${tk.minCondReq}% · Tự đổi ⚠️ Foul Risk → PR/PRA`
+                  ? `Game Under +${sp === 'NBA' ? '5.5' : '5.0'}đ · ĐK nổ Under ≥${tk.minCondReq}% · Trần ≤ -400 · Chặn ⚠️ Foul Risk · Max 1 Big REB/đội`
                   : (sp === 'NBA' ? '1–2 Nhạc trưởng AST + 3–4 Vệ tinh PTS + Trụ REB' : 'QB Pass Yds + 2–3 WR/TE cùng đội + RB1 Bellcow + Đối ứng')}</span>
                 <span class="sim-badge-mini" style="margin-left:0;background:${tk.corrDelta >= 0 ? 'rgba(22,163,74,0.34)' : 'rgba(245,158,11,0.28)'};border-color:${tk.corrDelta >= 0 ? '#4ade80' : '#fbbf24'};color:${tk.corrDelta >= 0 ? '#bbf7d0' : '#fef08a'};">🔗 Đồng pha ${tk.corrDelta >= 0 ? '+' : ''}${tk.corrDelta}%</span>
               </div>
@@ -17698,10 +17738,15 @@
         }
       } else {
         const exStar = !!v109Prefs.apExcludeStars;
-        const eligibleM2 = games.filter(g => {
+        const allEligM2 = games.filter(g => {
           const tk = g && (exStar ? g.m2NoStar : g.m2All);
           return tk && tk.legs && tk.legs.length >= 3;
         });
+        const cleanEligM2 = allEligM2.filter(g => {
+          const tk = g && (exStar ? g.m2NoStar : g.m2All);
+          return (Number(tk.starterGtdCount) || 0) < 2 && (Number(tk.blowoutPct) || 0) < 28.0;
+        });
+        const eligibleM2 = cleanEligM2.length ? cleanEligM2 : allEligM2;
         if (eligibleM2.length <= 1) {
           if (b && b.showToast) b.showToast('ℹ️ Chỉ có 1 trận đạt chuẩn Đồng Pha / Vệ Tinh — chưa có trận khác để xoay!');
           return;
@@ -18875,4 +18920,4 @@
     if (document.visibilityState === 'hidden') autoSaveOnHide();
   });
 })();
-// Check Keo v10.9.6
+// Check Keo v10.9.7

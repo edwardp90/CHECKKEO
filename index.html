@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
   <meta name="theme-color" content="#b91c1c" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v10.9.6 — Khóa Heavy Juice + Chống Bẫy T-30m & Blowout + Chống Ảo Giác 13 BOX · Hũ Vàng 24K</title>
+  <title>Check Kèo v10.9.7 — Khóa Heavy Juice + Chống Ăn Thịt Big REB + Vá Cắt Phút Oan + Lọc Cứng T-30m · Hũ Vàng 24K</title>
   <style>
     :root {
       --bg: #b91c1c;
@@ -1237,7 +1237,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v10.9.6 · 2-Mode Engine</span>
+          <span class="ver-badge">v10.9.7 · 2-Mode Engine</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1567,7 +1567,7 @@
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v10.9.6...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v10.9.7...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -11360,7 +11360,28 @@
             const vac = ((p37 && p37.outProfilesByTeam && p37.outProfilesByTeam[tm]) || [])
               .filter(op => (op.ppg || 0) >= 12 || (op.rpg || 0) >= 7 || (op.apg || 0) >= 5)
               .map(op => `${op.name} OUT (${op.ppg.toFixed(1)}p/${op.rpg.toFixed(1)}r/${op.apg.toFixed(1)}a)`);
-            out[tm] = { starters: st.slice(0, 5), vacatedWorkload: vac };
+            const hwG = g.homework || {};
+            const sideOutSet = new Set(((tm === g.awayAbbr ? hwG.awayOut : hwG.homeOut) || []).map(x => norm(x.name || '')));
+            const sbDateKey = `NBA:${g.gameDate || slateDateVal}`;
+            const sbTeamMeta = (hubDB.espnScoreboardMap && hubDB.espnScoreboardMap[sbDateKey] && hubDB.espnScoreboardMap[sbDateKey][tm]) || null;
+            const tid = sbTeamMeta && sbTeamMeta.teamId ? String(sbTeamMeta.teamId) : '';
+            const rosObj = tid ? hubDB.espnTeamRosters[`NBA:${tid}`] : null;
+            const seenRos = new Set();
+            const verifiedActiveRoster = [];
+            if (rosObj && rosObj.byName) {
+              Object.values(rosObj.byName).forEach(rec => {
+                if (!rec || !rec.name) return;
+                const nk = norm(rec.name);
+                if (!nk || seenRos.has(nk) || sideOutSet.has(nk)) return;
+                seenRos.add(nk);
+                verifiedActiveRoster.push(`${rec.name}${rec.pos ? ` (${rec.pos})` : ''}`);
+              });
+            }
+            out[tm] = {
+              starters: st.slice(0, 5),
+              verifiedActiveRoster: verifiedActiveRoster.slice(0, 12),
+              vacatedWorkload: vac
+            };
           } else if (lg === 'NFL' || lg === 'NCAAF') {
             const dc = p37 && p37.teamDepthCharts && p37.teamDepthCharts[tm];
             const st = (dc && Array.isArray(dc.offStarters))
@@ -11426,7 +11447,10 @@
                 [g.awayAbbr]: g._v37Proj.teamRbCommitteeMap[g.awayAbbr]?.summary || null,
                 [g.homeAbbr]: g._v37Proj.teamRbCommitteeMap[g.homeAbbr]?.summary || null
               } : undefined,
-              zeroBiasMathScore: l.predScore
+              zeroBiasMathScore: l.predScore,
+              modelBlowoutLevel: (g._v37Proj && g._v37Proj.blowoutLevel) ? g._v37Proj.blowoutLevel : '',
+              marketSpread: g.spreadDetails || '',
+              marketTotal: Number(g.totalNum) || 0
             });
           }
         }
@@ -13009,7 +13033,7 @@
 
 
   // ====== v10.5.3 STANDALONE HOMEWORK-FIRST 13 BOX + COACH/QB PLAN ENGINE (ZERO-SLIP REQUIRED!) ======
-  const HW13_CACHE_KEY_V1053 = 'checkkeo_hw13_cache_v1094';
+  const HW13_CACHE_KEY_V1053 = 'checkkeo_hw13_cache_v1097';
   const HW13_CACHE_TTL_MS = 45 * 60 * 1000;
 
   function loadHw13CacheMapV1053() {
@@ -13610,7 +13634,7 @@
     }
   };
 </script>
-<script src="./simulator.js?v=1096"></script>
+<script src="./simulator.js?v=1097"></script>
 </body>
 </html>
-<!-- Check Keo v10.9.6 -->
+<!-- Check Keo v10.9.7 -->
