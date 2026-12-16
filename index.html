@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
   <meta name="theme-color" content="#b91c1c" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v10.9.5 — Khóa Trần Sao + Tách Blitz Big/Guard + Sàn Vé 1 22p + Nhịp H1/H2 · Hũ Vàng 24K</title>
+  <title>Check Kèo v10.9.6 — Khóa Heavy Juice + Chống Bẫy T-30m & Blowout + Chống Ảo Giác 13 BOX · Hũ Vàng 24K</title>
   <style>
     :root {
       --bg: #b91c1c;
@@ -1237,7 +1237,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v10.9.5 · 2-Mode Engine</span>
+          <span class="ver-badge">v10.9.6 · 2-Mode Engine</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1567,7 +1567,7 @@
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v10.9.5...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v10.9.6...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -11516,7 +11516,7 @@
               '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương OUT/GTD sát giờ (ưu tiên tuyệt đối `manualInjuryOverrides`), B2B, phòng vị trí rỗng (`positionalRoomAlerts`: NBA_BIG_WIPEOUT / NBA_GUARD_THIN / NBA_WING_THIN).',
               '  * `boxSchemeMatchup` (BOX 5-8): Sơ đồ phòng ngự đối thủ (Drop/Switch, bảo vệ sơn, thả 3PT góc) & `comparableOpponents` (2–3 đối thủ cùng hồ sơ).',
               '  * `boxCoachAndRotation` (BOX 9-11): BẮT BUỘC xác minh đúng tên HLV trưởng NBA đương nhiệm mùa 2026–27 từ Google Search/5 Hộc (cấm gọi nhầm HLV mùa cũ; không chắc thì ghi "HLV [Mã]"). Phân tích rotation & phút/FGA theo `activeRoleLineups` và `cleanL5CoachHabit`.',
-              '  * `coachPlan` (JSON cho Giả Lập Coach Brain v10.9.5): BẮT BUỘC số hóa ý đồ HLV mỗi trận: `awayRotationDepth` & `homeRotationDepth` (7–10 người thực đánh trận cân), `minuteShifts` (tối đa 4 cầu thủ có biến động phút thật: `{"player":"Tên","delta":+4,"cap":null,"floor":null,"reason":"..."}`, đặc biệt gắn `cap` 14–18 cho cầu thủ dự bị vừa trở lại sau chấn thương), `usageShifts` (`{"player":"Tên","mult":1.06,"reason":"..."}` — KHÓA TRẦN ≤1.06 với siêu sao ≥26 PPG hoặc đội mất ≥2 trụ cột dễ bị kèm đôi; nếu Big Man bị vây thì đẩy +usage cho Guard cầm bóng số 2), `staggerQ1` (mảng tên Starter hay bị HLV rút sớm phút 5–6 Q1 như stretch big ném 3 để xoay tua đầu Q2), `paceDelta` (-0.06 đến +0.06). Không chắc thì để mảng rỗng `[]` và depth `9`.',
+              '  * `coachPlan` (JSON cho Giả Lập Coach Brain v10.9.6): BẮT BUỘC số hóa ý đồ HLV mỗi trận: `awayRotationDepth` & `homeRotationDepth` (7–10 người thực đánh trận cân), `minuteShifts` (tối đa 4 cầu thủ có biến động phút thật: `{"player":"Tên","delta":+4,"cap":null,"floor":null,"reason":"..."}`, đặc biệt gắn `cap` 14–18 cho cầu thủ dự bị vừa trở lại sau chấn thương), `usageShifts` (`{"player":"Tên","mult":1.06,"reason":"..."}` — KHÓA TRẦN ≤1.06 với siêu sao ≥26 PPG hoặc đội mất ≥2 trụ cột dễ bị kèm đôi; nếu Big Man bị vây thì đẩy +usage cho Guard cầm bóng số 2), `staggerQ1` (mảng tên Starter hay bị HLV rút sớm phút 5–6 Q1 như stretch big ném 3 để xoay tua đầu Q2), `paceDelta` (-0.035 đến +0.035). CHỈ ĐƯỢC dùng tên cầu thủ có trong `activeRoleLineups` (cấm tuyệt đối bịa cầu thủ đã chuyển đội mùa cũ!). Không chắc thì để mảng rỗng `[]` và depth `9`.',
               '  * `boxGameScript` (BOX 12-13): BẮT BUỘC tách rõ nhịp **H1** (ai bị kèm chặt/đóng hộp đầu trận, vệ tinh hoặc đội hình dự bị 6th-man gánh Q2) vs **H2** (điều chỉnh Q3 siêu sao mới bung sức hay đối thủ vỡ trận), rủi ro rút trụ cột Q4 & chốt `predScore` đồng nhất với `zeroBiasMathScore` (trận chấp sâu/blowout cao CẤM viết sát nút Q4 hay bơm +phút cho sao GTD). Thêm `rolePivots` (2–3 cầu thủ NBA khỏe mạnh ≥24p).',
               'GIAI ĐOẠN 2 (`results` — thẩm định từng chân NBA, trả đúng `legId` và `bet` gốc):',
               `  * ${cushionRuleV8}`,
@@ -13162,7 +13162,28 @@
         const vac = ((p37 && p37.outProfilesByTeam && p37.outProfilesByTeam[tm]) || [])
           .filter(op => (op.ppg || 0) >= 12 || (op.rpg || 0) >= 7 || (op.apg || 0) >= 5)
           .map(op => `${op.name} OUT (${op.ppg.toFixed(1)}p/${op.rpg.toFixed(1)}r/${op.apg.toFixed(1)}a)`);
-        activeRoleLineups[tm] = { starters: st.slice(0, 5), vacatedWorkload: vac };
+        // v10.9.6 Anti-Hallucination Active Roster Lock: Bơm danh sách cầu thủ thực tế mùa 2026-27 của từng đội vào payload 13 BOX!
+        const sideOutSet = new Set(((tm === g.awayAbbr ? hw.awayOut : hw.homeOut) || []).map(x => norm(x.name || '')));
+        const sbDateKey = `NBA:${g.gameDate || slateDateVal}`;
+        const sbTeamMeta = (hubDB.espnScoreboardMap && hubDB.espnScoreboardMap[sbDateKey] && hubDB.espnScoreboardMap[sbDateKey][tm]) || null;
+        const tid = sbTeamMeta && sbTeamMeta.teamId ? String(sbTeamMeta.teamId) : '';
+        const rosObj = tid ? hubDB.espnTeamRosters[`NBA:${tid}`] : null;
+        const seenRos = new Set();
+        const verifiedActiveRoster = [];
+        if (rosObj && rosObj.byName) {
+          Object.values(rosObj.byName).forEach(rec => {
+            if (!rec || !rec.name) return;
+            const nk = norm(rec.name);
+            if (!nk || seenRos.has(nk) || sideOutSet.has(nk)) return;
+            seenRos.add(nk);
+            verifiedActiveRoster.push(`${rec.name}${rec.pos ? ` (${rec.pos})` : ''}`);
+          });
+        }
+        activeRoleLineups[tm] = {
+          starters: st.slice(0, 5),
+          verifiedActiveRoster: verifiedActiveRoster.slice(0, 12),
+          vacatedWorkload: vac
+        };
       } else if (lg === 'NFL' || lg === 'NCAAF') {
         const dc = p37 && p37.teamDepthCharts && p37.teamDepthCharts[tm];
         const st = (dc && Array.isArray(dc.offStarters))
@@ -13274,14 +13295,17 @@
 
     const sportSysV1053 = {
       NBA: [
-        'Bạn là Chuyên Gia Master Homework 13 BOX + Coach Brain — CHUYÊN KHOA NBA v10.9.5 (KHÔNG CẦN VÉ, CHỈ LẬP HOMEWORK ĐỂ BƠM TRỰC TIẾP VÀO GIẢ LẬP 3,000 SIMS).',
-        'Với MỖI trận NBA trong `games`, trả về đầy đủ 13 BOX + JSON `coachPlan` thật chính xác từ tin chấn thương, 5 Hộc, rotation HLV & Google Search:',
+        'Bạn là Chuyên Gia Master Homework 13 BOX + Coach Brain — CHUYÊN KHOA NBA v10.9.6 (KHÔNG CẦN VÉ, CHỈ LẬP HOMEWORK ĐỂ BƠM TRỰC TIẾP VÀO GIẢ LẬP 3,000 SIMS).',
+        'QUY TẮC CHỐNG ẢO GIÁC BẮT BUỘC (KHÓA ROSTER & HLV MÙA 2026–27):',
+        '  * CHỈ ĐƯỢC NHẮC TÊN cầu thủ nằm trong `activeRoleLineups[đội].starters`, `activeRoleLineups[đội].verifiedActiveRoster` hoặc `verifiedInjuries` của đúng trận đó. TUYỆT ĐỐI CẤM nhắc tên cầu thủ đã chuyển sang đội khác ở mùa trước (VD: cấm nhắc cầu thủ không có trong roster trận).',
+        '  * BẮT BUỘC xác minh đúng tên HLV trưởng NBA ĐƯƠNG NHIỆM mùa 2026–27 từ Google Search/5 Hộc (TUYỆT ĐỐI CẤM gọi tên HLV cũ đã nghỉ hưu/sa thải như Popovich, Thibodeau, Jenkins, Budenholzer nếu không còn dẫn đội; nếu chưa xác minh chắc 100%, BẮT BUỘC ghi "HLV đội [Mã]" thay vì đoán tên!).',
+        'Với MỖI trận NBA trong `games`, trả về đầy đủ 13 BOX + JSON `coachPlan`:',
         '  * `boxEnvAndInjuries`: Chấn thương OUT/GTD, B2B, phòng vị trí rỗng.',
-        '  * `boxSchemeMatchup`: Sơ đồ thủ đối thủ (Drop/Switch/3PT góc, có vây/đóng hộp ngôi sao sơn như Mobley+Allen kèm Big không?) & điểm hở matchup (nhất là đội hình 2 khi đối thủ mỏng guard/wing).',
-        '  * `boxCoachAndRotation`: BẮT BUỘC xác minh ĐÚNG tên HLV trưởng NBA đương nhiệm mùa 2026–27 từ Google Search/5 Hộc (TUYỆT ĐỐI CẤM gọi nhầm HLV mùa cũ đã rời đội; nếu không chắc tên HLV thì ghi "HLV đội [Mã]" chứ KHÔNG đoán bừa!). Nêu độ sâu rotation thực đánh, cầu thủ được đôn phút vs cầu thủ bị cắt/giới hạn phút, và vai trò 6th-man ghi điểm đầu Q2.',
-        '  * `boxGameScript`: BẮT BUỘC tách rõ nhịp **H1** (siêu sao bị kèm chặt đầu trận ai gánh thay — vệ tinh cầm bóng số 2 hay dàn dự bị Q2) vs **H2** (điều chỉnh Q3 sao mới bung sức hay đối thủ hụt hơi/dính lỗi), rủi ro blowout Q4 & chốt `predScore`. KHÓA ĐỒNG NHẤT: Chiều đội thắng/dẫn điểm & rủi ro Blowout PHẢI khớp với `zeroBiasMathScore`, `modelBlowoutLevel` và `marketSpread` (nếu đội chấp ≥10đ hoặc `modelBlowoutLevel="HIGH"`, CẤM viết trận sát nút Q4 hay ép sao chính đánh 38+ phút!).',
-        '  * `coachPlan`: `awayRotationDepth`/`homeRotationDepth` (7–10), `minuteShifts` (`[{"player":"Tên","delta":+3,"cap":null,"floor":null,"reason":"..."}]`, đặc biệt gắn `cap` 14–18 cho dự bị vừa trở lại), `usageShifts` (`[{"player":"Tên","mult":1.06,"reason":"..."}]` — KHÓA TRẦN ≤1.06 cho siêu sao ≥26 PPG hoặc đội vắng ≥2 trụ cột dễ bị kèm đôi; khi Big Man bị vây hãy bơm cho Guard cầm bóng tuyến 2), `staggerQ1` (Starter hay bị rút sớm Q1), `paceDelta` (-0.06 đến +0.06). CẤM bơm `+delta` phút hoặc `usageShifts > 1.0` cho cầu thủ đang nằm trong `awayGTD`/`homeGTD` hoặc sao chính ở trận chấp sâu ≥10đ!',
-        '  * `rolePivots`: 2–3 cầu thủ NBA khỏe mạnh (không GTD) ≥24p hưởng lợi workload nhất trận.'
+        '  * `boxSchemeMatchup`: Sơ đồ thủ đối thủ (Drop/Switch/3PT góc, có vây/đóng hộp ngôi sao sơn không?) & điểm hở matchup (nhất là đội hình 2 khi đối thủ mỏng guard/wing).',
+        '  * `boxCoachAndRotation`: Độ sâu rotation thực đánh, cầu thủ được đôn phút vs cầu thủ bị cắt/giới hạn phút, và vai trò 6th-man ghi điểm đầu Q2 (chỉ dùng tên trong `activeRoleLineups`).',
+        '  * `boxGameScript`: BẮT BUỘC tách rõ nhịp **H1** vs **H2**, rủi ro blowout Q4 & chốt `predScore`. KHÓA ĐỒNG NHẤT TUYỆT ĐỐI: Đội thắng, chiều dẫn điểm & rủi ro Blowout PHẢI KHỚP 100% với `zeroBiasMathScore`, `modelBlowoutLevel` và `marketSpread` (CẤM viết đội cửa dưới thắng nếu `zeroBiasMathScore` & `marketSpread` đều nghiêng về đội kia; nếu chấp ≥10đ hoặc `modelBlowoutLevel="HIGH"`, CẤM viết sát nút Q4 hay ép sao chính đánh 38+ phút!).',
+        '  * `coachPlan`: `awayRotationDepth`/`homeRotationDepth` (7–10), `minuteShifts` (`[{"player":"Tên","delta":+3,"cap":null,"floor":null,"reason":"..."}]`, gắn `cap` 14–18 cho dự bị vừa trở lại), `usageShifts` (`[{"player":"Tên","mult":1.06,"reason":"..."}]` — KHÓA TRẦN ≤1.06 cho siêu sao ≥26 PPG hoặc đội vắng ≥2 trụ cột dễ bị kèm đôi; khi Big Man bị vây hãy bơm cho Guard cầm bóng tuyến 2), `staggerQ1` (Starter hay bị rút sớm Q1), `paceDelta` (-0.035 đến +0.035). CẤM bơm `+delta` phút hoặc `usageShifts > 1.0` cho cầu thủ `awayGTD`/`homeGTD` hoặc sao chính ở trận chấp sâu ≥10đ!',
+        '  * `rolePivots`: 2–3 cầu thủ NBA khỏe mạnh (không GTD, có trong `verifiedActiveRoster`) ≥24p hưởng lợi workload nhất trận.'
       ],
       NHL: [
         'Bạn là Chuyên Gia Master Homework 13 BOX + Line Coach — CHUYÊN KHOA NHL v10.5.3 (LẬP HOMEWORK BƠM TRỰC TIẾP VÀO GIẢ LẬP 3,000 SIMS).',
@@ -13316,16 +13340,16 @@
       const chunk = missing.slice(bIdx * batchSize, (bIdx + 1) * batchSize);
       const labels = chunk.map(g => `${g.awayAbbr}@${g.homeAbbr}`).join(', ');
       if (opts.onProgress) {
-        opts.onProgress(`🧠 Bước 1/2 · 13 BOX + Coach/QB (${bIdx + 1}/${totalBatches}: ${labels}) · Trần 28s/nhóm...`);
+        opts.onProgress(`🧠 Bước 1/2 · 13 BOX + Coach/QB (${bIdx + 1}/${totalBatches}: ${labels}) · Trần 36s/nhóm...`);
       }
 
-      // v10.5.8 Per-batch hard AbortController (28s cap + instant cancel when user clicks Stop or Skip-to-Sim!)
+      // v10.9.6 Per-batch hard AbortController (36s cap + instant cancel when user clicks Stop or Skip-to-Sim!)
       const batchCtrl = new AbortController();
       const onExtCancel = () => { try { batchCtrl.abort(); } catch (e) {} };
       if (extAbortCtrl && extAbortCtrl.signal) {
         extAbortCtrl.signal.addEventListener('abort', onExtCancel, { once: true });
       }
-      const batchHardTimer = setTimeout(() => { try { batchCtrl.abort(); } catch (e) {} }, 28000);
+      const batchHardTimer = setTimeout(() => { try { batchCtrl.abort(); } catch (e) {} }, 36000);
 
       try {
         // Ensure Tầng 1 (injuries, depth charts, weather, QB/RB habits) ready for every game in this batch first
@@ -13434,6 +13458,101 @@
       }
     }
 
+    // v10.9.6 Auto-Retry Pass: Tự động vét lại 1 lượt nhanh (không search) cho các trận bị timeout/429 ở lượt đầu (tránh rớt 2 trận cuối bảng!)
+    const stillMissing = missing.filter(g => !resolvedMap.has(`${g.league || sp}:${g.awayAbbr}@${g.homeAbbr}`));
+    if (stillMissing.length > 0 && !isAbortedNow()) {
+      const retryBatches = Math.ceil(stillMissing.length / batchSize);
+      for (let rIdx = 0; rIdx < retryBatches; rIdx++) {
+        if (isAbortedNow()) break;
+        const rChunk = stillMissing.slice(rIdx * batchSize, (rIdx + 1) * batchSize);
+        const rLabels = rChunk.map(g => `${g.awayAbbr}@${g.homeAbbr}`).join(', ');
+        if (opts.onProgress) {
+          opts.onProgress(`🔄 Vét lại 13 BOX (${rIdx + 1}/${retryBatches}: ${rLabels}) · Nhịp nhanh 24s...`);
+        }
+        const retryCtrl = new AbortController();
+        const onExtCancelR = () => { try { retryCtrl.abort(); } catch (e) {} };
+        if (extAbortCtrl && extAbortCtrl.signal) {
+          extAbortCtrl.signal.addEventListener('abort', onExtCancelR, { once: true });
+        }
+        const retryTimer = setTimeout(() => { try { retryCtrl.abort(); } catch (e) {} }, 24000);
+        try {
+          const rPayload = rChunk.map(g => buildStandaloneGamePayloadV1053(g, slateDateVal));
+          const rTokens = new Set();
+          rChunk.forEach(g => [g.awayAbbr, g.homeAbbr, g.awayName, g.homeName].filter(Boolean).forEach(x => rTokens.add(norm(x))));
+          const rIntel = (intelRadarStateV76.items || [])
+            .filter(it => it && !it.archived && String(it.sport || '').toUpperCase() === sp)
+            .filter(it => {
+              const hay = ` ${norm(`${it.title || ''} ${it.summary || ''} ${(it.entities || []).join(' ')}`)} `;
+              return [...rTokens].some(tk => tk.length <= 3 ? hay.includes(` ${tk} `) : hay.includes(tk));
+            })
+            .slice(0, 12)
+            .map(it => ({
+              sport: it.sport,
+              buckets: it.buckets || [],
+              signalQuality: it.signalQuality || 'NEUTRAL',
+              title: it.title,
+              summary: clipClean(it.summary || '', 160),
+              entities: (it.entities || []).slice(0, 6)
+            }));
+          const outRetry = await runStructuredHomeworkJsonV501(
+            models,
+            clientApiKey,
+            sysPrompt,
+            {
+              slateDate: slateDateVal,
+              sport: sp,
+              liveIntelMemory: rIntel,
+              liveGoogleSearchIntel: 'Lượt vét nhanh: dùng trực tiếp dữ liệu thực tế 7 cổng, verifiedActiveRoster & Bộ Nhớ 5 Hộc bên dưới.',
+              games: rPayload
+            },
+            14000,
+            retryCtrl,
+            2
+          );
+          const rArr = (outRetry && outRetry.data && Array.isArray(outRetry.data.gamesHomework)) ? outRetry.data.gamesHomework : [];
+          const rCleaned = rArr.filter(gh => gh && (gh.gameKey || gh.matchup)).map(gh => {
+            let gkFixed = String(gh.gameKey || '').trim();
+            if (!gkFixed || !rChunk.some(g => `${g.league || sp}:${g.awayAbbr}@${g.homeAbbr}` === gkFixed)) {
+              const matchedG = rChunk.find(g => norm(gh.matchup || '').includes(norm(g.awayAbbr)) && norm(gh.matchup || '').includes(norm(g.homeAbbr)));
+              if (matchedG) gkFixed = `${matchedG.league || sp}:${matchedG.awayAbbr}@${matchedG.homeAbbr}`;
+            }
+            return {
+              ...gh,
+              gameKey: gkFixed,
+              rolePivots: Array.isArray(gh.rolePivots) ? gh.rolePivots.map(x => sanitizeIndependentText(x)).filter(Boolean).slice(0, 4) : [],
+              coachPlan: (sp === 'NBA')
+                ? sanitizeCoachPlanGlobalV1053(gh.coachPlan)
+                : (sp === 'NHL'
+                  ? (() => {
+                      const nhlCp = sanitizeCoachPlanGlobalV1053(gh.coachPlan);
+                      return (nhlCp && (nhlCp.usageShifts.length || Math.abs(nhlCp.paceDelta || 0) >= 0.01))
+                        ? { awayRotationDepth: null, homeRotationDepth: null, minuteShifts: [], usageShifts: nhlCp.usageShifts, staggerQ1: [], paceDelta: Math.max(-0.04, Math.min(0.04, nhlCp.paceDelta || 0)) }
+                        : null;
+                    })()
+                  : null),
+              qbPlan: (sp === 'NFL') ? sanitizeQbPlanGlobalV1053(gh.qbPlan) : null,
+              _usedSearch: false,
+              _fromStandalone: true
+            };
+          }).filter(gh => gh.gameKey);
+          if (rCleaned.length) {
+            saveGamesHomeworkToCacheV1053(rCleaned, slateDateVal, rosterSigMap);
+            rCleaned.forEach(gh => resolvedMap.set(gh.gameKey, gh));
+          }
+        } catch (err) {
+          // Safe fallback to Tier 1 if retry also fails
+        } finally {
+          clearTimeout(retryTimer);
+          if (extAbortCtrl && extAbortCtrl.signal) {
+            try { extAbortCtrl.signal.removeEventListener('abort', onExtCancelR); } catch (e) {}
+          }
+        }
+        if (rIdx + 1 < retryBatches && !isAbortedNow()) {
+          await new Promise(r => setTimeout(r, 350));
+        }
+      }
+    }
+
     return [...resolvedMap.values()];
   }
 
@@ -13491,7 +13610,7 @@
     }
   };
 </script>
-<script src="./simulator.js?v=1095"></script>
+<script src="./simulator.js?v=1096"></script>
 </body>
 </html>
-<!-- Check Keo v10.9.5 -->
+<!-- Check Keo v10.9.6 -->
