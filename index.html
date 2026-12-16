@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
   <meta name="theme-color" content="#b91c1c" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v10.9.3 — 2 Chế Độ Vé Tinh Gọn (Khóa Cách Ly Môn/Ngày) · Hũ Vàng 24K</title>
+  <title>Check Kèo v10.9.4 — 2 Chế Độ Vé Tinh Gọn (Khóa Sự Thật 13 BOX + Chống Rớt Trận) · Hũ Vàng 24K</title>
   <style>
     :root {
       --bg: #b91c1c;
@@ -1237,7 +1237,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v10.9.3 · 2-Mode Engine</span>
+          <span class="ver-badge">v10.9.4 · 2-Mode Engine</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1567,7 +1567,7 @@
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v10.9.3...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v10.9.4...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -3974,7 +3974,7 @@
       `Với mỗi trận, tóm tắt ngắn gọn 3 gạch đầu dòng thực tế (tổng cộng dưới 320 từ, văn bản thuần, KHÔNG viết JSON):`,
       `1) Chấn thương/Inactives phút chót, TÂN BINH MỚI KÝ / ĐÔN PRACTICE SQUAD / VỪA KÍCH HOẠT (7 ngày qua), đội hình xuất phát/tuyến đá thật hôm nay (NBA Starter, NHL Line 1-4/PP1, NFL Depth Chart & Backfield chia tải) & giới hạn phút nếu có.`,
       `2) PHỄU PHÒNG NGỰ THEO VỊ TRÍ (Positional Matchup Funnel) & H2H: Hàng thủ đối thủ đang để hở vị trí nào nhất và khóa chặt vị trí nào (NFL: WR biên vs Slot vs TE vs RB checkdown; NBA: PG/Wing/Center/3PT góc; NHL: bóp trung lộ/slot hay hở cánh, đối đầu PP% vs PK%) & thời tiết gió/mưa nếu là NFL/NCAAF.`,
-      `3) HLV ĐƯƠNG NHIỆM 2026, THÓI QUEN QB & CHIA BÓNG (NFL/NCAAF): Xác minh ĐÚNG tên HLV trưởng (HC) & OC đang cầm quân mùa 2026 (cấm dùng tên HLV cũ đã bị sa thải). QB xuất phát hay tự chạy (scrambler/dual-threat) hay đứng pocket? Top 2 mục tiêu ruột (Fav Targets) của QB? Xu hướng đánh dọc ra biên hay xả checkdown cho RB/TE? Backfield chia carry 50/50 hay RB1 độc chiếm?`
+      `3) HLV ĐƯƠNG NHIỆM MÙA 2026-27 (ÁP DỤNG CẢ NBA, NHL & NFL): BẮT BUỘC xác minh ĐÚNG tên HLV trưởng (HC) đang cầm quân hiện tại mùa 2026-27 (TUYỆT ĐỐI CẤM gọi nhầm HLV cũ đã bị sa thải/chuyển đội như Thibodeau hay Taylor Jenkins!). Với NBA: nêu độ sâu rotation & cầu thủ bị giới hạn phút/GTD. Với NFL/NCAAF: nêu thêm OC đương nhiệm, QB hay tự chạy hay pocket, Top 2 Fav Targets và backfield chia tải.`
     ].join('\n');
 
     for (const modelId of searchCandidates.slice(0, Math.max(1, maxModels))) {
@@ -11515,9 +11515,9 @@
               'GIAI ĐOẠN 1 (`gamesHomework`): Dựng 13 BOX cho từng trận NBA từ dữ liệu thực tế + Google Search + Bộ Nhớ 5 Hộc NBA:',
               '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương OUT/GTD sát giờ (ưu tiên tuyệt đối `manualInjuryOverrides`), B2B, phòng vị trí rỗng (`positionalRoomAlerts`: NBA_BIG_WIPEOUT / NBA_GUARD_THIN / NBA_WING_THIN).',
               '  * `boxSchemeMatchup` (BOX 5-8): Sơ đồ phòng ngự đối thủ (Drop/Switch, bảo vệ sơn, thả 3PT góc) & `comparableOpponents` (2–3 đối thủ cùng hồ sơ).',
-              '  * `boxCoachAndRotation` (BOX 9-11): Ý đồ HLV, rotation & phân bổ phút/FGA theo `activeRoleLineups` và `cleanL5CoachHabit` (đã loại blowout ≥16đ).',
+              '  * `boxCoachAndRotation` (BOX 9-11): BẮT BUỘC xác minh đúng tên HLV trưởng NBA đương nhiệm mùa 2026–27 từ Google Search/5 Hộc (cấm gọi nhầm HLV mùa cũ; không chắc thì ghi "HLV [Mã]"). Phân tích rotation & phút/FGA theo `activeRoleLineups` và `cleanL5CoachHabit`.',
               '  * `coachPlan` (JSON cho Giả Lập Coach Brain v10.2): BẮT BUỘC số hóa ý đồ HLV mỗi trận: `awayRotationDepth` & `homeRotationDepth` (7–10 người thực đánh trận cân), `minuteShifts` (tối đa 4 cầu thủ có biến động phút thật: `{"player":"Tên","delta":+4,"cap":null,"floor":null,"reason":"..."}`, đặc biệt gắn `cap` 14–18 cho cầu thủ dự bị vừa trở lại sau chấn thương), `usageShifts` (`{"player":"Tên","mult":1.08,"reason":"..."}`), `staggerQ1` (mảng tên Starter hay bị HLV rút sớm phút 5–6 Q1 như stretch big ném 3 để xoay tua đầu Q2), `paceDelta` (-0.06 đến +0.06). Không chắc thì để mảng rỗng `[]` và depth `9`.',
-              '  * `boxGameScript` (BOX 12-13): Kịch bản 4 hiệp, rủi ro rút trụ cột Q4 khi dẫn sâu & chốt `predScore` thống nhất. Thêm `rolePivots` (2–3 cầu thủ NBA khỏe mạnh ≥24p hưởng lợi workload).',
+              '  * `boxGameScript` (BOX 12-13): Kịch bản 4 hiệp, rủi ro rút trụ cột Q4 khi dẫn sâu & chốt `predScore` đồng nhất với `zeroBiasMathScore` (trận chấp sâu/blowout cao CẤM viết sát nút Q4 hay bơm +phút cho sao GTD). Thêm `rolePivots` (2–3 cầu thủ NBA khỏe mạnh ≥24p).',
               'GIAI ĐOẠN 2 (`results` — thẩm định từng chân NBA, trả đúng `legId` và `bet` gốc):',
               `  * ${cushionRuleV8}`,
               '  * ROLE-FIRST 2-LANE: Tính theo `Rate × Phút Role thực tế hôm nay`. Ở Làn 2 (đôn lên Starter), bỏ qua L5 dự bị cũ. Phân biệt Primary Creator (AST/36 ≥ 6.2) vs Combo/Scoring Guard (AST/36 < 5.4 — CẤM chấm "green" cửa AST đơn chỉ vì đồng đội OUT!).',
@@ -13009,7 +13009,7 @@
 
 
   // ====== v10.5.3 STANDALONE HOMEWORK-FIRST 13 BOX + COACH/QB PLAN ENGINE (ZERO-SLIP REQUIRED!) ======
-  const HW13_CACHE_KEY_V1053 = 'checkkeo_hw13_cache_v1057';
+  const HW13_CACHE_KEY_V1053 = 'checkkeo_hw13_cache_v1094';
   const HW13_CACHE_TTL_MS = 45 * 60 * 1000;
 
   function loadHw13CacheMapV1053() {
@@ -13216,7 +13216,10 @@
         [g.awayAbbr]: p37.teamRbCommitteeMap[g.awayAbbr]?.summary || null,
         [g.homeAbbr]: p37.teamRbCommitteeMap[g.homeAbbr]?.summary || null
       } : undefined,
-      zeroBiasMathScore: p37 ? p37.predScoreStr : ''
+      zeroBiasMathScore: p37 ? p37.predScoreStr : '',
+      modelBlowoutLevel: p37 ? (p37.blowoutLevel || '') : '',
+      marketSpread: g.spreadDetails || '',
+      marketTotal: Number(g.totalNum) || 0
     };
   }
 
@@ -13271,14 +13274,14 @@
 
     const sportSysV1053 = {
       NBA: [
-        'Bạn là Chuyên Gia Master Homework 13 BOX + Coach Brain — CHUYÊN KHOA NBA v10.5.3 (KHÔNG CẦN VÉ, CHỈ LẬP HOMEWORK ĐỂ BƠM TRỰC TIẾP VÀO GIẢ LẬP 3,000 SIMS).',
+        'Bạn là Chuyên Gia Master Homework 13 BOX + Coach Brain — CHUYÊN KHOA NBA v10.9.4 (KHÔNG CẦN VÉ, CHỈ LẬP HOMEWORK ĐỂ BƠM TRỰC TIẾP VÀO GIẢ LẬP 3,000 SIMS).',
         'Với MỖI trận NBA trong `games`, trả về đầy đủ 13 BOX + JSON `coachPlan` thật chính xác từ tin chấn thương, 5 Hộc, rotation HLV & Google Search:',
         '  * `boxEnvAndInjuries`: Chấn thương OUT/GTD, B2B, phòng vị trí rỗng.',
         '  * `boxSchemeMatchup`: Sơ đồ thủ đối thủ (Drop/Switch/3PT góc) & điểm hở matchup.',
-        '  * `boxCoachAndRotation`: Ý đồ HLV, độ sâu rotation thực đánh, cầu thủ được đôn phút vs cầu thủ bị cắt phút/giới hạn phút sau chấn thương.',
-        '  * `boxGameScript`: Kịch bản 4 hiệp, rủi ro blowout Q4 & chốt `predScore`.',
-        '  * `coachPlan`: `awayRotationDepth`/`homeRotationDepth` (7–10), `minuteShifts` (`[{"player":"Tên","delta":+3,"cap":null,"floor":null,"reason":"..."}]`, đặc biệt gắn `cap` 14–18 cho dự bị vừa trở lại), `usageShifts` (`[{"player":"Tên","mult":1.08,"reason":"..."}]`), `staggerQ1` (Starter hay bị rút sớm Q1), `paceDelta` (-0.06 đến +0.06).',
-        '  * `rolePivots`: 2–3 cầu thủ NBA khỏe mạnh ≥24p hưởng lợi workload nhất trận.'
+        '  * `boxCoachAndRotation`: BẮT BUỘC xác minh ĐÚNG tên HLV trưởng NBA đương nhiệm mùa 2026–27 từ Google Search/5 Hộc (TUYỆT ĐỐI CẤM gọi nhầm HLV mùa cũ đã rời đội; nếu không chắc tên HLV thì ghi "HLV đội [Mã]" chứ KHÔNG đoán bừa!). Nêu độ sâu rotation thực đánh, cầu thủ được đôn phút vs cầu thủ bị cắt/giới hạn phút.',
+        '  * `boxGameScript`: Kịch bản 4 hiệp, rủi ro blowout Q4 & chốt `predScore`. KHÓA ĐỒNG NHẤT: Chiều đội thắng/dẫn điểm & rủi ro Blowout PHẢI khớp với `zeroBiasMathScore`, `modelBlowoutLevel` và `marketSpread` (nếu đội chấp ≥10đ hoặc `modelBlowoutLevel="HIGH"`, CẤM viết trận sát nút Q4 hay ép sao chính đánh 38+ phút!).',
+        '  * `coachPlan`: `awayRotationDepth`/`homeRotationDepth` (7–10), `minuteShifts` (`[{"player":"Tên","delta":+3,"cap":null,"floor":null,"reason":"..."}]`, đặc biệt gắn `cap` 14–18 cho dự bị vừa trở lại), `usageShifts` (`[{"player":"Tên","mult":1.08,"reason":"..."}]`), `staggerQ1` (Starter hay bị rút sớm Q1), `paceDelta` (-0.06 đến +0.06). CẤM bơm `+delta` phút hoặc `usageShifts > 1.0` cho cầu thủ đang nằm trong `awayGTD`/`homeGTD` hoặc sao chính ở trận chấp sâu ≥10đ!',
+        '  * `rolePivots`: 2–3 cầu thủ NBA khỏe mạnh (không GTD) ≥24p hưởng lợi workload nhất trận.'
       ],
       NHL: [
         'Bạn là Chuyên Gia Master Homework 13 BOX + Line Coach — CHUYÊN KHOA NHL v10.5.3 (LẬP HOMEWORK BƠM TRỰC TIẾP VÀO GIẢ LẬP 3,000 SIMS).',
@@ -13488,7 +13491,7 @@
     }
   };
 </script>
-<script src="./simulator.js?v=1093"></script>
+<script src="./simulator.js?v=1094"></script>
 </body>
 </html>
-<!-- Check Keo v10.9.3 -->
+<!-- Check Keo v10.9.4 -->
