@@ -1,10 +1,10 @@
-// Check Kèo v10.9.4 — Zero-Drop Auto-Retry Scan + GTD Anti-Inflation Guard + Market-Anchored Mode 1 & Clean-Pace Mode 2
+// Check Kèo v10.9.5 — Star Usage Ceiling + Big/Guard Blitz Split + 6th-Man Scoring Floor + Mode 1 22p Min + H1/H2 Rhythm
 // Pulls 100% REAL ESPN/NHL Player Stats + Master Homework (RV, Room Mismatch, 5-Bucket Intel, Weather, QB/RB Habits)
 // Runs 1,000 Fat-Tail Monte Carlo Sims -> Projects Final Score & Every Player's Boxscore -> 1-Click Slip Builder -> Gambly .5
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.9.4';
+  const SIM_VERSION = 'v10.9.5';
 
   const TEAM_COLORS = {
     NBA: {
@@ -1998,7 +1998,10 @@
         }
 
         const isGtdPlayer = p.status === 'GTD';
-        const vacGate = p.isDeepReserve ? 0.15 : (isGtdPlayer ? 0.45 : 1.0);
+        const isHighVolStar = (p.basePts || 0) >= 26.0 || (p.baseFga || 0) >= 18.0;
+        const isDepletedTeam = outs.length >= 2;
+        const isQualitySixthMan = !p.starter && !p.isDeepReserve && !p.isReturningStar && !isGtdPlayer && (p.basePts || 0) >= 10.5 && (p.min || 0) >= 18.0;
+        const vacGate = p.isDeepReserve ? 0.15 : (isGtdPlayer ? 0.45 : (isHighVolStar && isDepletedTeam ? 0.52 : 1.0));
         const ptsVac = vacPts * wUsage * 0.58 * vacGate;
         const rebVac = Math.min(isBig ? 1.3 : 0.7, vacReb * (isBig ? wMin * 0.60 : wMin * 0.20) * vacGate);
         // v10.9.0 Hard Individual astVac Cap (+12%..+22% baseline; max +2.1 AST playmakers, <= 0.45 AST non-handlers)
@@ -2008,11 +2011,16 @@
           : Math.min(0.45, Math.max(0.20, (p.baseAst || 1.5) * 0.12));
         const astVac = Math.min(astVacCap, astVacRaw);
 
-        // v10.9.4 GTD Attribution Ceiling: Không bơm +12%..+18% usage chồng lên cầu thủ đang bị cắt phút vì GTD!
-        const effRoleBoost = isGtdPlayer ? Math.min(intelMod.roleBoost, 1.03) : intelMod.roleBoost;
-        const maxAttrCap = isGtdPlayer ? 1.05 : 1.18;
-        const nbaPtsAttr = clamp(effRoleBoost * mmPts, 0.82, maxAttrCap);
-        const nbaRebAttr = clamp(mmReb, 0.84, maxAttrCap);
+        // v10.9.5 Superstar Usage Ceiling + GTD Ceiling + 6th-Man vs Thin Bench Cushion
+        let effRoleBoost = isGtdPlayer ? Math.min(intelMod.roleBoost, 1.03) : intelMod.roleBoost;
+        if (isHighVolStar && effRoleBoost > 1.06) {
+          effRoleBoost = 1.06;
+          p.tags = (p.tags || []).map(tg => /^🧠 Coach \+\d+% Usg$/.test(tg) ? '🧠 Coach +6% Usg' : tg);
+        }
+        const sixthManThinBoost = (isQualitySixthMan && (oppGuardThin || oppWingThin)) ? 1.06 : 1.0;
+        const maxAttrCap = isGtdPlayer ? 1.05 : (isHighVolStar ? 1.09 : 1.18);
+        const nbaPtsAttr = clamp(effRoleBoost * mmPts * sixthManThinBoost, 0.82, maxAttrCap);
+        const nbaRebAttr = clamp(mmReb, 0.84, isGtdPlayer ? 1.05 : 1.16);
         const nbaAstAttr = clamp(effRoleBoost * mmAst, 0.82, maxAttrCap);
         p.pts = +(((p.basePts * minScale) + ptsVac * gtdMult) * nbaPtsAttr).toFixed(1);
         p.reb = +(((p.baseReb * minScale) + rebVac * gtdMult) * nbaRebAttr).toFixed(1);
@@ -2026,7 +2034,9 @@
       const rotPtsTarget = effTargetPts * rotPtsShare;
       if (activePtsSum > rotPtsTarget * 1.015) {
         let ptsExcess = activePtsSum - rotPtsTarget;
-        const benchPtsGrp = actives.filter(p => !p.starter);
+        // v10.9.5 Protect Quality 6th-Man Scorers (e.g. DeRozan >=10.5 PPG, >=18p): max 11% trim instead of 36%!
+        const lowBenchPtsGrp = actives.filter(p => !p.starter && ((p.basePts || 0) < 10.5 || (p.min || 0) < 18.0));
+        const sixthManPtsGrp = actives.filter(p => !p.starter && (p.basePts || 0) >= 10.5 && (p.min || 0) >= 18.0);
         const secStPtsGrp = actives.filter(p => p.starter && (p.basePts || 0) < 17.5);
         const coreStarGrp = actives.filter(p => p.starter && (p.basePts || 0) >= 17.5);
         const trimPtsTier = (grp, maxCutFrac) => {
@@ -2037,7 +2047,8 @@
           grp.forEach(p => { p.pts = +(p.pts * (1 - maxCutFrac * r)).toFixed(1); });
           ptsExcess = Math.max(0, ptsExcess - slack * r);
         };
-        trimPtsTier(benchPtsGrp, 0.36);
+        trimPtsTier(lowBenchPtsGrp, 0.36);
+        trimPtsTier(sixthManPtsGrp, 0.11);
         trimPtsTier(secStPtsGrp, 0.08);
         trimPtsTier(coreStarGrp, 0.05);
         if (ptsExcess > 0.5) {
@@ -2853,7 +2864,7 @@
     }
     simState.tuners.awayForm = (p37 && p37.teamSchedules && p37.teamSchedules[gameObj.awayAbbr]) || null;
     simState.tuners.homeForm = (p37 && p37.teamSchedules && p37.teamSchedules[gameObj.homeAbbr]) || null;
-    simState.tuners.blitzStar = (aiHw && /blitz|double[\s-]*team|kèm rát/i.test(`${aiHw.boxSchemeMatchup || ''} ${aiHw.boxCoachAndRotation || ''}`)) ? 0.5 : 0;
+    simState.tuners.blitzStar = (aiHw && /blitz|double[\s-]*team|box[\s-]*and[\s-]*one|kèm rát|kèm chặt|khóa chặt|vây|đóng hộp/i.test(`${aiHw.boxSchemeMatchup || ''} ${aiHw.boxCoachAndRotation || ''} ${aiHw.boxGameScript || ''}`)) ? 0.5 : 0;
     simState.tuners.tightRef = false;
     simState.tuners.weatherPassMult = (p37 && p37.weather && p37.weather.passMult) ? p37.weather.passMult : 1.0;
     simState.tuners.weatherRushMult = (p37 && p37.weather && p37.weather.rushMult) ? p37.weather.rushMult : 1.0;
@@ -3793,6 +3804,19 @@
         const teamShootingSwing = teamShootMap[sd];
         const actives = simState.rosters[sd].filter(p => p.status !== 'OUT');
         const starIdx = actives.reduce((best, p, i) => (p.pts > (actives[best]?.pts || 0) ? i : best), 0);
+        // v10.9.5 Big-vs-Guard Blitz Split: Khi sao bị vây là Big Man (không phải Point-Center), sóng +AST/+PTS dồn về Guard cầm bóng số 2!
+        const starObj = actives[starIdx] || null;
+        const isStarBigBoxed = !!(starObj && (/^(C|PF|F|F-C|C-F)$/i.test(starObj.pos || '') || (starObj.baseReb || starObj.reb || 0) >= 7.5) && (starObj.baseAst || starObj.ast || 0) < 6.0);
+        let secondaryHandlerIdx = -1;
+        if (isStarBigBoxed && t.blitzStar > 0) {
+          let bestHScore = -1;
+          actives.forEach((ap, ai) => {
+            if (ai === starIdx || (ap.min || 0) < 22.0) return;
+            const isG = /^(PG|SG|G)$/i.test(ap.pos || '') || !!ap.isPrimaryHandler;
+            const hScore = (ap.ast || ap.baseAst || 0) * (isG ? 1.6 : 0.85) + (ap.starter ? 3.0 : 0) + (ap.pts || 0) * 0.12;
+            if (hScore > bestHScore) { bestHScore = hScore; secondaryHandlerIdx = ai; }
+          });
+        }
         const targetPtsSide = (sd === 'away' ? t.awayTargetPts : t.homeTargetPts) * sideDelta[sd];
         const sideSumBase = actives.reduce((s, p) => s + (p.pts || 0) * sideDelta[sd], 0);
         const expectedRotTeamPts = Math.max(40, sideSumBase * teamPerf * teamShootingSwing);
@@ -3809,8 +3833,17 @@
           const starterFlowMult = (isBlowout && t.blowoutQ4) ? (absEstMargin >= 22.0 ? 0.73 : 0.78) : starterCloseMult;
           const benchFlowMult = (isBlowout && t.blowoutQ4) ? (absEstMargin >= 22.0 ? 1.24 : 1.17) : benchCloseMult;
           const minMult = (p.starter ? starterFlowMult : benchFlowMult) * foulTrouble;
-          const blitzPtsMult = (idx === starIdx && t.blitzStar > 0) ? (1 - 0.12 * t.blitzStar) : 1.0;
-          const blitzAstMult = (idx === starIdx && t.blitzStar > 0) ? (1 + 0.14 * t.blitzStar) : 1.0;
+          let blitzPtsMult = 1.0;
+          let blitzAstMult = 1.0;
+          if (t.blitzStar > 0) {
+            if (idx === starIdx) {
+              blitzPtsMult = 1 - 0.12 * t.blitzStar;
+              blitzAstMult = isStarBigBoxed ? 1.0 : (1 + 0.14 * t.blitzStar);
+            } else if (isStarBigBoxed && idx === secondaryHandlerIdx) {
+              blitzPtsMult = 1 + 0.06 * t.blitzStar;
+              blitzAstMult = 1 + 0.14 * t.blitzStar;
+            }
+          }
 
           // v10.2 Coach Brain Minute Draw: Deep Reserves (#10-#12) stay 0-6p in close games & unlock Garbage Time in blowouts!
           let min;
@@ -4584,20 +4617,24 @@
       const isStretchTrap = isStretchBigQ1TrapV1014(playerObj);
       const isShortStarter = !!playerObj && bMin > 0 && bMin < 27.5;
       const isWorkhorse = !!playerObj && bMin >= 33.0 && !isStretchTrap && (playerObj.isPrimaryHandler || bFta >= 4.5 || bPts >= 22.0);
+      // v10.9.5 H1-vs-H2 Star Blitz Rhythm: Siêu sao bị vây đầu trận (blitzStar > 0) bị nén tải Q1/H1 và bung mạnh Q3 (2nd-Half Adjustment)!
+      const isBoxedStarH1 = !!(playerObj && bPts >= 22.0 && simState && simState.tuners && simState.tuners.blitzStar > 0);
       if (p === 'Q1') {
         if (isStretchTrap) return 0.240;   // v10.1.4: Stretch big hay bị rút sớm phút 5–6 Q1 (giảm từ 29.5% -> 24%)
         if (isShortStarter) return 0.245;  // v10.1.4: Starter phút ngắn (<27.5p) giảm share Q1
+        if (isBoxedStarH1) return 0.255;   // v10.9.5: Sao bị vây H1 né bẫy Q1 Over
         if (isWorkhorse) return 0.300;     // Trục cày phút nặng (AD/Trae/Franz/Maxey...) đứng sân 9.5–11p Q1
         return 0.285;
       }
       if (p === 'Q2') {
         if (isStretchTrap) return 0.275;   // Stretch big nghỉ sớm Q1 -> quay lại gánh đầu Q2 nhiều hơn
         if (isShortStarter) return 0.255;
+        if (isBoxedStarH1) return 0.215;
         return 0.225;
       }
-      if (p === 'Q3') return 0.280; // Starts 2nd half fresh
-      if (p === 'Q4') return clamp(0.200 - boExtra * 0.0022, 0.145, 0.215);
-      if (p === 'H1') return 0.520;
+      if (p === 'Q3') return isBoxedStarH1 ? 0.315 : 0.280; // Starts 2nd half fresh (+3.5% Q3 adjustment for boxed star)
+      if (p === 'Q4') return clamp((isBoxedStarH1 ? 0.215 : 0.200) - boExtra * 0.0022, 0.145, 0.225);
+      if (p === 'H1') return isBoxedStarH1 ? 0.470 : 0.520;
       return 0.25;
     }
     if (p === 'Q1') return 0.180;
@@ -7602,6 +7639,7 @@
 
     const minCond = sp === 'NBA' ? 80.0 : 76.0;
     const cands = [];
+    const fallbackCands = [];
     const hasT30mTeam = (mc.gtdPlayers && mc.gtdPlayers.length > 0);
 
     ['away', 'home'].forEach(sd => {
@@ -7609,7 +7647,10 @@
       const rows = (mc.boxForecast && mc.boxForecast[sd]) || [];
       rows.forEach(r => {
         if (!r || r.status === 'OUT' || r.status === 'GTD') return;
-        if (sp === 'NBA' && ((r.stats && r.stats.min && r.stats.min.mean) || 0) < 17.5) return;
+        const projMinM1 = (r.stats && r.stats.min && r.stats.min.mean) || 0;
+        // v10.9.5 NBA Mode 1 Floor: Sàn chính >= 22.0p (chặn dự bị 16-18p kiểu Strawther); chỉ mở dự phòng 19.0-21.9p nếu thiếu chân!
+        if (sp === 'NBA' && projMinM1 < 19.0) return;
+        const isFallbackMin = (sp === 'NBA' && projMinM1 < 22.0);
         const pMap = playerDist[sd] && playerDist[sd][r.name];
         if (!pMap) return;
 
@@ -7674,11 +7715,18 @@
             };
           }
         });
-        if (bestForPlayer) cands.push(bestForPlayer);
+        if (bestForPlayer) {
+          if (isFallbackMin) fallbackCands.push(bestForPlayer);
+          else cands.push(bestForPlayer);
+        }
       });
     });
 
     cands.sort((a, b) => b.score - a.score);
+    if (cands.length < floorCount && fallbackCands.length) {
+      fallbackCands.sort((a, b) => b.score - a.score);
+      cands.push(...fallbackCands);
+    }
     if (!cands.length) return null;
 
     const shift = rerollOffset > 0 && cands.length > floorCount ? (rerollOffset % Math.max(1, cands.length - floorCount + 1)) : 0;
@@ -18773,4 +18821,4 @@
     if (document.visibilityState === 'hidden') autoSaveOnHide();
   });
 })();
-// Check Keo v10.9.4
+// Check Keo v10.9.5
