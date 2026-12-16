@@ -1,10 +1,10 @@
-// Check Kèo v10.9.1 — 2-Mode Ticket Engine (Under Alt-Floor + Đồng Pha Vệ Tinh) + Saved v109 Persistence + Null-Safe AP + Clean Grading & Reroll
+// Check Kèo v10.9.2 — 2-Mode Ticket Engine + 1-Click Copy All Simulated Games Projections (Single & Full Slate) + Clean 2-Mode Export
 // Pulls 100% REAL ESPN/NHL Player Stats + Master Homework (RV, Room Mismatch, 5-Bucket Intel, Weather, QB/RB Habits)
 // Runs 1,000 Fat-Tail Monte Carlo Sims -> Projects Final Score & Every Player's Boxscore -> 1-Click Slip Builder -> Gambly .5
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.9.1';
+  const SIM_VERSION = 'v10.9.2';
 
   const TEAM_COLORS = {
     NBA: {
@@ -95,7 +95,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v10.9.1-2mode-clean';
+  const SIM_ENGINE_TAG = 'v10.9.2-2mode-clean';
 
   function clipWordSafeV1057(txt, maxLen = 460) {
     const s = String(txt || '').replace(/\s+/g, ' ').trim();
@@ -13477,7 +13477,7 @@
       renderAutoPilotTab();
       if (b && b.showToast) {
         const tag = ap.wasBacktest ? '🧪 [BACKTEST] ' : '';
-        const tkCountLbl = '2 vé v10.9.1 (Under Alt-Floor + Đồng Pha)';
+        const tkCountLbl = '2 vé v10.9.2 (Under Alt-Floor + Đồng Pha)';
         if (ap.scannedGames.length === 0 && lastScanErr) {
           b.showToast(`⚠️ ${tag}Không quét được trận nào (${lastScanErr})`);
         } else {
@@ -13506,13 +13506,13 @@
     const b = bridge();
     const ap = autoPilotBySport[sp];
     const curDate = String((document.getElementById('slateDate')?.value) || '').trim();
-    const histAll = loadSimHistoryList().filter(x => x && x.sport === sp && x.mcResults && x.mcResults.engineTag === SIM_ENGINE_TAG);
+    const histAll = loadSimHistoryList().filter(x => x && x.sport === sp && x.mcResults && x.mcResults.boxForecast && !isMcForecastSynthetic(x.mcResults));
     const histSameDate = curDate ? histAll.filter(x => x.gameDate === curDate) : histAll;
     const histUse = histSameDate.length ? histSameDate : histAll;
     const l2 = layer2BySport[sp];
 
     const fmtFromBoxForecast = (bfRows, sport) => {
-      const maxR = sport === 'NFL' ? 8 : (sport === 'NBA' ? 7 : 8);
+      const maxR = 9;
       return (bfRows || []).slice(0, maxR).map(r => {
         const s = r.stats || {};
         const tg = (r.tags && r.tags.length) ? `[${r.tags[0]}]` : '';
@@ -13528,9 +13528,9 @@
           return `${shortInitialName(r.name)}(${r.pos})${gtd}${tg}: ${bits.join('·')}`;
         }
         if (sport === 'NBA') {
-          return `${shortInitialName(r.name)}(${r.pos}${r.starter ? '·S' : ''})${gtd}${tg}: ${s.min?.mean || 0}p ${s.pts?.mean || 0}/${s.reb?.mean || 0}/${s.ast?.mean || 0} (3P:${s.tpm?.mean || 0},PRA:${s.pra?.mean || 0})`;
+          return `${shortInitialName(r.name)}(${r.pos}${r.starter ? '·S' : ''})${gtd}${tg}: ${s.min?.mean || 0}p ${s.pts?.mean || 0}(${s.pts?.p20 ?? 0}-${s.pts?.p80 ?? 0})/${s.reb?.mean || 0}/${s.ast?.mean || 0} (3P:${s.tpm?.mean || 0},PRA:${s.pra?.mean || 0}[${s.pra?.p20 ?? 0}-${s.pra?.p80 ?? 0}])`;
         }
-        return `${shortInitialName(r.name)}(${r.pos}${r.line ? '·' + r.line : ''}${r.pp1 ? '·PP1' : ''})${gtd}: ${s.sog?.mean || 0}SOG/${s.goals?.mean || 0}G/${s.pts?.mean || 0}P`;
+        return `${shortInitialName(r.name)}(${r.pos}${r.line ? '·' + r.line : ''}${r.pp1 ? '·PP1' : ''})${gtd}: ${s.sog?.mean || 0}(${s.sog?.p20 ?? 0}-${s.sog?.p80 ?? 0})SOG/${s.goals?.mean || 0}G/${s.pts?.mean || 0}P`;
       }).filter(Boolean);
     };
 
@@ -13676,12 +13676,59 @@
       });
     };
 
+    const ingestCurrentActive = () => {
+      if (simState.sport !== sp || !simState.activeGame || simState.activeGame._isDemo || !simState.mcResults || isMcForecastSynthetic(simState.mcResults)) return;
+      const gCur = simState.activeGame;
+      const gkCur = `${sp}:${gCur.awayAbbr}@${gCur.homeAbbr}`;
+      if (byKey.has(gkCur)) return;
+      const mcCur = simState.mcResults;
+      const tCur = simState.tuners || {};
+      const fmtOutCur = (sd, ab) => {
+        const gOuts = getNhlOutGoalieLabelsV1085(sp, sd, tCur, gCur, false);
+        const sOuts = ((simState.rosters && simState.rosters[sd]) || []).filter(p => p && p.status === 'OUT' && !isNhlGoalieObj(p, sp)).map(p => shortInitialName(p.name));
+        const arr = [...gOuts, ...sOuts];
+        return arr.length ? `${ab}(${arr.length}): ${arr.slice(0, 6).join(', ')}${arr.length > 6 ? '…' : ''}` : '';
+      };
+      const outShort = [fmtOutCur('away', gCur.awayAbbr), fmtOutCur('home', gCur.homeAbbr)].filter(Boolean).join(' | ');
+      const hwRead = clipWordSafeV1057(
+        simState.activeAiHw ? [simState.activeAiHw.boxCoachAndRotation, simState.activeAiHw.boxGameScript].filter(Boolean).join(' | ') : String(simState.hwNotesText || ''),
+        460
+      );
+      const cleanFactorsCur = (simState.hwFactors || []).map(f => f.text).filter(tx => tx && !(sp === 'NFL' && tx.includes('Coach Brain'))).slice(0, 7).join(' · ');
+      byKey.set(gkCur, {
+        gameKey: gkCur,
+        awayAbbr: gCur.awayAbbr,
+        homeAbbr: gCur.homeAbbr,
+        matchup: `${gCur.awayAbbr} @ ${gCur.homeAbbr}`,
+        timeStr: gCur.timeStr || '',
+        gameDate: gCur.gameDate || curDate,
+        avgAway: mcCur.avgAway,
+        avgHome: mcCur.avgHome,
+        avgTotal: mcCur.avgTotal ?? +(Number(mcCur.avgAway || 0) + Number(mcCur.avgHome || 0)).toFixed(1),
+        awayWinPct: mcCur.awayWinPct,
+        homeWinPct: mcCur.homeWinPct,
+        blowoutPct: mcCur.blowoutPct,
+        marketSpread: gCur.spreadDetails || '',
+        marketTotal: Number(gCur.totalNum) || 0,
+        weatherLabel: tCur.weatherLabel || '',
+        outShort,
+        factorsShort: cleanFactorsCur,
+        hwReadShort: hwRead,
+        topBox: {
+          away: fmtFromBoxForecast(mcCur.boxForecast && mcCur.boxForecast.away, sp),
+          home: fmtFromBoxForecast(mcCur.boxForecast && mcCur.boxForecast.home, sp)
+        }
+      });
+    };
+
     if (preferSource === 'saved') {
       ingestSaved();
+      ingestCurrentActive();
       ingestAp();
     } else {
       ingestAp();
       ingestSaved();
+      ingestCurrentActive();
     }
     ingestL2();
 
@@ -13886,23 +13933,28 @@
       lines.push('');
     }
 
-    if (ap && ap.tickets && (ap.tickets.core || ap.tickets.mid || ap.tickets.bomb)) {
-      const fmtTkShort = (lbl, tk) => {
-        if (!tk || !tk.legs || !tk.legs.length) return '';
-        return `${lbl} (${tk.legCount} chân · Fair ${tk.fairOddsStr}): ` +
-          tk.legs.map(lg => `${lg.player} ${lg.dir} ${lg.line} ${SHORT_METRIC[lg.metric] || lg.metric} (${lg.hitPct}%)`).join(' + ');
+    const tkM1Pack = ap && ap.tickets && (ap.tickets.m1 || ap.tickets.core);
+    const tkM2Pack = ap && ap.tickets && (ap.tickets.m2 || ap.tickets.bomb);
+    if ((tkM1Pack && tkM1Pack.legs && tkM1Pack.legs.length) || (tkM2Pack && tkM2Pack.legs && tkM2Pack.legs.length)) {
+      const hasGrPack = ap && ap.gradeResults && Object.keys(ap.gradeResults).length > 0;
+      const pushPackTk = (lbl, tk) => {
+        if (!tk || !tk.legs || !tk.legs.length) return;
+        const corrTxt = (typeof tk.corrDelta === 'number' && sp !== 'NHL') ? ` · Đồng pha ${tk.corrDelta >= 0 ? '+' : ''}${tk.corrDelta}%` : '';
+        lines.push(`${lbl} (${tk.legCount} chân · ${tk.gameCount} trận · Fair ${tk.fairOddsStr} · Sim ${tk.combPctStr}%${corrTxt}):`);
+        tk.legs.forEach((lg, li) => {
+          const gr = hasGrPack ? evaluateLegAgainstRealBoxV95(lg, ap.gradeResults, sp) : null;
+          const grTxt = gr ? ` => [${gr.badge}]` : '';
+          lines.push(`  ${li + 1}. ${lg.player}${lg.metric === 'GAME_TOTAL' ? '' : ` (${lg.matchup || lg.teamAbbr || ''})`} ${lg.dir} ${lg.line} ${SHORT_METRIC[lg.metric] || lg.metric} | Proj ${lg.mean} · Sim ${lg.hitPct}% (${lg.fairOdd || ''})${lg.noteTag ? ` · ${lg.noteTag}` : ''}${grTxt}`);
+        });
+        if (tk.gamblyText) lines.push(tk.gamblyText);
+        lines.push('');
       };
-      lines.push('🎫 VÉ TỰ LÁI ĐANG CHỐT:');
-      [
-        fmtTkShort('💎 Vé 1 Chuẩn Sàn', ap.tickets.core),
-        fmtTkShort('🚀 Vé 2 Lai Chắc+Nổ', ap.tickets.mid),
-        fmtTkShort('💣 Vé 3 Bom Tấn', ap.tickets.bomb),
-        fmtTkShort('⚡ Vé 4 Q1', ap.tickets.q1)
-      ].filter(Boolean).forEach(s => lines.push(`  ${s}`));
-      lines.push('');
+      lines.push(`🎫 VÉ 2 CHẾ ĐỘ ${SIM_VERSION} ĐANG CHỐT:`);
+      pushPackTk(sp === 'NHL' ? '🏒 VÉ 1 · NHL 2+ SOG VOLUME' : '🛡️ VÉ 1 · UNDER + ALT-FLOOR (SGP+)', tkM1Pack);
+      pushPackTk(sp === 'NHL' ? '🚨 VÉ 2 · NHL GOAL SCORER' : `🔥 VÉ 2 · ĐỒNG PHA / VỆ TINH${v109Prefs.apExcludeStars ? ' [Bỏ Sao]' : ''}`, tkM2Pack);
     }
 
-    lines.push(`👉 Gemini hãy chấm tổng thể toàn bộ ${games.length} trận ${sp} trên (đối chiếu thời tiết, chấn thương, QB/Coach Plan & Cheat Sheet vị trí), loại kèo bẫy và chốt 3 vé tối ưu kèm hộp EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE (.5 chuẩn Gambly).`);
+    lines.push(`👉 Gemini hãy chấm tổng thể toàn bộ ${games.length} trận ${sp} trên (đối chiếu thời tiết, chấn thương, Coach/QB Plan, Boxscore từng cầu thủ & 2 chế độ vé), lọc kèo bẫy và chốt vé tối ưu kèm hộp EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE (.5 chuẩn Gambly).`);
     return lines.join('\n');
   }
 
@@ -14296,6 +14348,19 @@
     const tk1 = ap.tickets && ap.tickets.m1;
     const tk2 = ap.tickets && ap.tickets.m2;
     const hasAnyTicket = !!((tk1 && tk1.legs && tk1.legs.length) || (tk2 && tk2.legs && tk2.legs.length));
+    const wholeSlateCnt = getWholeSlateGameEntriesV1055(sp, 'auto').length;
+    const all3Summary = getAllSportsSummaryV108();
+    const copyWholeSlateBarHtml = wholeSlateCnt > 0 ? `
+      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:7px;">
+        <button type="button" class="btn-copy-table" style="padding:9.5px 10px;font-size:11.6px;" onclick="window.CheckKeoSimulator.copyWholeSlatePackForGemini('auto', false)">📚 COPY TOÀN BỘ DỰ PHÓNG ${wholeSlateCnt} TRẬN ${esc(sp)} GỬI GEMINI</button>
+        <button type="button" class="sim-btn" style="padding:9.5px 11px;font-size:12px;" title="Share iOS" onclick="window.CheckKeoSimulator.copyWholeSlatePackForGemini('auto', true)">📤</button>
+      </div>
+      ${all3Summary.totalScanned > wholeSlateCnt ? `
+        <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:7px;">
+          <button type="button" class="sim-btn" style="padding:7.5px 9px;font-size:10.8px;border-color:#fbbf24;color:#fef08a;" onclick="window.CheckKeoSimulator.copyAllSportsForGemini(true, false)">🌐 Copy Cả 3 Môn (${all3Summary.totalScanned} Trận · Full Boxscore)</button>
+          <button type="button" class="sim-btn" style="padding:7.5px 10px;font-size:11px;" title="Share iOS" onclick="window.CheckKeoSimulator.copyAllSportsForGemini(true, true)">📤</button>
+        </div>
+      ` : ''}` : '';
 
     const renderV109ApTicket = (tKey, tk, title, subtitle, accentCol, extraBarHtml = '') => {
       if (!tk || !tk.legs || !tk.legs.length) return '';
@@ -14424,9 +14489,10 @@
         `}
       </div>
 
+      ${copyWholeSlateBarHtml}
       ${hasAnyTicket ? `
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px;">
-          <button type="button" class="btn-copy-table" style="padding:8.5px 8px;font-size:11px;" onclick="window.CheckKeoSimulator.copyAutoPilotReportGemini()">📋 Copy gửi Gemini</button>
+          <button type="button" class="sim-btn" style="padding:8.5px 8px;font-size:11px;border-color:#fde047;color:#fef08a;" onclick="window.CheckKeoSimulator.copyAutoPilotReportGemini()">🎫 Copy Riêng 2 Vé</button>
           <button type="button" class="sim-btn" style="padding:8.5px 8px;font-size:11px;background:linear-gradient(135deg, rgba(22,163,74,0.38), rgba(21,128,61,0.52));border-color:#4ade80;color:#dcfce7;" onclick="window.CheckKeoSimulator.gradeAutoPilotBacktest()" ${ap.grading ? 'disabled' : ''}>${ap.grading ? '⏳ Đang chấm...' : '📊 Chấm Box Score Thật'}</button>
         </div>
         ${gradeBannerHtml}
@@ -14630,10 +14696,18 @@
         <button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ Chỉnh GTD → OUT</button>
       </div>` : ''}
 
-      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:9px;">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px;">
         <button type="button" class="btn-copy-table" style="padding:9.5px 10px;font-size:11.8px;" onclick="window.CheckKeoSimulator.copySimReportForGemini('mc', false)">📋 COPY TỈ SỐ + FULL BOX SCORE TRẬN NÀY GỬI GEMINI</button>
         <button type="button" class="sim-btn" style="padding:9.5px 11px;font-size:12px;" title="Share iOS" onclick="window.CheckKeoSimulator.copySimReportForGemini('mc', true)">📤</button>
       </div>
+      ${(() => {
+        const allSimCnt = getWholeSlateGameEntriesV1055(sp, 'auto').length;
+        return allSimCnt >= 2 ? `
+          <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:9px;">
+            <button type="button" class="sim-btn" style="padding:8.5px 10px;font-size:11.2px;border-color:#fde047;color:#fef08a;background:rgba(120,53,15,0.42);" onclick="window.CheckKeoSimulator.copyWholeSlatePackForGemini('auto', false)">📚 COPY TOÀN BỘ DỰ PHÓNG ${allSimCnt} TRẬN ${esc(sp)} ĐÃ SIM GỬI GEMINI</button>
+            <button type="button" class="sim-btn" style="padding:8.5px 11px;font-size:11.5px;" title="Share iOS" onclick="window.CheckKeoSimulator.copyWholeSlatePackForGemini('auto', true)">📤</button>
+          </div>` : '<div style="margin-bottom:3px;"></div>';
+      })()}
       ${simState.activeAiHw ? `
         <details class="sim-fold-v94" ${simFoldOpen.hw13Box ? 'open' : ''} ontoggle="window.CheckKeoSimulator.setFoldOpen('hw13Box', this.open)">
           <summary><span>📘 Master Homework 13 BOX &amp; Ý Đồ Coach/QB Đã Bơm Vào Sim</span><span>▾</span></summary>
@@ -14736,10 +14810,18 @@
       ${renderProjectedBoxTable('away', g.awayAbbr)}
       ${renderProjectedBoxTable('home', g.homeAbbr)}
 
-      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:4px;margin-bottom:4px;">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:4px;margin-bottom:6px;">
         <button type="button" class="btn-copy-table" style="padding:10px 11px;font-size:11.8px;" onclick="window.CheckKeoSimulator.copySimReportForGemini('mc', false)">📋 COPY FULL BOX SCORE ${esc(g.awayAbbr)} @ ${esc(g.homeAbbr)} GỬI GEMINI</button>
         <button type="button" class="sim-btn" style="padding:10px 11px;font-size:12px;" title="Share iOS" onclick="window.CheckKeoSimulator.copySimReportForGemini('mc', true)">📤</button>
       </div>
+      ${(() => {
+        const allSimCntB = getWholeSlateGameEntriesV1055(sp, 'auto').length;
+        return allSimCntB >= 2 ? `
+          <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:4px;">
+            <button type="button" class="sim-btn" style="padding:9px 10px;font-size:11.3px;border-color:#fde047;color:#fef08a;background:rgba(120,53,15,0.42);" onclick="window.CheckKeoSimulator.copyWholeSlatePackForGemini('auto', false)">📚 COPY TOÀN BỘ DỰ PHÓNG ${allSimCntB} TRẬN ${esc(sp)} ĐÃ SIM GỬI GEMINI</button>
+            <button type="button" class="sim-btn" style="padding:9px 11px;font-size:11.5px;" title="Share iOS" onclick="window.CheckKeoSimulator.copyWholeSlatePackForGemini('auto', true)">📤</button>
+          </div>` : '';
+      })()}
     `;
   }
 
@@ -18506,4 +18588,4 @@
     if (document.visibilityState === 'hidden') autoSaveOnHide();
   });
 })();
-// Check Keo v10.9.1
+// Check Keo v10.9.2
