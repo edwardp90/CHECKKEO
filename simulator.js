@@ -1,10 +1,10 @@
-// Check Kèo v10.9.2 — 2-Mode Ticket Engine + 1-Click Copy All Simulated Games Projections (Single & Full Slate) + Clean 2-Mode Export
+// Check Kèo v10.9.3 — Strict Sport/Date Isolation Firewall + Full State Save/Restore on Multi-Game Scans + Auto-Heal Stale Cache
 // Pulls 100% REAL ESPN/NHL Player Stats + Master Homework (RV, Room Mismatch, 5-Bucket Intel, Weather, QB/RB Habits)
 // Runs 1,000 Fat-Tail Monte Carlo Sims -> Projects Final Score & Every Player's Boxscore -> 1-Click Slip Builder -> Gambly .5
 (function () {
   'use strict';
 
-  const SIM_VERSION = 'v10.9.2';
+  const SIM_VERSION = 'v10.9.3';
 
   const TEAM_COLORS = {
     NBA: {
@@ -95,7 +95,7 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  const SIM_ENGINE_TAG = 'v10.9.2-2mode-clean';
+  const SIM_ENGINE_TAG = 'v10.9.3-2mode-isolated';
 
   function clipWordSafeV1057(txt, maxLen = 460) {
     const s = String(txt || '').replace(/\s+/g, ' ').trim();
@@ -843,6 +843,37 @@
     }
   }
 
+  function isCrossSportOrWrongGameHwV1093(text, sp, awayAbbr, homeAbbr) {
+    const s = String(text || '').trim();
+    if (!s) return false;
+    const sportUp = String(sp || '').toUpperCase();
+    if (sportUp === 'NBA' && /(?:\bNFL_|\bNHL_|🏈\s*QB:|Goalies:|OL_CRISIS|RUN_FUNNEL|CHECKDOWN_FUNNEL|WR_DEPLETED|TE_WIPEOUT|NEW_PLAYCALLER|\bSOG\b)/.test(s)) return true;
+    if (sportUp === 'NHL' && /(?:\bNFL_|\bNBA_|🏈\s*QB:|Coach Brain:|Blowout Q4|OL_CRISIS|RUN_FUNNEL|WR_DEPLETED|NEW_PLAYCALLER)/.test(s)) return true;
+    if (sportUp === 'NFL' && /(?:\bNBA_|\bNHL_|Coach Brain:|Goalies:|Stagger Q1|\bSOG\b)/.test(s)) return true;
+    const modM = s.match(/Model:\s*([A-Z0-9]{2,4})\s+\d+(?:\.\d+)?\s*-\s*\d+(?:\.\d+)?\s+([A-Z0-9]{2,4})/);
+    if (modM && awayAbbr && homeAbbr) {
+      const mA = canonTeam(sportUp, modM[1]);
+      const mH = canonTeam(sportUp, modM[2]);
+      const gA = canonTeam(sportUp, awayAbbr);
+      const gH = canonTeam(sportUp, homeAbbr);
+      if (!((mA === gA && mH === gH) || (mA === gH && mH === gA))) return true;
+    }
+    return false;
+  }
+
+  function sanitizeHwForGameV1093(hwFactorsArr, hwNotesStr, aiHwObj, sp, awayAbbr, homeAbbr) {
+    const expectedGk = (sp && awayAbbr && homeAbbr) ? `${sp}:${awayAbbr}@${homeAbbr}` : '';
+    const rawFactors = Array.isArray(hwFactorsArr) ? hwFactorsArr : [];
+    const anyFactorContam = rawFactors.some(f => f && isCrossSportOrWrongGameHwV1093(f.text || '', sp, awayAbbr, homeAbbr));
+    const cleanFactors = anyFactorContam
+      ? []
+      : rawFactors.filter(f => f && f.text && !isCrossSportOrWrongGameHwV1093(f.text, sp, awayAbbr, homeAbbr));
+    const notesStr = String(hwNotesStr || '');
+    const cleanNotes = (anyFactorContam || isCrossSportOrWrongGameHwV1093(notesStr, sp, awayAbbr, homeAbbr)) ? '' : notesStr;
+    const cleanAiHw = (aiHwObj && expectedGk && aiHwObj.gameKey === expectedGk) ? aiHwObj : null;
+    return { hwFactors: cleanFactors, hwNotesText: cleanNotes, activeAiHw: cleanAiHw };
+  }
+
   function buildCurrentSimSnapshot() {
     const g = simState.activeGame;
     if (!g || g._isDemo || !simState.mcResults) return null;
@@ -877,8 +908,7 @@
         totalNum: g.totalNum || 0,
         gameDate: g.gameDate || (document.getElementById('slateDate')?.value) || ''
       },
-      hwFactors: simState.hwFactors || [],
-      hwNotesText: simState.hwNotesText || '',
+      ...sanitizeHwForGameV1093(simState.hwFactors, simState.hwNotesText, simState.activeAiHw, sp, g.awayAbbr, g.homeAbbr),
       autoSourceTag: simState.autoSourceTag || '',
       realStatsCount: simState.realStatsCount || 0,
       tuners: { ...simState.tuners },
@@ -928,8 +958,11 @@
     simState.hydratedGameKey = snap.gameKey;
     const liveMatch = (simState.gamesList || []).find(gm => `${gm.league}:${gm.awayAbbr}@${gm.homeAbbr}` === snap.gameKey);
     simState.activeGame = liveMatch ? { ...liveMatch, gameDate: snap.gameDate || liveMatch.gameDate } : { ...snap.game };
-    simState.hwFactors = snap.hwFactors || [];
-    simState.hwNotesText = snap.hwNotesText || '';
+    const snapSpPre = snap.sport || simState.sport;
+    const sanSnapHw = sanitizeHwForGameV1093(snap.hwFactors, snap.hwNotesText, snap.activeAiHw || null, snapSpPre, snap.game.awayAbbr, snap.game.homeAbbr);
+    simState.hwFactors = sanSnapHw.hwFactors;
+    simState.hwNotesText = sanSnapHw.hwNotesText;
+    simState.activeAiHw = sanSnapHw.activeAiHw;
     simState.realStatsCount = snap.realStatsCount || 0;
     simState.autoSourceTag = `💾 Đã khôi phục Box Score lưu lúc ${snap.savedAtStr || ''} (${snap.game.awayAbbr} @ ${snap.game.homeAbbr})`;
     simState.tuners = { ...simState.tuners, ...(snap.tuners || {}) };
@@ -2544,8 +2577,11 @@
     const hwInit = gameObj.homework || {};
     const p37Init = gameObj._v37Proj || null;
 
-    // v10.0.1 ZERO-LEAK FIRST PAINT: Xóa trắng ngay đội hình cũ / Demo SAS-MEM khi đổi trận (không bao giờ hiện cầu thủ giả PG Starter dưới tên đội thật!)
+    // v10.9.3 ZERO-LEAK GAME ISOLATION: Xóa sạch hwFactors/hwNotesText/activeAiHw của trận trước NGAY ĐẦU hydrateGameData (cả batchMode!)
     const gKeyNow = `${sport}:${gameObj.awayAbbr}@${gameObj.homeAbbr}`;
+    simState.hwFactors = [];
+    simState.hwNotesText = '';
+    simState.activeAiHw = null;
     if (!opts.batchMode) try {
       simState.loadingRoster = true;
       const needsClear = !simState.rosters.away.length || !simState.rosters.home.length || simState.hydratedGameKey !== gKeyNow || hasSyntheticRosters(simState.rosters);
@@ -13219,6 +13255,12 @@
     };
     const prevTuners = { ...simState.tuners };
     const prevProps = (simState.props || []).map(p => ({ ...p }));
+    const prevHwFactors = (simState.hwFactors || []).map(f => ({ ...f }));
+    const prevHwNotesText = simState.hwNotesText || '';
+    const prevActiveAiHw = simState.activeAiHw || null;
+    const prevAutoSourceTag = simState.autoSourceTag || '';
+    const prevRealStatsCount = simState.realStatsCount || 0;
+    const prevLastRosterSig = simState.lastRosterSig || '';
 
     ap.running = true;
     ap.aborted = false;
@@ -13457,6 +13499,7 @@
 
       const canRestorePrev = !!(prevActive && !prevActive._isDemo && prevMc && prevHydratedKey === prevKey && !hasSyntheticRosters(prevRosters) && !isMcForecastSynthetic(prevMc));
       if (canRestorePrev) {
+        const sanPrev = sanitizeHwForGameV1093(prevHwFactors, prevHwNotesText, prevActiveAiHw, sp, prevActive.awayAbbr, prevActive.homeAbbr);
         simState.activeGame = prevActive;
         simState.selectedGameKey = prevKey;
         simState.hydratedGameKey = prevHydratedKey;
@@ -13464,12 +13507,21 @@
         simState.rosters = prevRosters;
         simState.tuners = prevTuners;
         simState.props = prevProps;
+        simState.hwFactors = sanPrev.hwFactors;
+        simState.hwNotesText = sanPrev.hwNotesText;
+        simState.activeAiHw = sanPrev.activeAiHw;
+        simState.autoSourceTag = prevAutoSourceTag;
+        simState.realStatsCount = prevRealStatsCount;
+        simState.lastRosterSig = prevLastRosterSig;
       } else if (prevActive && !prevActive._isDemo) {
         simState.activeGame = prevActive;
         simState.selectedGameKey = prevKey;
         simState.hydratedGameKey = '';
         simState.mcResults = null;
         simState.rosters = { away: [], home: [] };
+        simState.hwFactors = [];
+        simState.hwNotesText = '';
+        simState.activeAiHw = null;
       }
       simState.loadingRoster = false;
       renderHeaderOnly();
@@ -13477,7 +13529,7 @@
       renderAutoPilotTab();
       if (b && b.showToast) {
         const tag = ap.wasBacktest ? '🧪 [BACKTEST] ' : '';
-        const tkCountLbl = '2 vé v10.9.2 (Under Alt-Floor + Đồng Pha)';
+        const tkCountLbl = '2 vé v10.9.3 (Under Alt-Floor + Đồng Pha)';
         if (ap.scannedGames.length === 0 && lastScanErr) {
           b.showToast(`⚠️ ${tag}Không quét được trận nào (${lastScanErr})`);
         } else {
@@ -13494,11 +13546,8 @@
 
   function getSavedCountForSportV1055(sp) {
     const curDate = String((document.getElementById('slateDate')?.value) || '').trim();
-    const list = loadSimHistoryList().filter(x => x && x.sport === sp && x.mcResults && x.mcResults.engineTag === SIM_ENGINE_TAG);
-    if (curDate) {
-      const sameDate = list.filter(x => x.gameDate === curDate);
-      if (sameDate.length) return sameDate.length;
-    }
+    const list = loadSimHistoryList().filter(x => x && x.sport === sp && x.mcResults && x.mcResults.boxForecast && !isMcForecastSynthetic(x.mcResults));
+    if (curDate) return list.filter(x => x.gameDate === curDate).length;
     return list.length;
   }
 
@@ -13506,9 +13555,23 @@
     const b = bridge();
     const ap = autoPilotBySport[sp];
     const curDate = String((document.getElementById('slateDate')?.value) || '').trim();
+    const spGamesTodayObj = (b && b.getSportGames) ? b.getSportGames(sp) : { today: [] };
+    const validTodayKeys = new Set(
+      (spGamesTodayObj.today || [])
+        .filter(g => g && !g._isDemo && g.awayAbbr && g.homeAbbr && (!curDate || !g.gameDate || g.gameDate === curDate))
+        .map(g => `${sp}:${g.awayAbbr}@${g.homeAbbr}`)
+    );
+    const isAllowedGameKeyForDate = (gk, gDate) => {
+      if (!gk || !String(gk).startsWith(`${sp}:`)) return false;
+      if (curDate && gDate && gDate !== curDate) return false;
+      if (validTodayKeys.size > 0 && !validTodayKeys.has(gk)) return false;
+      return true;
+    };
     const histAll = loadSimHistoryList().filter(x => x && x.sport === sp && x.mcResults && x.mcResults.boxForecast && !isMcForecastSynthetic(x.mcResults));
-    const histSameDate = curDate ? histAll.filter(x => x.gameDate === curDate) : histAll;
-    const histUse = histSameDate.length ? histSameDate : histAll;
+    // v10.9.3 STRICT DATE LOCK: Tuyệt đối KHÔNG fallback sang ngày cũ (histAll) khi đang chọn curDate!
+    const histUse = curDate
+      ? histAll.filter(x => x.gameDate === curDate && isAllowedGameKeyForDate(x.gameKey, x.gameDate))
+      : histAll;
     const l2 = layer2BySport[sp];
 
     const fmtFromBoxForecast = (bfRows, sport) => {
@@ -13564,7 +13627,7 @@
       if (!ap || !Array.isArray(ap.scannedGames)) return;
       ap.scannedGames.forEach(sg => {
         if (!sg || !sg.gameKey) return;
-        if (curDate && sg.gameDate && sg.gameDate !== curDate) return;
+        if (!isAllowedGameKeyForDate(sg.gameKey, sg.gameDate || ap.slateDate)) return;
         const m = String(sg.gameKey).match(/^[A-Z]+:([A-Z0-9]+)@([A-Z0-9]+)$/);
         const awayAbbr = sg.awayAbbr || (m ? m[1] : '');
         const homeAbbr = sg.homeAbbr || (m ? m[2] : '');
@@ -13611,12 +13674,14 @@
           return arr.length ? `${ab}(${arr.length}): ${arr.slice(0, 6).join(', ')}${arr.length > 6 ? '…' : ''}` : '';
         };
         const outShort = [fmtOutSnap('away', sn.game.awayAbbr), fmtOutSnap('home', sn.game.homeAbbr)].filter(Boolean).join(' | ');
+        const sanSn = sanitizeHwForGameV1093(sn.hwFactors, sn.hwNotesText, sn.activeAiHw || null, sp, sn.game.awayAbbr, sn.game.homeAbbr);
         const cachedHw = (b && b.getCachedGameHomework) ? b.getCachedGameHomework(sn.gameKey, sn.gameDate || curDate) : null;
+        const validCachedHw = (cachedHw && cachedHw.gameKey === sn.gameKey) ? cachedHw : sanSn.activeAiHw;
         const hwRead = clipWordSafeV1057(
-          cachedHw ? [cachedHw.boxCoachAndRotation, cachedHw.boxGameScript].filter(Boolean).join(' | ') : String(sn.hwNotesText || ''),
+          validCachedHw ? [validCachedHw.boxCoachAndRotation, validCachedHw.boxGameScript].filter(Boolean).join(' | ') : sanSn.hwNotesText,
           460
         );
-        const cleanFactorsSnap = (sn.hwFactors || []).map(f => f.text).filter(tx => tx && !(sp === 'NFL' && tx.includes('Coach Brain'))).slice(0, 7).join(' · ');
+        const cleanFactorsSnap = sanSn.hwFactors.map(f => f.text).filter(tx => tx && !(sp === 'NFL' && tx.includes('Coach Brain'))).slice(0, 7).join(' · ');
         const entry = {
           gameKey: sn.gameKey,
           awayAbbr: sn.game.awayAbbr,
@@ -13653,6 +13718,7 @@
       if (curDate && l2.slateDate && l2.slateDate !== curDate) return;
       Object.values(l2.games).forEach(lg => {
         if (!lg || !lg.gameKey || byKey.has(lg.gameKey)) return;
+        if (!isAllowedGameKeyForDate(lg.gameKey, l2.slateDate)) return;
         byKey.set(lg.gameKey, {
           gameKey: lg.gameKey,
           awayAbbr: lg.awayAbbr,
@@ -13680,6 +13746,8 @@
       if (simState.sport !== sp || !simState.activeGame || simState.activeGame._isDemo || !simState.mcResults || isMcForecastSynthetic(simState.mcResults)) return;
       const gCur = simState.activeGame;
       const gkCur = `${sp}:${gCur.awayAbbr}@${gCur.homeAbbr}`;
+      if (simState.hydratedGameKey !== gkCur) return;
+      if (!isAllowedGameKeyForDate(gkCur, gCur.gameDate)) return;
       if (byKey.has(gkCur)) return;
       const mcCur = simState.mcResults;
       const tCur = simState.tuners || {};
@@ -13690,11 +13758,12 @@
         return arr.length ? `${ab}(${arr.length}): ${arr.slice(0, 6).join(', ')}${arr.length > 6 ? '…' : ''}` : '';
       };
       const outShort = [fmtOutCur('away', gCur.awayAbbr), fmtOutCur('home', gCur.homeAbbr)].filter(Boolean).join(' | ');
+      const sanCur = sanitizeHwForGameV1093(simState.hwFactors, simState.hwNotesText, simState.activeAiHw, sp, gCur.awayAbbr, gCur.homeAbbr);
       const hwRead = clipWordSafeV1057(
-        simState.activeAiHw ? [simState.activeAiHw.boxCoachAndRotation, simState.activeAiHw.boxGameScript].filter(Boolean).join(' | ') : String(simState.hwNotesText || ''),
+        sanCur.activeAiHw ? [sanCur.activeAiHw.boxCoachAndRotation, sanCur.activeAiHw.boxGameScript].filter(Boolean).join(' | ') : sanCur.hwNotesText,
         460
       );
-      const cleanFactorsCur = (simState.hwFactors || []).map(f => f.text).filter(tx => tx && !(sp === 'NFL' && tx.includes('Coach Brain'))).slice(0, 7).join(' · ');
+      const cleanFactorsCur = sanCur.hwFactors.map(f => f.text).filter(tx => tx && !(sp === 'NFL' && tx.includes('Coach Brain'))).slice(0, 7).join(' · ');
       byKey.set(gkCur, {
         gameKey: gkCur,
         awayAbbr: gCur.awayAbbr,
@@ -14148,6 +14217,12 @@
     };
     const prevTuners = { ...simState.tuners };
     const prevProps = (simState.props || []).map(p => ({ ...p }));
+    const prevHwFactors = (simState.hwFactors || []).map(f => ({ ...f }));
+    const prevHwNotesText = simState.hwNotesText || '';
+    const prevActiveAiHw = simState.activeAiHw || null;
+    const prevAutoSourceTag = simState.autoSourceTag || '';
+    const prevRealStatsCount = simState.realStatsCount || 0;
+    const prevLastRosterSig = simState.lastRosterSig || '';
 
     multiSportScanV108.running = true;
     multiSportScanV108.aborted = false;
@@ -14304,6 +14379,7 @@
       simState.sport = origSp;
       const canRestorePrev = !!(prevActive && !prevActive._isDemo && prevMc && prevHydratedKey === prevKey && !hasSyntheticRosters(prevRosters) && !isMcForecastSynthetic(prevMc));
       if (canRestorePrev) {
+        const sanPrevAll = sanitizeHwForGameV1093(prevHwFactors, prevHwNotesText, prevActiveAiHw, origSp, prevActive.awayAbbr, prevActive.homeAbbr);
         simState.activeGame = prevActive;
         simState.selectedGameKey = prevKey;
         simState.hydratedGameKey = prevHydratedKey;
@@ -14311,12 +14387,21 @@
         simState.rosters = prevRosters;
         simState.tuners = prevTuners;
         simState.props = prevProps;
+        simState.hwFactors = sanPrevAll.hwFactors;
+        simState.hwNotesText = sanPrevAll.hwNotesText;
+        simState.activeAiHw = sanPrevAll.activeAiHw;
+        simState.autoSourceTag = prevAutoSourceTag;
+        simState.realStatsCount = prevRealStatsCount;
+        simState.lastRosterSig = prevLastRosterSig;
       } else if (prevActive && !prevActive._isDemo) {
         simState.activeGame = prevActive;
         simState.selectedGameKey = prevKey;
         simState.hydratedGameKey = '';
         simState.mcResults = null;
         simState.rosters = { away: [], home: [] };
+        simState.hwFactors = [];
+        simState.hwNotesText = '';
+        simState.activeAiHw = null;
       }
 
       multiSportScanV108.running = false;
@@ -18588,4 +18673,4 @@
     if (document.visibilityState === 'hidden') autoSaveOnHide();
   });
 })();
-// Check Keo v10.9.2
+// Check Keo v10.9.3

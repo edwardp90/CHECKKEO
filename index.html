@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v8" />
   <meta name="theme-color" content="#b91c1c" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v10.9.2 — 2 Chế Độ Vé Tinh Gọn (Under Alt-Floor + Đồng Pha Vệ Tinh) · Hũ Vàng 24K</title>
+  <title>Check Kèo v10.9.3 — 2 Chế Độ Vé Tinh Gọn (Khóa Cách Ly Môn/Ngày) · Hũ Vàng 24K</title>
   <style>
     :root {
       --bg: #b91c1c;
@@ -1237,7 +1237,7 @@
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">v10.9.2 · 2-Mode Engine</span>
+          <span class="ver-badge">v10.9.3 · 2-Mode Engine</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1567,7 +1567,7 @@
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v10.9.2...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Gamecast Simulator v10.9.3...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -13034,13 +13034,14 @@
   }
 
   function getCachedGameHomeworkV1053(gameKey, gameDate = '', rosterSig = '') {
-    if (!gameKey) return null;
+    if (!gameKey || !String(gameKey).includes(':')) return null;
     const dStr = String(gameDate || (document.getElementById('slateDate')?.value) || getCstDateStr()).trim();
-    const inMem = (currentGamesHomework || []).find(gh => gh && gh.gameKey === gameKey);
+    const inMem = (currentGamesHomework || []).find(gh => gh && gh.gameKey === gameKey && (!dStr || !gh._hwDate || gh._hwDate === dStr));
     if (inMem && (!rosterSig || !inMem._rosterSig || inMem._rosterSig === rosterSig)) return inMem;
     const map = loadHw13CacheMapV1053();
-    const hit = map[`${gameKey}|${dStr}`] || map[gameKey];
-    if (!hit || !hit.gh) return null;
+    // v10.9.3 STRICT DATE+SPORT KEY: Cấm fallback sang map[gameKey] không kèm ngày!
+    const hit = dStr ? map[`${gameKey}|${dStr}`] : map[gameKey];
+    if (!hit || !hit.gh || hit.gh.gameKey !== gameKey) return null;
     if ((Date.now() - (hit.ts || 0)) > HW13_CACHE_TTL_MS) return null;
     if (rosterSig && hit.rosterSig && hit.rosterSig !== rosterSig) return null;
     if (String(gameKey).startsWith('NFL:') && hit.gh.coachPlan) {
@@ -13053,14 +13054,17 @@
     if (!Array.isArray(ghList) || !ghList.length) return;
     const dStr = String(slateDateVal || (document.getElementById('slateDate')?.value) || getCstDateStr()).trim();
     const map = loadHw13CacheMapV1053();
+    const activeSpPrefix = `${activeSportV8}:`;
     ghList.forEach(gh => {
       if (!gh || !gh.gameKey) return;
       const rSig = rosterSigMap[gh.gameKey] || gh._rosterSig || '';
       const enriched = { ...gh, _rosterSig: rSig, _hwDate: dStr };
       map[`${gh.gameKey}|${dStr}`] = { ts: Date.now(), rosterSig: rSig, gh: enriched };
-      const idx = currentGamesHomework.findIndex(x => x && x.gameKey === gh.gameKey);
-      if (idx !== -1) currentGamesHomework[idx] = enriched;
-      else currentGamesHomework.push(enriched);
+      if (String(gh.gameKey).startsWith(activeSpPrefix)) {
+        const idx = currentGamesHomework.findIndex(x => x && x.gameKey === gh.gameKey);
+        if (idx !== -1) currentGamesHomework[idx] = enriched;
+        else currentGamesHomework.push(enriched);
+      }
     });
     writeHw13CacheMapV1053(map);
   }
@@ -13484,7 +13488,7 @@
     }
   };
 </script>
-<script src="./simulator.js?v=1092"></script>
+<script src="./simulator.js?v=1093"></script>
 </body>
 </html>
-<!-- Check Keo v10.9.2 -->
+<!-- Check Keo v10.9.3 -->
