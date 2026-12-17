@@ -8010,8 +8010,7 @@
       estBookOddsStr,
       legs,
       gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:
-${gamblyLines.join('
-')}`
+${gamblyLines.join('\n')}`
     };
   }
 
@@ -8349,8 +8348,7 @@ ${gamblyLines.join('
       estBookOddsStr,
       legs: chosenLegs,
       gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:
-${gamblyLines.join('
-')}`
+${gamblyLines.join('\n')}`
     };
   }
 
@@ -8445,8 +8443,7 @@ ${gamblyLines.join('
         fairOddsStr: c1.fairOddsStr, estBookDec: bDec1, estBookOddsStr: decToBookOddStrV11(bDec1),
         legs: singleM1Legs,
         gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:
-${singleM1Legs.map(formatGamblyLegLineV109).join('
-')}`
+${singleM1Legs.map(formatGamblyLegLineV109).join('\n')}`
       };
     }
 
@@ -8481,8 +8478,7 @@ ${singleM1Legs.map(formatGamblyLegLineV109).join('
         fairOddsStr: c2.fairOddsStr, estBookDec: bDec2, estBookOddsStr: decToBookOddStrV11(bDec2),
         legs: picked,
         gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:
-${picked.map(formatGamblyLegLineV109).join('
-')}`
+${picked.map(formatGamblyLegLineV109).join('\n')}`
       };
     };
     const clA = buildSideCluster('away');
@@ -8581,8 +8577,7 @@ ${picked.map(formatGamblyLegLineV109).join('
             estBookDec: bDec, estBookOddsStr: decToBookOddStrV11(bDec),
             legs: picked,
             gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:
-${picked.map(formatGamblyLegLineV109).join('
-')}`
+${picked.map(formatGamblyLegLineV109).join('\n')}`
           };
         } else ap.tickets.m1 = ap.tickets.core || null;
       } else {
@@ -8617,8 +8612,7 @@ ${picked.map(formatGamblyLegLineV109).join('
           estBookDec: bDec2, estBookOddsStr: decToBookOddStrV11(bDec2),
           legs: legs2,
           gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:
-${legs2.map(formatGamblyLegLineV109).join('
-')}`
+${legs2.map(formatGamblyLegLineV109).join('\n')}`
         };
       } else {
         ap.tickets.m2 = ap.tickets.bomb || null;
@@ -8688,8 +8682,7 @@ ${legs2.map(formatGamblyLegLineV109).join('
         estBookOddsStr: decToBookOddStrV11(estBookDec),
         legs: allLegs,
         gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:
-${gamblyLines.join('
-')}`
+${gamblyLines.join('\n')}`
       };
     } else {
       ap.tickets.m1 = null;
@@ -8755,8 +8748,7 @@ ${gamblyLines.join('
         estBookOddsStr: decToBookOddStrV11(estBookDec2),
         legs: allLegs2,
         gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:
-${allLegs2.map(formatGamblyLegLineV109).join('
-')}`
+${allLegs2.map(formatGamblyLegLineV109).join('\n')}`
       };
     } else {
       ap.tickets.m2 = null;
