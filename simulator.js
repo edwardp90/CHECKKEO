@@ -1,7 +1,7 @@
-// Check Kèo v11.3.4 PRO — Trợ Lý Hỏi Sim (Alt-Floor SGP+ & Projection-First) + Hard MaxGames/Team Guard + Calibrated Book SGP Odds
+// Check Kèo v11.3.5 PRO — Trợ Lý Hỏi Sim (Alt-Floor SGP+ & Projection-First) + Hard MaxGames/Team Guard + Calibrated Book SGP Odds
 (function () {
 'use strict';
-const SIM_VERSION = 'v11.3.4';
+const SIM_VERSION = 'v11.3.5';
 const TEAM_COLORS = {
 NBA: {
 ATL: '#e03a3e', BOS: '#007a33', BKN: '#94a3b8', CHA: '#00788c', CHI: '#ce1141',
@@ -86,7 +86,7 @@ if (b && b.norm) return b.norm(s);
 return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-const SIM_ENGINE_TAG = 'v11.3.4-pro';
+const SIM_ENGINE_TAG = 'v11.3.5-pro';
 function clipWordSafeV1057(txt, maxLen = 460) {
 const s = String(txt || '').replace(/\s+/g, ' ').trim();
 if (s.length <= maxLen) return s;
@@ -15977,6 +15977,7 @@ const workingGames = activeGames.length ? activeGames : (intent.includeStarted ?
 const excludeSet = new Set((intent.excludePlayers || []).map(normStr));
 const includeSet = new Set((intent.includePlayers || []).map(normStr));
 const isAltFloor = !!intent.altFloorMode;
+const userExplicit3pm = /\b(3pm|threes?|3\s*pointers?|ba diem|3 diem)\b/.test(normStr(intent.rawPrompt || ''));
 const reqMarkets = (intent.markets && intent.markets.length)
 ? intent.markets
 : (sp === 'NHL' ? ['SOG', 'PTS', 'GOALS', 'AST'] : (sp === 'NFL' ? ['PASS_YDS', 'RUSH_REC_YDS', 'REC_YDS', 'REC', 'ANYTIME_TD'] : (isAltFloor ? ['PTS', 'PR', 'PA', 'PRA', 'REB', 'AST', '3PM'] : ['PTS', 'PR', 'PRA', 'AST', 'REB', '3PM'])));
@@ -15990,19 +15991,21 @@ workingGames.forEach(gm => {
 const validTeams = new Set([String(gm.awayAbbr || '').toUpperCase(), String(gm.homeAbbr || '').toUpperCase()].filter(Boolean));
 const isSevereWx = sp === 'NFL' && String(gm.weatherLabel || '').includes('SEVERE_IMPACT');
 const boPct = Number(gm.blowoutPct || 20);
+const simTotG = Number(gm.avgTotal) || (Number(gm.avgAway || 0) + Number(gm.avgHome || 0));
+const isShootoutGame = (sp === 'NBA' && simTotG >= 225) || (sp === 'NFL' && simTotG >= 47);
 
-// Generate Game Under Total / Alt Under Total candidates when enabled (NBA/NFL)
+// Smart Pace-Aware Game Under Total / Alt Under Total candidates (NBA/NFL)
 if ((intent.includeUnderTotal || isAltFloor) && (sp === 'NBA' || sp === 'NFL')) {
-const simTot = Number(gm.avgTotal) || (Number(gm.avgAway || 0) + Number(gm.avgHome || 0));
+const simTot = simTotG;
 const mktTot = Number(gm.marketTotal) || 0;
 const refTot = mktTot > 20 ? mktTot : simTot;
 if (simTot > 15 && refTot > 15) {
-const sdTot = sp === 'NBA' ? 16.5 : 10.5;
+const sdTot = sp === 'NBA' ? 16.8 : 10.6;
 const totList = [];
 const pushTotalUnder = (lnRaw, kindLbl, bonusQ) => {
 const ln = Math.floor(lnRaw) + 0.5;
 const z = (ln - simTot) / sdTot;
-const hp = +(clamp(approxNormalCdfV113(z) * 100, 44.0, 82.0)).toFixed(1);
+const hp = +(clamp(approxNormalCdfV113(z) * 100, 44.0, 84.5)).toFixed(1);
 const prob = clamp(hp / 100, 0.10, 0.88);
 const fairOdd = probToFairOddStr(prob);
 const bookDec = estSingleLegBookDecV113(hp);
@@ -16014,20 +16017,26 @@ id: `${gm.gameKey}::GAME_TOTAL::UNDER::${ln}`,
 gameKey: gm.gameKey, matchup: gm.matchup, timeStr: gm.timeStr || '',
 side: 'game', teamAbbr: '', oppAbbr: '', oppDef: 1.0,
 player: gm.matchup, pos: 'TOTAL', starter: true, projMin: 48,
-nhlLine: '', pp1: false,
+nhlLine: '', pp1: false, archetype: 'TOTAL',
 metric: 'GAME_TOTAL', dir: 'UNDER', line: ln,
 mean: +simTot.toFixed(1), p20: +(simTot - sdTot * 0.84).toFixed(1), p50: +simTot.toFixed(1), p80: +(simTot + sdTot * 0.84).toFixed(1), p90: +(simTot + sdTot * 1.28).toFixed(1),
 hitPct: hp, fairOdd, bookDec, bookOddStr, impliedBookPct, cushPct,
-tierKind: kindLbl, isGameTotal: true,
+tierKind: kindLbl, isGameTotal: true, isShootoutGame,
 isUserPinned: false, blowoutPct: boPct,
-riskNote: `Sim tổng ${simTot.toFixed(1)}${mktTot > 0 ? ` vs Sàn ${mktTot}` : ''} · tương quan ngược giảm thuế SGP`,
+riskNote: `Sim tổng ${simTot.toFixed(1)}${mktTot > 0 ? ` vs Sàn ${mktTot}` : ''} · ${isShootoutGame ? 'trận nhịp cao → nới đệm Alt Under dày' : 'tương quan ngược giảm thuế SGP'}`,
 projScore: +(hp * 0.9 + bonusQ).toFixed(2)
 });
 };
 const mainLn = mktTot > 20 ? mktTot : simTot;
-pushTotalUnder(mainLn, 'total_main', 8);
-const altPad = sp === 'NBA' ? (simTot <= mainLn ? 7 : 9) : 5;
-pushTotalUnder(Math.max(mainLn, simTot) + altPad, 'total_alt', 12);
+const topBase = Math.max(mainLn, simTot);
+// Only allow Mainline Under on slow/controlled games; high-pace shootouts get wider Alt Under cushions!
+if (!isShootoutGame) {
+pushTotalUnder(mainLn, 'total_main', 6);
+}
+const midPad = sp === 'NBA' ? (simTot <= 219 ? 8 : (simTot < 225 ? 10 : 12)) : (simTot < 46 ? 5 : 7);
+const safePad = sp === 'NBA' ? (simTot <= 219 ? 11 : (simTot < 225 ? 13 : 15)) : (simTot < 46 ? 8 : 10);
+pushTotalUnder(topBase + midPad, 'total_alt', 12);
+pushTotalUnder(topBase + safePad, 'total_safe', 15);
 totalCandsByGame[gm.gameKey] = totList;
 }
 }
@@ -16057,6 +16066,19 @@ const np = normNflPos(p.pos);
 if (!['QB', 'RB', 'WR', 'TE', 'LB', 'S', 'CB'].includes(np)) return;
 }
 
+// Classify NBA Role Archetype for Smart Stat Routing (v11.3.5)
+let archetype = 'STANDARD';
+if (sp === 'NBA') {
+const ptsM = Number(p.stats.pts?.mean || 0);
+const rebM = Number(p.stats.reb?.mean || 0);
+const astM = Number(p.stats.ast?.mean || 0);
+const tpmM = Number(p.stats.tpm?.mean || 0);
+if (astM >= 5.2) archetype = 'PLAYMAKER';
+else if (rebM >= 7.2 || (/^(C|PF)$/i.test(p.pos || '') && rebM >= 5.8)) archetype = 'GLASS_BIG';
+else if ((p.projMin || 0) >= 24.0 && ptsM <= 13.8 && (rebM + astM) >= 5.2) archetype = 'GLUE_WING';
+else if (tpmM >= 2.2 && ptsM >= 12.0) archetype = 'SHOOTER';
+}
+
 const isUserPinned = includeSet.has(normStr(p.name));
 const oppDef = Number(p.oppDef || 1.0);
 const seenRungIds = new Set();
@@ -16078,7 +16100,7 @@ id: rid,
 gameKey: gm.gameKey, matchup: gm.matchup, timeStr: gm.timeStr || '',
 side: p.side, teamAbbr: pTeam, oppAbbr: p.oppAbbr, oppDef,
 player: p.name, pos: p.pos, starter: !!p.starter, projMin: p.projMin || 0,
-nhlLine: p.line || '', pp1: !!p.pp1,
+nhlLine: p.line || '', pp1: !!p.pp1, archetype,
 metric: mKey, dir, line,
 mean: st.mean, p20: st.p20, p50: st.p50, p80: st.p80, p90: st.p90 ?? st.p80,
 hitPct, fairOdd, bookDec, bookOddStr, impliedBookPct, cushPct,
@@ -16110,6 +16132,7 @@ if (!st) return;
 const mu = Number(st.mean) || 0;
 const p20 = Number(st.p20) || 0;
 const p80 = Number(st.p80) || mu;
+const sdEst = Math.max(1.0, (p80 - p20) / 1.68);
 
 if (sp === 'NHL') {
 const isD = String(p.pos || '').toUpperCase() === 'D';
@@ -16194,11 +16217,16 @@ if (dirTry === 'OVER' && tierKind === 'stretch' && ln > p80) return;
 const hp = evalHitPctFromStatV105(st, dirTry, ln, mKey);
 if (!hp || hp < minH || hp > maxH) return;
 const bonusRushRec = mKey === 'RUSH_REC_YDS' ? 7 : 0;
+const zCush = clamp((dirTry === 'OVER' ? (mu - ln) : (ln - mu)) / sdEst, -0.5, 2.2) * 10.5;
+const floorSafeBonus = (dirTry === 'OVER' && p20 >= ln) || (dirTry === 'UNDER' && p80 <= ln) ? 5.0 : 0;
 pushRung(mKey, dirTry, ln, st, hp, tierKind,
-`Proj ${mu} (P20–P80: ${p20}–${p80})`, hp * 0.65 + (p.starter ? 8 : 0) + bonusRushRec + (dirTry === 'OVER' ? Math.max(0, (mu - ln) / Math.max(1, mu)) * 30 : 0));
+`Proj ${mu} (P20–P80: ${p20}–${p80})`, hp * 0.65 + (p.starter ? 8 : 0) + bonusRushRec + zCush + floorSafeBonus);
 };
 if (intent.dir !== 'UNDER') {
-if (isAltFloor) tryLineNfl('OVER', mu * 0.76, 'alt_floor', 66.0, 86.0);
+if (isAltFloor) {
+tryLineNfl('OVER', mu * 0.72, 'alt_floor', 68.0, 86.0);
+tryLineNfl('OVER', mu * 0.82, 'alt_floor', 62.0, 78.0);
+}
 tryLineNfl('OVER', mu * 0.90, 'anchor', 54.0, 72.0);
 if (wantHighOdd) tryLineNfl('OVER', (mu + p80) * 0.48, 'stretch', 36.0, 53.5);
 }
@@ -16208,16 +16236,16 @@ tryLineNfl('UNDER', mu * 1.12, 'anchor', 56.0, 74.0);
 return;
 }
 
-// NBA Markets (Strict Projection-First + Alt-Floor SGP+ Rungs)
+// NBA Markets — v11.3.5 Smart Archetype + Standardized Floor-Stability Scoring
 const minMeanNba = isAltFloor
-? ({ PTS: 6.0, REB: 3.8, AST: 3.2, '3PM': 1.45, PRA: 13.5, PR: 11.0, PA: 11.0, RA: 6.5, BLK: 1.20, STL: 1.20 }[mKey] || 8.0)
-: ({ PTS: 11.5, REB: 5.2, AST: 4.0, '3PM': 1.75, PRA: 17.5, PR: 14.0, PA: 13.5, RA: 8.5, BLK: 1.35, STL: 1.35 }[mKey] || 10.0);
+? ({ PTS: 6.5, REB: 3.8, AST: 3.2, '3PM': 1.75, PRA: 11.5, PR: 9.5, PA: 10.5, RA: 6.5, BLK: 1.25, STL: 1.25 }[mKey] || 8.0)
+: ({ PTS: 11.5, REB: 5.2, AST: 4.0, '3PM': 1.85, PRA: 17.5, PR: 14.0, PA: 13.5, RA: 8.5, BLK: 1.35, STL: 1.35 }[mKey] || 10.0);
 if (mu < minMeanNba) return;
 if (mKey === 'PA' && /^(C|PF)$/i.test(p.pos) && (p.stats.ast?.mean || 0) < 5.0) return;
 
-const minLineNbaMap = { PTS: 4.5, REB: 3.5, AST: 2.5, '3PM': 0.5, PRA: 12.5, PR: 9.5, PA: 9.5, RA: 5.5, BLK: 0.5, STL: 0.5 };
+const minLineNbaMap = { PTS: 4.5, REB: 3.5, AST: 2.5, '3PM': 0.5, PRA: 9.5, PR: 7.5, PA: 9.5, RA: 5.5, BLK: 0.5, STL: 0.5 };
 const tryLineNba = (dirTry, targetVal, tierKind, minH, maxH) => {
-if (isSoftRiskAlt && tierKind !== 'alt_floor') return; // Foul-risk/post-DNP players ONLY on deep alt_floor rungs!
+if (isSoftRiskAlt && tierKind !== 'alt_floor') return;
 const ln = snapHalfLineV107(targetVal, 1, dirTry);
 const floorMin = minLineNbaMap[mKey] || 0.5;
 if (ln < floorMin) return;
@@ -16228,16 +16256,38 @@ if (dirTry === 'OVER' && tierKind === 'stretch' && ln > p80 + 0.01) return;
 if (dirTry === 'UNDER' && ln < mu + 0.35) return;
 const hp = evalHitPctFromStatV105(st, dirTry, ln, mKey);
 if (!hp || hp < minH || hp > maxH) return;
-const roleBonus = ['PRA', 'PR', 'PA', 'RA'].includes(mKey) ? 4.5 : (mKey === 'PTS' ? 3.8 : (mKey === 'REB' || mKey === 'AST' ? 3.4 : 2.0));
-const sweetAltBonus = tierKind === 'alt_floor' ? Math.max(0, 8 - Math.abs(hp - 75.5) * 0.7) : 0;
+
+// Standardized IQR cushion (fixes 0.5 3PM explosion bug where (mu-0.5)/mu was +70%!)
+const zCush = clamp((dirTry === 'OVER' ? (mu - ln) : (ln - mu)) / sdEst, -0.5, 2.2) * 11.0;
+const floorSafeBonus = (dirTry === 'OVER' && p20 >= ln) || (dirTry === 'UNDER' && p80 <= ln) ? 5.5 : 0;
+
+// Smart Role-Archetype Market Bonus (v11.3.5)
+let roleBonus = ['PRA', 'PR', 'PA', 'RA'].includes(mKey) ? 6.0 : (mKey === 'PTS' ? 4.2 : (mKey === 'REB' || mKey === 'AST' ? 4.4 : 0.5));
+if (archetype === 'GLUE_WING') {
+// Low-usage glue starters (like Christian Braun / Dyson Daniels / Dort) -> strongly prefer Combo PR/PRA/REB over pure PTS!
+if (['PR', 'PRA', 'REB', 'RA'].includes(mKey)) roleBonus += 7.5;
+else if (mKey === 'PTS') roleBonus -= 4.5;
+} else if (archetype === 'PLAYMAKER') {
+if (mKey === 'AST' || mKey === 'PA') roleBonus += 6.0;
+else if (mKey === 'PRA') roleBonus += 3.5;
+} else if (archetype === 'GLASS_BIG') {
+if (mKey === 'REB' || mKey === 'PR') roleBonus += 5.5;
+else if (mKey === 'PTS') roleBonus += 2.5;
+}
+// Penalize single 3PM variance in multi-leg Alt-Floor builds unless user explicitly requested 3PM
+if (mKey === '3PM' && !userExplicit3pm) {
+roleBonus -= (isAltFloor ? (mu >= 2.6 ? 2.5 : 8.5) : 3.5);
+}
+const sweetAltBonus = tierKind === 'alt_floor' ? Math.max(0, 7.5 - Math.abs(hp - 75.5) * 0.65) : 0;
+const archNote = archetype === 'GLUE_WING' && ['PR', 'PRA'].includes(mKey) ? ' · combo chống tịt điểm' : (archetype === 'PLAYMAKER' && mKey === 'AST' ? ' · nhạc trưởng' : '');
 pushRung(mKey, dirTry, ln, st, hp, tierKind,
-`Proj ${mu} · ${p.projMin}p (P20–P80: ${p20}–${p80})${p.isFoulRisk ? ' · lưu ý Foul Risk' : ''}`,
-hp * 0.65 + (p.projMin >= 30 ? 7 : (p.projMin >= 24 ? 4 : 1)) + roleBonus + sweetAltBonus + (dirTry === 'OVER' ? Math.max(0, (mu - ln) / Math.max(1, mu)) * 34 : Math.max(0, (ln - mu) / Math.max(1, ln)) * 34));
+`Proj ${mu} · ${p.projMin}p (P20–P80: ${p20}–${p80})${archNote}${p.isFoulRisk ? ' · lưu ý Foul Risk' : ''}`,
+hp * 0.65 + (p.projMin >= 30 ? 7 : (p.projMin >= 24 ? 4 : 1)) + roleBonus + sweetAltBonus + zCush + floorSafeBonus);
 };
 
 if (intent.dir !== 'UNDER') {
 if (isAltFloor) {
-// Smooth 3-rung Alt-Floor ladder (64–86.5% Sim hit, Proj comfortably above Line — FanDuel Alt style)
+// Smooth 3-rung Alt-Floor ladder (62–86.5% Sim hit, Proj comfortably above Line)
 tryLineNba('OVER', mu * 0.68, 'alt_floor', 72.0, 86.5);
 tryLineNba('OVER', mu * 0.77, 'alt_floor', 67.0, 81.5);
 tryLineNba('OVER', mu * 0.85, 'alt_floor', 62.0, 76.5);
@@ -16261,8 +16311,10 @@ return { workingGames, skippedStarted, cands, totalCandsByGame, rejectedNotes };
 }
 
 // Helper: choose exact K cleanest games when user asks "lựa 2 trận bất kì" / maxGames
-function selectScopedGamesV113(workingGames, cands, maxGames, rerollOffset = 0) {
+// v11.3.5: When Alt-Floor + Under Total is active, prefer lower-blowout & controlled-pace games!
+function selectScopedGamesV113(workingGames, cands, maxGames, rerollOffset = 0, intent = null, sp = 'NBA') {
 if (!maxGames || workingGames.length <= maxGames) return workingGames;
+const wantUnderFriendly = !!(intent && (intent.includeUnderTotal || intent.altFloorMode) && (sp === 'NBA' || sp === 'NFL'));
 const scored = workingGames.map(gm => {
 const gCands = cands.filter(c => c.gameKey === gm.gameKey);
 const uniqP = new Map();
@@ -16272,12 +16324,16 @@ if (!uniqP.has(pk) || c.projScore > uniqP.get(pk).projScore) uniqP.set(pk, c);
 });
 const topArr = [...uniqP.values()].sort((a, b) => b.projScore - a.projScore);
 const topSum = topArr.slice(0, 9).reduce((s, x) => s + x.projScore, 0);
-const boPen = Number(gm.blowoutPct || 20) * 1.4;
-const score = topArr.length * 16 + topSum * 0.25 + (gm.has13Box ? 15 : 0) - boPen;
+const boPen = Number(gm.blowoutPct || 20) * 1.5;
+const simTot = Number(gm.avgTotal) || (Number(gm.avgAway || 0) + Number(gm.avgHome || 0));
+// Penalize runaway shootout games slightly when pairing Player Alt Overs with Under Total
+const paceScore = wantUnderFriendly && sp === 'NBA' && simTot > 0
+? (simTot <= 222 ? 14 : (simTot <= 227 ? 6 : -10))
+: 0;
+const score = topArr.length * 16 + topSum * 0.25 + (gm.has13Box ? 15 : 0) + paceScore - boPen;
 return { gm, score, depth: topArr.length };
 }).sort((a, b) => b.score - a.score);
 
-// Build combinations of size maxGames from top games so reroll cycles cleanly through valid K-game pairs
 const poolG = scored.slice(0, Math.min(scored.length, Math.max(maxGames + 3, 6))).map(x => x.gm);
 const combos = [];
 const bt = (start, acc) => {
@@ -16294,10 +16350,7 @@ if (!combos.length) return scored.slice(0, maxGames).map(x => x.gm);
 return combos[rerollOffset % combos.length];
 }
 
-// Assemble Parlay Card STRICTLY PROJECTION-FIRST
-// Supports BOTH:
-// (A) Alt-Floor SGP+ Multi-Leg mode (FanDuel style: 2 games x 8–10 distinct Alt-Floor players + Under Total -> hits +10,000 by estBookDec!)
-// (B) Standard Projection-First mode (3–10 legs calibrated strictly by estBookDec!)
+// Assemble Parlay Card STRICTLY PROJECTION-FIRST (v11.3.5 Smart Correlation + Convex Calibration)
 function assembleProjectionFirstCardV113(poolObj, sp, intent, rerollOffset = 0, legSwaps = {}) {
 const { workingGames, skippedStarted, cands, totalCandsByGame = {} } = poolObj;
 if (!workingGames.length || !cands.length) return null;
@@ -16305,11 +16358,12 @@ if (!workingGames.length || !cands.length) return null;
 const targetOdd = Math.max(200, Number(intent.targetOdd) || 1500);
 const targetDec = 1 + targetOdd / 100;
 const reqMkts = (intent.markets && intent.markets.length) ? intent.markets : [];
+const userExplicit3pm = /\b(3pm|threes?|3\s*pointers?|ba diem|3 diem)\b/.test(normStr(intent.rawPrompt || ''));
 
 // Step 1: Strictly enforce maxGames / singleGameOnly BEFORE selecting legs!
 const effectiveMaxGames = intent.singleGameOnly ? 1 : (Number(intent.maxGames) || 0);
 const selectedGames = effectiveMaxGames > 0
-? selectScopedGamesV113(workingGames, cands, effectiveMaxGames, rerollOffset)
+? selectScopedGamesV113(workingGames, cands, effectiveMaxGames, rerollOffset, intent, sp)
 : workingGames;
 const allowedGameKeys = new Set(selectedGames.map(g => g.gameKey));
 const scopedCands = cands.filter(c => allowedGameKeys.has(c.gameKey));
@@ -16328,71 +16382,121 @@ let chosen = [];
 
 if (isAltFloorSgpMode) {
 // =========================================================================
-// MODE A: ALT-FLOOR SGP+ BUILDER (Multi-leg high-floor per game + Under Total)
+// MODE A: SMART ALT-FLOOR SGP+ BUILDER (v11.3.5)
+// - Hard 3PM cap (<=2/game unless requested)
+// - Anti-REB cannibalization (<=1 pure REB per team, <=2 per game)
+// - Positive Playmaker AST -> Teammate PTS/PR Synergy
+// - Pace-aware Safe Alt Under Total (never forces tight Under on shootout!)
+// - Convex Odds-Efficiency Calibration (maximizes joint win prob for target Odd!)
 // =========================================================================
 const explicitN = (Number(intent.legCount) || 0) >= 6 ? Number(intent.legCount) : 0;
 const maxTotalLegs = explicitN > 0 ? Math.min(28, explicitN) : Math.min(24, Math.max(10, nGames * 11));
 const perGameTargetDec = Math.pow(targetDec, 1 / Math.max(1, nGames));
 const gamePlanMap = new Map();
 
-selectedGames.forEach((gm, gIdx) => {
+selectedGames.forEach((gm) => {
 const gk = gm.gameKey;
 const gCands = scopedCands.filter(c => c.gameKey === gk);
-const pBestMap = new Map();
 const gPlayerMap = new Map();
 gCands.forEach(c => {
 const pk = normStr(c.player);
 if (!gPlayerMap.has(pk)) gPlayerMap.set(pk, []);
 gPlayerMap.get(pk).push(c);
 });
-// Pick each player's cleanest ALT-FLOOR rung (sweet spot ~73–82% Sim hit, Proj >= Line)
-gPlayerMap.forEach((arr, pk) => {
-arr.sort((a, b) => {
+
+// Sort each player's rungs cleanly (prefer alt_floor ~73–82%, then anchor)
+const rankRungsForPlayer = (arr) => [...arr].sort((a, b) => {
 const tA = a.tierKind === 'alt_floor' ? 18 : (a.tierKind === 'anchor' ? 8 : -20);
 const tB = b.tierKind === 'alt_floor' ? 18 : (b.tierKind === 'anchor' ? 8 : -20);
 const sweetA = -Math.abs((a.hitPct || 75) - 76.5) * 0.35;
 const sweetB = -Math.abs((b.hitPct || 75) - 76.5) * 0.35;
 return (b.projScore + tB + sweetB) - (a.projScore + tA + sweetA);
 });
-pBestMap.set(pk, arr[0]);
+
+const playerEntries = [];
+gPlayerMap.forEach((arr, pk) => {
+const ranked = rankRungsForPlayer(arr);
+playerEntries.push({ pk, side: ranked[0].side, teamAbbr: ranked[0].teamAbbr, best: ranked[0], rungs: ranked, isUserPinned: ranked[0].isUserPinned });
 });
 
-const awayPool = [...pBestMap.values()].filter(x => x.side === 'away').sort((a, b) => b.projScore - a.projScore);
-const homePool = [...pBestMap.values()].filter(x => x.side === 'home').sort((a, b) => b.projScore - a.projScore);
-// Interleave Away & Home cleanly for balanced two-sided SGP
-const interleaved = [];
-const maxLenSide = Math.max(awayPool.length, homePool.length);
+const awayEntries = playerEntries.filter(x => x.side === 'away').sort((a, b) => b.best.projScore - a.best.projScore);
+const homeEntries = playerEntries.filter(x => x.side === 'home').sort((a, b) => b.best.projScore - a.best.projScore);
+const interleavedEntries = [];
+const maxLenSide = Math.max(awayEntries.length, homeEntries.length);
 for (let i = 0; i < maxLenSide; i++) {
-if (awayPool[i]) interleaved.push(awayPool[i]);
-if (homePool[i]) interleaved.push(homePool[i]);
+if (awayEntries[i]) interleavedEntries.push(awayEntries[i]);
+if (homeEntries[i]) interleavedEntries.push(homeEntries[i]);
 }
-// Put user-pinned players at the very front
-interleaved.sort((a, b) => (b.isUserPinned ? 1 : 0) - (a.isUserPinned ? 1 : 0));
+interleavedEntries.sort((a, b) => (b.isUserPinned ? 1 : 0) - (a.isUserPinned ? 1 : 0));
 
-const gPicked = [];
-const gUsedPlayers = new Set();
-// Add Under Total leg first if enabled & available
 const gTotals = totalCandsByGame[gk] || [];
 let totalLeg = null;
 if (intent.includeUnderTotal && gTotals.length) {
-// Use Alt Under Total by default (safer ~68–74%), or Main Under Total if target per game is very steep (>= 9x)
-const altT = gTotals.find(t => t.tierKind === 'total_alt') || gTotals[0];
-const mainT = gTotals.find(t => t.tierKind === 'total_main') || gTotals[0];
-totalLeg = (perGameTargetDec >= 9.5 && gIdx % 2 === 1) ? mainT : altT;
+// v11.3.5: High-pace/shootout games ALWAYS start on `total_safe` (+13 to +15 pts cushion); normal games start on `total_alt`!
+const safeT = gTotals.find(t => t.tierKind === 'total_safe');
+const altT = gTotals.find(t => t.tierKind === 'total_alt');
+const isFastG = (sp === 'NBA' && Number(gm.avgTotal || 0) >= 224) || (sp === 'NFL' && Number(gm.avgTotal || 0) >= 46);
+totalLeg = (isFastG && safeT) ? safeT : (altT || safeT || gTotals[0]);
 }
+
+const gPicked = [];
+const gUsedPlayers = new Set();
+const mktCountG = { '3PM': 0, REB: 0 };
+const rebByTeamG = {};
+const ptsByTeamG = {};
+const astTeamsG = new Set();
+
+const selectSmartRungForEntry = (entry) => {
+const tm = entry.teamAbbr || '';
+const hasTeamAst = astTeamsG.has(tm);
+const teamRebUsed = rebByTeamG[tm] || 0;
+const teamPtsUsed = ptsByTeamG[tm] || 0;
+const max3pmGame = userExplicit3pm ? 99 : 2;
+const maxPtsTeamUnder = totalLeg ? 3 : 5;
+
+let bestCand = null;
+let bestEffScore = -1e9;
+for (const r of entry.rungs) {
+if (r.tierKind === 'stretch') continue;
+// Hard Smart Caps inside game
+if (sp === 'NBA' && r.metric === '3PM' && mktCountG['3PM'] >= max3pmGame) continue;
+if (sp === 'NBA' && r.metric === 'REB' && (teamRebUsed >= 1 || mktCountG.REB >= 2)) continue;
+
+let sc = r.projScore + (r.tierKind === 'alt_floor' ? 18 : 8) - Math.abs((r.hitPct || 75) - 76.5) * 0.35;
+// Positive Playmaker AST -> Teammate PTS/PR synergy
+if (sp === 'NBA' && hasTeamAst && ['PTS', 'PR', 'PRA', '3PM'].includes(r.metric)) sc += 4.5;
+// Under-Total balance: if team already has 3+ pure PTS legs, nudge next player to AST/REB/PR
+if (sp === 'NBA' && totalLeg && r.metric === 'PTS' && teamPtsUsed >= maxPtsTeamUnder) sc -= 5.0;
+if (sc > bestEffScore) {
+bestEffScore = sc;
+bestCand = r;
+}
+}
+return bestCand || entry.best;
+};
+
+const recordLegInGame = (lg) => {
+gPicked.push(lg);
+gUsedPlayers.add(normStr(lg.player));
+if (lg.metric === '3PM') mktCountG['3PM'] = (mktCountG['3PM'] || 0) + 1;
+if (lg.metric === 'REB') {
+mktCountG.REB = (mktCountG.REB || 0) + 1;
+rebByTeamG[lg.teamAbbr] = (rebByTeamG[lg.teamAbbr] || 0) + 1;
+}
+if (lg.metric === 'PTS') ptsByTeamG[lg.teamAbbr] = (ptsByTeamG[lg.teamAbbr] || 0) + 1;
+if (lg.metric === 'AST') astTeamsG.add(lg.teamAbbr);
+};
 
 const perGameCap = explicitN > 0
 ? Math.ceil(explicitN / Math.max(1, nGames))
 : Math.min(11, Math.max(6, Math.floor(maxTotalLegs / Math.max(1, nGames)) + 1));
 const playerSlotCap = totalLeg ? Math.max(3, perGameCap - 1) : perGameCap;
 
-// Start with top distinct players until game SGP reaches perGameTargetDec or slot cap
-for (const c of interleaved) {
+for (const entry of interleavedEntries) {
 if (gPicked.length >= playerSlotCap) break;
-const pk = normStr(c.player);
-if (gUsedPlayers.has(pk)) continue;
-gPicked.push(c);
-gUsedPlayers.add(pk);
+if (gUsedPlayers.has(entry.pk)) continue;
+const smartLg = selectSmartRungForEntry(entry);
+recordLegInGame(smartLg);
 const testLegs = totalLeg ? [...gPicked, totalLeg] : gPicked;
 const gDecNow = estimateSingleGameSgpDecV113(testLegs, 'ask');
 if (!explicitN && !intent.wantAllLegs && gPicked.length >= 5 && gDecNow >= perGameTargetDec * 0.96) {
@@ -16400,90 +16504,106 @@ break;
 }
 }
 if (totalLeg) gPicked.push(totalLeg);
-gamePlanMap.set(gk, { gm, legs: gPicked, interleaved, usedPlayers: gUsedPlayers, gTotals });
+gamePlanMap.set(gk, { gm, legs: gPicked, entries: interleavedEntries, usedPlayers: gUsedPlayers, gTotals, selectSmartRungForEntry, mktCountG, rebByTeamG, ptsByTeamG, astTeamsG });
 });
 
-// Combine and calibrate strictly against estimateBookSgpDecV11 vs targetDec!
 const flattenPlans = () => selectedGames.flatMap(g => (gamePlanMap.get(g.gameKey)?.legs || []));
 let curLegs = flattenPlans();
 let curDec = estimateBookSgpDecV11(curLegs, 'ask');
 
-// Calibration Pass 1: If under targetDec, add remaining clean distinct players to the game with lowest SGP dec
+// Calibration Pass 1: Add remaining clean distinct players using Smart Rung Selection
 if (!explicitN && curDec < targetDec * 0.92) {
 for (let guard = 0; guard < 16 && curDec < targetDec * 0.94 && curLegs.length < maxTotalLegs; guard++) {
-// Pick game with lowest single-game SGP dec that still has unused clean players
 const candidatesG = selectedGames
 .map(g => {
 const pl = gamePlanMap.get(g.gameKey);
-const nextP = pl.interleaved.find(x => !pl.usedPlayers.has(normStr(x.player)));
+const nextEntry = pl.entries.find(x => !pl.usedPlayers.has(x.pk));
 const decG = estimateSingleGameSgpDecV113(pl.legs, 'ask');
-return { gk: g.gameKey, pl, nextP, decG };
+return { gk: g.gameKey, pl, nextEntry, decG };
 })
-.filter(x => x.nextP && x.pl.legs.length < 11)
+.filter(x => x.nextEntry && x.pl.legs.length < 11)
 .sort((a, b) => a.decG - b.decG);
 if (!candidatesG.length) break;
 const pickG = candidatesG[0];
+const nextLeg = pickG.pl.selectSmartRungForEntry(pickG.nextEntry);
 const totIdx = pickG.pl.legs.findIndex(x => x.isGameTotal);
-if (totIdx >= 0) pickG.pl.legs.splice(totIdx, 0, pickG.nextP);
-else pickG.pl.legs.push(pickG.nextP);
-pickG.pl.usedPlayers.add(normStr(pickG.nextP.player));
+if (totIdx >= 0) pickG.pl.legs.splice(totIdx, 0, nextLeg);
+else pickG.pl.legs.push(nextLeg);
+pickG.pl.usedPlayers.add(pickG.nextEntry.pk);
+if (nextLeg.metric === '3PM') pickG.pl.mktCountG['3PM'] = (pickG.pl.mktCountG['3PM'] || 0) + 1;
+if (nextLeg.metric === 'REB') {
+pickG.pl.mktCountG.REB = (pickG.pl.mktCountG.REB || 0) + 1;
+pickG.pl.rebByTeamG[nextLeg.teamAbbr] = (pickG.pl.rebByTeamG[nextLeg.teamAbbr] || 0) + 1;
+}
+if (nextLeg.metric === 'PTS') pickG.pl.ptsByTeamG[nextLeg.teamAbbr] = (pickG.pl.ptsByTeamG[nextLeg.teamAbbr] || 0) + 1;
+if (nextLeg.metric === 'AST') pickG.pl.astTeamsG.add(nextLeg.teamAbbr);
 curLegs = flattenPlans();
 curDec = estimateBookSgpDecV11(curLegs, 'ask');
 }
 }
 
-// Calibration Pass 2: If still under targetDec * 0.92, gently step rungs up while staying Proj >= Line (alt_floor deep -> alt_floor mid -> anchor -> main total)
+// Calibration Pass 2 (v11.3.5 Convex Odds-Efficiency Optimizer):
+// Pick upgrades that maximize log(bookDec_gain) / hitPct_drop! Never force Mainline Under on a high-pace shootout!
 if (curDec < targetDec * 0.92) {
-// First upgrade Alt Under Total -> Main Under Total if available
-for (const g of selectedGames) {
-if (curDec >= targetDec * 0.94) break;
-const pl = gamePlanMap.get(g.gameKey);
-const totIdx = pl.legs.findIndex(x => x.isGameTotal && x.tierKind === 'total_alt');
-const mainT = (pl.gTotals || []).find(t => t.tierKind === 'total_main');
-if (totIdx >= 0 && mainT && mainT.bookDec > pl.legs[totIdx].bookDec) {
-pl.legs[totIdx] = mainT;
-curLegs = flattenPlans();
-curDec = estimateBookSgpDecV11(curLegs, 'ask');
-}
-}
-// Second, step top players from deep alt_floor (~82%) -> mid alt_floor/anchor (still Proj >= Line!)
-for (const tierPass of ['alt_floor', 'anchor', 'stretch']) {
-if (curDec >= targetDec * 0.94) break;
-let stretchUsed = curLegs.filter(x => x.tierKind === 'stretch').length;
-const maxStretchAllowed = Math.max(1, Math.floor(curLegs.length * 0.20));
-for (const g of selectedGames) {
-if (curDec >= targetDec * 0.94) break;
+for (let stepIter = 0; stepIter < 18 && curDec < targetDec * 0.94; stepIter++) {
+let bestMove = null;
+let bestEff = -1e9;
+const stretchCountNow = curLegs.filter(x => x.tierKind === 'stretch').length;
+const maxStretchAllowed = Math.max(1, Math.floor(curLegs.length * 0.16));
+
+selectedGames.forEach(g => {
 const pl = gamePlanMap.get(g.gameKey);
 for (let i = 0; i < pl.legs.length; i++) {
-if (curDec >= targetDec * 0.94) break;
 const lg = pl.legs[i];
-if (lg.isGameTotal) continue;
-if (tierPass === 'stretch' && stretchUsed >= maxStretchAllowed) break;
+if (lg.isGameTotal) {
+// Only step total_safe -> total_alt (or total_alt -> total_main on SLOW games only!)
+const nextT = (pl.gTotals || [])
+.filter(t => t.bookDec > lg.bookDec * 1.03 && !(t.tierKind === 'total_main' && lg.isShootoutGame))
+.sort((a, b) => a.bookDec - b.bookDec)[0];
+if (nextT) {
+const gain = Math.log(nextT.bookDec / lg.bookDec);
+const loss = Math.max(0.02, (lg.hitPct - nextT.hitPct) / 100);
+const eff = (gain / loss) * (nextT.tierKind === 'total_main' ? 0.65 : 0.92);
+if (eff > bestEff) { bestEff = eff; bestMove = { pl, idx: i, nextLg: nextT }; }
+}
+continue;
+}
+// Avoid stepping up fragile 3PM legs when stepping up PTS/PR/AST/REB is available
 const pk = `${lg.gameKey}::${normStr(lg.player)}`;
-const allR = (byPlayerAllRungs.get(pk) || [])
-.filter(x => x.metric === lg.metric && x.dir === lg.dir && x.tierKind === tierPass && x.bookDec > lg.bookDec * 1.04)
-.sort((a, b) => a.bookDec - b.bookDec); // smallest step up first so we keep high hitPct!
-if (allR.length) {
-pl.legs[i] = allR[0];
-if (tierPass === 'stretch') stretchUsed++;
+const upRungs = (byPlayerAllRungs.get(pk) || [])
+.filter(x => x.metric === lg.metric && x.dir === lg.dir && x.bookDec > lg.bookDec * 1.04)
+.filter(x => !(x.tierKind === 'stretch' && stretchCountNow >= maxStretchAllowed))
+.sort((a, b) => a.bookDec - b.bookDec);
+if (!upRungs.length) continue;
+const nxt = upRungs[0];
+const gain = Math.log(nxt.bookDec / lg.bookDec);
+const loss = Math.max(0.015, (lg.hitPct - nxt.hitPct) / 100);
+const mktWeight = (lg.metric === '3PM' && !userExplicit3pm) ? 0.55 : (['PR', 'PRA', 'AST', 'REB'].includes(lg.metric) ? 1.12 : 1.0);
+const tierWeight = nxt.tierKind === 'stretch' ? 0.62 : 1.0;
+const eff = (gain / loss) * mktWeight * tierWeight;
+if (eff > bestEff) { bestEff = eff; bestMove = { pl, idx: i, nextLg: nxt }; }
+}
+});
+if (!bestMove) break;
+bestMove.pl.legs[bestMove.idx] = bestMove.nextLg;
 curLegs = flattenPlans();
 curDec = estimateBookSgpDecV11(curLegs, 'ask');
-}
-}
-}
 }
 }
 
-// Calibration Pass 3: If overshot targetDec by too much (> 1.38x) and dynamic, soften rungs or trim lowest-proj player leg
-if (!explicitN && !intent.wantAllLegs && curDec > targetDec * 1.38) {
-// Soften to deeper alt_floor first
+// Calibration Pass 3: If overshot targetDec (> 1.35x) and dynamic, soften rungs or trim weakest player leg
+if (!explicitN && !intent.wantAllLegs && curDec > targetDec * 1.35) {
 for (const g of selectedGames) {
-if (curDec <= targetDec * 1.28) break;
+if (curDec <= targetDec * 1.25) break;
 const pl = gamePlanMap.get(g.gameKey);
 for (let i = 0; i < pl.legs.length; i++) {
-if (curDec <= targetDec * 1.28) break;
+if (curDec <= targetDec * 1.25) break;
 const lg = pl.legs[i];
-if (lg.isGameTotal) continue;
+if (lg.isGameTotal) {
+const saferT = (pl.gTotals || []).find(t => t.hitPct > lg.hitPct + 2.0);
+if (saferT) { pl.legs[i] = saferT; curLegs = flattenPlans(); curDec = estimateBookSgpDecV11(curLegs, 'ask'); }
+continue;
+}
 const pk = `${lg.gameKey}::${normStr(lg.player)}`;
 const saferR = (byPlayerAllRungs.get(pk) || [])
 .filter(x => x.metric === lg.metric && x.dir === lg.dir && x.hitPct > lg.hitPct + 2.5)
@@ -16495,7 +16615,6 @@ curDec = estimateBookSgpDecV11(curLegs, 'ask');
 }
 }
 }
-// If still way above target, trim lowest projScore non-pinned player leg from highest-dec game
 for (let guard = 0; guard < 8 && curDec > targetDec * 1.35 && curLegs.length > nGames * 5; guard++) {
 const highG = selectedGames
 .map(g => {
@@ -16518,14 +16637,13 @@ curDec = testDec;
 }
 }
 
-// Trim to exact explicitN if user asked e.g. "18 chân"
 if (explicitN > 0 && curLegs.length > explicitN) {
 curLegs = curLegs.slice(0, explicitN);
 }
 chosen = curLegs;
 } else {
 // =========================================================================
-// MODE B: STANDARD PROJECTION-FIRST MODE (3–10 legs, calibrated by estBookDec)
+// MODE B: STANDARD PROJECTION-FIRST MODE (3–10 legs, smart caps + estBookDec)
 // =========================================================================
 let desiredLegs = Number(intent.legCount) || 0;
 if (!desiredLegs) {
@@ -16579,6 +16697,14 @@ if (!allowSecondStat) return false;
 if (!isNonOverlappingPairV113(prevMkts[0], c.metric)) return false;
 }
 if ((gameCnt[c.gameKey] || 0) >= capG) return false;
+if (sp === 'NBA' && !userExplicit3pm && c.metric === '3PM') {
+const g3pm = chosen.filter(x => x.gameKey === c.gameKey && x.metric === '3PM').length;
+if (g3pm >= 2) return false;
+}
+if (sp === 'NBA' && c.metric === 'REB') {
+const tReb = chosen.filter(x => x.gameKey === c.gameKey && x.teamAbbr === c.teamAbbr && x.metric === 'REB').length;
+if (tReb >= 1) return false;
+}
 if (!allowSecondStat && sp === 'NBA' && c.dir === 'OVER' && ['PTS', 'PRA', 'PR'].includes(c.metric)) {
 const sameTeamScoring = chosen.filter(x => x.gameKey === c.gameKey && x.teamAbbr === c.teamAbbr && ['PTS', 'PRA', 'PR'].includes(x.metric)).length;
 if (sameTeamScoring >= maxSameTeamScoring) return false;
@@ -16635,7 +16761,6 @@ if (canAdd(c, desiredLegs, true)) commit(c);
 }
 if (!chosen.length) return null;
 
-// Pass 4: Calibrate strictly against estimateBookSgpDecV11 (NOT Fair Odd!)
 let curDec = estimateBookSgpDecV11(chosen, 'ask');
 if (targetDec > curDec * 1.15) {
 for (let i = 0; i < chosen.length; i++) {
@@ -16652,7 +16777,6 @@ if (curDec >= targetDec * 0.90) break;
 }
 }
 }
-// Pass 4B: If legCount was auto (0) and estBookDec is STILL < 85% of targetDec, add clean distinct players up to 12 legs!
 if (!intent.legCount && intent.targetOddExplicit && curDec < targetDec * 0.85) {
 for (const c of rankedPlayers) {
 if (chosen.length >= 12 || curDec >= targetDec * 0.92) break;
@@ -16747,7 +16871,7 @@ const shortfallNote = [legShortfallNote, oddShortfallPart].filter(Boolean).join(
 const hasNegCorrSgp = gameBlocks.some(gb => gb.hasUnderTotal);
 const sgpTaxNote = uniqGames.size < finalLegs.length
 ? (hasNegCorrSgp
-? `Cấu trúc SGP+ ${gameBlocks.length} trận (Alt-Floor trải đều 2 đội + Under Total tương quan ngược giúp giảm mạnh thuế SGP).`
+? `Cấu trúc SGP+ ${gameBlocks.length} trận (Alt-Floor Z-Score, khóa ≤2 3PM/trận, chống tranh REB & Alt Under theo Pace giảm thuế SGP).`
 : `Có ${finalLegs.length} chân nằm trong ${uniqGames.size} trận (${uniqTeams.size === 1 ? 'cùng 1 đội → sống chết cùng nhau, ' : ''}nhà cái sẽ trừ thuế SGP tương quan).`)
 : `0% Thuế SGP (${finalLegs.length} trận độc lập).`;
 
@@ -16790,7 +16914,7 @@ if (card.skippedStarted && card.skippedStarted.length) {
 introParts.push(`Đã tự bỏ qua ${card.skippedStarted.length} trận đã bắt đầu: **${card.skippedStarted.join(', ')}**.`);
 }
 if (card.shortfallNote) introParts.push(`⚠️ ${card.shortfallNote}`);
-introParts.push(`🔒 **Nguyên tắc Projection-First v11.3.4:** Khóa cứng đúng đội/trận, lọc sạch OUT/GTD/Foul Risk và tính Odd theo giá sàn SGP+ thực tế. ${card.sgpTaxNote}`);
+introParts.push(`🔒 **Nguyên tắc Projection-First v11.3.5:** Khóa cứng đúng đội/trận, lọc sạch OUT/GTD/Foul Risk và tính Odd theo giá sàn SGP+ thực tế. ${card.sgpTaxNote}`);
 
 const bullets = card.legs.map(lg => {
 const mLbl = formatGamblyMetricLabel(lg.metric, lg.line);
@@ -16828,7 +16952,7 @@ if (s.recYds?.mean > 5) stLines.push(`**Rec:** ${s.rec?.mean || 0} rec / ${s.rec
 if (s.td?.mean >= 0.10) stLines.push(`**Anytime TD:** Proj **${s.td.mean} TD** (~${evalHitPctFromStatV105(s.td, 'OVER', 0.5, 'ANYTIME_TD') || 0}% nổ 1+ TD)`);
 }
 const blockWarn = isHardBlockedPlayerV112(foundP, sp)
-? `🚫 **Cảnh báo cứng v11.3.4:** Cầu thủ này đang bị khóa cứng (${foundP.status}${foundP.isFoulRisk ? ' · Foul Risk' : ''}${foundP.isReturningStar || foundP.missedLastGame ? ' · Mới nghỉ/trở lại' : ''}) — Sim không đưa vào vé tự động.`
+? `🚫 **Cảnh báo cứng v11.3.5:** Cầu thủ này đang bị khóa cứng (${foundP.status}${foundP.isFoulRisk ? ' · Foul Risk' : ''}${foundP.isReturningStar || foundP.missedLastGame ? ' · Mới nghỉ/trở lại' : ''}) — Sim không đưa vào vé tự động.`
 : `✅ **Trạng thái sạch:** Đủ điều kiện đưa vào vé theo dự phóng.`;
 return {
 intro: `📊 Hồ sơ 3,000 Sims cho **${foundP.name}** (${foundP.teamAbbr} · trận **${foundG.matchup}**, Sim ${foundG.avgAway}–${foundG.avgHome}, BO ${foundG.blowoutPct}%): ${blockWarn}`,
@@ -16931,7 +17055,7 @@ return;
 const analysis = buildLocalAnalysisForCardV113(card, sp, intent);
 const doneSteps = [
 `✓ Đọc kho ${games.length} trận ${sp} → chọn cứng ${card.gameCount} trận (${card.matchupsStr})`,
-`✓ Kiểm đội & lọc OUT/GTD/Foul Risk (${poolObj.cands.length} mốc sạch · ${modeLabelStep})`,
+`✓ Tối ưu v11.3.5: Z-score sàn P20 · khóa ≤2 3PM/trận · Glue→Combo · chống tranh REB (${poolObj.cands.length} mốc sạch)`,
 `✓ Cân Odd sàn SGP+ thực tế → ~${card.estBookOddStr} (Fair ${card.fairOddStr})`,
 `✓ Đã dựng thẻ vé ${card.legCount} chân chuẩn Gambly (.5)`
 ];
@@ -16943,7 +17067,7 @@ st.steps = [...doneSteps.slice(0, 3), `• Đang viết nhận định ngắn g�
 renderAskSimTabV113();
 try {
 const aiSys = [
-'Bạn là Trợ Lý Phân Tích Kèo nội bộ của Check Kèo v11.3.4 (phong cách ngắn gọn, thẳng thắn như Rudy).',
+'Bạn là Trợ Lý Phân Tích Kèo nội bộ của Check Kèo v11.3.5 (phong cách ngắn gọn, thẳng thắn như Rudy).',
 'QUY TẮC TUYỆT ĐỐI: Chỉ bình luận trên ĐÚNG danh sách `lockedLegs` đã được lõi 3,000 Sims khóa sẵn. TUYỆT ĐỐI KHÔNG đổi tên cầu thủ, KHÔNG đổi mốc line, KHÔNG bịa thêm số liệu ngoài input.',
 'Viết tiếng Việt tự nhiên (hoặc tiếng Anh nếu user hỏi bằng tiếng Anh): 1 đoạn `intro` (2-3 câu nói rõ tổng Odd ước tính, tỷ lệ 1 ăn X, thuế SGP/shortfall nếu có) và mảng `bullets` (đúng số lượng `lockedLegs`, mỗi câu nêu rõ Proj vs Line, Sim % và 1 rủi ro thực tế ngắn gọn).',
 'Trả về JSON: {"intro":"...","bullets":["..."]}'
