@@ -1,7 +1,7 @@
 // Check Kèo v11.3 PRO — Trợ Lý Hỏi Sim (Projection-First) + Calibrated NBA Blowout & Realistic Book SGP Odds + NFL Red-Zone Vulture & WR_DEPLETED Guard
 (function () {
 'use strict';
-const SIM_VERSION = 'v11.3';
+const SIM_VERSION = 'v11.3.2';
 const TEAM_COLORS = {
 NBA: {
 ATL: '#e03a3e', BOS: '#007a33', BKN: '#94a3b8', CHA: '#00788c', CHI: '#ce1141',
@@ -86,7 +86,7 @@ if (b && b.norm) return b.norm(s);
 return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-const SIM_ENGINE_TAG = 'v11.3-pro';
+const SIM_ENGINE_TAG = 'v11.3.2-pro';
 function clipWordSafeV1057(txt, maxLen = 460) {
 const s = String(txt || '').replace(/\s+/g, ' ').trim();
 if (s.length <= maxLen) return s;
@@ -1005,7 +1005,7 @@ style.id = 'ckSimStylesV88';
       .sim-ask-chip:hover { background:rgba(251,191,36,0.26); color:#fff; border-color:#fef08a; }
       .sim-ask-feed {
         display:flex; flex-direction:column; gap:9px;
-        max-height:58vh; overflow-y:auto; padding:2px 1px 4px;
+        max-height:72vh; overflow-y:auto; padding:2px 1px 4px;
       }
       .sim-ask-msg-user {
         align-self:flex-end; max-width:88%; padding:9px 12px; border-radius:14px 14px 4px 14px;
@@ -3745,24 +3745,24 @@ const rawModelMargin = sumA - sumH;
 const awayOutCntNba = simState.rosters.away.filter(p => p && p.status === 'OUT').length;
 const homeOutCntNba = simState.rosters.home.filter(p => p && p.status === 'OUT').length;
 const maxOutSideNba = Math.max(awayOutCntNba, homeOutCntNba);
-const nbaMarginSd = 9.8 + (maxOutSideNba >= 5 ? 0.55 : (maxOutSideNba >= 3 ? 0.25 : 0)) + (Math.abs(rawModelMargin) >= 8.5 ? 0.55 : 0);
-const tailSpikeMult = activeRng() < 0.08 ? 1.18 : 1.0;
+const nbaMarginSd = 8.2 + (maxOutSideNba >= 5 ? 0.45 : (maxOutSideNba >= 3 ? 0.20 : 0)) + (Math.abs(rawModelMargin) >= 8.5 ? 0.45 : 0);
+const tailSpikeMult = activeRng() < 0.06 ? 1.15 : 1.0;
 const gameSwing = randNorm(0, nbaMarginSd * tailSpikeMult);
 const estMargin = rawModelMargin + gameSwing;
 const absEstMargin = Math.abs(estMargin);
-const flowBlowout = absEstMargin >= 17.5;
+const flowBlowout = absEstMargin >= 18.0;
 const normTailProb = (z) => 0.5 * (1 - Math.tanh(0.79788456 * (z + 0.044715 * z * z * z)));
 const effBoSd = nbaMarginSd * 1.04;
-const pBoEst = clamp(normTailProb((17.5 - rawModelMargin) / effBoSd) + normTailProb((17.5 + rawModelMargin) / effBoSd), 0.05, 0.58);
+const pBoEst = clamp(normTailProb((18.0 - rawModelMargin) / effBoSd) + normTailProb((18.0 + rawModelMargin) / effBoSd), 0.04, 0.52);
 const starterCloseMult = t.blowoutQ4 ? clamp((1 - pBoEst * 0.79) / Math.max(0.45, 1 - pBoEst), 1.0, 1.065) : 1.0;
 const benchCloseMult = t.blowoutQ4 ? clamp((1 - pBoEst * 1.16) / Math.max(0.45, 1 - pBoEst), 0.92, 1.0) : 1.0;
 const teamPerfMap = {
-away: clamp(randNorm(1.0 + gameSwing / 235, 0.032), 0.84, 1.18),
-home: clamp(randNorm(1.0 - gameSwing / 235, 0.032), 0.84, 1.18)
+away: clamp(randNorm(1.0 + gameSwing / 235, 0.022), 0.85, 1.16),
+home: clamp(randNorm(1.0 - gameSwing / 235, 0.022), 0.85, 1.16)
 };
 const teamShootMap = {
-away: clamp(randNorm(1.0, 0.030), 0.89, 1.12),
-home: clamp(randNorm(1.0, 0.030), 0.89, 1.12)
+away: clamp(randNorm(1.0, 0.022), 0.90, 1.11),
+home: clamp(randNorm(1.0, 0.022), 0.90, 1.11)
 };
 ['away', 'home'].forEach(sd => {
 const oppSd = sd === 'away' ? 'home' : 'away';
@@ -3912,7 +3912,7 @@ if (sd === 'away') awayScore += benchExtra; else homeScore += benchExtra;
 if (awayScore === homeScore) {
 if (activeRng() < 0.5) awayScore += 3; else homeScore += 3;
 }
-isBlowout = Math.abs(awayScore - homeScore) >= 17;
+isBlowout = Math.abs(awayScore - homeScore) >= 18;
 } else if (sp === 'NHL') {
 const hasRealAwaySv = !!(t.awayGoalie && t.awayGoalie.svPct);
 const hasRealHomeSv = !!(t.homeGoalie && t.homeGoalie.svPct);
@@ -14164,9 +14164,20 @@ const hasGrades = ap.gradeResults && Object.keys(ap.gradeResults).length > 0;
         </div>
       ` : ''}
 
+      ${(() => {
+const allSlateToday = getEligibleGamesForAutoPilotV94(sp, 'all', true).selected || [];
+const scannedKeysSet = new Set(wholeSlateGames.map(x => x.gameKey));
+const unscannedList = allSlateToday.filter(g => !scannedKeysSet.has(`${sp}:${g.awayAbbr}@${g.homeAbbr}`));
+return (wholeSlateCnt > 0 && unscannedList.length > 0 && !ap.running)
+? `<div style="padding:6.5px 9px;border-radius:10px;margin-bottom:8px;background:rgba(217,119,6,0.20);border:1px dashed rgba(251,191,36,0.68);font-size:10.5px;color:#fef3c7;">
+            ⏳ <strong>Chưa quét (${unscannedList.length}/${allSlateToday.length} trận):</strong> ${esc(unscannedList.map(g => `${g.awayAbbr} @ ${g.homeAbbr}`).join(' · '))} — bấm nút vàng <strong>⚡ QUÉT TOÀN NGÀY</strong> phía trên để nạp đủ!
+          </div>`
+: '';
+      })()}
+
       ${wholeSlateCnt > 0 ? `
         <div class="sim-panel-title" style="margin-bottom:6px;">
-          <span>🏟️ BẢNG DỰ PHÓNG ${wholeSlateCnt} TRẬN ${esc(sp)} (BẤM ĐỂ SOI CHI TIẾT)</span>
+          <span>🏟️ BẢNG DỰ PHÓNG ${wholeSlateCnt}${scanCnt > wholeSlateCnt ? '/' + scanCnt : ''} TRẬN ${esc(sp)} (BẤM ĐỂ SOI CHI TIẾT)</span>
         </div>
         <div class="sim-slate-grid-v113">
           ${wholeSlateGames.map(gm => {
@@ -14533,7 +14544,7 @@ const statSnap = simState.sport === 'NBA'
       </div>
     `;
 }
-const SIM_LAYER2_KEY = 'checkkeo_layer2_v1059';
+const SIM_LAYER2_KEY = 'checkkeo_layer2_v1132';
 const SIM_LAYER2_TTL_MS = 12 * 60 * 60 * 1000;
 function makeEmptyLayer2State(sp) {
 return {
@@ -15617,6 +15628,7 @@ dir: 'OVER', // 'OVER' | 'UNDER' | 'MIX'
 targetOdd: 1500, // default +1,500
 targetOddExplicit: false,
 legCount: 0, // 0 = auto
+wantAllLegs: false,
 excludePlayers: [],
 includePlayers: [],
 excludeStars: false,
@@ -15724,11 +15736,18 @@ if (/\b(an toan|an toàn|chac|chắc|safe|de an|dễ ăn)\b/i.test(raw) && !inte
 intent.targetOdd = 650;
 }
 
-// Detect leg count ("5 chân", "6 legs", "4 leg", "xien 5")
+// Detect leg count ("5 chân", "20 chân", "16 legs", "xien 15") OR "tất cả chân có thể" / "tối đa" / "all legs"
+if (/\b(tat ca chan|tất cả chân|tat ca cac chan|tất cả các chân|het chan|hết chân|toi da|tối đa|nhieu nhat|nhiều nhất|all legs?|all possible|max legs?|every leg|full slip|full chan|full chân)\b/i.test(raw)) {
+intent.wantAllLegs = true;
+intent.legCount = 30;
+}
 const legM = raw.match(/\b(\d{1,2})\s*(?:chan|chân|legs?|picks?)\b/i) || raw.match(/\b(?:xien|xiên)\s*(\d{1,2})\b/i);
 if (legM) {
 const n = parseInt(legM[1], 10);
-if (n >= 2 && n <= 12) intent.legCount = n;
+if (n >= 2 && n <= 30) {
+intent.legCount = n;
+if (n >= 15) intent.wantAllLegs = true;
+}
 }
 
 // Detect direction
@@ -16115,34 +16134,56 @@ forcedGameKey = Object.entries(gScores).sort((a, b) => b[1] - a[1])[0]?.[0] || '
 if (forcedGameKey) rankedPlayers = rankedPlayers.filter(c => c.gameKey === forcedGameKey);
 }
 
+const isLargeSlip = !!(intent.wantAllLegs || desiredLegs >= 10);
 const chosen = [];
 const usedPlayers = new Set();
+const playerMetricsPicked = {};
 const gameCnt = {};
 const teamCnt = {};
 const mktCnt = {};
-const maxPerGame = forcedGameKey || nGames === 1 ? desiredLegs : (nGames >= desiredLegs ? 2 : Math.ceil(desiredLegs / Math.max(1, nGames)) + 1);
+const maxPerGame = forcedGameKey || nGames === 1 || isLargeSlip ? desiredLegs : (nGames >= desiredLegs ? 2 : Math.ceil(desiredLegs / Math.max(1, nGames)) + 1);
+const maxSameTeamScoring = isLargeSlip ? 5 : 2;
+const maxSameTeamRec = isLargeSlip ? 4 : 2;
 
-const canAdd = (c, capG) => {
-const pk = normStr(c.player);
-if (usedPlayers.has(pk)) return false;
-if ((gameCnt[c.gameKey] || 0) >= capG) return false;
-// Anti-cannibalization: max 2 NBA PTS/PRA overs on same team
-if (sp === 'NBA' && c.dir === 'OVER' && ['PTS', 'PRA', 'PR'].includes(c.metric)) {
-const sameTeamScoring = chosen.filter(x => x.gameKey === c.gameKey && x.teamAbbr === c.teamAbbr && ['PTS', 'PRA', 'PR'].includes(x.metric)).length;
-if (sameTeamScoring >= 2) return false;
+const isNonOverlappingPairV113 = (m1, m2) => {
+if (m1 === m2) return false;
+const pair = [m1, m2].sort().join('+');
+if (sp === 'NBA') {
+return ['AST+PTS', 'AST+REB', 'PTS+REB', '3PM+AST', '3PM+REB', 'AST+PR', 'BLK+PTS', 'PTS+STL', 'REB+STL'].includes(pair);
 }
-// Anti-cannibalization NFL: max 1 RB Rush per team, max 2 Rec per team
-if (sp === 'NFL' && c.dir === 'OVER') {
+if (sp === 'NHL') {
+return ['GOALS+SOG', 'AST+SOG', 'PTS+SOG'].includes(pair);
+}
+return ['ANYTIME_TD+REC_YDS', 'ANYTIME_TD+RUSH_YDS', 'ANYTIME_TD+RUSH_REC_YDS', 'PASS_TD+PASS_YDS', 'PASS_COMP+PASS_YDS', 'REC+RUSH_YDS'].includes(pair);
+};
+
+const canAdd = (c, capG, allowSecondStat = false) => {
+const pk = normStr(c.player);
+const prevMkts = playerMetricsPicked[pk] || [];
+if (prevMkts.length >= 2) return false;
+if (prevMkts.length === 1) {
+if (!allowSecondStat) return false;
+if (!isNonOverlappingPairV113(prevMkts[0], c.metric)) return false;
+}
+if ((gameCnt[c.gameKey] || 0) >= capG) return false;
+if (!allowSecondStat && sp === 'NBA' && c.dir === 'OVER' && ['PTS', 'PRA', 'PR'].includes(c.metric)) {
+const sameTeamScoring = chosen.filter(x => x.gameKey === c.gameKey && x.teamAbbr === c.teamAbbr && ['PTS', 'PRA', 'PR'].includes(x.metric)).length;
+if (sameTeamScoring >= maxSameTeamScoring) return false;
+}
+if (!allowSecondStat && sp === 'NFL' && c.dir === 'OVER') {
 const np = normNflPos(c.pos);
-if (np === 'RB' && ['RUSH_YDS', 'RUSH_REC_YDS'].includes(c.metric) && chosen.some(x => x.teamAbbr === c.teamAbbr && normNflPos(x.pos) === 'RB' && ['RUSH_YDS', 'RUSH_REC_YDS'].includes(x.metric))) return false;
-if (['REC_YDS', 'REC'].includes(c.metric) && chosen.filter(x => x.teamAbbr === c.teamAbbr && ['REC_YDS', 'REC'].includes(x.metric)).length >= 2) return false;
+if (!isLargeSlip && np === 'RB' && ['RUSH_YDS', 'RUSH_REC_YDS'].includes(c.metric) && chosen.some(x => x.teamAbbr === c.teamAbbr && normNflPos(x.pos) === 'RB' && ['RUSH_YDS', 'RUSH_REC_YDS'].includes(x.metric))) return false;
+if (['REC_YDS', 'REC'].includes(c.metric) && chosen.filter(x => x.teamAbbr === c.teamAbbr && ['REC_YDS', 'REC'].includes(x.metric)).length >= maxSameTeamRec) return false;
 }
 return true;
 };
 
 const commit = (c) => {
+const pk = normStr(c.player);
 chosen.push(c);
-usedPlayers.add(normStr(c.player));
+usedPlayers.add(pk);
+if (!playerMetricsPicked[pk]) playerMetricsPicked[pk] = [];
+playerMetricsPicked[pk].push(c.metric);
 gameCnt[c.gameKey] = (gameCnt[c.gameKey] || 0) + 1;
 teamCnt[c.teamAbbr] = (teamCnt[c.teamAbbr] || 0) + 1;
 mktCnt[c.metric] = (mktCnt[c.metric] || 0) + 1;
@@ -16150,7 +16191,7 @@ mktCnt[c.metric] = (mktCnt[c.metric] || 0) + 1;
 
 // Pass 1: Honor user-pinned players first
 rankedPlayers.filter(c => c.isUserPinned).forEach(c => {
-if (chosen.length < desiredLegs && canAdd(c, desiredLegs)) commit(c);
+if (chosen.length < desiredLegs && canAdd(c, desiredLegs, false)) commit(c);
 });
 
 // Pass 2: Ensure 1 top projection-backed leader for EACH explicitly requested market!
@@ -16158,7 +16199,7 @@ const explicitMkts = reqMkts.length >= 2 ? reqMkts : [];
 explicitMkts.forEach(mk => {
 if (chosen.length >= desiredLegs) return;
 const mkPool = cands
-.filter(c => c.metric === mk && (!forcedGameKey || c.gameKey === forcedGameKey) && canAdd(c, maxPerGame))
+.filter(c => c.metric === mk && (!forcedGameKey || c.gameKey === forcedGameKey) && canAdd(c, maxPerGame, false))
 .sort((a, b) => b.projScore - a.projScore);
 if (mkPool.length) {
 const pickIdx = (rerollOffset > 0 && mkPool.length > 1) ? (rerollOffset % Math.min(3, mkPool.length)) : 0;
@@ -16166,15 +16207,25 @@ commit(mkPool[pickIdx]);
 }
 });
 
-// Pass 3: Fill remaining slots strictly by highest PROJECTION QUALITY
+// Pass 3: Fill remaining slots strictly by highest PROJECTION QUALITY (1 best stat per clean player first)
 for (const c of rankedPlayers) {
 if (chosen.length >= desiredLegs) break;
-if (canAdd(c, maxPerGame)) commit(c);
+if (canAdd(c, maxPerGame, false)) commit(c);
 }
 if (chosen.length < desiredLegs) {
 for (const c of rankedPlayers) {
 if (chosen.length >= desiredLegs) break;
-if (canAdd(c, desiredLegs)) commit(c);
+if (canAdd(c, desiredLegs, false)) commit(c);
+}
+}
+// Pass 3B: If user explicitly requested >=10 legs or "tất cả chân", add non-overlapping complementary 2nd stat on clean players (e.g. PTS+REB, PTS+AST) without ever adding trash!
+if (chosen.length < desiredLegs && isLargeSlip) {
+const secPool = cands
+.filter(c => (!forcedGameKey || c.gameKey === forcedGameKey))
+.sort((a, b) => (b.tierKind === 'anchor' ? 3 : 0) - (a.tierKind === 'anchor' ? 3 : 0) || (b.projScore - a.projScore));
+for (const c of secPool) {
+if (chosen.length >= desiredLegs) break;
+if (canAdd(c, desiredLegs, true)) commit(c);
 }
 }
 if (!chosen.length) return null;
@@ -16197,24 +16248,26 @@ if (curDec >= targetDec * 0.85) break;
 }
 }
 
-// Apply per-leg manual swaps
+// Apply per-leg manual swaps (preserving complementary 2nd stat on large slips)
 const finalLegs = [];
-const usedFinalP = new Set();
+const usedFinalIds = new Set();
+const usedFinalPlayerMkts = new Set();
 for (let idx = 0; idx < chosen.length; idx++) {
 const baseLg = chosen[idx];
 const sw = Number(legSwaps[idx]) || 0;
 let picked = baseLg;
 if (sw > 0) {
-const reserved = new Set(chosen.filter((_, i) => i !== idx).map(x => normStr(x.player)));
+const reservedP = new Set(chosen.filter((_, i) => i !== idx).map(x => normStr(x.player)));
 const alts = cands
-.filter(c => c.metric === baseLg.metric && c.id !== baseLg.id && (!forcedGameKey || c.gameKey === forcedGameKey) && !usedFinalP.has(normStr(c.player)) && !reserved.has(normStr(c.player)))
+.filter(c => c.metric === baseLg.metric && c.id !== baseLg.id && (!forcedGameKey || c.gameKey === forcedGameKey) && !usedFinalIds.has(c.id) && !usedFinalPlayerMkts.has(`${normStr(c.player)}::${c.metric}`) && (isLargeSlip || !reservedP.has(normStr(c.player))))
 .sort((a, b) => b.projScore - a.projScore);
 if (alts.length) {
 const rotP = [baseLg, ...alts.slice(0, 10)];
 picked = rotP[sw % rotP.length];
 }
 }
-usedFinalP.add(normStr(picked.player));
+usedFinalIds.add(picked.id);
+usedFinalPlayerMkts.add(`${normStr(picked.player)}::${picked.metric}`);
 finalLegs.push(picked);
 }
 
@@ -16234,9 +16287,13 @@ const combPctNum = indepProb * 100;
 const combPctStr = combPctNum >= 1 ? combPctNum.toFixed(1) : combPctNum.toFixed(2);
 const oneInN = indepProb > 0 ? Math.round(1 / indepProb) : 0;
 const estBookNum = Math.round((estBookDec - 1) * 100);
-const shortfallNote = (intent.targetOddExplicit && estBookNum < targetOdd * 0.72)
+const legShortfallNote = (intent.legCount > 0 && !intent.wantAllLegs && finalLegs.length < intent.legCount)
+? `Yêu cầu ${intent.legCount} chân nhưng kho ${uniqGames.size} trận hiện chỉ có tối đa ${finalLegs.length} chân sạch đạt chuẩn dự phóng (đã lấy hết 100% chân sạch, không nhồi OUT/GTD/rác).`
+: (intent.wantAllLegs ? `Đã gom toàn bộ ${finalLegs.length} chân sạch tối đa từ ${uniqGames.size} trận trong kho (không nhồi chân rác).` : '');
+const oddShortfallPart = (intent.targetOddExplicit && estBookNum < targetOdd * 0.72)
 ? `Đạt ~${estBookOddStr} (thấp hơn mục tiêu +${targetOdd.toLocaleString('en-US')} vì Sim KHÓA CỨNG không nhồi thêm chân rác trái dự phóng để ép đủ Odd!).`
 : '';
+const shortfallNote = [legShortfallNote, oddShortfallPart].filter(Boolean).join(' ');
 const sgpTaxNote = uniqGames.size < finalLegs.length
 ? `Có ${finalLegs.length} chân nằm trong ${uniqGames.size} trận (${uniqTeams.size === 1 ? 'cùng 1 đội → sống chết cùng nhau, ' : ''}nhà cái sẽ trừ thuế SGP tương quan).`
 : `0% Thuế SGP (${finalLegs.length} trận độc lập).`;
@@ -16490,6 +16547,9 @@ const st = getAskSimStateV113(sp);
 const games = collectSimWarehouseGamesV113(sp);
 const openCnt = games.filter(g => !g.isStarted).length;
 const ap = autoPilotBySport[sp];
+const slateEligAsk = getEligibleGamesForAutoPilotV94(sp, 'all', true);
+const slateTotalAsk = slateEligAsk.totalSlate || 0;
+const missingGamesCount = Math.max(0, slateTotalAsk - games.length);
 const hasGrades = ap && ap.gradeResults && Object.keys(ap.gradeResults).length > 0;
 
 const quickPrompts = sp === 'NHL'
@@ -16567,13 +16627,19 @@ const edgeTag = lg.dir === 'OVER' && lg.mean >= lg.line
         <div class="sim-ask-head">
           <div>
             <strong style="font-size:11.8px;color:#fef08a;">🤖 TRỢ LÝ HỎI SIM · ${esc(sp)} (${SIM_VERSION})</strong>
-            <div style="font-size:9.9px;color:#bbf7d0;">Kho Sim: <strong>${games.length} trận</strong> (${openCnt} chưa đá) · 🔒 Projection-First (Cấm nhồi rác)</div>
+            <div style="font-size:9.9px;color:#bbf7d0;">Kho Sim: <strong>${games.length}${slateTotalAsk > 0 ? '/' + slateTotalAsk : ''} trận đã quét</strong> (${openCnt} chưa đá) · 🔒 Projection-First</div>
           </div>
           <div style="display:flex;gap:5px;">
-            ${games.length === 0 ? `<button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.switchSubTab('auto')">⚡ Quét Ngày</button>` : ''}
+            ${missingGamesCount > 0 ? `<button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.scanAllFromAskSim()">⚡ Quét Đủ ${slateTotalAsk} Trận</button>` : ''}
             ${st.messages.length ? `<button type="button" class="sim-step-btn" style="padding:4px 8px;font-size:10px;" onclick="window.CheckKeoSimulator.clearAskSimChat()">🧹 Mới</button>` : ''}
           </div>
         </div>
+        ${missingGamesCount > 0 ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:6.5px 9px;border-radius:10px;background:rgba(217,119,6,0.22);border:1px solid rgba(251,191,36,0.68);font-size:10.4px;color:#fef3c7;">
+            <span>⚠️ Mới quét <strong>${games.length}/${slateTotalAsk} trận ${esc(sp)}</strong> — còn <strong>${missingGamesCount} trận</strong> chưa nạp vào kho!</span>
+            <button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.scanAllFromAskSim()">⚡ Quét Đủ Ngay</button>
+          </div>
+        ` : ''}
 
         <div class="sim-ask-chips">
           ${quickPrompts.map(qp => `<button type="button" class="sim-ask-chip" onclick="window.CheckKeoSimulator.submitAskSimPrompt('${esc(qp.q).replace(/'/g, '&#39;')}')">${esc(qp.lbl)}</button>`).join('')}
@@ -18156,6 +18222,11 @@ renderAskSimTabV113();
 async gradeAskSimCards() {
 await gradeAutoPilotBacktestV95();
 renderAskSimTabV113();
+},
+scanAllFromAskSim() {
+simState.subTab = 'auto';
+renderAll();
+runAutoPilotScanV94();
 },
 openGameFromAutoPilot(gk) {
 simState.subTab = 'mc';
