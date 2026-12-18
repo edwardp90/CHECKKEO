@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v11 PRO" />
   <meta name="theme-color" content="#0d3b22" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v11.3.5 PRO — Trợ Lý Hỏi Sim (Projection-First) + Calibrated Blowout & Book Odds (NBA · NHL · NFL)</title>
+  <title>Check Kèo v11.3.6 PRO — Trợ Lý Hỏi Sim (Projection-First) + Calibrated Blowout & Book Odds (NBA · NHL · NFL)</title>
   <style>:root {
 --bg: #0d3b22;
 --bg-deep: #062415;
@@ -1244,7 +1244,7 @@ box-shadow: 0 3px 12px rgba(251, 191, 36, 0.46);
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">👑 v11.3.5 PRO</span>
+          <span class="ver-badge">👑 v11.3.6 PRO</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1574,7 +1574,7 @@ box-shadow: 0 3px 12px rgba(251, 191, 36, 0.46);
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.5 PRO...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.6 PRO...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -8415,7 +8415,14 @@ leg.hardRedLock = true;
 reasons.push(`🚨 CHẤN THƯƠNG ĐA NGUỒN [${srcTag}]: ${injHit.name} đang ${effSt.toUpperCase()} — ${injHit.comment}`);
 } else {
 score = 'yellow';
+const isSoftTissueInj = /\b(achilles|hamstring|calf|groin|quad)\b/i.test(String(injHit.comment || ''));
+if (isSoftTissueInj) {
+leg.yellowCapLock = true;
+leg.safeRoleGreen = false;
+reasons.push(`⚠️ V11.3.6 SOFT_TISSUE_INJURY_CAP [${srcTag}]: ${injHit.name} (${effSt} · gân/cơ: ${injHit.comment}) — dễ rời sân sớm hoặc giảm snap, khóa trần 🟡!`);
+} else {
 reasons.push(`⚠️ CỜ CHẤN THƯƠNG / GTD [${srcTag}]: ${injHit.name} (${effSt}) — ${injHit.comment}`);
+}
 }
 }
 if (leg.dir === 'NOVELTY') {
@@ -9361,17 +9368,26 @@ const effMinNbaV70 = isRoleShiftUpV70 && rsInfo.projMin !== null
 ? rsInfo.projMin
 : ((avgMinL3 !== null && !Number.isNaN(avgMinL3)) ? avgMinL3 : (rsInfo.projMin || quickAvgMin));
 if (effMinNbaV70 !== null && score !== 'red') {
-if (effMinNbaV70 < 21.0) {
+if (effMinNbaV70 < 22.0) {
 score = 'red';
 leg.hardRedLock = true;
 leg.roleProtectedFromRed = false;
 leg.safeRoleGreen = false;
-reasons.unshift(`🚨 V7.0 NBA_LOW_MIN_PARLAY_BAN: Phút Role dự kiến quá thấp (${effMinNbaV70.toFixed(1)}p < 21p) — KHÓA ĐỎ loại khỏi xiên nhiều chân!`);
-} else if (effMinNbaV70 < 24.0) {
+reasons.unshift(`🚨 V11.3.6 NBA_LOW_MIN_PARLAY_BAN: Phút Role dự kiến quá thấp (${effMinNbaV70.toFixed(1)}p < 22p) — KHÓA ĐỎ loại khỏi xiên nhiều chân!`);
+} else if (effMinNbaV70 < 24.5) {
 if (score === 'green') score = 'yellow';
 leg.safeRoleGreen = false;
 leg.yellowCapLock = true;
-reasons.unshift(`⚠️ V7.0 NBA_LOW_MIN_PARLAY_CAP: Phút Role dự kiến (${effMinNbaV70.toFixed(1)}p < 24p) — không đạt sàn xiên nhiều chân, khóa trần 🟡!`);
+reasons.unshift(`⚠️ V11.3.6 NBA_LOW_MIN_PARLAY_CAP: Phút Role dự kiến (${effMinNbaV70.toFixed(1)}p < 24.5p) — không đạt sàn xiên nhiều chân, khóa trần 🟡!`);
+}
+}
+if (!isRoleShiftUpV70 && score !== 'red' && ['PTS', 'PRA', 'PA', 'PR'].includes(leg.metric) && fgaL5V61 > 0 && fgaL5V61 < 9.5 && effectiveCushionPct < 22.0) {
+const teamOutStarCntV1136 = (teamOutProfs || []).filter(op => (op.ppg || 0) >= 19.0).length;
+if (teamOutStarCntV1136 === 0 && isNbaStarter === true) {
+if (score === 'green') score = 'yellow';
+leg.safeRoleGreen = false;
+leg.yellowCapLock = true;
+reasons.unshift(`⚠️ V11.3.6 NBA_STAR_GRAVITY_CAP: Vệ tinh ít bóng (${fgaL5V61.toFixed(1)} FGA L5) khi đội đủ trụ cột dễ bị hút usage — ưu tiên chuyển REB hoặc hạ 1 bậc (đệm hiện +${Math.round(effectiveCushionPct)}%)!`);
 }
 }
 if (!isRoleShiftUpV70 && seasonLogs.length >= 6 && score !== 'red') {
@@ -10203,6 +10219,24 @@ const hasPrimaryRecOverV89 = teamRecOversV89.some(l =>
 (l.metric === 'REC' && (l.lineVal || 0) >= 3.5) ||
 l._depthRankV89 === 1
 );
+// v11.3.6 TE/TE High-Yardage Cannibalization Cap (catches stacking 2 TEs e.g. Kolar 40+ & Njoku 50+)
+if (teamTeOversV89.length >= 2) {
+const rankedTes = [...teamTeOversV89].sort((a, b) => (b.mathCushionPct ?? -99) - (a.mathCushionPct ?? -99));
+rankedTes.slice(1).forEach(extraTe => {
+extraTe.safeRoleGreen = false;
+extraTe.yellowCapLock = true;
+const isHighYdsTe = (extraTe.metric === 'REC_YDS' && (extraTe.lineVal || 0) >= 34.5);
+if (isHighYdsTe && (extraTe.mathCushionPct ?? 0) < 12) {
+extraTe.status = 'red';
+extraTe.hardRedLock = true;
+extraTe.roleProtectedFromRed = false;
+extraTe.reasons.unshift(`🚨 V11.3.6 TE_CANNIBALIZATION_CAP (${tAbbr}): Gom ${teamTeOversV89.length} TE cùng đội ở mốc yards cao (${extraTe.subject} Over ${extraTe.lineVal}) — tự ăn chung target, cắt bỏ hoặc đổi sang Receptions!`);
+} else {
+if (extraTe.status === 'green') extraTe.status = 'yellow';
+extraTe.reasons.unshift(`⚠️ V11.3.6 TE_CANNIBALIZATION_CAP (${tAbbr}): Gom ${teamTeOversV89.length} TE cùng đội trên 1 SGP — giữ 1 TE chủ lực, đổi ${extraTe.subject} sang Receptions hoặc bỏ khỏi vé Main!`);
+}
+});
+}
 teamRecOversV89.forEach(rLeg => {
 const pPos = getLegPosV89(rLeg);
 const isLowLine = (rLeg.metric === 'REC_YDS' && rLeg.lineVal !== null && rLeg.lineVal <= 20.5) ||
@@ -12571,9 +12605,13 @@ auditNFLGuardrailsV89: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditNBAGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditAllGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 nflGuardrailsConfigV89: {
-version: '8.9',
+version: '11.3.6',
 secondaryLowRecYds: 20.5,
 secondaryLowRec: 2.5,
+highYdsTeCannibalThreshold: 34.5,
+maxSameTeamTeRecOvers: 1,
+blockUnderdogRbPureRushMargin: 7.0,
+softTissueInjuryCap: true,
 blockTeamUnderWithSkillOver: true,
 allowConflictIfPlusMoney: 100,
 heavyJuiceMinCushion: 20,
@@ -12581,7 +12619,10 @@ extremeJuiceMinCushion: 25,
 maxRushingLegsPerRB: 1
 },
 nbaGuardrailsConfigV90: {
-version: '9.0',
+version: '11.3.6',
+minMinutesFloorParlay: 22.0,
+minMinutesAst3pm: 23.0,
+starGravityTaxEnabled: true,
 maxSameTeamOverCombos: 2,
 maxSameTeamGuardWingOvers: 2,
 blockPrimaryHandlerSlumpUnder: true,
@@ -12591,7 +12632,7 @@ recentUsageDropPctCap: 0.20
 }
 };
 </script>
-<script src="./simulator.js?v=1135"></script>
+<script src="./simulator.js?v=1136"></script>
 </body>
 </html>
-<!-- Check Keo v11.3.5 -->
+<!-- Check Keo v11.3.6 -->
