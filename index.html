@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v11 PRO" />
   <meta name="theme-color" content="#0d3b22" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v11.3.8 PRO — Trợ Lý Hỏi Sim (Projection-First) + Calibrated Blowout & Book Odds (NBA · NHL · NFL)</title>
+  <title>Check Kèo v11.3.9 PRO — Trợ Lý Hỏi Sim (Projection-First) + Calibrated Blowout & Book Odds (NBA · NHL · NFL)</title>
   <style>:root {
 --bg: #0d3b22;
 --bg-deep: #062415;
@@ -1244,7 +1244,7 @@ box-shadow: 0 3px 12px rgba(251, 191, 36, 0.46);
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">👑 v11.3.8 PRO</span>
+          <span class="ver-badge">👑 v11.3.9 PRO</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1574,7 +1574,7 @@ box-shadow: 0 3px 12px rgba(251, 191, 36, 0.46);
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.8 PRO...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.9 PRO...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -8419,7 +8419,7 @@ const isSoftTissueInj = /\b(achilles|hamstring|calf|groin|quad)\b/i.test(String(
 if (isSoftTissueInj) {
 leg.yellowCapLock = true;
 leg.safeRoleGreen = false;
-reasons.push(`⚠️ V11.3.8 SOFT_TISSUE_INJURY_CAP [${srcTag}]: ${injHit.name} (${effSt} · gân/cơ: ${injHit.comment}) — dễ rời sân sớm hoặc giảm snap, khóa trần 🟡!`);
+reasons.push(`⚠️ V11.3.9 SOFT_TISSUE_INJURY_CAP [${srcTag}]: ${injHit.name} (${effSt} · gân/cơ: ${injHit.comment}) — dễ rời sân sớm hoặc giảm snap, khóa trần 🟡!`);
 } else {
 reasons.push(`⚠️ CỜ CHẤN THƯƠNG / GTD [${srcTag}]: ${injHit.name} (${effSt}) — ${injHit.comment}`);
 }
@@ -9373,12 +9373,12 @@ score = 'red';
 leg.hardRedLock = true;
 leg.roleProtectedFromRed = false;
 leg.safeRoleGreen = false;
-reasons.unshift(`🚨 V11.3.8 NBA_LOW_MIN_PARLAY_BAN: Phút Role dự kiến quá thấp (${effMinNbaV70.toFixed(1)}p < 22p) — KHÓA ĐỎ loại khỏi xiên nhiều chân!`);
+reasons.unshift(`🚨 V11.3.9 NBA_LOW_MIN_PARLAY_BAN: Phút Role dự kiến quá thấp (${effMinNbaV70.toFixed(1)}p < 22p) — KHÓA ĐỎ loại khỏi xiên nhiều chân!`);
 } else if (effMinNbaV70 < 24.5) {
 if (score === 'green') score = 'yellow';
 leg.safeRoleGreen = false;
 leg.yellowCapLock = true;
-reasons.unshift(`⚠️ V11.3.8 NBA_LOW_MIN_PARLAY_CAP: Phút Role dự kiến (${effMinNbaV70.toFixed(1)}p < 24.5p) — không đạt sàn xiên nhiều chân, khóa trần 🟡!`);
+reasons.unshift(`⚠️ V11.3.9 NBA_LOW_MIN_PARLAY_CAP: Phút Role dự kiến (${effMinNbaV70.toFixed(1)}p < 24.5p) — không đạt sàn xiên nhiều chân, khóa trần 🟡!`);
 }
 }
 if (!isRoleShiftUpV70 && score !== 'red' && ['PTS', 'PRA', 'PA', 'PR'].includes(leg.metric) && fgaL5V61 > 0 && fgaL5V61 < 9.5 && effectiveCushionPct < 25.0) {
@@ -9387,10 +9387,10 @@ if (teamOutStarCntV1136 === 0 && isNbaStarter === true) {
 if (score === 'green') score = 'yellow';
 leg.safeRoleGreen = false;
 leg.yellowCapLock = true;
-reasons.unshift(`⚠️ V11.3.8 NBA_STAR_GRAVITY_CAP: Vệ tinh ít bóng (${fgaL5V61.toFixed(1)} FGA L5) khi đội đủ trụ cột bắt buộc đệm ≥ 25% (hiện +${Math.round(effectiveCushionPct)}%) — tránh gãy 0.5, ưu tiên chuyển REB!`);
+reasons.unshift(`⚠️ V11.3.9 NBA_STAR_GRAVITY_CAP: Vệ tinh ít bóng (${fgaL5V61.toFixed(1)} FGA L5) khi đội đủ trụ cột bắt buộc đệm ≥ 25% (hiện +${Math.round(effectiveCushionPct)}%) — tránh gãy 0.5, ưu tiên chuyển REB!`);
 }
 }
-// v11.3.8 NBA Minute-Floor L5 & Volatility Gate
+// v11.3.9 NBA Minute-Floor L5 & Volatility Gate
 if (!isRoleShiftUpV70 && score !== 'red' && seasonLogs.length >= 4) {
 const minsL5V1137 = seasonLogs.slice(0, 5).map(g => Number(g.min || 0)).filter(v => v > 0);
 if (minsL5V1137.length >= 4) {
@@ -9401,11 +9401,11 @@ if ((minFloorL5 < 18.0 && isNbaStarter !== true) || (minFloorL5 < 20.0 && stdM5 
 if (score === 'green') score = 'yellow';
 leg.safeRoleGreen = false;
 leg.yellowCapLock = true;
-reasons.unshift(`⚠️ V11.3.8 NBA_MINUTE_FLOOR_CAP: Biên độ phút L5 dao động mạnh (sàn ${minFloorL5.toFixed(0)}p · độ lệch ${stdM5.toFixed(1)}p) — dễ bị HLV rút sớm, khóa trần 🟡!`);
+reasons.unshift(`⚠️ V11.3.9 NBA_MINUTE_FLOOR_CAP: Biên độ phút L5 dao động mạnh (sàn ${minFloorL5.toFixed(0)}p · độ lệch ${stdM5.toFixed(1)}p) — dễ bị HLV rút sớm, khóa trần 🟡!`);
 }
 }
 }
-// v11.3.8 Return-From-Injury Rust Tax (missed >=4 of team's last 5 games)
+// v11.3.9 Return-From-Injury Rust Tax (missed >=4 of team's last 5 games)
 if (score !== 'red' && gameObj && p37 && seasonProf && seasonProf.playedEvIds) {
 const tmL5EvsV1137 = (p37.teamSchedules && p37.teamSchedules[extracted.teamAbbr] && p37.teamSchedules[extracted.teamAbbr].last5List) || [];
 if (tmL5EvsV1137.length >= 4) {
@@ -9414,18 +9414,18 @@ if (playedCntV1137 <= 1) {
 if (score === 'green') score = 'yellow';
 leg.safeRoleGreen = false;
 leg.yellowCapLock = true;
-reasons.unshift(`⚠️ V11.3.8 NBA_RETURN_RUST_TAX: Mới tái xuất sau chấn thương (chỉ đánh ${playedCntV1137}/${tmL5EvsV1137.length} trận gần nhất) — rủi ro giảm 15–20% cảm giác rổ/phút, khóa trần 🟡!`);
+reasons.unshift(`⚠️ V11.3.9 NBA_RETURN_RUST_TAX: Mới tái xuất sau chấn thương (chỉ đánh ${playedCntV1137}/${tmL5EvsV1137.length} trận gần nhất) — rủi ro giảm 15–20% cảm giác rổ/phút, khóa trần 🟡!`);
 }
 }
 }
-// v11.3.8 Big Man High-PTS Free-Throw Floor (<4.0 FTA/g on >=16.5 PTS)
+// v11.3.9 Big Man High-PTS Free-Throw Floor (<4.0 FTA/g on >=16.5 PTS)
 if (score !== 'red' && leg.metric === 'PTS' && leg.lineVal >= 16.5 && /^(C|PF)$/i.test(String(extracted.pos || seasonProf?.pos || ''))) {
 const ftaL5V1137 = l5RoleV61.length ? (l5RoleV61.reduce((s, g) => s + (g.fta || 0), 0) / l5RoleV61.length) : 0;
 if (ftaL5V1137 > 0 && ftaL5V1137 < 4.0) {
 if (score === 'green') score = 'yellow';
 leg.safeRoleGreen = false;
 leg.yellowCapLock = true;
-reasons.unshift(`⚠️ V11.3.8 NBA_BIG_NO_FTA_CAP: Big Man mốc cao Over ${leg.lineVal} PTS nhưng ít ném phạt (${ftaL5V1137.toFixed(1)} FTA L5 < 4.0) — lệ thuộc hoàn toàn FG%, khóa trần 🟡!`);
+reasons.unshift(`⚠️ V11.3.9 NBA_BIG_NO_FTA_CAP: Big Man mốc cao Over ${leg.lineVal} PTS nhưng ít ném phạt (${ftaL5V1137.toFixed(1)} FTA L5 < 4.0) — lệ thuộc hoàn toàn FG%, khóa trần 🟡!`);
 }
 }
 if (!isRoleShiftUpV70 && seasonLogs.length >= 6 && score !== 'red') {
@@ -9824,19 +9824,19 @@ leg.safeRoleGreen = false;
 reasons.unshift(`⚠️ V5.0.13 LOW_CARRY_RB2: ${extracted.name} chỉ TB ${carM[1]} carries/trận — kiểm tra kỹ xem RB1 đã trở lại chiếm khối lượng chạy hay chưa!`);
 }
 }
-// v11.3.8 Underdog RB Script Lock (RUSH_YDS & RUSH_REC_YDS blocked/capped when trailing >= 7 pts)
+// v11.3.9 Underdog RB Script Lock (RUSH_YDS & RUSH_REC_YDS blocked/capped when trailing >= 7 pts)
 if (posUpperV504 === 'RB' && ['RUSH_YDS', 'RUSH_REC_YDS'].includes(leg.metric) && teamSpreadV506 >= 7.0) {
 if (score === 'green') score = 'yellow';
 leg.safeRoleGreen = false;
 leg.yellowCapLock = true;
-reasons.unshift(`⚠️ V11.3.8 NFL_UNDERDOG_RB_SCRIPT_CAP: ${extracted.teamAbbr} cửa dưới sâu (+${teamSpreadV506.toFixed(1)}) dễ bỏ chạy chuyển sang ném rượt đuổi — khóa trần 🟡 cho ${leg.metric} RB!`);
+reasons.unshift(`⚠️ V11.3.9 NFL_UNDERDOG_RB_SCRIPT_CAP: ${extracted.teamAbbr} cửa dưới sâu (+${teamSpreadV506.toFixed(1)}) dễ bỏ chạy chuyển sang ném rượt đuổi — khóa trần 🟡 cho ${leg.metric} RB!`);
 }
-// v11.3.8 Target Floor for Receptions >= 3.5 (avoid 0.5-catch hook traps)
+// v11.3.9 Target Floor for Receptions >= 3.5 (avoid 0.5-catch hook traps)
 if (leg.metric === 'REC' && leg.lineVal >= 3.5 && finalProj < (leg.lineVal + 1.0)) {
 if (score === 'green') score = 'yellow';
 leg.safeRoleGreen = false;
 leg.yellowCapLock = true;
-reasons.unshift(`⚠️ V11.3.8 NFL_REC_HALF_HOOK_CAP: Dự phóng ${finalProj} rec quá sát mốc Over ${leg.lineVal} (cần vượt ≥ +1.0 rec để tránh gãy 0.5) — khóa trần 🟡!`);
+reasons.unshift(`⚠️ V11.3.9 NFL_REC_HALF_HOOK_CAP: Dự phóng ${finalProj} rec quá sát mốc Over ${leg.lineVal} (cần vượt ≥ +1.0 rec để tránh gãy 0.5) — khóa trần 🟡!`);
 }
 }
 if (isFootballPropV504 && posUpperV504 === 'QB' && ['PASS_YDS', 'PASS_TD', 'PASS_COMP', 'PASS_ATT'].includes(leg.metric)) {
@@ -10165,7 +10165,7 @@ pLeg.reasons.unshift(`🔗 TƯƠNG QUAN DƯƠNG NHL SGP: Cùng chiều tấn cô
 });
 });
 }
-// v11.3.8 NHL Same-Team Double Goal Stack Cap in Low-Total Games
+// v11.3.9 NHL Same-Team Double Goal Stack Cap in Low-Total Games
 if (isNhl) {
 const gObjNhlCorr = findGameByKey(gKey);
 const p37NhlCorr = gObjNhlCorr && gObjNhlCorr._v37Proj;
@@ -10181,7 +10181,7 @@ arr.slice(1).forEach(extraG => {
 extraG.safeRoleGreen = false;
 extraG.yellowCapLock = true;
 if (extraG.status === 'green') extraG.status = 'yellow';
-extraG.reasons.unshift(`⚠️ V11.3.8 NHL_DOUBLE_GOAL_STACK_CAP (${tAb}): Trận tổng thấp (O/U ${modTotNhl}) nhưng stack ${arr.length} cầu thủ ghi bàn cùng đội — chỉ giữ tối đa 1 tay săn bàn mỗi đội!`);
+extraG.reasons.unshift(`⚠️ V11.3.9 NHL_DOUBLE_GOAL_STACK_CAP (${tAb}): Trận tổng thấp (O/U ${modTotNhl}) nhưng stack ${arr.length} cầu thủ ghi bàn cùng đội — chỉ giữ tối đa 1 tay săn bàn mỗi đội!`);
 });
 }
 });
@@ -10277,7 +10277,7 @@ tLeg.safeRoleGreen = false;
 tLeg.reasons.unshift(`🚨 V6.1 NGƯỢC SCRIPT OFFENSE vs TACKLES (${tAbbr}): Đã đánh ≥2 chân Over hàng công ${tAbbr} kiểm soát bóng mà lại bắt LB cùng đội Over Tackles — chuyển sang LB đội đối thủ!`);
 });
 }
-// v11.3.8 NFL Shootout Passing vs RB Rush+Rec Script Conflict
+// v11.3.9 NFL Shootout Passing vs RB Rush+Rec Script Conflict
 const teamQbPassOverV1137 = gLegs.some(l => l.teamAbbr === tAbbr && l.dir === 'OVER' && l.metric === 'PASS_YDS');
 const teamRecCountV1137 = gLegs.filter(l => l.teamAbbr === tAbbr && l.dir === 'OVER' && ['REC', 'REC_YDS'].includes(l.metric)).length;
 if (teamQbPassOverV1137 && teamRecCountV1137 >= 2) {
@@ -10285,7 +10285,7 @@ gLegs.filter(l => l.teamAbbr === tAbbr && l.dir === 'OVER' && ['RUSH_YDS', 'RUSH
 rbL.safeRoleGreen = false;
 rbL.yellowCapLock = true;
 if (rbL.status === 'green') rbL.status = 'yellow';
-rbL.reasons.unshift(`⚠️ V11.3.8 NFL_SHOOTOUT_VS_RB_SCRIPT (${tAbbr}): SGP đã đánh Over Pass Yds + ${teamRecCountV1137} WR/TE cùng đội — rủi ro bóp volume chạy của ${rbL.subject}, khóa trần 🟡!`);
+rbL.reasons.unshift(`⚠️ V11.3.9 NFL_SHOOTOUT_VS_RB_SCRIPT (${tAbbr}): SGP đã đánh Over Pass Yds + ${teamRecCountV1137} WR/TE cùng đội — rủi ro bóp volume chạy của ${rbL.subject}, khóa trần 🟡!`);
 });
 }
 const teamRecOversV89 = gLegs.filter(l => l.teamAbbr === tAbbr && l.dir === 'OVER' && ['REC_YDS', 'REC'].includes(l.metric));
@@ -10303,7 +10303,7 @@ const hasPrimaryRecOverV89 = teamRecOversV89.some(l =>
 (l.metric === 'REC' && (l.lineVal || 0) >= 3.5) ||
 l._depthRankV89 === 1
 );
-// v11.3.8 TE/TE High-Yardage Cannibalization Cap (catches stacking 2 TEs e.g. Kolar 40+ & Njoku 50+)
+// v11.3.9 TE/TE High-Yardage Cannibalization Cap (catches stacking 2 TEs e.g. Kolar 40+ & Njoku 50+)
 if (teamTeOversV89.length >= 2) {
 const rankedTes = [...teamTeOversV89].sort((a, b) => (b.mathCushionPct ?? -99) - (a.mathCushionPct ?? -99));
 rankedTes.slice(1).forEach(extraTe => {
@@ -10314,10 +10314,10 @@ if (isHighYdsTe && (extraTe.mathCushionPct ?? 0) < 12) {
 extraTe.status = 'red';
 extraTe.hardRedLock = true;
 extraTe.roleProtectedFromRed = false;
-extraTe.reasons.unshift(`🚨 V11.3.8 TE_CANNIBALIZATION_CAP (${tAbbr}): Gom ${teamTeOversV89.length} TE cùng đội ở mốc yards cao (${extraTe.subject} Over ${extraTe.lineVal}) — tự ăn chung target, cắt bỏ hoặc đổi sang Receptions!`);
+extraTe.reasons.unshift(`🚨 V11.3.9 TE_CANNIBALIZATION_CAP (${tAbbr}): Gom ${teamTeOversV89.length} TE cùng đội ở mốc yards cao (${extraTe.subject} Over ${extraTe.lineVal}) — tự ăn chung target, cắt bỏ hoặc đổi sang Receptions!`);
 } else {
 if (extraTe.status === 'green') extraTe.status = 'yellow';
-extraTe.reasons.unshift(`⚠️ V11.3.8 TE_CANNIBALIZATION_CAP (${tAbbr}): Gom ${teamTeOversV89.length} TE cùng đội trên 1 SGP — giữ 1 TE chủ lực, đổi ${extraTe.subject} sang Receptions hoặc bỏ khỏi vé Main!`);
+extraTe.reasons.unshift(`⚠️ V11.3.9 TE_CANNIBALIZATION_CAP (${tAbbr}): Gom ${teamTeOversV89.length} TE cùng đội trên 1 SGP — giữ 1 TE chủ lực, đổi ${extraTe.subject} sang Receptions hoặc bỏ khỏi vé Main!`);
 }
 });
 }
@@ -12396,8 +12396,10 @@ models = await resolveClientGeminiModels(clientApiKey);
 return [...resolvedMap.values()];
 }
 if (!models.length) return [...resolvedMap.values()];
-const wantSearch = !opts.skipSearch && (!document.getElementById('liveSearchToggle') || document.getElementById('liveSearchToggle').checked);
-const batchSize = 4; // v11.3.8 Fast-Scan: 4 games/batch cuts 12-game AI calls in half & reduces 429s
+const isBulkSlateScan = missing.length >= 3;
+// v11.3.9: Skip slow Google Search Recon on bulk slate scans (>=3 games) to avoid 429s & 25s aborts; keep Search Live for 1-2 single-game scans
+const wantSearch = !isBulkSlateScan && !opts.skipSearch && (!document.getElementById('liveSearchToggle') || document.getElementById('liveSearchToggle').checked);
+const batchSize = 3; // v11.3.9: 3 games/batch (12 games = 4 fast calls, ~7-10s each, reliable JSON)
 const totalBatches = Math.ceil(missing.length / batchSize);
 const extAbortCtrl = opts.abortCtrl || null;
 const isAbortedNow = () => !!(
@@ -12440,22 +12442,23 @@ const schemaBySportV1054 = sp === 'NFL'
 : '{"gamesHomework":[{"gameKey":"...","matchup":"AWAY @ HOME","predScore":"AWAY X - Y HOME","boxEnvAndInjuries":"...","boxSchemeMatchup":"...","boxCoachAndRotation":"...","boxGameScript":"...","rolePivots":["..."],"coachPlan":{"awayRotationDepth":9,"homeRotationDepth":9,"minuteShifts":[],"usageShifts":[],"staggerQ1":[],"paceDelta":0}}]}');
 const sysPrompt = [
 ...(sportSysV1053[sp] || sportSysV1053.NBA),
-'QUAN TRỌNG: Bắt buộc giữ đúng `gameKey` như trong input `games`. Trả về đúng JSON hợp lệ:',
+isBulkSlateScan ? 'QUÉT NHANH TOÀN NGÀY: Viết cực súc tích (1-2 câu gọn cho mỗi BOX) để trả đủ 100% tất cả các trận trong `games` không bị thiếu trận nào.' : '',
+'QUAN TRỌNG: Bắt buộc giữ đúng `gameKey` như trong input `games` và trả đủ số trận trong `games`. Trả về đúng JSON hợp lệ:',
 schemaBySportV1054
-].join('\n');
+].filter(Boolean).join('\n');
 for (let bIdx = 0; bIdx < totalBatches; bIdx++) {
 if (isAbortedNow()) break;
 const chunk = missing.slice(bIdx * batchSize, (bIdx + 1) * batchSize);
 const labels = chunk.map(g => `${g.awayAbbr}@${g.homeAbbr}`).join(', ');
 if (opts.onProgress) {
-opts.onProgress(`🧠 Bước 1/2 · 13 BOX + Coach/QB (${bIdx + 1}/${totalBatches}: ${labels}) · Trần 25s/nhóm...`);
+opts.onProgress(`🧠 Bước 1/2 · 13 BOX + Coach/QB (${bIdx + 1}/${totalBatches}: ${labels}) · 3 trận/nhóm...`);
 }
 const batchCtrl = new AbortController();
 const onExtCancel = () => { try { batchCtrl.abort(); } catch (e) {} };
 if (extAbortCtrl && extAbortCtrl.signal) {
 extAbortCtrl.signal.addEventListener('abort', onExtCancel, { once: true });
 }
-const batchHardTimer = setTimeout(() => { try { batchCtrl.abort(); } catch (e) {} }, 25000);
+const batchHardTimer = setTimeout(() => { try { batchCtrl.abort(); } catch (e) {} }, 32000);
 try {
 await Promise.all(chunk.map(g => Promise.race([
 ensureGameV37Ready(g).catch(() => null),
@@ -12508,7 +12511,7 @@ liveIntelMemory: batchIntel,
 liveGoogleSearchIntel: reconText || 'Dùng dữ liệu thực tế 7 cổng & Bộ Nhớ 5 Hộc bên dưới.',
 games: gamesPayload
 },
-15000,
+24000,
 batchCtrl,
 2
 );
@@ -12550,10 +12553,103 @@ try { extAbortCtrl.signal.removeEventListener('abort', onExtCancel); } catch (e)
 }
 }
 if (bIdx + 1 < totalBatches && !isAbortedNow()) {
-await new Promise(r => setTimeout(r, 600));
+await new Promise(r => setTimeout(r, 750));
 }
 }
-// v11.3.8 Fast-Scan: removed slow 1-by-1 24s/game retry loop; move straight to Pure-Math Sims
+// v11.3.9 Fast Batched Catch-up: retry any dropped games in pairs (max 3 batches, no Search) for 12/12 13-BOX coverage
+const stillMissing = missing.filter(g => !resolvedMap.has(`${g.league || sp}:${g.awayAbbr}@${g.homeAbbr}`));
+if (stillMissing.length > 0 && !isAbortedNow()) {
+const retryBatchSize = 2;
+const retryBatches = Math.min(3, Math.ceil(stillMissing.length / retryBatchSize));
+for (let rIdx = 0; rIdx < retryBatches; rIdx++) {
+if (isAbortedNow()) break;
+const rChunk = stillMissing.slice(rIdx * retryBatchSize, (rIdx + 1) * retryBatchSize);
+const rLabels = rChunk.map(g => `${g.awayAbbr}@${g.homeAbbr}`).join(', ');
+if (opts.onProgress) {
+opts.onProgress(`🔄 Vét nhanh 13 BOX (${rIdx + 1}/${retryBatches}: ${rLabels})...`);
+}
+const retryCtrl = new AbortController();
+const onExtCancelR = () => { try { retryCtrl.abort(); } catch (e) {} };
+if (extAbortCtrl && extAbortCtrl.signal) {
+extAbortCtrl.signal.addEventListener('abort', onExtCancelR, { once: true });
+}
+const retryTimer = setTimeout(() => { try { retryCtrl.abort(); } catch (e) {} }, 24000);
+try {
+const rPayload = rChunk.map(g => buildStandaloneGamePayloadV1053(g, slateDateVal));
+const rTokens = new Set();
+rChunk.forEach(g => [g.awayAbbr, g.homeAbbr, g.awayName, g.homeName].filter(Boolean).forEach(x => rTokens.add(norm(x))));
+const rIntel = (intelRadarStateV76.items || [])
+.filter(it => it && !it.archived && String(it.sport || '').toUpperCase() === sp)
+.filter(it => {
+const hay = ` ${norm(`${it.title || ''} ${it.summary || ''} ${(it.entities || []).join(' ')}`)} `;
+return [...rTokens].some(tk => tk.length <= 3 ? hay.includes(` ${tk} `) : hay.includes(tk));
+})
+.slice(0, 12)
+.map(it => ({
+sport: it.sport,
+buckets: it.buckets || [],
+signalQuality: it.signalQuality || 'NEUTRAL',
+title: it.title,
+summary: clipClean(it.summary || '', 160),
+entities: (it.entities || []).slice(0, 6)
+}));
+const outRetry = await runStructuredHomeworkJsonV501(
+models,
+clientApiKey,
+sysPrompt,
+{
+slateDate: slateDateVal,
+sport: sp,
+liveIntelMemory: rIntel,
+liveGoogleSearchIntel: 'Lượt vét nhanh theo cặp: dùng trực tiếp dữ liệu thực tế 7 cổng, verifiedActiveRoster & Bộ Nhớ 5 Hộc bên dưới.',
+games: rPayload
+},
+20000,
+retryCtrl,
+2
+);
+const rArr = (outRetry && outRetry.data && Array.isArray(outRetry.data.gamesHomework)) ? outRetry.data.gamesHomework : [];
+const rCleaned = rArr.filter(gh => gh && (gh.gameKey || gh.matchup)).map(gh => {
+let gkFixed = String(gh.gameKey || '').trim();
+if (!gkFixed || !rChunk.some(g => `${g.league || sp}:${g.awayAbbr}@${g.homeAbbr}` === gkFixed)) {
+const matchedG = rChunk.find(g => norm(gh.matchup || '').includes(norm(g.awayAbbr)) && norm(gh.matchup || '').includes(norm(g.homeAbbr)));
+if (matchedG) gkFixed = `${matchedG.league || sp}:${matchedG.awayAbbr}@${matchedG.homeAbbr}`;
+}
+return {
+...gh,
+gameKey: gkFixed,
+rolePivots: Array.isArray(gh.rolePivots) ? gh.rolePivots.map(x => sanitizeIndependentText(x)).filter(Boolean).slice(0, 4) : [],
+coachPlan: (sp === 'NBA')
+? sanitizeCoachPlanGlobalV1053(gh.coachPlan)
+: (sp === 'NHL'
+? (() => {
+const nhlCp = sanitizeCoachPlanGlobalV1053(gh.coachPlan);
+return (nhlCp && (nhlCp.usageShifts.length || Math.abs(nhlCp.paceDelta || 0) >= 0.01))
+? { awayRotationDepth: null, homeRotationDepth: null, minuteShifts: [], usageShifts: nhlCp.usageShifts, staggerQ1: [], paceDelta: Math.max(-0.04, Math.min(0.04, nhlCp.paceDelta || 0)) }
+: null;
+})()
+: null),
+qbPlan: (sp === 'NFL') ? sanitizeQbPlanGlobalV1053(gh.qbPlan) : null,
+_usedSearch: false,
+_fromStandalone: true
+};
+}).filter(gh => gh.gameKey);
+if (rCleaned.length) {
+saveGamesHomeworkToCacheV1053(rCleaned, slateDateVal, rosterSigMap);
+rCleaned.forEach(gh => resolvedMap.set(gh.gameKey, gh));
+}
+} catch (err) {
+} finally {
+clearTimeout(retryTimer);
+if (extAbortCtrl && extAbortCtrl.signal) {
+try { extAbortCtrl.signal.removeEventListener('abort', onExtCancelR); } catch (e) {}
+}
+}
+if (rIdx + 1 < retryBatches && !isAbortedNow()) {
+await new Promise(r => setTimeout(r, 750));
+}
+}
+}
 return [...resolvedMap.values()];
 }
 window.CheckKeoBridge = {
@@ -12597,7 +12693,7 @@ auditNFLGuardrailsV89: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditNBAGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditAllGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 nflGuardrailsConfigV89: {
-version: '11.3.8',
+version: '11.3.9',
 blockUnderdogRbRushRecMargin: 7.0,
 healthyWrRoomWr3Compression: 0.84,
 recOver35MinProjEdge: 1.0,
@@ -12614,7 +12710,7 @@ extremeJuiceMinCushion: 25,
 maxRushingLegsPerRB: 1
 },
 nbaGuardrailsConfigV90: {
-version: '11.3.8',
+version: '11.3.9',
 minMinutesFloorParlay: 22.5,
 minFloorL5Gate: 20.0,
 maxMinStdL5: 4.5,
@@ -12632,14 +12728,14 @@ h2hShutdownRatioCap: 0.72,
 recentUsageDropPctCap: 0.20
 },
 nhlGuardrailsConfigV1137: {
-version: '11.3.8',
+version: '11.3.9',
 maxSameTeamGoalsLowTotal: 1,
 lowTotalThreshold: 6.0,
 eliteGoalieSvCap: 0.912
 }
 };
 </script>
-<script src="./simulator.js?v=1138"></script>
+<script src="./simulator.js?v=1139"></script>
 </body>
 </html>
-<!-- Check Keo v11.3.8 -->
+<!-- Check Keo v11.3.9 -->
