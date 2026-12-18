@@ -1,14 +1,13 @@
 {
   "version": "v8.8",
-  "updatedAtIso": "2026-12-18T01:44:45.003Z",
-  "updatedAtCst": "Dec 17, 07:44 PM CST",
+  "updatedAtIso": "2026-12-18T02:36:19.007Z",
+  "updatedAtCst": "Dec 17, 08:36 PM CST",
   "sourcesOk": [
     "ESPN_NFL",
     "Yahoo_NFL",
     "CBS_NFL",
     "RotoWire_NFL",
     "Breaking6h_NFL",
-    "CoachPresser_NFL",
     "RoleAndQB_NFL",
     "ESPN_NBA",
     "Yahoo_NBA",
@@ -33,8 +32,7 @@
     "Bsky_dfotoronto.bsky.social",
     "PFR_NFL",
     "HoopsRumors_NBA",
-    "PHR_NHL",
-    "LineRush_NHL"
+    "PHR_NHL"
   ],
   "countsBySport": {
     "NBA": 75,
@@ -43,6 +41,321 @@
   },
   "count": 225,
   "items": [
+    {
+      "id": "intel_nba_26vrut",
+      "sport": "NBA",
+      "title": "Nets Notes: Brown Jr., Demin, Poole, Wagner",
+      "summary": "Mikel Brown Jr. outplayed one of his idols on Wednesday but it wasn&#8217;t enough for the Nets to defeat the Mavericks. Brown posted 21 points while helping to hold Kyrie Irving to five points on 2-for-9 shooting. However, Brown was on a minutes limit and didn&#8217;t play during crunch time of a six-point loss. “It’s [&#8230;]",
+      "source": "HoopsRumors",
+      "url": "https://www.hoopsrumors.com/2026/12/nets-notes-brown-jr-demin-poole-wagner.html",
+      "ts": 1797561010000,
+      "buckets": [
+        "COACH_HABIT"
+      ],
+      "tags": [
+        "COACH_HABIT"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Nets Notes"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_fpx0di",
+      "sport": "NHL",
+      "title": "Metropolitan Notes: Bowness, Varlamov, Sykora",
+      "summary": "Notes from the Metropolitan including a fine for an Islanders goaltender, good news on the injury front for the Rangers, and more.",
+      "source": "ProHockeyRumors",
+      "url": "https://www.prohockeyrumors.com/2026/12/metropolitan-notes-bowness-varlamov-sykora.html",
+      "ts": 1797561123000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Metropolitan Notes"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_tw7ocz",
+      "sport": "NHL",
+      "title": "Rickard Rakell: Injured in Thursday's game",
+      "summary": "Rakell (upper body) won't return to Thursday's game versus the Kings. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NHL",
+      "url": "https://www.rotowire.com//hockey/player/rickard-rakell-3766",
+      "ts": 1797561000000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Rickard Rakell"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1hdb98l",
+      "sport": "NHL",
+      "title": "FOLLOW LIVE: Carolina vs Utah - NHL.com",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMic0FVX3lxTE1fVWU5U0x2MUpheTJERFk1djM2am9GdjZmOWVQdEE4bGgzbGN2c1g3S2Rja3M3MXF0YWVyOGFWdWtfU3NBREROaFFnU3ZzOVlfRGcwckpYd1FreWdtdEhyMWM1RHNkc2w0SXBnNlRpV3ZuUmM?oc=5\" target=\"_blank\">FOLLOW LIVE: Carolina vs Utah</a> <font color=\"#6f6f6f\">NHL.com</font>",
+      "source": "NHL.com",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1fVWU5U0x2MUpheTJERFk1djM2am9GdjZmOWVQdEE4bGgzbGN2c1g3S2Rja3M3MXF0YWVyOGFWdWtfU3NBREROaFFnU3ZzOVlfRGcwckpYd1FreWdtdEhyMWM1RHNkc2w0SXBnNlRpV3ZuUmM?oc=5",
+      "ts": 1797560972000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "FOLLOW LIVE"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_17oxd6z",
+      "sport": "NBA",
+      "title": "Cooper Flagg posts first career triple-double at age 19, but Mavericks fall to Sixers in Jaylen Brown's return",
+      "summary": "If you count turnovers, it’s a quadruple-double.",
+      "source": "Yahoo Sports",
+      "url": "https://sports.yahoo.com/nba/breaking-news/article/cooper-flagg-posts-first-career-triple-double-at-age-19-but-mavericks-fall-to-sixers-in-jaylen-browns-return-022916691.html",
+      "ts": 1797560956000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_e7e38b",
+      "sport": "NBA",
+      "title": "Nuggets' David Adelman feels sting of trading away 'friend' Aaron Gordon",
+      "summary": "Nuggets coach David Adelman was still a little shaken a day after Aaron Gordon, who helped Denver win its first and only NBA title, was traded to the LA Clippers on Wednesday night.",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/nba/story/_/id/50814303/nuggets-david-adelman-feels-sting-trading-away-aaron-gordon",
+      "ts": 1797560680000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Denver Nuggets",
+        "Aaron Gordon"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_6ofnvi",
+      "sport": "NHL",
+      "title": "Penguins' Malkin Hits New Career Milestone In Tilt Against Kings - The Hockey News",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiwwFBVV95cUxQc3VIZ1gwQ3J1VnVuTDkxQnMtcjFpMF9nRk1Tcm9GWThRcEhCWDZCZGFSOUVyNVVGcGRPZ3hOUnBNeHFaLUpwRDVMRUoySkZNOXZ1NFIwZ3BwNGt4X05jQlFnRF9UU3BuTUxscENPT1kzQ3E5bmxMZXRYWk9hNTZIVk85cmc1Rm82MWdfcUw1cjNPTGw1dHlRXzNLYmR2X1YwWnl1VFlDWjgyekt0Q2kwOThVRG9lMWpfa0tvYzlTQVJIVFE?oc=5\" target=\"_blank\">Peng",
+      "source": "The Hockey News",
+      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQc3VIZ1gwQ3J1VnVuTDkxQnMtcjFpMF9nRk1Tcm9GWThRcEhCWDZCZGFSOUVyNVVGcGRPZ3hOUnBNeHFaLUpwRDVMRUoySkZNOXZ1NFIwZ3BwNGt4X05jQlFnRF9UU3BuTUxscENPT1kzQ3E5bmxMZXRYWk9hNTZIVk85cmc1Rm82MWdfcUw1cjNPTGw1dHlRXzNLYmR2X1YwWnl1VFlDWjgyekt0Q2kwOThVRG9lMWpfa0tvYzlTQVJIVFE?oc=5",
+      "ts": 1797559786000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_vam765",
+      "sport": "NFL",
+      "title": "Rams injury report: Myles Garrett DNP again, Trent McDuffie upgraded - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMijgFBVV95cUxQemVyOEk3bzNBbTlKSUw4OEs0d0RKQVcySGtEQWVvZTljNkJLV2lIUm83LTVpV0loSXhnWmJ5TEF0MkZTRC1oU1FYb3RWOFI2ZGZRc3N2U0JTcHZORUNESWllZ21Zei1zUndyM3YwODdseEhteFRvZ2plVkVrVGtxeWFGd09wQ2FXVHJBZVpR?oc=5\" target=\"_blank\">Rams injury report: Myles Garrett DNP again, Trent McDuffie upgraded</a> <f",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQemVyOEk3bzNBbTlKSUw4OEs0d0RKQVcySGtEQWVvZTljNkJLV2lIUm83LTVpV0loSXhnWmJ5TEF0MkZTRC1oU1FYb3RWOFI2ZGZRc3N2U0JTcHZORUNESWllZ21Zei1zUndyM3YwODdseEhteFRvZ2plVkVrVGtxeWFGd09wQ2FXVHJBZVpR?oc=5",
+      "ts": 1797559080000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1j7djx4",
+      "sport": "NBA",
+      "title": "Nuggets coach: Aaron Gordon 'one of the best players to wear the jersey' - Sportsnet.ca",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiqwFBVV95cUxOM0pobEp4RlZNVndTeExTNGIyMEZLcUFRd1FvLXNkOHRDZ0xXdy04Q2xuQUVTMlkwS1VSelpTU21qSlBrYWhfdUFfb2lGckd3el9Dbk5XN29oY1JDdTdYLVZrTHl3cktzUk9vQzBuc25sd1Vhd0NBZ2I1dTBmMnBhZlppR1M5LWRHY1JYajNmM3gxSFF5M1Nub3F3ZEdrYXYwRkJIZGNBOExPMVU?oc=5\" target=\"_blank\">Nuggets coach: Aaron Gordon 'one of ",
+      "source": "Sportsnet.ca",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOM0pobEp4RlZNVndTeExTNGIyMEZLcUFRd1FvLXNkOHRDZ0xXdy04Q2xuQUVTMlkwS1VSelpTU21qSlBrYWhfdUFfb2lGckd3el9Dbk5XN29oY1JDdTdYLVZrTHl3cktzUk9vQzBuc25sd1Vhd0NBZ2I1dTBmMnBhZlppR1M5LWRHY1JYajNmM3gxSFF5M1Nub3F3ZEdrYXYwRkJIZGNBOExPMVU?oc=5",
+      "ts": 1797559560000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1ukkcu0",
+      "sport": "NHL",
+      "title": "Mammoth Activate Mikhail Sergachev Off IR",
+      "summary": "The Utah Mammoth have activated defenseman Mikhail Sergachev off injured reserve.",
+      "source": "ProHockeyRumors",
+      "url": "https://www.prohockeyrumors.com/2026/12/mammoth-activate-mikhail-sergachev-off-ir.html",
+      "ts": 1797558916000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_z87mm8",
+      "sport": "NFL",
+      "title": "Christian McCaffrey puts himself in Hall of Fame territory with 50-yard TD vs Chargers",
+      "summary": "Increasingly, Christian McCaffrey’s name is being thrown around in conversation with Hall of Famers.",
+      "source": "NY Post Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/christian-mccaffrey-puts-himself-hall-020201509.html",
+      "ts": 1797559321000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_tbrnxr",
+      "sport": "NHL",
+      "title": "Pastrnak returns for Bruins against Blues - NHL.com",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilwFBVV95cUxORl9lbWJwVUFVSmtqLWltemNtVzF4dFFZS01NM1BvQVd4dlhtTHBzZmtPYWhETThLUEk3dGdhM05HSTVSM0ZROFB0V3NjWHA1S19ya1MxUjFZYlNYdnRrS1oxUzlra2dTbm5zb0p0R3FvNjhSbVJYRWtzN3pfbVJKbzlDOElYOVJMdl9tY3JCMkc2c1ZsTVVB?oc=5\" target=\"_blank\">Pastrnak returns for Bruins against Blues</a> <font color=\"#6f6",
+      "source": "NHL.com",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxORl9lbWJwVUFVSmtqLWltemNtVzF4dFFZS01NM1BvQVd4dlhtTHBzZmtPYWhETThLUEk3dGdhM05HSTVSM0ZROFB0V3NjWHA1S19ya1MxUjFZYlNYdnRrS1oxUzlra2dTbm5zb0p0R3FvNjhSbVJYRWtzN3pfbVJKbzlDOElYOVJMdl9tY3JCMkc2c1ZsTVVB?oc=5",
+      "ts": 1797559089000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_18ufla4",
+      "sport": "NFL",
+      "title": "Full practice for Jaylen Waddle Thursday",
+      "summary": "Denver Broncos WR Jaylen Waddle fully practices Thursday",
+      "source": "USA TODAY Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/full-practice-jaylen-waddle-thursday-014158928.html",
+      "ts": 1797558118000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1pyxjek",
+      "sport": "NFL",
+      "title": "With Chris Boswell injured, Steelers worked out three kickers",
+      "summary": "As the Steelers prepare to host the Ravens in what could be a low-scoring game, every point will matter.",
+      "source": "ProFootball Talk on NBC Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/chris-boswell-injured-steelers-worked-014647784.html",
+      "ts": 1797558407000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_18abyl1",
+      "sport": "NFL",
+      "title": "SoFi Stadium turns red as 49ers fans overwhelm Chargers’ home crowd",
+      "summary": "A sight all too familiar is taking place on Thursday night. 49ers fans are taking over an opposing team’s stadium, and once again, it’s happening at SoFi Stadium. While the...",
+      "source": "NY Post Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/sofi-stadium-turns-red-49ers-014325583.html",
+      "ts": 1797558205000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_81xrkh",
+      "sport": "NFL",
+      "title": "Ravens add Mike Green to injury report, downgrade Nnamdi Madubuike",
+      "summary": "The Ravens could be without their top three pass rushers on Sunday against the Steelers.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/ravens-add-mike-green-injury-014249683.html",
+      "ts": 1797558169000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
     {
       "id": "intel_nfl_uq7cxv",
       "sport": "NFL",
@@ -65,6 +378,63 @@
         "Brock Purdy",
         "Justin Herbert"
       ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1xq64gf",
+      "sport": "NFL",
+      "title": "Aaron Rodgers’ little brother rips Arch Manning’s draft prospects: Go back to school",
+      "summary": "Arch Manning’s time to figure out his future is rapidly approaching. While Manning will be occupied with the College Football Playoff beginning this weekend, the latest Manning family quarterback will...",
+      "source": "NY Post Sports",
+      "url": "https://sports.yahoo.com/college-football/articles/aaron-rodgers-little-brother-rips-012652843.html",
+      "ts": 1797557212000,
+      "buckets": [
+        "QB_HABIT"
+      ],
+      "tags": [
+        "QB_HABIT"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_10tprdp",
+      "sport": "NFL",
+      "title": "Malik Nabers ‘healing’ from finger injury as he gets ready to face what could’ve been",
+      "summary": "Malik Nabers should soon be back to catching the ball as smoothly as he once did in the streets of Manhattan with Shedeur Sanders.",
+      "source": "NY Post Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/malik-nabers-healing-finger-injury-013153990.html",
+      "ts": 1797557513000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1i9pcip",
+      "sport": "NHL",
+      "title": "Penguins' Malkin Hits New Career Milestone In Tilt Against Kings",
+      "summary": "The longtime Penguins' veteran hit a meaningful milestone during Thursday's game against the LA Kings.",
+      "source": "The Hockey News - Pittsburgh Penguins",
+      "url": "https://sports.yahoo.com/nhl/articles/penguins-malkin-hits-career-milestone-013136738.html",
+      "ts": 1797557496000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
       "pinned": false
     },
     {
@@ -148,6 +518,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_1j9xo75",
+      "sport": "NBA",
+      "title": "Warriors Announce Stephen Curry Injury Status After Shams Update - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilgFBVV95cUxQeDBjUUJhRjBvUHpITThHWjNhVVVfVk9kb2FCS3J0dm1CSW1ILWhob05sYVhuYUsxcFBDRFZ4T1RqX2RrVF9BVzl2dUlZU1IxLU9OMklPUW1kQUs1Q0FkVUpMVEZISWdfeXRwWDBFS1REUDJRRDdtRFFCVHo3ZG5nNk15bi1DRzFxVmo1ZFhGZU1HY2lYMWc?oc=5\" target=\"_blank\">Warriors Announce Stephen Curry Injury Status After Shams Update",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQeDBjUUJhRjBvUHpITThHWjNhVVVfVk9kb2FCS3J0dm1CSW1ILWhob05sYVhuYUsxcFBDRFZ4T1RqX2RrVF9BVzl2dUlZU1IxLU9OMklPUW1kQUs1Q0FkVUpMVEZISWdfeXRwWDBFS1REUDJRRDdtRFFCVHo3ZG5nNk15bi1DRzFxVmo1ZFhGZU1HY2lYMWc?oc=5",
+      "ts": 1797556500000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nfl_1ha7e1y",
       "sport": "NFL",
       "title": "San Francisco 49ers vs Los Angeles Chargers Thursday Night Football Open Thread!",
@@ -163,6 +552,25 @@
       ],
       "signalQuality": "NEUTRAL",
       "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_8mmpbq",
+      "sport": "NFL",
+      "title": "Alex Caruso (ankle) ruled out vs. Charlotte - NBC Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirAFBVV95cUxNbVFVeXAtUUtGYnVwODZMdmhOV1QwWHNlYjJ3Vm5ZVTdJclBLRWtRRlNmQ0hPLXNDRWM1Z3dmR1JoT3ZxRXFBOWhXYzZnSGN4RWpQTVQxbzkwNTdVdGEtWm1LMGtHTnZHTkRlMjdnaTZuVXZXTC1rQmd0enBHRzhOaHVLYTRmSWUtOXNSc2VGNUFkZTJPUUhfa3FpcVVwSXdGbVNlN3BNenJDUG1k?oc=5\" target=\"_blank\">Alex Caruso (ankle) ruled out vs. C",
+      "source": "NBC Sports",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNbVFVeXAtUUtGYnVwODZMdmhOV1QwWHNlYjJ3Vm5ZVTdJclBLRWtRRlNmQ0hPLXNDRWM1Z3dmR1JoT3ZxRXFBOWhXYzZnSGN4RWpQTVQxbzkwNTdVdGEtWm1LMGtHTnZHTkRlMjdnaTZuVXZXTC1rQmd0enBHRzhOaHVLYTRmSWUtOXNSc2VGNUFkZTJPUUhfa3FpcVVwSXdGbVNlN3BNenJDUG1k?oc=5",
+      "ts": 1797555551000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
       "entities": [],
       "pinned": false
     },
@@ -281,6 +689,91 @@
       ],
       "signalQuality": "NEUTRAL",
       "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_olzdxv",
+      "sport": "NHL",
+      "title": "Fantasy football Week 15 PPR cheat sheet: Saquon Barkley faces a playoff reckoning against Seattle - CBS Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimgFBVV95cUxOMmkwRUZCd0hQVGZlbXlOb2Q4em1tc0JIUVJQRzVHZ3A0Z3lsbUVLMHZJblFxZjkteXhmcUlGZUJ5VGlrWldhYnJpc1pzczZvNHVSUFBzQ3ZNMzI2dDBBS2FjZFZGcTZ0VzF1RUdEN1B6Ym90SW1SaHlDV3JvaDY1bFBidDJZZFNiT0lCYXBlUGZ0SkNkZGJnWTV3?oc=5\" target=\"_blank\">Fantasy football Week 15 PPR cheat sheet: Saquon Barkley fa",
+      "source": "CBS Sports",
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOMmkwRUZCd0hQVGZlbXlOb2Q4em1tc0JIUVJQRzVHZ3A0Z3lsbUVLMHZJblFxZjkteXhmcUlGZUJ5VGlrWldhYnJpc1pzczZvNHVSUFBzQ3ZNMzI2dDBBS2FjZFZGcTZ0VzF1RUdEN1B6Ym90SW1SaHlDV3JvaDY1bFBidDJZZFNiT0lCYXBlUGZ0SkNkZGJnWTV3?oc=5",
+      "ts": 1797555540000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1aiu5hk",
+      "sport": "NFL",
+      "title": "NFL Week 15 uniforms: Bills rocking red helmets, Vikings debut 'Rivalries'",
+      "summary": "Here's a look at what each NFL team is wearing in Week 15, led by an alternate helmet for the Buffalo Bills.",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/nfl/story/_/id/50793237/nfl-week-15-uniforms",
+      "ts": 1797555512000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Arizona Cardinals",
+        "Atlanta Falcons",
+        "Baltimore Ravens",
+        "Buffalo Bills",
+        "Carolina Panthers",
+        "Chicago Bears",
+        "Cincinnati Bengals",
+        "Cleveland Browns"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_124v6dk",
+      "sport": "NFL",
+      "title": "Jabari Walker (illness) ruled out vs. Dallas - NBC Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirgFBVV95cUxQUEVTRUhlTnh3NFc2VWhfXzcyTkNER05xd0ZBeGkzX3RfQUIySGJqYTJiYURNZHViWGozREQ5SThWOWxtSWhuR2EtaDZxVDN0b19zd01haGNQRlFSZko0aW9CZ0dsSDQ1S1VxSk5fTzNNRDhOMnlIdXFCUThBNURWVzgtTXhWUnEtd1ZKRnZLYVBncVE0bTc2aGtCbW81RElybHdTU1Q0QnhaZ21GZlE?oc=5\" target=\"_blank\">Jabari Walker (illness) ruled ou",
+      "source": "NBC Sports",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQUEVTRUhlTnh3NFc2VWhfXzcyTkNER05xd0ZBeGkzX3RfQUIySGJqYTJiYURNZHViWGozREQ5SThWOWxtSWhuR2EtaDZxVDN0b19zd01haGNQRlFSZko0aW9CZ0dsSDQ1S1VxSk5fTzNNRDhOMnlIdXFCUThBNURWVzgtTXhWUnEtd1ZKRnZLYVBncVE0bTc2aGtCbW81RElybHdTU1Q0QnhaZ21GZlE?oc=5",
+      "ts": 1797554835000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_46y5wg",
+      "sport": "NFL",
+      "title": "Scottie Barnes (knee) ruled out vs. Warriors - NBC Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirgFBVV95cUxPTGlHMmx3ZGVaUTBfLXYzYnRqZEtmdnlkWlUwdVZMZENZMXFTSmtuS1RuM0RSLXo2Ukprb1FtY0daZmRyTlNKc1RNVEhjY1IxM1BTeEZORFIxcG5NTnBLY21SY2ktaEg1b2dFNVZfcFN4ZE5acWw3cUpBUXE2aWkwSWphc0hJalpGRFdVRWtxVlFTelI2MzNxcjhnQVNEU2c1RGxvS1VPMUJVb2hBbnc?oc=5\" target=\"_blank\">Scottie Barnes (knee) ruled out ",
+      "source": "NBC Sports",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPTGlHMmx3ZGVaUTBfLXYzYnRqZEtmdnlkWlUwdVZMZENZMXFTSmtuS1RuM0RSLXo2Ukprb1FtY0daZmRyTlNKc1RNVEhjY1IxM1BTeEZORFIxcG5NTnBLY21SY2ktaEg1b2dFNVZfcFN4ZE5acWw3cUpBUXE2aWkwSWphc0hJalpGRFdVRWtxVlFTelI2MzNxcjhnQVNEU2c1RGxvS1VPMUJVb2hBbnc?oc=5",
+      "ts": 1797554825000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
       "entities": [],
       "pinned": false
     },
@@ -408,6 +901,25 @@
       "source": "ProFootballRumors",
       "url": "https://www.profootballrumors.com/2026/12/cowboys-eyeing-coaching-staff-changes-jason-witten-reunion",
       "ts": 1797554798000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_7y0iy5",
+      "sport": "NFL",
+      "title": "Chargers get safety Derwin James Jr. back for Thursday night game against 49ers - FOX Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiuAFBVV95cUxOVF9RZW0teXVJa0JFaDZWZUhlVUdBZC1kNGh4UUx5X0pPcmNzTVAtWTZEclJhb2Y2bjBnZHA2SnVCTHk5ZEtuZHFubVE3cnlGQU9BTHlTNzQ1U2xkVFA5VWxuamQzYzRpblNxN2JrWGFNTU8zZXJaTE91d2c3WktTc3BGeFB3cDl4NHpSNkVtdzF6QXhVcXAzNGxpOHREX0xGUHd2Yy1BUUtoeElxX2NNV3h0T002bks4?oc=5\" target=\"_blank\">Chargers get safety",
+      "source": "FOX Sports",
+      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOVF9RZW0teXVJa0JFaDZWZUhlVUdBZC1kNGh4UUx5X0pPcmNzTVAtWTZEclJhb2Y2bjBnZHA2SnVCTHk5ZEtuZHFubVE3cnlGQU9BTHlTNzQ1U2xkVFA5VWxuamQzYzRpblNxN2JrWGFNTU8zZXJaTE91d2c3WktTc3BGeFB3cDl4NHpSNkVtdzF6QXhVcXAzNGxpOHREX0xGUHd2Yy1BUUtoeElxX2NNV3h0T002bks4?oc=5",
+      "ts": 1797554279000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -756,6 +1268,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_h6geid",
+      "sport": "NFL",
+      "title": "Lawrence DNP, Tuten LP, Washington FP on Thursday - NBC Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiswFBVV95cUxNanpwNzVNdG1TZXE4MnpmUFNxcWZYbVpMY1FfMlhwV2p6YUt5Zlo4X2Y1M2FiUFBlbjNzbU1qU0R1anNFQVVsOVhWQ19JTF9JcE5PSm56MUdSb0pEUFo4YzROTHFNRDdBeVhzU3hVakJWS3g3ekN4M2NlSDJKOHVsT1FFMG1Ia2RyZExZQzNkcXp4dktyQXVrVDZWb3F3S1hOV21HZFNsM2NXemlubzY5eWJRRQ?oc=5\" target=\"_blank\">Lawrence DNP, Tuten LP, W",
+      "source": "NBC Sports",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNanpwNzVNdG1TZXE4MnpmUFNxcWZYbVpMY1FfMlhwV2p6YUt5Zlo4X2Y1M2FiUFBlbjNzbU1qU0R1anNFQVVsOVhWQ19JTF9JcE5PSm56MUdSb0pEUFo4YzROTHFNRDdBeVhzU3hVakJWS3g3ekN4M2NlSDJKOHVsT1FFMG1Ia2RyZExZQzNkcXp4dktyQXVrVDZWb3F3S1hOV21HZFNsM2NXemlubzY5eWJRRQ?oc=5",
+      "ts": 1797552298000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nfl_mdfa3k",
       "sport": "NFL",
       "title": "Chargers WR Tre Harris is inactive tonight. Repost of @chargers: Original post",
@@ -874,6 +1405,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_17jgre2",
+      "sport": "NFL",
+      "title": "Replacing Christian Barmore? Patriots coach outlines his plan. - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimwFBVV95cUxOcm12UHVuZXdXWFBmaXJCTzZhaFFObk0yUVJxaW1Kc1M3VnVvWDJxZVJQc05FWmw1N2dtTllrNnpqYVl5ZlVBU2VpN0JPYmpZTlVuRk5wbVFPQ2FWUHRBNV9rWHpmY2ZxRHZ6TDR1dU5iYkpSRzctbUNtODJ0VDFsY3daRHZid21sSm9UaHYtY3J3d3dqWHpYbE1XMA?oc=5\" target=\"_blank\">Replacing Christian Barmore? Patriots coach outlines his ",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOcm12UHVuZXdXWFBmaXJCTzZhaFFObk0yUVJxaW1Kc1M3VnVvWDJxZVJQc05FWmw1N2dtTllrNnpqYVl5ZlVBU2VpN0JPYmpZTlVuRk5wbVFPQ2FWUHRBNV9rWHpmY2ZxRHZ6TDR1dU5iYkpSRzctbUNtODJ0VDFsY3daRHZid21sSm9UaHYtY3J3d3dqWHpYbE1XMA?oc=5",
+      "ts": 1797552780000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_12a5t9o",
       "sport": "NBA",
       "title": "Trey Lyles News: Reaches double figures in limited minutes - RotoWire",
@@ -971,6 +1521,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nhl_ayfm7v",
+      "sport": "NHL",
+      "title": "Stutzle, Senators seek home-ice edge vs. Blackhawks in Global Series opener - NHL.com",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiuwFBVV95cUxOd09QQUN1Q2t4Uk9OVnAxOUJWU25mMmc4Um1OSEFwaHB2a1hkY1dNR0xMNl9ENWVzd0JUNmJDdG5tU3dZbXQxc3dDb2VNd0o3dnRSRTdfYUI0WUlJRHZYZVZCcmlnVDZJVE9mOThEcEVVU1hzenUwVUFxV1N2Vm9ENWc2aHBKZ3l5UFhMaV9Fck92NWpHMGc0MzNiNkMzSDN3Q2w1WC1aVWdJb1I0bC1RQzlKZW9IWjBmaHMw?oc=5\" target=\"_blank\">Stutzle, Senato",
+      "source": "NHL.com",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOd09QQUN1Q2t4Uk9OVnAxOUJWU25mMmc4Um1OSEFwaHB2a1hkY1dNR0xMNl9ENWVzd0JUNmJDdG5tU3dZbXQxc3dDb2VNd0o3dnRSRTdfYUI0WUlJRHZYZVZCcmlnVDZJVE9mOThEcEVVU1hzenUwVUFxV1N2Vm9ENWc2aHBKZ3l5UFhMaV9Fck92NWpHMGc0MzNiNkMzSDN3Q2w1WC1aVWdJb1I0bC1RQzlKZW9IWjBmaHMw?oc=5",
+      "ts": 1797552413000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nhl_14zj811",
       "sport": "NHL",
       "title": "Coming Home: For Tim Stützle And His Grandfather, It's A Weekend They'll Never Forget",
@@ -1014,6 +1583,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_6755c0",
+      "sport": "NFL",
+      "title": "Burrow (ribs) added to injury report Thursday - NBC Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirgFBVV95cUxNN0Q0STdBUmVpcDVURXA0NExkNnZ6bDNnRXYwMkZJVS1ULVFkcm5IUTFZQjdDdGl6bTZhM005cFI4ZVJTZFZCT1V4eFJ3LUk5NkREbC1ESjMxRXVQU1l4Z3hRRVB6N3Rscl9meUM0LWlBQWM0YzZZZ2ZTRFdYUW9sU21CS2IxV1ExdjFyT0lBd3h4cXhzelFVNEt2eUd2Y2ZRbl9rak8wdEdLaHBMSnc?oc=5\" target=\"_blank\">Burrow (ribs) added to injury re",
+      "source": "NBC Sports",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNN0Q0STdBUmVpcDVURXA0NExkNnZ6bDNnRXYwMkZJVS1ULVFkcm5IUTFZQjdDdGl6bTZhM005cFI4ZVJTZFZCT1V4eFJ3LUk5NkREbC1ESjMxRXVQU1l4Z3hRRVB6N3Rscl9meUM0LWlBQWM0YzZZZ2ZTRFdYUW9sU21CS2IxV1ExdjFyT0lBd3h4cXhzelFVNEt2eUd2Y2ZRbl9rak8wdEdLaHBMSnc?oc=5",
+      "ts": 1797552305000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nhl_qafpis",
       "sport": "NHL",
       "title": "Anthony Stolarz: Slated to face New Jersey",
@@ -1053,6 +1641,25 @@
       "entities": [
         "Anthony Stolarz News"
       ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1e34zcn",
+      "sport": "NHL",
+      "title": "Montreal Canadiens @ Buffalo Sabres: Live game updates, stats, play-by-play - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMif0FVX3lxTE5pTkp4eUJpMFR0bzQ4N1BXanltNk9pU1R3MGNFTUUwWEx4akQyMERSOXc5Ymtjdk9zZ1hXR0gxUUE0UHdidVBHNTloeTNNOHJsdXdNLTZSeEtEbTJKZy1qM2dkdUFJQVdtMFlhWldTa0RLakxudTQ5UU0zRUt5b0k?oc=5\" target=\"_blank\">Montreal Canadiens @ Buffalo Sabres: Live game updates, stats, play-by-play</a> <font color=\"#6f",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5pTkp4eUJpMFR0bzQ4N1BXanltNk9pU1R3MGNFTUUwWEx4akQyMERSOXc5Ymtjdk9zZ1hXR0gxUUE0UHdidVBHNTloeTNNOHJsdXdNLTZSeEtEbTJKZy1qM2dkdUFJQVdtMFlhWldTa0RLakxudTQ5UU0zRUt5b0k?oc=5",
+      "ts": 1797552206000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
       "pinned": false
     },
     {
@@ -1414,6 +2021,25 @@
       "entities": [
         "John Gibson"
       ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_176lp7z",
+      "sport": "NHL",
+      "title": "Pittsburgh Penguins NHL Line Combinations - Daily Faceoff",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMifkFVX3lxTFA3RERXZU9NQmt1Q3pPSDFqTzllc0E3MEdPXzVyV3VSQU9mMkV4b1BOcXBNLW5iakNKSTM1Mm5rZXZXbkgtUmFGTG5ZYVIzUFdxeHJZZ2tDSkhSUUEtRWpiT0JPOWZwenFjdFhTeXl3NmVsQS1yVlRXOTdOd2xFQQ?oc=5\" target=\"_blank\">Pittsburgh Penguins NHL Line Combinations</a> <font color=\"#6f6f6f\">Daily Faceoff</font>",
+      "source": "Daily Faceoff",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFA3RERXZU9NQmt1Q3pPSDFqTzllc0E3MEdPXzVyV3VSQU9mMkV4b1BOcXBNLW5iakNKSTM1Mm5rZXZXbkgtUmFGTG5ZYVIzUFdxeHJZZ2tDSkhSUUEtRWpiT0JPOWZwenFjdFhTeXl3NmVsQS1yVlRXOTdOd2xFQQ?oc=5",
+      "ts": 1797551340000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
       "pinned": false
     },
     {
@@ -1799,6 +2425,25 @@
       "signalQuality": "NEUTRAL",
       "priority": 2,
       "isSocial": true,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_173zll0",
+      "sport": "NBA",
+      "title": "Jaylen Brown, Dean Wade upgraded to available after returning to practice as full participants",
+      "summary": "Jaylen Brown and Dean Wade seem officially set to return after missing the last eight games.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nba/articles/jaylen-brown-dean-wade-upgraded-222526318.html",
+      "ts": 1797550081000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
       "entities": [],
       "pinned": false
     },
@@ -2250,6 +2895,27 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_62mmos",
+      "sport": "NBA",
+      "title": "Luke Kennard Injury: Remains sidelined for Friday - RotoWire",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiowFBVV95cUxNbEEyUmxheVJYalM4amlSdW04ZEJvNnZ1Nm9qZ2VIdjBIdm04ZThFRGFRVzJWRVB6NW1UTjBfWGFMWmNDYzVmcHp0b3B0SUxDZlZFUkpITWJjRUdBVXhJZWYtaE9vWEh5QVJOMW1JREtQMDVOLWVpWkdtSFFtRUltUXVFcXZWRlE5RHV2cF93MHBwci1vOTFNY1BwUU5IMUd1bkRv?oc=5\" target=\"_blank\">Luke Kennard Injury: Remains sidelined for Frid",
+      "source": "RotoWire",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNbEEyUmxheVJYalM4amlSdW04ZEJvNnZ1Nm9qZ2VIdjBIdm04ZThFRGFRVzJWRVB6NW1UTjBfWGFMWmNDYzVmcHp0b3B0SUxDZlZFUkpITWJjRUdBVXhJZWYtaE9vWEh5QVJOMW1JREtQMDVOLWVpWkdtSFFtRUltUXVFcXZWRlE5RHV2cF93MHBwci1vOTFNY1BwUU5IMUd1bkRv?oc=5",
+      "ts": 1797549713000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Luke Kennard Injury"
+      ],
+      "pinned": false
+    },
+    {
       "id": "intel_nfl_yn30ib",
       "sport": "NFL",
       "title": "Chargers fans feeling good after blowout win, optimistic for the future",
@@ -2290,27 +2956,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nba_3atjev",
-      "sport": "NBA",
-      "title": "Luka Doncic: Questionable for Friday",
-      "summary": "Doncic (right calf contusion) is questionable for Friday's game against Minnesota, per Thuc Nhi Nguyen of the Los Angeles Times. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NBA",
-      "url": "https://www.rotowire.com//basketball/player/luka-doncic-4396",
-      "ts": 1797549060000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Luka Doncic"
-      ],
-      "pinned": false
-    },
-    {
       "id": "intel_nfl_174khb",
       "sport": "NFL",
       "title": "Aaron Donald’s 3-word reaction to Rams retirement plans after season",
@@ -2327,27 +2972,6 @@
       "signalQuality": "NEUTRAL",
       "priority": 1,
       "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_lkro4l",
-      "sport": "NBA",
-      "title": "Luka Doncic Injury: Questionable for Friday - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimwFBVV95cUxNaDk0amJFUTJoM25rMWJrUDhmMDBWWmlTY2tCUHZFUWh2bTZkTl83T2xZWF9DeGVYNTkyTkFoRlBCckZFcDdyaUVUYUd6SnVJRlFWNHBjbmlBOVN5NURNaVVGWFMxUTdGM2lCZElVX1JoQlFzMU52a0p0WjdoVTV4b1E0bEt2OUMtVEloV2F4TUdfemxhSjkzcWNZVQ?oc=5\" target=\"_blank\">Luka Doncic Injury: Questionable for Friday</a> <font col",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNaDk0amJFUTJoM25rMWJrUDhmMDBWWmlTY2tCUHZFUWh2bTZkTl83T2xZWF9DeGVYNTkyTkFoRlBCckZFcDdyaUVUYUd6SnVJRlFWNHBjbmlBOVN5NURNaVVGWFMxUTdGM2lCZElVX1JoQlFzMU52a0p0WjdoVTV4b1E0bEt2OUMtVEloV2F4TUdfemxhSjkzcWNZVQ?oc=5",
-      "ts": 1797549042000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Luka Doncic Injury"
-      ],
       "pinned": false
     },
     {
@@ -2370,52 +2994,12 @@
       "pinned": false
     },
     {
-      "id": "intel_nhl_1tx0li4",
-      "sport": "NHL",
-      "title": "Ivan Demidov, Kaiden Guhle, Chris Kreider To Travel With Canadiens",
-      "summary": "The Montreal Canadiens could add a wave of reinforcements to the lineup during their upcoming three-game road trip. Wingers Ivan Demidov and Chris Kreider, as well as defender Kaiden Guhle, will all travel with the team per Marco D&#8217;Amico of BPM Sports. It is unclear if any of the three will make their return to [&#8230;]",
-      "source": "ProHockeyRumors",
-      "url": "https://www.prohockeyrumors.com/2026/12/ivan-demidov-kaiden-guhle-chris-kreider-to-travel-with-canadiens.html",
-      "ts": 1797549507000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1dt9yvr",
-      "sport": "NBA",
-      "title": "Steven Adams Injury: Iffy for Friday - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikgFBVV95cUxNYlZIWG9hYlNMOVBaSV9uUE9rWFpwQy1TRnJaazNSNG80OEUxSGh5VzV6c3pKWll1Y09HRjJmR2k5cWQ1V3BCZHJjWk9OYmNiZV9Ga2JNOG04ZGlKbEhDNFYtU2g3RW4xQ0pBckFOUWZnN2NCUUlyMERkZFVzX2ZaR2xuaEwyNW43LUNXQjdzV3pzZw?oc=5\" target=\"_blank\">Steven Adams Injury: Iffy for Friday</a> <font color=\"#6f6f6f\">RotoWi",
+      "id": "intel_nfl_1qn6u22",
+      "sport": "NFL",
+      "title": "Bronny James Injury: Ruled out Friday - RotoWire",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikwFBVV95cUxQRU1YR3FQVV9VMTRtX2xGeF9jVVVFVDkyczVodl9KQVVMR3lVNDFsTmVLTERGOVBMUExHUklYcmhvYmViVGk2aHdkTXlJbDhYVXpTMUQ2V2dQZ3N6LVdab1Jlem43Sk82U0FnNi02QzF4dDk2Y2ZmemJmWGcySU1pODk1UEhfb3A3TVVBS1o5ZnkwQUE?oc=5\" target=\"_blank\">Bronny James Injury: Ruled out Friday</a> <font color=\"#6f6f6f\">Roto",
       "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNYlZIWG9hYlNMOVBaSV9uUE9rWFpwQy1TRnJaazNSNG80OEUxSGh5VzV6c3pKWll1Y09HRjJmR2k5cWQ1V3BCZHJjWk9OYmNiZV9Ga2JNOG04ZGlKbEhDNFYtU2g3RW4xQ0pBckFOUWZnN2NCUUlyMERkZFVzX2ZaR2xuaEwyNW43LUNXQjdzV3pzZw?oc=5",
-      "ts": 1797549457000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Steven Adams Injury"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_wvvrf5",
-      "sport": "NHL",
-      "title": "Lakers' Bronny James: Ruled out Friday - CBS Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikAFBVV95cUxQMTZTTkhKQnpaakZIRFRHbE9rMXpReTE0b3AtLU4yRzFNM280bWowZDlhVFZUSllVb1E2eVhsWEh1MWExNmx4dUhwR3JZeUpLc1FLb01SQkZLUU00SXlUVGtDamlzVG52OENIOFFXV0xZdS1HaVhrcFZjemtqcWlIOFBJS2dWR2Ricmt3UHVQTG8?oc=5\" target=\"_blank\">Lakers' Bronny James: Ruled out Friday</a> <font color=\"#6f6f6f\">CBS Spo",
-      "source": "CBS Sports",
-      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQMTZTTkhKQnpaakZIRFRHbE9rMXpReTE0b3AtLU4yRzFNM280bWowZDlhVFZUSllVb1E2eVhsWEh1MWExNmx4dUhwR3JZeUpLc1FLb01SQkZLUU00SXlUVGtDamlzVG52OENIOFFXV0xZdS1HaVhrcFZjemtqcWlIOFBJS2dWR2Ricmt3UHVQTG8?oc=5",
+      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQRU1YR3FQVV9VMTRtX2xGeF9jVVVFVDkyczVodl9KQVVMR3lVNDFsTmVLTERGOVBMUExHUklYcmhvYmViVGk2aHdkTXlJbDhYVXpTMUQ2V2dQZ3N6LVdab1Jlem43Sk82U0FnNi02QzF4dDk2Y2ZmemJmWGcySU1pODk1UEhfb3A3TVVBS1o5ZnkwQUE?oc=5",
       "ts": 1797548793000,
       "buckets": [
         "INJURY"
@@ -2426,28 +3010,7 @@
       "signalQuality": "REAL_SHIFT",
       "priority": 3,
       "entities": [
-        "Lakers' Bronny James"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_x34vu1",
-      "sport": "NHL",
-      "title": "Projected Lineup: Dec. 17 at Boston | St. Louis Blues - NHL.com",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMickFVX3lxTE5HdUc4WEhrRzJ4eXNlbDVoczlUWlRia3RCRkFZOVdtMEFrbVBhZ0xpTkhyN0xmUzdYZWlvOGU4ekE5a3pWSUMxRkRHM3E2ZFVOaUdpOExOMFdIcWZLUUQ5VkZTdzNETXl3V0pRdmVTTnlWZw?oc=5\" target=\"_blank\">Projected Lineup: Dec. 17 at Boston | St. Louis Blues</a> <font color=\"#6f6f6f\">NHL.com</font>",
-      "source": "NHL.com",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5HdUc4WEhrRzJ4eXNlbDVoczlUWlRia3RCRkFZOVdtMEFrbVBhZ0xpTkhyN0xmUzdYZWlvOGU4ekE5a3pWSUMxRkRHM3E2ZFVOaUdpOExOMFdIcWZLUUQ5VkZTdzNETXl3V0pRdmVTTnlWZw?oc=5",
-      "ts": 1797549380000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Projected Lineup"
+        "Bronny James Injury"
       ],
       "pinned": false
     },
@@ -2516,6 +3079,151 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_3atjev",
+      "sport": "NBA",
+      "title": "Luka Doncic: Questionable for Friday",
+      "summary": "Doncic (right calf contusion) is questionable for Friday's game against Minnesota, per Thuc Nhi Nguyen of the Los Angeles Times. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NBA",
+      "url": "https://www.rotowire.com//basketball/player/luka-doncic-4396",
+      "ts": 1797549060000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Luka Doncic"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_lkro4l",
+      "sport": "NBA",
+      "title": "Luka Doncic Injury: Questionable for Friday - RotoWire",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimwFBVV95cUxNaDk0amJFUTJoM25rMWJrUDhmMDBWWmlTY2tCUHZFUWh2bTZkTl83T2xZWF9DeGVYNTkyTkFoRlBCckZFcDdyaUVUYUd6SnVJRlFWNHBjbmlBOVN5NURNaVVGWFMxUTdGM2lCZElVX1JoQlFzMU52a0p0WjdoVTV4b1E0bEt2OUMtVEloV2F4TUdfemxhSjkzcWNZVQ?oc=5\" target=\"_blank\">Luka Doncic Injury: Questionable for Friday</a> <font col",
+      "source": "RotoWire",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNaDk0amJFUTJoM25rMWJrUDhmMDBWWmlTY2tCUHZFUWh2bTZkTl83T2xZWF9DeGVYNTkyTkFoRlBCckZFcDdyaUVUYUd6SnVJRlFWNHBjbmlBOVN5NURNaVVGWFMxUTdGM2lCZElVX1JoQlFzMU52a0p0WjdoVTV4b1E0bEt2OUMtVEloV2F4TUdfemxhSjkzcWNZVQ?oc=5",
+      "ts": 1797549042000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Luka Doncic Injury"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1tx0li4",
+      "sport": "NHL",
+      "title": "Ivan Demidov, Kaiden Guhle, Chris Kreider To Travel With Canadiens",
+      "summary": "The Montreal Canadiens could add a wave of reinforcements to the lineup during their upcoming three-game road trip. Wingers Ivan Demidov and Chris Kreider, as well as defender Kaiden Guhle, will all travel with the team per Marco D&#8217;Amico of BPM Sports. It is unclear if any of the three will make their return to [&#8230;]",
+      "source": "ProHockeyRumors",
+      "url": "https://www.prohockeyrumors.com/2026/12/ivan-demidov-kaiden-guhle-chris-kreider-to-travel-with-canadiens.html",
+      "ts": 1797549507000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1dt9yvr",
+      "sport": "NBA",
+      "title": "Steven Adams Injury: Iffy for Friday - RotoWire",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikgFBVV95cUxNYlZIWG9hYlNMOVBaSV9uUE9rWFpwQy1TRnJaazNSNG80OEUxSGh5VzV6c3pKWll1Y09HRjJmR2k5cWQ1V3BCZHJjWk9OYmNiZV9Ga2JNOG04ZGlKbEhDNFYtU2g3RW4xQ0pBckFOUWZnN2NCUUlyMERkZFVzX2ZaR2xuaEwyNW43LUNXQjdzV3pzZw?oc=5\" target=\"_blank\">Steven Adams Injury: Iffy for Friday</a> <font color=\"#6f6f6f\">RotoWi",
+      "source": "RotoWire",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNYlZIWG9hYlNMOVBaSV9uUE9rWFpwQy1TRnJaazNSNG80OEUxSGh5VzV6c3pKWll1Y09HRjJmR2k5cWQ1V3BCZHJjWk9OYmNiZV9Ga2JNOG04ZGlKbEhDNFYtU2g3RW4xQ0pBckFOUWZnN2NCUUlyMERkZFVzX2ZaR2xuaEwyNW43LUNXQjdzV3pzZw?oc=5",
+      "ts": 1797549457000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Steven Adams Injury"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_wvvrf5",
+      "sport": "NHL",
+      "title": "Lakers' Bronny James: Ruled out Friday - CBS Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikAFBVV95cUxQMTZTTkhKQnpaakZIRFRHbE9rMXpReTE0b3AtLU4yRzFNM280bWowZDlhVFZUSllVb1E2eVhsWEh1MWExNmx4dUhwR3JZeUpLc1FLb01SQkZLUU00SXlUVGtDamlzVG52OENIOFFXV0xZdS1HaVhrcFZjemtqcWlIOFBJS2dWR2Ricmt3UHVQTG8?oc=5\" target=\"_blank\">Lakers' Bronny James: Ruled out Friday</a> <font color=\"#6f6f6f\">CBS Spo",
+      "source": "CBS Sports",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQMTZTTkhKQnpaakZIRFRHbE9rMXpReTE0b3AtLU4yRzFNM280bWowZDlhVFZUSllVb1E2eVhsWEh1MWExNmx4dUhwR3JZeUpLc1FLb01SQkZLUU00SXlUVGtDamlzVG52OENIOFFXV0xZdS1HaVhrcFZjemtqcWlIOFBJS2dWR2Ricmt3UHVQTG8?oc=5",
+      "ts": 1797548793000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [
+        "Lakers' Bronny James"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_edb2ej",
+      "sport": "NBA",
+      "title": "Cameron Carr News: Off injury report for Friday - RotoWire",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMioAFBVV95cUxPbEpwQjU4MmtyR0JpMkhjSnozeEt2TXB0Y2I0RkVkQjFITmNmbGRnRDR4b1dLOVVuZ3dObi05bUJVTjVTaEVQaWwxRHR6UUtjMGdoTEt5bm5zU3E3VUZiLVFzWnlVS2dZc1NkUENVTVhRMUh5d2hiSTFfOU95QUNNR251d3ZaMDFld1pBNXljYzg0SGdpcjk4SnhlVWhqQmVv?oc=5\" target=\"_blank\">Cameron Carr News: Off injury report for Friday</a>",
+      "source": "RotoWire",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPbEpwQjU4MmtyR0JpMkhjSnozeEt2TXB0Y2I0RkVkQjFITmNmbGRnRDR4b1dLOVVuZ3dObi05bUJVTjVTaEVQaWwxRHR6UUtjMGdoTEt5bm5zU3E3VUZiLVFzWnlVS2dZc1NkUENVTVhRMUh5d2hiSTFfOU95QUNNR251d3ZaMDFld1pBNXljYzg0SGdpcjk4SnhlVWhqQmVv?oc=5",
+      "ts": 1797548798000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Cameron Carr News"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_x34vu1",
+      "sport": "NHL",
+      "title": "Projected Lineup: Dec. 17 at Boston | St. Louis Blues - NHL.com",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMickFVX3lxTE5HdUc4WEhrRzJ4eXNlbDVoczlUWlRia3RCRkFZOVdtMEFrbVBhZ0xpTkhyN0xmUzdYZWlvOGU4ekE5a3pWSUMxRkRHM3E2ZFVOaUdpOExOMFdIcWZLUUQ5VkZTdzNETXl3V0pRdmVTTnlWZw?oc=5\" target=\"_blank\">Projected Lineup: Dec. 17 at Boston | St. Louis Blues</a> <font color=\"#6f6f6f\">NHL.com</font>",
+      "source": "NHL.com",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5HdUc4WEhrRzJ4eXNlbDVoczlUWlRia3RCRkFZOVdtMEFrbVBhZ0xpTkhyN0xmUzdYZWlvOGU4ekE5a3pWSUMxRkRHM3E2ZFVOaUdpOExOMFdIcWZLUUQ5VkZTdzNETXl3V0pRdmVTTnlWZw?oc=5",
+      "ts": 1797549380000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Projected Lineup"
+      ],
+      "pinned": false
+    },
+    {
       "id": "intel_nhl_3x0ypi",
       "sport": "NHL",
       "title": "Robert Thomas Injury: Considered game-time decision - RotoWire",
@@ -2579,25 +3287,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_qr6o1o",
-      "sport": "NFL",
-      "title": "Jerry Jones’ Patience Could Make Cowboys Job The NFL’s Best Potential Opening - FOX Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMitgFBVV95cUxNbzgxcjFMeU5JQzRtZmRPT1pSaDEweTlvTk5pZEZ3Z3VRYTlOWkZDd2NMT2RiZDZSUmZKOFVnVGd4Ums3TnM3V2t4aFlGLWtxSXd5QmZhVUQxRWc0aDl3eDlIOEZ3WHhKVjdfd1VDNEZUbFlWamdaRjdFSE5acjR6TVdJVzdQZk5wdnRwaVB1U0Jzd3llRE5uVGpFdEVMUk1Rcl94dmRhaGdmajlWSjJabHdsRXUxd9IBtgFBVV95cUxPdU1fMzJsaG9WamVDZEJ3S1FBOGNrMn",
-      "source": "FOX Sports",
-      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNbzgxcjFMeU5JQzRtZmRPT1pSaDEweTlvTk5pZEZ3Z3VRYTlOWkZDd2NMT2RiZDZSUmZKOFVnVGd4Ums3TnM3V2t4aFlGLWtxSXd5QmZhVUQxRWc0aDl3eDlIOEZ3WHhKVjdfd1VDNEZUbFlWamdaRjdFSE5acjR6TVdJVzdQZk5wdnRwaVB1U0Jzd3llRE5uVGpFdEVMUk1Rcl94dmRhaGdmajlWSjJabHdsRXUxd9IBtgFBVV95cUxPdU1fMzJsaG9WamVDZEJ3S1FBOGNrMnh2ZWltYUZWQ2dYRlhVdzhMaTcyVHVNellFSmE2SWdSVkd0THBUQS11R05wQmI2SFUydzcyT3BvYXpBenlCUGFBV3l3NWZ6S0ZEZ1dSSFBaLUtIVjFUdGVHZGFWUXFWWndUZlo1N2ZwMGF5RkNUc2R4Z3BhS1NqWkhENTVQblJPQUVQMHJPM3VJUTVqQnpZbmYtbUpkcFNjUQ?oc=5",
-      "ts": 1797549023000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_j5u1id",
       "sport": "NBA",
       "title": "Kyle Kuzma Injury: Upgraded to probable for Friday - RotoWire",
@@ -2616,25 +3305,6 @@
       "entities": [
         "Kyle Kuzma Injury"
       ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_xuqr2h",
-      "sport": "NFL",
-      "title": "Bill Belichick and Jerry Jones Would Not Get Along as Cowboys Coach and Owner, John Middlekauff Says - Pro Football Network",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiekFVX3lxTE96SDlTR1RKNzZvVUc3bEhwTzhUUGdqUS10dHRnWGlKWDA5d2k5X0dOdEtIdWJENDJUS0IwRDVtQTQ1ckppRHdoR0c0N0hzWkRCd0FxS1Iydk54NWFBR1c4eGtKZkhuX0hFa21qYWFGd3pqeW5CVDcyRy1B?oc=5\" target=\"_blank\">Bill Belichick and Jerry Jones Would Not Get Along as Cowboys Coach and Owner, John Middlekauff Says</a",
-      "source": "Pro Football Network",
-      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE96SDlTR1RKNzZvVUc3bEhwTzhUUGdqUS10dHRnWGlKWDA5d2k5X0dOdEtIdWJENDJUS0IwRDVtQTQ1ckppRHdoR0c0N0hzWkRCd0FxS1Iydk54NWFBR1c4eGtKZkhuX0hFa21qYWFGd3pqeW5CVDcyRy1B?oc=5",
-      "ts": 1797548875000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
       "pinned": false
     },
     {
@@ -2661,25 +3331,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_q7cpqq",
-      "sport": "NFL",
-      "title": "Seattle Seahawks @ Philadelphia Eagles: Live game updates, stats, play-by-play - Yahoo Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMihAFBVV95cUxPZjMyUnJ0b25TbmNZblc5UkhZVmoyT0lIeUJJTVFmUENOYmJyT0JjTzVNdzB6ZWVwX0RrcFQwaDlhNFdlRmtpTW04N1FRa19aU1lQbzhmZzUtemxyRDdEZVF0RkdFd3hoalpBRjJvUjhXN3IxZXNPb1lnVUhQRnBfLVdHUGw?oc=5\" target=\"_blank\">Seattle Seahawks @ Philadelphia Eagles: Live game updates, stats, play-by-play</a> <font",
-      "source": "Yahoo Sports",
-      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPZjMyUnJ0b25TbmNZblc5UkhZVmoyT0lIeUJJTVFmUENOYmJyT0JjTzVNdzB6ZWVwX0RrcFQwaDlhNFdlRmtpTW04N1FRa19aU1lQbzhmZzUtemxyRDdEZVF0RkdFd3hoalpBRjJvUjhXN3IxZXNPb1lnVUhQRnBfLVdHUGw?oc=5",
-      "ts": 1797548681000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_8s2hr",
       "sport": "NBA",
       "title": "NBA expansion: Explaining new draft, roster-building proposals as votes on Las Vegas, Seattle franchises near",
@@ -2696,110 +3347,6 @@
       "signalQuality": "NEUTRAL",
       "priority": 1,
       "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_t4d5gr",
-      "sport": "NFL",
-      "title": "The Chargers activated star safety Derwin James Jr., from Injured Reserve and he’ll play tonight vs the 49ers. He has been out since…",
-      "summary": "The Chargers activated star safety Derwin James Jr., from Injured Reserve and he’ll play tonight vs the 49ers. He has been out since late September. The team also waived running back Jaleel McLaughlin.",
-      "source": "📱 Social · Ian Rapoport",
-      "url": "https://bsky.app/profile/rapsheet.bsky.social/post/3n4vkqtr5c22w",
-      "ts": 1797547657760,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 3,
-      "isSocial": true,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_ehul8p",
-      "sport": "NFL",
-      "title": "Jeremiyah Love: Stays limited Thursday https://www.rotowire.com/football/player/jeremiyah-love-19235",
-      "summary": "",
-      "source": "📱 Social · RotoWire NFL",
-      "url": "https://bsky.app/profile/rotowirenfl.bsky.social/post/3n4vl4mitis2b",
-      "ts": 1797548052000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "isSocial": true,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_uk8hjf",
-      "sport": "NFL",
-      "title": "Jeremiyah Love: Stays limited Thursday",
-      "summary": "Love (ankle) was a limited practice participant Thursday, Darren Urban of the Cardinals' official site reports. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NFL",
-      "url": "https://www.rotowire.com//football/player/jeremiyah-love-19235",
-      "ts": 1797548040000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Jeremiyah Love"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1679ksg",
-      "sport": "NFL",
-      "title": "Broncos vs. Raiders practice participation report: Thursday",
-      "summary": "On the Jonathon Cooper front, there were some reports that his injury would not warrant a stint on short-term injured reserve, however, that also seems to suggest the Denver Broncos are looking at a multi-game stint without him on the field. Que Robinson has looked good rushing the passer, but good pass rushing edge rushers […]",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/broncos-vs-raiders-practice-participation-225255920.html",
-      "ts": 1797547975000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1ho4ag2",
-      "sport": "NFL",
-      "title": "Dak Prescott to check scoreboard as Cowboys need help to stay alive",
-      "summary": "The Cowboys, at 5-8 and in third place in the NFC East, will need help from the Giants and Commanders if they want to win the division.",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/nfl/story/_/id/50812451/dak-prescott-check-scoreboard-cowboys-need-help",
-      "ts": 1797548518000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Dallas Cowboys",
-        "New York Giants",
-        "Washington Commanders",
-        "Dak Prescott"
-      ],
       "pinned": false
     },
     {
@@ -2824,44 +3371,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_1d5surq",
-      "sport": "NFL",
-      "title": "Fantasy Football 2026: Week 15 preview — Start/sit and more",
-      "summary": "Rides, Fades, and Sleepers to help you set your weekly lineup",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/fantasy/articles/fantasy-football-2026-week-15-230000048.html",
-      "ts": 1797548400000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_2it81i",
-      "sport": "NFL",
-      "title": "2026 Week 15 rooting guide for Cowboys fans",
-      "summary": "We’re rooting for the Cowboys to get a higher draft pick",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/2026-week-15-rooting-guide-230000028.html",
-      "ts": 1797548400000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_3ckoqb",
       "sport": "NBA",
       "title": "What Kawhi Leonard's knee surgery means for the Raptors and their trade deadline approach",
@@ -2877,25 +3386,6 @@
       ],
       "signalQuality": "NEUTRAL",
       "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1p1gxaw",
-      "sport": "NFL",
-      "title": "Kansas City Chiefs injury report shows a massive advantage KC has over the New England Patriots for Monday Night Football - A to Z Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMisgFBVV95cUxNcnVVMEtlMW51SG80QjlaQ0JaNG8tajUtSnpPOXpIZHhJdEtEbkh4QUdTREJRSmRGYnVXUW5KUXAteW8xdU4zRmtCOTR3RUtqQmtoN0VUMVNOSnNVQm1Jb1RQVVc4MnFOLWxadVdfanJJaTNmUnF0Q0g0YU5aalBSLTJVRnFKejRBN0t2akM3XzhuUFlhenNPYloyTndEQWpjX1JfTnFmWXdST2gwc3FJTmlR?oc=5\" target=\"_blank\">Kansas City Chiefs injury r",
-      "source": "A to Z Sports",
-      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNcnVVMEtlMW51SG80QjlaQ0JaNG8tajUtSnpPOXpIZHhJdEtEbkh4QUdTREJRSmRGYnVXUW5KUXAteW8xdU4zRmtCOTR3RUtqQmtoN0VUMVNOSnNVQm1Jb1RQVVc4MnFOLWxadVdfanJJaTNmUnF0Q0g0YU5aalBSLTJVRnFKejRBN0t2akM3XzhuUFlhenNPYloyTndEQWpjX1JfTnFmWXdST2gwc3FJTmlR?oc=5",
-      "ts": 1797548374000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
       "entities": [],
       "pinned": false
     },
@@ -2938,28 +3428,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_18gf8hv",
-      "sport": "NFL",
-      "title": "Buccaneers don't expect to have Irving as they chase playoff spot vs. spoiler-minded Saints",
-      "summary": "— After nearly 10 years as an NFL head coach, not much surprises Todd Bowles.",
-      "source": "ESPN News",
-      "url": "http://www.espn.com/nfl/preview?gameId=401873134",
-      "ts": 1797548073000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Tampa Bay Buccaneers",
-        "New Orleans Saints"
-      ],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_soxsn1",
       "sport": "NBA",
       "title": "Jaime Jaquez Injury: Out again Friday - RotoWire",
@@ -2996,107 +3464,6 @@
       ],
       "signalQuality": "NEUTRAL",
       "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_33j3g",
-      "sport": "NFL",
-      "title": "Keegan Murray (ankle) ruled out vs. New Orleans - NBC Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMisgFBVV95cUxQTFB5T1NVWHMzbzB0bGp1VjJJdzhoSHpOZmtuWWJQRjNGMmxnSXhqVnFBSFVEZk1NRUNCRGh4TzNHdjdaZ2lDZTVGYjdHeU9uM1Bvam12ckpodHVTdHg2dy1kYV8wVXZWbFduVW1PM1pfVk8yOS1kUnk3YmhaVnIxa0wzN2cxT21WSFVRX2staFd5RzhDX0hSM2xmSnpUSjlIWk1PUHdyRXV4ZFBzTkZQNmxR?oc=5\" target=\"_blank\">Keegan Murray (ankle) ruled",
-      "source": "NBC Sports",
-      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQTFB5T1NVWHMzbzB0bGp1VjJJdzhoSHpOZmtuWWJQRjNGMmxnSXhqVnFBSFVEZk1NRUNCRGh4TzNHdjdaZ2lDZTVGYjdHeU9uM1Bvam12ckpodHVTdHg2dy1kYV8wVXZWbFduVW1PM1pfVk8yOS1kUnk3YmhaVnIxa0wzN2cxT21WSFVRX2staFd5RzhDX0hSM2xmSnpUSjlIWk1PUHdyRXV4ZFBzTkZQNmxR?oc=5",
-      "ts": 1797547342000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_o5rqox",
-      "sport": "NFL",
-      "title": "Lions' Jahmyr Gibbs says ankle feels '90-95%,' trending toward return",
-      "summary": "Lions star Jahmyr Gibbs is trending toward playing Sunday night against the Vikings after missing last week's win over the Titans due to a low ankle sprain.",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/nfl/story/_/id/50812796/lions-rb-jahmyr-gibbs-trending-return-vs-vikings",
-      "ts": 1797547450000,
-      "buckets": [
-        "INJURY",
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "INJURY",
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Detroit Lions",
-        "Jahmyr Gibbs",
-        "Minnesota Vikings"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_fl4r0v",
-      "sport": "NFL",
-      "title": "ESPN’s Adam Schefter Tempers Expectations Surrounding Bill Belichick’s NFL Comeback - Pro Football Network",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimwFBVV95cUxQMFY2eDRwYjdKbTgzU2ZMMklIYjFycm93ak1PTDdDa1pfelRuVXpHTUxvRmVBb3RiT3hmSF9yNVEydTRKMWo5TkwxOWo5VGtrcTlEQkhUYkdIVHl5cll2Vi04UXQtejlremVrNlNEdkhtMi0xWUliX2ltcnl2THVtZDVkQks3NEVqWFE2SXZMUEZYZ3BDN29iRm1UOA?oc=5\" target=\"_blank\">ESPN’s Adam Schefter Tempers Expectations Surrounding Bil",
-      "source": "Pro Football Network",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQMFY2eDRwYjdKbTgzU2ZMMklIYjFycm93ak1PTDdDa1pfelRuVXpHTUxvRmVBb3RiT3hmSF9yNVEydTRKMWo5TkwxOWo5VGtrcTlEQkhUYkdIVHl5cll2Vi04UXQtejlremVrNlNEdkhtMi0xWUliX2ltcnl2THVtZDVkQks3NEVqWFE2SXZMUEZYZ3BDN29iRm1UOA?oc=5",
-      "ts": 1797547862000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_14f23t3",
-      "sport": "NFL",
-      "title": "Pro Football Rumors Front Office Subscriber Chat: 12/17/26",
-      "summary": "Pro Football Rumors&#8217; Sam Robinson will be holding a live chat at 6pm Central today, exclusively for Trade Rumors Front Office subscribers! Finish This Article Subscribe to keep reading and unlock all Front Office benefits. $34.99 / year BEST VALUE Just $2.92/month Annually $3.99 / month Billed monthly Monthly UNLOCK FRONT OFFICE UNL",
-      "source": "ProFootballRumors",
-      "url": "https://www.profootballrumors.com/2026/12/pro-football-rumors-front-office-subscriber-chat-12-17-26",
-      "ts": 1797547838000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1mv9lx0",
-      "sport": "NFL",
-      "title": "Pacheco suffers ankle injury, Vaki logs second DNP - NBC Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMitgFBVV95cUxOWGNORWRiTkJidENVamRyRWVVRDg1QklxRG93TmJiS1NvNVBCX3M2VkNmbzZpQzNiRGNEWE8yLXhjb2wzbHlKUUxXTFFDa2h5ZVZBZVF1cHBOWFVOVDBiZGljUk9ZVjZfanlYbzFKM0c5Vk55MlRrbFMwcHdibWx2RUNPM0hUTXhpRWRiNFhtY1hWMWlubXhiMXJEUkR2WTM3c2dXM3JBS0Q5aU1GNVFLTlhsSXdxdw?oc=5\" target=\"_blank\">Pacheco suffers ankle",
-      "source": "NBC Sports",
-      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOWGNORWRiTkJidENVamRyRWVVRDg1QklxRG93TmJiS1NvNVBCX3M2VkNmbzZpQzNiRGNEWE8yLXhjb2wzbHlKUUxXTFFDa2h5ZVZBZVF1cHBOWFVOVDBiZGljUk9ZVjZfanlYbzFKM0c5Vk55MlRrbFMwcHdibWx2RUNPM0hUTXhpRWRiNFhtY1hWMWlubXhiMXJEUkR2WTM3c2dXM3JBS0Q5aU1GNVFLTlhsSXdxdw?oc=5",
-      "ts": 1797547200000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
       "entities": [],
       "pinned": false
     },
@@ -3600,6 +3967,34 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_1ply6cr",
+      "sport": "NBA",
+      "title": "Sources: NBA proposes part of expansion draft structure",
+      "summary": "Under a new proposal, NBA teams would be able to offer three second-round draft picks to protect their entire roster from an expansion draft, sources told ESPN.",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/nba/story/_/id/50812002/sources-nba-proposes-part-expansion-draft-structure",
+      "ts": 1797546598000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Carter Bryant",
+        "Jayden Quaintance",
+        "Tarris Reed Jr",
+        "Jaylin Williams",
+        "Jared McCain",
+        "Bennett Stirtz",
+        "San Antonio Spurs",
+        "Oklahoma City Thunder"
+      ],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_1l5z3gd",
       "sport": "NBA",
       "title": "Derrick White News: Off injury report for Friday - RotoWire",
@@ -3997,45 +4392,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nba_ftqsun",
-      "sport": "NBA",
-      "title": "Warriors provide injury update on Steph Curry - TalkBasket.net",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiiAFBVV95cUxNWndqR1ZTOEhYc2RsNWJGUGROdHVvdXdqN1lJNkZpN05uaUpTQTh4eGJEUUxuVnp4U2hURGZwX2o5UFNEU0VRdXRSc3pPNS13ci1wdVh2QWpZbGxCNExLVTJxazNUbDdyVW5EY2ZkZnVxU2lCNXctUVZmNTFEUUR0ajdPTmNtcTF1?oc=5\" target=\"_blank\">Warriors provide injury update on Steph Curry</a> <font color=\"#6f6f6f\">TalkBasket.",
-      "source": "TalkBasket.net",
-      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNWndqR1ZTOEhYc2RsNWJGUGROdHVvdXdqN1lJNkZpN05uaUpTQTh4eGJEUUxuVnp4U2hURGZwX2o5UFNEU0VRdXRSc3pPNS13ci1wdVh2QWpZbGxCNExLVTJxazNUbDdyVW5EY2ZkZnVxU2lCNXctUVZmNTFEUUR0ajdPTmNtcTF1?oc=5",
-      "ts": 1797544145000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1jia0yd",
-      "sport": "NBA",
-      "title": "Stephen Curry: Questionable for Friday https://www.rotowire.com/basketball/player/stephen-curry-3014",
-      "summary": "",
-      "source": "📱 Social · RotoWire NBA",
-      "url": "https://bsky.app/profile/rotowirenba.bsky.social/post/3n4vgqjcsy22a",
-      "ts": 1797543351000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 3,
-      "isSocial": true,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_sz8skj",
       "sport": "NHL",
       "title": "Ducks recall Nico Myatovic as Jeff Malott goes on injured reserve - Hockey.com",
@@ -4055,74 +4411,13 @@
       "pinned": false
     },
     {
-      "id": "intel_nba_1n3l7sy",
+      "id": "intel_nba_ftqsun",
       "sport": "NBA",
-      "title": "Stephen Curry: Questionable for Friday",
-      "summary": "Curry (right elbow soreness) is questionable for Friday's game against the Raptors. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NBA",
-      "url": "https://www.rotowire.com//basketball/player/stephen-curry-3014",
-      "ts": 1797543360000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Stephen Curry"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_11xl6xs",
-      "sport": "NBA",
-      "title": "Stephen Curry Injury: Questionable for Friday - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMingFBVV95cUxNNTVQUkE4V0Rva0hpb0IwRWdXU1R6M0lzT2lMX3BfWVBPaEZJMk5tQU1ZWWt6d056aUFJTXlvTHJVVXVSZDZkUFpCeHlDTk0zZHlDbVVHNHE0Zm9HUlRGekloZDk4N0tWMVBFd2l0dnpnSmpsRXpYMndaTGpHam13Z3FUUTd0UlN3dFFjZEpEWnM1SzAzdXpqd3lhU1VXUQ?oc=5\" target=\"_blank\">Stephen Curry Injury: Questionable for Friday</a> <fo",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNNTVQUkE4V0Rva0hpb0IwRWdXU1R6M0lzT2lMX3BfWVBPaEZJMk5tQU1ZWWt6d056aUFJTXlvTHJVVXVSZDZkUFpCeHlDTk0zZHlDbVVHNHE0Zm9HUlRGekloZDk4N0tWMVBFd2l0dnpnSmpsRXpYMndaTGpHam13Z3FUUTd0UlN3dFFjZEpEWnM1SzAzdXpqd3lhU1VXUQ?oc=5",
-      "ts": 1797543351000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Stephen Curry Injury"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1ro8u3f",
-      "sport": "NBA",
-      "title": "What we learned from the Spurs win over the Raptors",
-      "summary": "Depths and discovery",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nba/articles/learned-spurs-win-over-raptors-214016340.html",
-      "ts": 1797543616000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_3vt223",
-      "sport": "NBA",
-      "title": "What's next for Nikola Jokić and the Nuggets? Why Denver might not be done dealing",
-      "summary": "The Aaron Gordon trade marks the end of an era in Denver, with the future of the franchise hanging in the balance.",
-      "source": "Yahoo Sports",
-      "url": "https://sports.yahoo.com/nba/article/whats-next-for-nikola-jokic-and-the-nuggets-why-denver-might-not-be-done-dealing-214111753.html",
-      "ts": 1797543612000,
+      "title": "Warriors provide injury update on Steph Curry - TalkBasket.net",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiiAFBVV95cUxNWndqR1ZTOEhYc2RsNWJGUGROdHVvdXdqN1lJNkZpN05uaUpTQTh4eGJEUUxuVnp4U2hURGZwX2o5UFNEU0VRdXRSc3pPNS13ci1wdVh2QWpZbGxCNExLVTJxazNUbDdyVW5EY2ZkZnVxU2lCNXctUVZmNTFEUUR0ajdPTmNtcTF1?oc=5\" target=\"_blank\">Warriors provide injury update on Steph Curry</a> <font color=\"#6f6f6f\">TalkBasket.",
+      "source": "TalkBasket.net",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNWndqR1ZTOEhYc2RsNWJGUGROdHVvdXdqN1lJNkZpN05uaUpTQTh4eGJEUUxuVnp4U2hURGZwX2o5UFNEU0VRdXRSc3pPNS13ci1wdVh2QWpZbGxCNExLVTJxazNUbDdyVW5EY2ZkZnVxU2lCNXctUVZmNTFEUUR0ajdPTmNtcTF1?oc=5",
+      "ts": 1797544145000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -4150,87 +4445,6 @@
       ],
       "signalQuality": "NEUTRAL",
       "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1iykiha",
-      "sport": "NBA",
-      "title": "Dallas Mavericks @ Philadelphia 76ers: Live game updates, stats, play-by-play - Yahoo Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiggFBVV95cUxPeDNRTk51cTRDV2JqeUhRXzFSV3pmMnVmSFJwb3ZRV3lmb1NMTHVsSVNvUFpIUGc3c2ZmQlBQZV9STXplS2JzMGZaSVA0RXJzUlVFdmczSUFSNkY5Q0RDMnJNd19OMHJPNzc0WEdKZHNoYkF4WlliUzlqekNjRWM0dVN3?oc=5\" target=\"_blank\">Dallas Mavericks @ Philadelphia 76ers: Live game updates, stats, play-by-play</a> <font col",
-      "source": "Yahoo Sports",
-      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPeDNRTk51cTRDV2JqeUhRXzFSV3pmMnVmSFJwb3ZRV3lmb1NMTHVsSVNvUFpIUGc3c2ZmQlBQZV9STXplS2JzMGZaSVA0RXJzUlVFdmczSUFSNkY5Q0RDMnJNd19OMHJPNzc0WEdKZHNoYkF4WlliUzlqekNjRWM0dVN3?oc=5",
-      "ts": 1797543046000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_3tjebc",
-      "sport": "NBA",
-      "title": "Scottie Barnes: Ruled out for Friday",
-      "summary": "Barnes (knee) is out for Friday's game against the Warriors. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NBA",
-      "url": "https://www.rotowire.com//basketball/player/scottie-barnes-5390",
-      "ts": 1797542340000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [
-        "Scottie Barnes"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_3rxglk",
-      "sport": "NBA",
-      "title": "Scottie Barnes Injury: Ruled out for Friday - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimwFBVV95cUxQUUJyTV84OG8yTy03VWJFTmJBYVYyY0swZjE0SVZUc2xjU2NyODl1SWFIZDlucTZlMV95QlVnV3FnYW9tel9taEVUdWlMeERZdFprckpWMlVRV25sLXZ3bzFJemVLN29iMEtNQXpsd1o3bHRxeTZmWG53RWkwT1BQZndXeXY0MDRkYTFYQ3h2SXpKM3UxV3N5YUxpVQ?oc=5\" target=\"_blank\">Scottie Barnes Injury: Ruled out for Friday</a> <font col",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQUUJyTV84OG8yTy03VWJFTmJBYVYyY0swZjE0SVZUc2xjU2NyODl1SWFIZDlucTZlMV95QlVnV3FnYW9tel9taEVUdWlMeERZdFprckpWMlVRV25sLXZ3bzFJemVLN29iMEtNQXpsd1o3bHRxeTZmWG53RWkwT1BQZndXeXY0MDRkYTFYQ3h2SXpKM3UxV3N5YUxpVQ?oc=5",
-      "ts": 1797542317000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [
-        "Scottie Barnes Injury"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1k6zm4h",
-      "sport": "NBA",
-      "title": "Scottie Barnes: Ruled out for Friday https://www.rotowire.com/basketball/player/scottie-barnes-5390",
-      "summary": "",
-      "source": "📱 Social · RotoWire NBA",
-      "url": "https://bsky.app/profile/rotowirenba.bsky.social/post/3n4vfrouvrz24",
-      "ts": 1797542317000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "isSocial": true,
       "entities": [],
       "pinned": false
     },
@@ -4331,224 +4545,6 @@
       "signalQuality": "NEUTRAL",
       "priority": 2,
       "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1twfnht",
-      "sport": "NHL",
-      "title": "Oilers' Trent Frederic: On injured reserve - CBS Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikAFBVV95cUxNYXhrQ05jV3lJcmlMVURtRFFGYzN0SkpZeVZwYXhUWEhLZzVHdGt0NlY2aTlUZ0ZoNGpjbmh4REhsM0ZoZ3A2SzhEdnpZak9EU1l2SnFmUk5JenNRcjhXd2FyN2NiTTNsOENXU09FaDdLQ3hGRnBMUEt6T3F0Y1pSYnJqcEo2VmM0dGVaMGtPeko?oc=5\" target=\"_blank\">Oilers' Trent Frederic: On injured reserve</a> <font color=\"#6f6f6f\">CBS",
-      "source": "CBS Sports",
-      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNYXhrQ05jV3lJcmlMVURtRFFGYzN0SkpZeVZwYXhUWEhLZzVHdGt0NlY2aTlUZ0ZoNGpjbmh4REhsM0ZoZ3A2SzhEdnpZak9EU1l2SnFmUk5JenNRcjhXd2FyN2NiTTNsOENXU09FaDdLQ3hGRnBMUEt6T3F0Y1pSYnJqcEo2VmM0dGVaMGtPeko?oc=5",
-      "ts": 1797540658000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Oilers' Trent Frederic"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_62f9q0",
-      "sport": "NHL",
-      "title": "Capitals Activate Jordan Kyrou; Boone Jenner Out",
-      "summary": "According to The District Standard&#8217;s Sammi Silber, the Washington Capitals have activated forward Jordan Kyrou from the injured reserve. The formal transaction was alluded to this morning after multiple reports suggested Kyrou would return to the lineup against the Detroit Red Wings. Kyrou, 28, has missed the Capitals&#8217; last 10",
-      "source": "ProHockeyRumors",
-      "url": "https://www.prohockeyrumors.com/2026/12/capitals-activate-jordan-kyrou-boone-jenner-out.html",
-      "ts": 1797540050000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1flcuek",
-      "sport": "NHL",
-      "title": "What's behind Senators' power-play struggles - Sportsnet.ca",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMihwFBVV95cUxNWnFVbnNDT2NfRFU2OWdiYmlKNTVvdlo0aW1ldWR3bmltYm9hN2NDLXhXSXJmSS1MbmU5Z1U5RVFieElBdDZDSVlmN3FzczM2T2QwZFYtV3dqUVlVaGNuM0dmdzJkbW1pTElaSlNXMFFsSmdIdmtMcmh4MkZsMGE5djAzMkd6eHc?oc=5\" target=\"_blank\">What's behind Senators' power-play struggles</a> <font color=\"#6f6f6f\">Sportsnet.ca<",
-      "source": "Sportsnet.ca",
-      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNWnFVbnNDT2NfRFU2OWdiYmlKNTVvdlo0aW1ldWR3bmltYm9hN2NDLXhXSXJmSS1MbmU5Z1U5RVFieElBdDZDSVlmN3FzczM2T2QwZFYtV3dqUVlVaGNuM0dmdzJkbW1pTElaSlNXMFFsSmdIdmtMcmh4MkZsMGE5djAzMkd6eHc?oc=5",
-      "ts": 1797538200000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1btlb6",
-      "sport": "NHL",
-      "title": "Bruins’ David Pastrnak activated off IR ahead of game against Blues - Daily Faceoff",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirwFBVV95cUxNajRoZGR6Tkh5N0xscDRnUjlFZDc0OFNDWVZRMGIwMHdGNk16eVRpR1RmNWVobERFelFxOEN2b1FvVlZwVVRURVh3aXNRQW5yckgwUkV6VjJYVGdNYkRyRHJvN2NKM28tSXBWYUxMZ0FDLWx1VUp5eW1TTE02STQ1OVlsZkkzUDhZWnZJaWZMT1U0TGtxQ3RZcXRtaENFUEFzbkdyWEtyMDJ1YlZDOWZJ?oc=5\" target=\"_blank\">Bruins’ David Pastrnak activate",
-      "source": "Daily Faceoff",
-      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNajRoZGR6Tkh5N0xscDRnUjlFZDc0OFNDWVZRMGIwMHdGNk16eVRpR1RmNWVobERFelFxOEN2b1FvVlZwVVRURVh3aXNRQW5yckgwUkV6VjJYVGdNYkRyRHJvN2NKM28tSXBWYUxMZ0FDLWx1VUp5eW1TTE02STQ1OVlsZkkzUDhZWnZJaWZMT1U0TGtxQ3RZcXRtaENFUEFzbkdyWEtyMDJ1YlZDOWZJ?oc=5",
-      "ts": 1797536903000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_njmsh4",
-      "sport": "NHL",
-      "title": "Hurricanes at Mammoth projected lineups - NHL.com",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikAFBVV95cUxNbnFXTnF3aXYtbG5UbnNNU1ZUZEFvVXExVThtR3c4cUF4X0l2blFxYWNoYVRiWnNUSFhKQ2F2SWpJRHlPRHh4VU9faUpqUktMZ2JCSUZLT0dvdEJFZEV5RldpMTJxNjFIYnhwOG9xeUxXX2dJclJPd0VfWWYzZVRSd3dEdEdUbGk4YTlFQ2tYUnA?oc=5\" target=\"_blank\">Hurricanes at Mammoth projected lineups</a> <font color=\"#6f6f6f\">NHL.co",
-      "source": "NHL.com",
-      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNbnFXTnF3aXYtbG5UbnNNU1ZUZEFvVXExVThtR3c4cUF4X0l2blFxYWNoYVRiWnNUSFhKQ2F2SWpJRHlPRHh4VU9faUpqUktMZ2JCSUZLT0dvdEJFZEV5RldpMTJxNjFIYnhwOG9xeUxXX2dJclJPd0VfWWYzZVRSd3dEdEdUbGk4YTlFQ2tYUnA?oc=5",
-      "ts": 1797537451000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_cg1ejt",
-      "sport": "NHL",
-      "title": "Ducks Recall Myatovic From San Diego - NHL.com",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMifkFVX3lxTE5TTkt5RnZ0anIzX3lTWXlwOHNmWmpXN3BxQjdsMFYzRllNQmRtWTlxbzg3NUExSzVtb3dkX0dhY29Ub1JldGVlcFd3ODIwR2Q0cEdPWmRSanY3ZjdaNVhpU0lGV0h5RmZFWTFUaEFaX1p3eW16TXVfOFRWVjliUQ?oc=5\" target=\"_blank\">Ducks Recall Myatovic From San Diego</a> <font color=\"#6f6f6f\">NHL.com</font>",
-      "source": "NHL.com",
-      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5TTkt5RnZ0anIzX3lTWXlwOHNmWmpXN3BxQjdsMFYzRllNQmRtWTlxbzg3NUExSzVtb3dkX0dhY29Ub1JldGVlcFd3ODIwR2Q0cEdPWmRSanY3ZjdaNVhpU0lGV0h5RmZFWTFUaEFaX1p3eW16TXVfOFRWVjliUQ?oc=5",
-      "ts": 1797537090000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_w9t8xr",
-      "sport": "NHL",
-      "title": "Pastrnak expected to return for Bruins against Blues - NHL.com",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilwFBVV95cUxORl9lbWJwVUFVSmtqLWltemNtVzF4dFFZS01NM1BvQVd4dlhtTHBzZmtPYWhETThLUEk3dGdhM05HSTVSM0ZROFB0V3NjWHA1S19ya1MxUjFZYlNYdnRrS1oxUzlra2dTbm5zb0p0R3FvNjhSbVJYRWtzN3pfbVJKbzlDOElYOVJMdl9tY3JCMkc2c1ZsTVVB?oc=5\" target=\"_blank\">Pastrnak expected to return for Bruins against Blues</a> <font ",
-      "source": "NHL.com",
-      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxORl9lbWJwVUFVSmtqLWltemNtVzF4dFFZS01NM1BvQVd4dlhtTHBzZmtPYWhETThLUEk3dGdhM05HSTVSM0ZROFB0V3NjWHA1S19ya1MxUjFZYlNYdnRrS1oxUzlra2dTbm5zb0p0R3FvNjhSbVJYRWtzN3pfbVJKbzlDOElYOVJMdl9tY3JCMkc2c1ZsTVVB?oc=5",
-      "ts": 1797536884000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_pevz84",
-      "sport": "NHL",
-      "title": "David Pastrnak: Activated off IR, ready to play Thursday",
-      "summary": "Pastrnak (lower body) has been taken off injured reserve, per the NHL media site, which sets the stage for him to play Thursday versus St. Louis. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NHL",
-      "url": "https://www.rotowire.com//hockey/player/david-pastrnak-4405",
-      "ts": 1797536160000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "David Pastrnak"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1ib54ik",
-      "sport": "NHL",
-      "title": "David Pastrnak News: Activated off IR, ready to play Thursday - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirAFBVV95cUxNWXN4Nlk4UmhJdnhIano0Qk5WQTFFcFJwUE1xbDJCM2JjTFdPVVZOTzhUWE9pNmxobEk2SGE3U1lzU1k1amR5QzdHOTU5bkJzMTdjQVFHazFOWTBZU09wVW5zNzc4dGJIcmxtRlhBTG9vMnp0V2t6VE15ZkpsRnpicXVVQ0MxV19DbXVRVmVOZUdteDQ3M043VGNkd3lENjM1cGN1UGtPanluZzVi?oc=5\" target=\"_blank\">David Pastrnak News: Activated off ",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNWXN4Nlk4UmhJdnhIano0Qk5WQTFFcFJwUE1xbDJCM2JjTFdPVVZOTzhUWE9pNmxobEk2SGE3U1lzU1k1amR5QzdHOTU5bkJzMTdjQVFHazFOWTBZU09wVW5zNzc4dGJIcmxtRlhBTG9vMnp0V2t6VE15ZkpsRnpicXVVQ0MxV19DbXVRVmVOZUdteDQ3M043VGNkd3lENjM1cGN1UGtPanluZzVi?oc=5",
-      "ts": 1797536150000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "David Pastrnak News"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_rp336t",
-      "sport": "NHL",
-      "title": "Islanders’ Matthew Schaefer will be in $1M Skills Competition as NHL All-Star voting opens",
-      "summary": "Matthew Schaefer will be front and center at the NHL's All-Star Weekend, whether he's on the team or not.",
-      "source": "NY Post Sports",
-      "url": "https://sports.yahoo.com/nhl/articles/islanders-matthew-schaefer-1m-skills-193800554.html",
-      "ts": 1797536280000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1mj3t8l",
-      "sport": "NHL",
-      "title": "Matthew Schaefer excited for All-Star Skills Competition",
-      "summary": "",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/video/clip/_/id/50811267/matthew-schaefer-excited-all-star-skills-competition",
-      "ts": 1797536222000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Matthew Schaefer",
-        "New York Islanders"
-      ],
       "pinned": false
     }
   ]
