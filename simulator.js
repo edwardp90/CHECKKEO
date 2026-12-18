@@ -1,7 +1,7 @@
-// Check Kèo v11.3.6 PRO — Trợ Lý Hỏi Sim (Projection-First + Guardrails v11.3.6: NBA Minutes/Star Gravity + NFL TE/WR Cannibalization & Script Pivot)
+// Check Kèo v11.3.7 PRO — Trợ Lý Hỏi Sim (Projection-First + Guardrails v11.3.7: Minute-Floor/Rust/Foul/FTA/3P% + NFL Shootout-RB & WR3 + NHL Goalie/Stack)
 (function () {
 'use strict';
-const SIM_VERSION = 'v11.3.6';
+const SIM_VERSION = 'v11.3.7';
 const TEAM_COLORS = {
 NBA: {
 ATL: '#e03a3e', BOS: '#007a33', BKN: '#94a3b8', CHA: '#00788c', CHI: '#ce1141',
@@ -86,7 +86,7 @@ if (b && b.norm) return b.norm(s);
 return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-const SIM_ENGINE_TAG = 'v11.3.6-pro';
+const SIM_ENGINE_TAG = 'v11.3.7-pro';
 function clipWordSafeV1057(txt, maxLen = 460) {
 const s = String(txt || '').replace(/\s+/g, ' ').trim();
 if (s.length <= maxLen) return s;
@@ -1443,7 +1443,15 @@ const posUpV90 = String((prof && prof.pos) || pos || 'F').toUpperCase();
 const astPer36V90 = (apg / Math.max(10, mpg || 18)) * 36;
 const isPrimaryHandlerV90 = (apg >= 5.0) || (astPer36V90 >= 5.5 && mpg >= 22.0) || (/^(PG|G)$/i.test(posUpV90) && mpg >= 26.0);
 const posBucketV90 = (/^(C|PF)$/i.test(posUpV90) || rpg >= 8.0) ? 'BIG' : ((/^(PG|SG|G)$/i.test(posUpV90) || apg >= 4.8) ? 'GUARD' : 'WING');
+// v11.3.7: Minute-Floor L5, Minute-Std L5 & 3P% quality filter
+const l5MinsRawV1137 = allLogs.slice(0, 5).map(g => Number(g.min || 0)).filter(v => v > 0);
+const minFloorL5V1137 = l5MinsRawV1137.length >= 3 ? +Math.min(...l5MinsRawV1137).toFixed(1) : +mpg.toFixed(1);
+const minStdL5V1137 = l5MinsRawV1137.length >= 3 ? +calcStd(l5MinsRawV1137, 2.5).toFixed(2) : 2.5;
+const threePctV1137 = tpa >= 1.5 ? +clamp(tpm / tpa, 0.15, 0.60).toFixed(3) : 0;
 return {
+minFloorL5: minFloorL5V1137,
+minStdL5: minStdL5V1137,
+threePct: threePctV1137,
 seasonPts: seasonPtsVal,
 l5Pts: l5PtsVal,
 l3Pts: l3PtsVal,
@@ -2281,7 +2289,16 @@ const vacRec = Math.min(85, outs.filter(o => o.pos === 'WR' || o.pos === 'TE').r
 const activeRbs = actives.filter(p => p.pos === 'RB');
 const activeCatchers = actives.filter(p => p.pos === 'WR' || p.pos === 'TE');
 const ownAlerts = context.ownRoomAlerts || [];
-const healthyActiveWrCntV113 = actives.filter(p => normNflPos(p.pos) === 'WR' && p.status === 'ACTIVE').length;
+const healthyActiveWrListV1137 = actives.filter(p => normNflPos(p.pos) === 'WR' && p.status === 'ACTIVE')
+.sort((a, b) => ((b.baseRecYds || 0) + (b.baseRec || 0) * 10) - ((a.baseRecYds || 0) + (a.baseRec || 0) * 10));
+const healthyActiveWrCntV113 = healthyActiveWrListV1137.length;
+const healthyActiveTeCntV1137 = actives.filter(p => normNflPos(p.pos) === 'TE' && p.status === 'ACTIVE').length;
+const nflWrOutsCntV1137 = outs.filter(o => normNflPos(o.pos) === 'WR').length;
+const wr3CompressedSetV1137 = new Set(
+(healthyActiveWrCntV113 >= 3 && healthyActiveTeCntV1137 >= 1 && nflWrOutsCntV1137 === 0)
+? healthyActiveWrListV1137.slice(2).map(w => normStr(w.name))
+: []
+);
 const ownWrDepleted = healthyActiveWrCntV113 < 3 && (ownAlerts.some(a => a.tag === 'NFL_WR_DEPLETED') || outs.filter(o => normNflPos(o.pos) === 'WR').length >= 2);
 const ownOlCrisis = ownAlerts.some(a => a.tag === 'NFL_OL_CRISIS');
 const oppRunFunnel = oppAlerts.some(a => a.tag === 'NFL_INTERIOR_RUN_FUNNEL');
@@ -2354,6 +2371,12 @@ if ((p.pos === 'WR' || p.pos === 'TE') && p.isReturningStar && p.status === 'ACT
 recMm *= 0.90;
 recYdsExtraMm *= 0.92;
 p.tags.push('🔄 Mới trở lại');
+}
+// v11.3.7 Healthy WR Room Penalty (WR3+ compressed when WR1+WR2+TE1 all healthy)
+if (p.pos === 'WR' && wr3CompressedSetV1137.has(normStr(p.name)) && !favTargetsList.some(ft => ft && ft.player && matchCoachPlayerNameV102(p.name, ft.player))) {
+recMm *= 0.84;
+recYdsExtraMm *= 0.86;
+p.tags.push('⚠️ WR3 Nén Target');
 }
 if (qbIsRusher && p.pos === 'RB') {
 rushMm *= 0.93;
@@ -6693,27 +6716,44 @@ if (!pMap) return;
 if (sp === 'NBA') {
 const minArr = pMap.min;
 const projMin = minArr ? (minArr.reduce((a, b) => a + b, 0) / effSims) : (p.min || 0);
-if (projMin < 18.0) return; // Opens door for role players like Tristan da Silva (22-25p) & Anthony Black (25-28p)!
+if (projMin < 20.0) return;
+if (p.isReturningStar || p.missedLastGame) return;
 const baseTpa = p.baseTpa || p.tpa || 0;
+const baseFta = p.baseFta || p.fta || 0;
+const threePct = p.threePct || (baseTpa >= 1.5 ? ((p.baseTpm || p.tpm || 0) / baseTpa) : 0);
+const isBigMan = /^(C|PF)$/i.test(p.pos || '') || String(p.posBucket || '').toUpperCase() === 'BIG';
 const pfPen = (p.pfRate || 0) >= 3.4 ? -5 : 0;
-addCandFromDist(sd, teamAbbr, p, 'PTS', 'pts', [12.5, 14.5, 16.5, 19.5, 22.5, 24.5, 27.5, 29.5, 32.5, 34.5], {
+// v11.3.7 Big Man FTA Floor: block high PTS (>=16.5) for C/PF without >= 4.0 FTA/game
+const ptsLineLadder = (isBigMan && baseFta < 4.0)
+? [12.5, 14.5]
+: [12.5, 14.5, 16.5, 19.5, 22.5, 24.5, 27.5, 29.5, 32.5, 34.5];
+addCandFromDist(sd, teamAbbr, p, 'PTS', 'pts', ptsLineLadder, {
 minMean: 7.5, minHit: 15.0, maxHit: 36.0, idealHit: 25.0, bonus: pfPen
 });
-if (baseTpa >= 3.0) {
+// v11.3.7 3PM Quality Filter: require >= 35.5% 3P% for 2.5+ 3PM lotto legs
+if (baseTpa >= 3.5 && threePct >= 0.355) {
 addCandFromDist(sd, teamAbbr, p, '3PM', 'tpm', [2.5, 3.5, 4.5], {
-minMean: 1.2, minHit: 15.0, maxHit: 37.0, idealHit: 25.5,
-minLineByTpa: (ln) => (ln <= 2.6 ? baseTpa >= 3.0 : (ln <= 3.6 ? baseTpa >= 5.0 : baseTpa >= 7.2)),
-roleTag: `${baseTpa} 3PA`, bonus: pfPen
+minMean: 1.4, minHit: 15.0, maxHit: 37.0, idealHit: 25.5,
+minLineByTpa: (ln) => (ln <= 2.6 ? baseTpa >= 4.0 : (ln <= 3.6 ? baseTpa >= 5.5 : baseTpa >= 7.5)),
+roleTag: `${baseTpa} 3PA · ${Math.round(threePct * 100)}%`, bonus: pfPen
 });
 }
-addCandFromDist(sd, teamAbbr, p, 'AST', 'ast', [4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5], {
-minMean: 2.4, minHit: 15.0, maxHit: 36.0, idealHit: 25.0,
-roleTag: (p.baseAst || 0) >= 5.0 ? '🎯 Nhạc trưởng' : '⚡ Kiến tạo phụ', bonus: pfPen
+// v11.3.7 Scoring-First Guard AST Lock: high pure AST (5.5+) strictly for Primary Creators
+const astLineLadder = (p.isPrimaryHandler || (p.baseAst || 0) >= 5.5)
+? [4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5]
+: [4.5];
+if ((p.baseAst || 0) >= 3.5 || p.isPrimaryHandler) {
+addCandFromDist(sd, teamAbbr, p, 'AST', 'ast', astLineLadder, {
+minMean: 3.0, minHit: 15.0, maxHit: 36.0, idealHit: 25.0,
+roleTag: (p.isPrimaryHandler || (p.baseAst || 0) >= 5.5) ? '🎯 Nhạc trưởng' : '⚡ Kiến tạo phụ', bonus: pfPen
 });
+}
+if ((p.pfRate || 0) < 3.4) {
 addCandFromDist(sd, teamAbbr, p, 'REB', 'reb', [6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5, 13.5], {
-minMean: 4.2, minHit: 15.0, maxHit: 36.0, idealHit: 25.0,
+minMean: 4.5, minHit: 15.0, maxHit: 36.0, idealHit: 25.0,
 roleTag: /^(C|PF)$/i.test(p.pos || '') ? '🏀 Big Bảng Rổ' : '🔥 Cánh Bắt Board', bonus: pfPen
 });
+}
 } else if (sp === 'NHL') {
 const minArr = pMap.min;
 const projToi = minArr ? (minArr.reduce((a, b) => a + b, 0) / effSims) : (p.min || 0);
@@ -6775,6 +6815,7 @@ gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${gamblyLines.join
 const variants = [];
 const seenCombos = new Set();
 const usedPlayerFreq = {};
+const usedPlayerMetricSet = new Set(); // v11.3.7 Cross-Slip De-duplication
 const buildOneVariant = (attemptIdx) => {
 const targetLegs = Math.min(4, new Set(allCands.map(c => normStr(c.player))).size);
 if (targetLegs < 3) return null;
@@ -6786,7 +6827,9 @@ const seenP = new Set();
 const sideCnt = { away: 0, home: 0 };
 const maxPerSide = targetLegs >= 4 ? 2 : 2;
 const scoreWithSynergy = (c) => {
-let sc = c.rankScore - (usedPlayerFreq[normStr(c.player)] || 0) * (attemptIdx > 0 ? 11 : 0);
+const pmKey = `${normStr(c.player)}::${c.metric}`;
+const crossDupPen = (attemptIdx > 0 && usedPlayerMetricSet.has(pmKey)) ? 45 : 0;
+let sc = c.rankScore - (usedPlayerFreq[normStr(c.player)] || 0) * (attemptIdx > 0 ? 18 : 0) - crossDupPen;
 for (const ex of picked) {
 if (ex.side === c.side) {
 if (sp === 'NBA' && ((ex.metric === 'AST' && (c.metric === 'PTS' || c.metric === '3PM')) || (c.metric === 'AST' && (ex.metric === 'PTS' || ex.metric === '3PM')))) {
@@ -6844,7 +6887,10 @@ picked.sort((a, b) => mRank(a.metric) - mRank(b.metric));
 const sig = picked.map(x => x.id).sort().join('|');
 if (seenCombos.has(sig)) return null;
 seenCombos.add(sig);
-picked.forEach(x => { usedPlayerFreq[normStr(x.player)] = (usedPlayerFreq[normStr(x.player)] || 0) + 1; });
+picked.forEach(x => {
+usedPlayerFreq[normStr(x.player)] = (usedPlayerFreq[normStr(x.player)] || 0) + 1;
+usedPlayerMetricSet.add(`${normStr(x.player)}::${x.metric}`);
+});
 const jRes = calcCorrelatedJointForLegs(picked, playerDist, effSims);
 const distinctM = new Set(picked.map(x => x.metric)).size;
 const inSweetOddBand = (jRes.jointHitPct >= 0.4 && jRes.jointHitPct <= 2.4) ? 14 : (jRes.jointHitPct > 0.2 ? 6 : 0);
@@ -8331,6 +8377,7 @@ baseRushYds: p.baseRushYds || 0, baseRecYds: p.baseRecYds || 0,
 l5Pts: p.l5Pts || 0, seasonPts: p.seasonPts || 0, l5Pra: p.l5Pra || 0, seasonPra: p.seasonPra || 0,
 tpa: p.tpa || 0, isPrimaryHandler: !!p.isPrimaryHandler, coachStaggerQ1: !!p.coachStaggerQ1,
 pfRate: p.pfRate || 0, isFoulRisk: !!p.isFoulRisk, isPriceLag: !!p.isPriceLag, isT30m: !!p.isT30m, isScoreFirstCombo: !!p.isScoreFirstCombo,
+minFloorL5: p.minFloorL5 ?? (p.baseMin || p.min || 0), minStdL5: p.minStdL5 ?? 2.5, threePct: p.threePct || 0,
 isReturningStar: !!p.isReturningStar, missedLastGame: !!p.missedLastGame,
 nflHabit: p.nflHabit || '',
 stats
@@ -14576,7 +14623,7 @@ const statSnap = simState.sport === 'NBA'
       </div>
     `;
 }
-const SIM_LAYER2_KEY = 'checkkeo_layer2_v1132';
+const SIM_LAYER2_KEY = 'checkkeo_layer2_v1137';
 const SIM_LAYER2_TTL_MS = 12 * 60 * 60 * 1000;
 function makeEmptyLayer2State(sp) {
 return {
@@ -14714,6 +14761,13 @@ hasRealStats: !!r.hasRealStats,
 tags: Array.isArray(r.tags) ? r.tags.slice(0, 2) : [],
 projMin: +projMin.toFixed(1),
 baseMin: Number(r.baseMin || projMin || 0),
+minFloorL5: Number(r.minFloorL5 ?? r.baseMin ?? projMin ?? 0),
+minStdL5: Number(r.minStdL5 ?? 2.5),
+threePct: Number(r.threePct) || 0,
+baseFta: Number(r.baseFta) || 0,
+baseTpa: Number(r.baseTpa ?? r.tpa ?? 0),
+isPrimaryHandler: !!r.isPrimaryHandler,
+oppGoalieSv: sp === 'NHL' ? Number((sd === 'away' ? (t.homeGoalie && t.homeGoalie.svPct) : (t.awayGoalie && t.awayGoalie.svPct)) || 0.903) : 0,
 isTeamB2B: !!(sd === 'away' ? gObj.awayB2B : gObj.homeB2B),
 isRoadB2B: !!(sd === 'away' && gObj.awayB2B),
 l5Pts: Number(r.l5Pts) || 0,
@@ -16041,7 +16095,7 @@ totalCandsByGame[gm.gameKey] = totList;
 }
 }
 
-// v11.3.6: Count healthy high-usage NBA stars per team for Star Gravity Tax
+// v11.3.7: Count healthy high-usage NBA stars per team for Star Gravity Tax
 const healthyHighUsgStarsByTeam = {};
 if (sp === 'NBA') {
 (gm.players || []).forEach(pl => {
@@ -16063,17 +16117,20 @@ const pTeam = String(p.teamAbbr || '').toUpperCase();
 if (validTeams.size && (!pTeam || !validTeams.has(pTeam))) return;
 if (p.gameKey && p.gameKey !== gm.gameKey) return;
 if (excludeSet.has(normStr(p.name))) return;
-// HARD PROJECTION-FIRST ANTI-TRASH GATE
-if (p.status === 'OUT' || p.status === 'GTD' || p.isReturningStar) return;
-const isSoftRiskAlt = !!(isAltFloor && sp === 'NBA' && (p.isFoulRisk || p.missedLastGame));
+// HARD PROJECTION-FIRST ANTI-TRASH GATE (v11.3.7: block returning/missed-last-game everywhere!)
+if (p.status === 'OUT' || p.status === 'GTD' || p.isReturningStar || p.missedLastGame) return;
+const isSoftRiskAlt = !!(isAltFloor && sp === 'NBA' && p.isFoulRisk);
 if (!isAltFloor && isHardBlockedPlayerV112(p, sp)) return;
 if (isAltFloor && sp !== 'NBA' && isHardBlockedPlayerV112(p, sp)) return;
 if (sp === 'NBA') {
-// v11.3.6 Minutes Floor Gate: block bench traps (<21m Alt-Floor, <22m Standard; require starter or baseMin >= 21m)
-const minFloorNba = isAltFloor ? 21.0 : 22.0;
+// v11.3.7 Minute-Floor L5 & Volatility Gate (blocks Morez Johnson Jr. / Caleb Martin sudden minute-cut traps)
+const minFloorNba = isAltFloor ? 21.5 : 22.5;
 const baseMinChk = Number(p.baseMin ?? p.projMin ?? 0);
+const minFlL5 = Number(p.minFloorL5 ?? baseMinChk);
+const minSdL5 = Number(p.minStdL5 ?? 2.5);
 if ((p.projMin || 0) < minFloorNba) return;
-if (!p.starter && baseMinChk < 21.0) return;
+if (!p.starter && baseMinChk < 21.5) return;
+if (!isUserPinned && minFlL5 > 0 && ((minFlL5 < 18.0 && !p.starter) || (minFlL5 < 20.0 && minSdL5 > 4.5))) return;
 if (intent.excludeStars && isNbaStarProfileV109(p)) return;
 } else if (sp === 'NHL') {
 if (isNhlGoalieObj(p, 'NHL')) return;
@@ -16084,7 +16141,7 @@ const np = normNflPos(p.pos);
 if (!['QB', 'RB', 'WR', 'TE', 'LB', 'S', 'CB'].includes(np)) return;
 }
 
-// Classify NBA Role Archetype for Smart Stat Routing (v11.3.6)
+// Classify NBA Role Archetype for Smart Stat Routing (v11.3.7)
 let archetype = 'STANDARD';
 if (sp === 'NBA') {
 const ptsM = Number(p.stats.pts?.mean || 0);
@@ -16156,9 +16213,12 @@ const sdEst = Math.max(1.0, (p80 - p20) / 1.68);
 if (sp === 'NHL') {
 const isD = String(p.pos || '').toUpperCase() === 'D';
 if (mKey === 'GOALS') {
+// v11.3.7 Elite Goalie / Low-Event Trap Filter (suppress GOALS vs hot/elite goalie SV% >= 0.912 or stifling defense)
+const oppGsv = Number(p.oppGoalieSv || 0);
+if (!isUserPinned && (oppGsv >= 0.912 || oppDef >= 1.04)) return;
 if (mu < 0.24) return;
 const hp = evalHitPctFromStatV105(st, 'OVER', 0.5, 'GOALS');
-if (!hp || hp < 21.0) return;
+if (!hp || hp < 22.0) return;
 pushRung('GOALS', 'OVER', 0.5, st, hp, 'stretch',
 `Proj ${mu} bàn (${p.line || ''}${p.pp1 ? '·PP1' : ''} · ${p.projMin}p TOI)${isD ? ' — hậu vệ ghi bàn hiếm hơn tiền đạo' : ''}`,
 mu * 110 + (p.pp1 ? 10 : 0) + (p.line === 'L1' ? 8 : 0));
@@ -16203,8 +16263,8 @@ const teamExpMargin = p.side === 'away'
 ? ((Number(gm.avgAway) || 0) - (Number(gm.avgHome) || 0))
 : ((Number(gm.avgHome) || 0) - (Number(gm.avgAway) || 0));
 if (isSevereWx && intent.dir !== 'UNDER' && ['PASS_YDS', 'REC_YDS', 'REC', 'PASS_TD'].includes(mKey)) return;
-// v11.3.6 Script Conflict Guard: block pure RUSH_YDS Over for deep-underdog RBs (pivot to RUSH_REC_YDS / REC)
-if (np === 'RB' && mKey === 'RUSH_YDS' && intent.dir !== 'UNDER' && teamExpMargin <= -7.0) return;
+// v11.3.7 Script Conflict Guard: block BOTH RUSH_YDS & RUSH_REC_YDS Over for deep-underdog RBs (pivot to REC / REC_YDS)
+if (np === 'RB' && (mKey === 'RUSH_YDS' || mKey === 'RUSH_REC_YDS') && intent.dir !== 'UNDER' && teamExpMargin <= -7.0) return;
 if (mKey === 'ANYTIME_TD') {
 const minTdMean = intent.allowLongshotVulture ? 0.16 : 0.28;
 if (!['RB', 'WR', 'TE', 'QB'].includes(np) || mu < minTdMean) return;
@@ -16218,7 +16278,7 @@ mu * 85 + (p.starter ? 10 : 0));
 return;
 }
 if (mKey === 'PASS_TD') {
-// v11.3.6 Pass TD Variance Gate: strictly Lotto/stretch tier due to red-zone playcalling variance
+// v11.3.7 Pass TD Variance Gate: strictly Lotto/stretch tier due to red-zone playcalling variance
 if (np !== 'QB' || mu < 1.45) return;
 const hp = evalHitPctFromStatV105(st, 'OVER', 1.5, 'PASS_TD');
 if (hp && hp >= 42.0) pushRung('PASS_TD', 'OVER', 1.5, st, hp, 'stretch', `Proj ${mu} Pass TD (biến động red-zone · chỉ hợp Lotto)`, mu * 22 + hp * 0.35);
@@ -16239,10 +16299,12 @@ const ln = snapHalfLineV107(targetVal, step, dirTry);
 if (ln < 2.5) return;
 if (dirTry === 'OVER' && (tierKind === 'anchor' || tierKind === 'alt_floor') && ln > mu) return;
 if (dirTry === 'OVER' && tierKind === 'stretch' && ln > p80) return;
+// v11.3.7 Target Floor Guard for Receptions >= 3.5 (avoid 0.5-catch hook traps like McConkey 3 vs 3.5)
+if (mKey === 'REC' && dirTry === 'OVER' && ln >= 3.5 && mu < ln + 1.0) return;
 const hp = evalHitPctFromStatV105(st, dirTry, ln, mKey);
 if (!hp || hp < minH || hp > maxH) return;
 const bonusRushRec = mKey === 'RUSH_REC_YDS' ? 7 : 0;
-// v11.3.6 Favorite TE Blocking Risk -> prefer Receptions over thin Alt Rec Yards
+// v11.3.7 Favorite TE Blocking Risk -> prefer Receptions over thin Alt Rec Yards
 const isFavTeBlockRisk = (np === 'TE' && teamExpMargin >= 7.0 && dirTry === 'OVER');
 const teScriptAdj = isFavTeBlockRisk ? (mKey === 'REC' ? 5.5 : (mKey === 'REC_YDS' ? -6.5 : 0)) : (mKey === 'REC' && (np === 'TE' || np === 'WR') ? 3.0 : 0);
 const zCush = clamp((dirTry === 'OVER' ? (mu - ln) : (ln - mu)) / sdEst, -0.5, 2.2) * 10.5;
@@ -16265,7 +16327,7 @@ tryLineNfl('UNDER', mu * 1.12, 'anchor', 56.0, 74.0);
 return;
 }
 
-// NBA Markets — v11.3.6 Smart Archetype + Star Gravity Tax + Minutes Floor Guard
+// NBA Markets — v11.3.7 Smart Archetype + Star Gravity Tax + Minutes Floor Guard
 const minMeanNba = isAltFloor
 ? ({ PTS: 6.5, REB: 3.8, AST: 3.2, '3PM': 1.75, PRA: 11.5, PR: 9.5, PA: 10.5, RA: 6.5, BLK: 1.25, STL: 1.25 }[mKey] || 8.0)
 : ({ PTS: 11.5, REB: 5.2, AST: 4.0, '3PM': 1.85, PRA: 17.5, PR: 14.0, PA: 13.5, RA: 8.5, BLK: 1.35, STL: 1.35 }[mKey] || 10.0);
@@ -16279,11 +16341,24 @@ if (isSoftRiskAlt && tierKind !== 'alt_floor') return;
 const ln = snapHalfLineV107(targetVal, 1, dirTry);
 const floorMin = minLineNbaMap[mKey] || 0.5;
 if (ln < floorMin) return;
+// v11.3.7 Foul-Trouble Big Rebound Guard (blocks Embiid 5-PF / 3 REB trap)
+if (p.isFoulRisk && mKey === 'REB' && dirTry === 'OVER' && ((mu - ln) < 1.8 || (p.pfRate || 0) >= 3.6)) return;
+// v11.3.7 Big Man High-PTS Free-Throw Floor (Okongwu 17 vs 18.5, 0 FT)
+if (mKey === 'PTS' && dirTry === 'OVER' && ln >= 16.5 && (/^(C|PF)$/i.test(p.pos || '') || archetype === 'GLASS_BIG') && Number(p.baseFta || 0) > 0 && Number(p.baseFta || 0) < 4.0) return;
+// v11.3.7 Scoring-First Guard Pure AST Lock (Flemings 3 AST / 19 PTS)
+if (mKey === 'AST' && dirTry === 'OVER' && ln >= 5.5 && !p.isPrimaryHandler && archetype !== 'PLAYMAKER') return;
+// v11.3.7 3PM Quality Filter (Avdija 1/8 3P): require 3P% >= 35.5% for 2.5+ 3PM
+if (mKey === '3PM' && dirTry === 'OVER' && ln >= 2.5 && Number(p.threePct || 0) > 0 && Number(p.threePct || 0) < 0.355) return;
 if (mKey === '3PM' && dirTry === 'OVER' && tierKind !== 'alt_floor' && ln < 1.5) return;
 if (dirTry === 'OVER' && tierKind === 'alt_floor' && ln > mu - 0.75) return;
 if (dirTry === 'OVER' && tierKind === 'anchor' && ln > mu - 0.35) return;
 if (dirTry === 'OVER' && tierKind === 'stretch' && ln > p80 + 0.01) return;
 if (dirTry === 'UNDER' && ln < mu + 0.35) return;
+// v11.3.7 Half-Point Hook Guard for Star-Gravity Low-Usage Wings (Christian Braun 9 vs 9.5 PA)
+const teamStarsChkV1137 = healthyHighUsgStarsByTeam[pTeam] || 0;
+const starGravStrictV1137 = (dirTry === 'OVER' && teamStarsChkV1137 >= 2 && (archetype === 'GLUE_WING' || Number(p.stats.pts?.mean || 0) <= 13.8) && ['PTS', 'PRA', 'PA', 'PR'].includes(mKey));
+const rawCushChkV1137 = mu > 0 ? ((mu - ln) / mu) * 100 : 0;
+if (starGravStrictV1137 && rawCushChkV1137 < 25.0) return;
 const hp = evalHitPctFromStatV105(st, dirTry, ln, mKey);
 if (!hp || hp < minH || hp > maxH) return;
 
@@ -16291,13 +16366,13 @@ if (!hp || hp < minH || hp > maxH) return;
 const zCush = clamp((dirTry === 'OVER' ? (mu - ln) : (ln - mu)) / sdEst, -0.5, 2.2) * 11.0;
 const floorSafeBonus = (dirTry === 'OVER' && p20 >= ln) || (dirTry === 'UNDER' && p80 <= ln) ? 5.5 : 0;
 
-// Smart Role-Archetype Market Bonus + Star Gravity Tax (v11.3.6)
+// Smart Role-Archetype Market Bonus + Star Gravity Tax (v11.3.7)
 const teamStarsHealthy = healthyHighUsgStarsByTeam[pTeam] || 0;
 const hitStarGravity = (dirTry === 'OVER' && teamStarsHealthy >= 2 && (archetype === 'GLUE_WING' || Number(p.stats.pts?.mean || 0) <= 13.8));
 let roleBonus = ['PRA', 'PR', 'PA', 'RA'].includes(mKey) ? 6.0 : (mKey === 'PTS' ? 4.2 : (mKey === 'REB' || mKey === 'AST' ? 4.4 : 0.5));
 if (archetype === 'GLUE_WING') {
 if (hitStarGravity) {
-// v11.3.6 Star Gravity Tax: when 2+ high-usage stars are active, avoid inflating glue-wing PTS/PRA (Christian Braun trap)
+// v11.3.7 Star Gravity Tax: when 2+ high-usage stars are active, avoid inflating glue-wing PTS/PRA (Christian Braun trap)
 if (mKey === 'REB' || mKey === 'RA') roleBonus += 6.0;
 else if (mKey === 'PTS') roleBonus -= 7.5;
 else if (['PR', 'PRA', 'PA'].includes(mKey)) roleBonus -= 4.0;
@@ -16353,7 +16428,7 @@ return { workingGames, skippedStarted, cands, totalCandsByGame, rejectedNotes };
 }
 
 // Helper: choose exact K cleanest games when user asks "lựa 2 trận bất kì" / maxGames
-// v11.3.6: When Alt-Floor + Under Total is active, prefer lower-blowout & controlled-pace games!
+// v11.3.7: When Alt-Floor + Under Total is active, prefer lower-blowout & controlled-pace games!
 function selectScopedGamesV113(workingGames, cands, maxGames, rerollOffset = 0, intent = null, sp = 'NBA') {
 if (!maxGames || workingGames.length <= maxGames) return workingGames;
 const wantUnderFriendly = !!(intent && (intent.includeUnderTotal || intent.altFloorMode) && (sp === 'NBA' || sp === 'NFL'));
@@ -16392,7 +16467,7 @@ if (!combos.length) return scored.slice(0, maxGames).map(x => x.gm);
 return combos[rerollOffset % combos.length];
 }
 
-// Assemble Parlay Card STRICTLY PROJECTION-FIRST (v11.3.6 Smart Correlation + Convex Calibration)
+// Assemble Parlay Card STRICTLY PROJECTION-FIRST (v11.3.7 Smart Correlation + Convex Calibration)
 function assembleProjectionFirstCardV113(poolObj, sp, intent, rerollOffset = 0, legSwaps = {}) {
 const { workingGames, skippedStarted, cands, totalCandsByGame = {} } = poolObj;
 if (!workingGames.length || !cands.length) return null;
@@ -16424,7 +16499,7 @@ let chosen = [];
 
 if (isAltFloorSgpMode) {
 // =========================================================================
-// MODE A: SMART ALT-FLOOR SGP+ BUILDER (v11.3.6)
+// MODE A: SMART ALT-FLOOR SGP+ BUILDER (v11.3.7)
 // - Hard 3PM cap (<=2/game unless requested)
 // - Anti-REB cannibalization (<=1 pure REB per team, <=2 per game)
 // - Positive Playmaker AST -> Teammate PTS/PR Synergy
@@ -16474,7 +16549,7 @@ interleavedEntries.sort((a, b) => (b.isUserPinned ? 1 : 0) - (a.isUserPinned ? 1
 const gTotals = totalCandsByGame[gk] || [];
 let totalLeg = null;
 if (intent.includeUnderTotal && gTotals.length) {
-// v11.3.6: High-pace/shootout games ALWAYS start on `total_safe` (+13 to +15 pts cushion); normal games start on `total_alt`!
+// v11.3.7: High-pace/shootout games ALWAYS start on `total_safe` (+13 to +15 pts cushion); normal games start on `total_alt`!
 const safeT = gTotals.find(t => t.tierKind === 'total_safe');
 const altT = gTotals.find(t => t.tierKind === 'total_alt');
 const isFastG = (sp === 'NBA' && Number(gm.avgTotal || 0) >= 224) || (sp === 'NFL' && Number(gm.avgTotal || 0) >= 46);
@@ -16487,7 +16562,7 @@ const mktCountG = { '3PM': 0, REB: 0 };
 const rebByTeamG = {};
 const ptsByTeamG = {};
 const astTeamsG = new Set();
-// v11.3.6 NFL Cannibalization trackers (blocks TE/TE, 2 RB rush, >2 rec Overs per team)
+// v11.3.7 NFL Cannibalization trackers (blocks TE/TE, 2 RB rush, >2 rec Overs per team)
 const nflTeRecByTeamG = {};
 const nflRbRushByTeamG = {};
 const nflRecByTeamG = {};
@@ -16507,7 +16582,7 @@ if (r.tierKind === 'stretch') continue;
 // Hard Smart Caps inside game (NBA)
 if (sp === 'NBA' && r.metric === '3PM' && mktCountG['3PM'] >= max3pmGame) continue;
 if (sp === 'NBA' && r.metric === 'REB' && (teamRebUsed >= 1 || mktCountG.REB >= 2)) continue;
-// Hard Cannibalization Caps inside game (NFL v11.3.6)
+// Hard Cannibalization Caps inside game (NFL v11.3.7)
 if (sp === 'NFL' && r.dir === 'OVER') {
 const npR = normNflPos(r.pos);
 const isRecM = (r.metric === 'REC_YDS' || r.metric === 'REC');
@@ -16620,7 +16695,7 @@ curDec = estimateBookSgpDecV11(curLegs, 'ask');
 }
 }
 
-// Calibration Pass 2 (v11.3.6 Convex Odds-Efficiency Optimizer):
+// Calibration Pass 2 (v11.3.7 Convex Odds-Efficiency Optimizer):
 // Pick upgrades that maximize log(bookDec_gain) / hitPct_drop! Never force Mainline Under on a high-pace shootout!
 if (curDec < targetDec * 0.92) {
 for (let stepIter = 0; stepIter < 18 && curDec < targetDec * 0.94; stepIter++) {
@@ -16646,7 +16721,7 @@ if (eff > bestEff) { bestEff = eff; bestMove = { pl, idx: i, nextLg: nextT }; }
 }
 continue;
 }
-// v11.3.6: Never push Star-Gravity low-usage wings upward into fragile PTS/PRA ceilings
+// v11.3.7: Never push Star-Gravity low-usage wings upward into fragile PTS/PRA ceilings
 if (lg.starGravityCap) continue;
 // Avoid stepping up fragile 3PM legs when stepping up PTS/PR/AST/REB is available
 const pk = `${lg.gameKey}::${normStr(lg.player)}`;
@@ -16794,6 +16869,19 @@ const np = normNflPos(c.pos);
 if (np === 'TE' && ['REC_YDS', 'REC'].includes(c.metric) && chosen.some(x => x.teamAbbr === c.teamAbbr && normNflPos(x.pos) === 'TE' && ['REC_YDS', 'REC'].includes(x.metric))) return false;
 if (!isLargeSlip && np === 'RB' && ['RUSH_YDS', 'RUSH_REC_YDS'].includes(c.metric) && chosen.some(x => x.teamAbbr === c.teamAbbr && normNflPos(x.pos) === 'RB' && ['RUSH_YDS', 'RUSH_REC_YDS'].includes(x.metric))) return false;
 if (['REC_YDS', 'REC'].includes(c.metric) && chosen.filter(x => x.teamAbbr === c.teamAbbr && ['REC_YDS', 'REC'].includes(x.metric)).length >= maxSameTeamRec) return false;
+// v11.3.7 NFL Shootout Script Lock: block RB Rush / Rush+Rec Over when team already stacked with QB Pass Yds + >=2 Receivers
+if (np === 'RB' && ['RUSH_YDS', 'RUSH_REC_YDS'].includes(c.metric)) {
+const hasTmPass = chosen.some(x => x.teamAbbr === c.teamAbbr && x.metric === 'PASS_YDS' && x.dir === 'OVER');
+const tmRecOvers = chosen.filter(x => x.teamAbbr === c.teamAbbr && ['REC_YDS', 'REC'].includes(x.metric) && x.dir === 'OVER').length;
+if (hasTmPass && tmRecOvers >= 2) return false;
+}
+}
+// v11.3.7 NHL Low-Total Goal Stack Cap: max 1 GOALS scorer per team when game total <= 6.0 (blocks Hischier + Meier double stack)
+if (sp === 'NHL' && c.metric === 'GOALS' && c.dir === 'OVER') {
+const gObjNhl = selectedGames.find(gx => gx.gameKey === c.gameKey);
+const nhlTot = gObjNhl ? (Number(gObjNhl.avgTotal) || (Number(gObjNhl.avgAway || 0) + Number(gObjNhl.avgHome || 0))) : 6.0;
+const teamGoalsExp = gObjNhl ? (c.side === 'away' ? Number(gObjNhl.avgAway || 3.0) : Number(gObjNhl.avgHome || 3.0)) : 3.0;
+if ((nhlTot <= 6.05 || teamGoalsExp < 3.2) && chosen.some(x => x.gameKey === c.gameKey && x.teamAbbr === c.teamAbbr && x.metric === 'GOALS')) return false;
 }
 return true;
 };
@@ -16995,7 +17083,7 @@ if (card.skippedStarted && card.skippedStarted.length) {
 introParts.push(`Đã tự bỏ qua ${card.skippedStarted.length} trận đã bắt đầu: **${card.skippedStarted.join(', ')}**.`);
 }
 if (card.shortfallNote) introParts.push(`⚠️ ${card.shortfallNote}`);
-introParts.push(`🔒 **Nguyên tắc Projection-First v11.3.6:** Khóa cứng đúng đội/trận, lọc sạch OUT/GTD/Foul Risk và tính Odd theo giá sàn SGP+ thực tế. ${card.sgpTaxNote}`);
+introParts.push(`🔒 **Nguyên tắc Projection-First v11.3.7:** Khóa cứng đúng đội/trận, lọc sạch OUT/GTD/Foul Risk và tính Odd theo giá sàn SGP+ thực tế. ${card.sgpTaxNote}`);
 
 const bullets = card.legs.map(lg => {
 const mLbl = formatGamblyMetricLabel(lg.metric, lg.line);
@@ -17033,7 +17121,7 @@ if (s.recYds?.mean > 5) stLines.push(`**Rec:** ${s.rec?.mean || 0} rec / ${s.rec
 if (s.td?.mean >= 0.10) stLines.push(`**Anytime TD:** Proj **${s.td.mean} TD** (~${evalHitPctFromStatV105(s.td, 'OVER', 0.5, 'ANYTIME_TD') || 0}% nổ 1+ TD)`);
 }
 const blockWarn = isHardBlockedPlayerV112(foundP, sp)
-? `🚫 **Cảnh báo cứng v11.3.6:** Cầu thủ này đang bị khóa cứng (${foundP.status}${foundP.isFoulRisk ? ' · Foul Risk' : ''}${foundP.isReturningStar || foundP.missedLastGame ? ' · Mới nghỉ/trở lại' : ''}) — Sim không đưa vào vé tự động.`
+? `🚫 **Cảnh báo cứng v11.3.7:** Cầu thủ này đang bị khóa cứng (${foundP.status}${foundP.isFoulRisk ? ' · Foul Risk' : ''}${foundP.isReturningStar || foundP.missedLastGame ? ' · Mới nghỉ/trở lại' : ''}) — Sim không đưa vào vé tự động.`
 : `✅ **Trạng thái sạch:** Đủ điều kiện đưa vào vé theo dự phóng.`;
 return {
 intro: `📊 Hồ sơ 3,000 Sims cho **${foundP.name}** (${foundP.teamAbbr} · trận **${foundG.matchup}**, Sim ${foundG.avgAway}–${foundG.avgHome}, BO ${foundG.blowoutPct}%): ${blockWarn}`,
@@ -17136,7 +17224,7 @@ return;
 const analysis = buildLocalAnalysisForCardV113(card, sp, intent);
 const doneSteps = [
 `✓ Đọc kho ${games.length} trận ${sp} → chọn cứng ${card.gameCount} trận (${card.matchupsStr})`,
-`✓ Tối ưu v11.3.6 (Minutes/Star Gravity/TE Cap): Z-score sàn P20 · khóa ≤2 3PM/trận · Glue→Combo · chống tranh REB (${poolObj.cands.length} mốc sạch)`,
+`✓ Tối ưu v11.3.7 (Minutes/Star Gravity/TE Cap): Z-score sàn P20 · khóa ≤2 3PM/trận · Glue→Combo · chống tranh REB (${poolObj.cands.length} mốc sạch)`,
 `✓ Cân Odd sàn SGP+ thực tế → ~${card.estBookOddStr} (Fair ${card.fairOddStr})`,
 `✓ Đã dựng thẻ vé ${card.legCount} chân chuẩn Gambly (.5)`
 ];
@@ -17148,7 +17236,7 @@ st.steps = [...doneSteps.slice(0, 3), `• Đang viết nhận định ngắn g�
 renderAskSimTabV113();
 try {
 const aiSys = [
-'Bạn là Trợ Lý Phân Tích Kèo nội bộ của Check Kèo v11.3.6 (phong cách ngắn gọn, thẳng thắn như Rudy).',
+'Bạn là Trợ Lý Phân Tích Kèo nội bộ của Check Kèo v11.3.7 (phong cách ngắn gọn, thẳng thắn như Rudy).',
 'QUY TẮC TUYỆT ĐỐI: Chỉ bình luận trên ĐÚNG danh sách `lockedLegs` đã được lõi 3,000 Sims khóa sẵn. TUYỆT ĐỐI KHÔNG đổi tên cầu thủ, KHÔNG đổi mốc line, KHÔNG bịa thêm số liệu ngoài input.',
 'Viết tiếng Việt tự nhiên (hoặc tiếng Anh nếu user hỏi bằng tiếng Anh): 1 đoạn `intro` (2-3 câu nói rõ tổng Odd ước tính, tỷ lệ 1 ăn X, thuế SGP/shortfall nếu có) và mảng `bullets` (đúng số lượng `lockedLegs`, mỗi câu nêu rõ Proj vs Line, Sim % và 1 rủi ro thực tế ngắn gọn).',
 'Trả về JSON: {"intro":"...","bullets":["..."]}'
