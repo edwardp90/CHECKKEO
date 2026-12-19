@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v11 PRO" />
   <meta name="theme-color" content="#0d3b22" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v11.3.16 PRO — Trợ Lý Hỏi Sim (Lotto Under-Window SGP+ 18–20 Chân ~10k · Core Score Fixes · NBA · NHL · NFL)</title>
+  <title>Check Kèo v11.3.17 PRO — Trợ Lý Hỏi Sim (Calibration + Brier Score · Header API Key · Conflict/Edge Flags · 5K–10K Sims)</title>
   <style>:root {
 --bg: #0d3b22;
 --bg-deep: #062415;
@@ -1244,7 +1244,7 @@ box-shadow: 0 3px 12px rgba(251, 191, 36, 0.46);
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">👑 v11.3.16 PRO</span>
+          <span class="ver-badge">👑 v11.3.17 PRO</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1574,7 +1574,7 @@ box-shadow: 0 3px 12px rgba(251, 191, 36, 0.46);
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.16 PRO...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.17 PRO...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -1630,8 +1630,19 @@ lastSyncTs: 0,
 syncedAtStr: '',
 userPinnedCustomDate: false,
 lastAutoCstDate: '',
-activeSyncPromise: null
+activeSyncPromise: null,
+dataWarnings: []
 };
+function recordDataWarningV11317(source, detail) {
+const msg = `[${source}] ${String(detail || 'Không tải được dữ liệu').slice(0, 120)}`;
+const now = Date.now();
+hubDB.dataWarnings = (hubDB.dataWarnings || []).filter(w => w && (now - (w.ts || 0)) < 15 * 60 * 1000 && w.msg !== msg);
+hubDB.dataWarnings.unshift({ source, msg, ts: now });
+if (hubDB.dataWarnings.length > 8) hubDB.dataWarnings.length = 8;
+}
+function clearDataWarningsV11317() {
+hubDB.dataWarnings = [];
+}
 let activeSportV8 = 'NBA'; // 'NBA' | 'NHL' | 'NFL'
 let activeSubViewV8 = 'scan'; // 'scan' | 'intel' | 'slate'
 const SPORT_UI_META_V8 = {
@@ -2436,14 +2447,16 @@ const urls = [
 `https://raw.githubusercontent.com/edwardp90/CHECKKEO/main/intel-memory.json?_cb=${Date.now()}`,
 `./intel-memory.json?_cb=${Date.now()}`
 ];
+let lastErr = '';
 for (const u of urls) {
 try {
 const res = await fetch(u, { cache: 'no-store' });
-if (!res.ok) continue;
+if (!res.ok) { lastErr = `HTTP ${res.status}`; continue; }
 const j = await res.json();
 if (j && Array.isArray(j.items) && j.items.length) return j;
-} catch (e) {}
+} catch (e) { lastErr = String(e && e.message || e); }
 }
+if (lastErr) recordDataWarningV11317('Repo 5 Hộc', `Không đọc được intel-memory.json (${lastErr})`);
 return null;
 }
 async function fetchDirectBrowserEspnIntelFallbackV76() {
@@ -3710,7 +3723,8 @@ try { externalCtrl.signal.removeEventListener('abort', onExternalAbort); } catch
 }
 }
 async function postGeminiGenerateSafe(modelId, apiKey, payloadBase, timeoutMs = 8500, externalCtrl = null) {
-const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;
+const authHeaders = { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey };
 const baseCfg = { ...(payloadBase.generationConfig || {}) };
 const isGem3 = /^gemini-3/i.test(modelId);
 const isGem25 = /^gemini-2\.5/i.test(modelId);
@@ -3720,20 +3734,20 @@ const firstCfg = tryFastNoThink
 : baseCfg;
 let res = await fetchWithHardTimeout(url, {
 method: 'POST',
-headers: { 'Content-Type': 'application/json' },
+headers: authHeaders,
 body: JSON.stringify({ ...payloadBase, generationConfig: firstCfg })
 }, timeoutMs, externalCtrl);
 if (res.status === 400 && tryFastNoThink && isGem3) {
 res = await fetchWithHardTimeout(url, {
 method: 'POST',
-headers: { 'Content-Type': 'application/json' },
+headers: authHeaders,
 body: JSON.stringify({ ...payloadBase, generationConfig: { ...baseCfg, thinkingConfig: { thinkingLevel: 'low' } } })
 }, timeoutMs, externalCtrl);
 }
 if (res.status === 400 && tryFastNoThink) {
 res = await fetchWithHardTimeout(url, {
 method: 'POST',
-headers: { 'Content-Type': 'application/json' },
+headers: authHeaders,
 body: JSON.stringify({ ...payloadBase, generationConfig: baseCfg })
 }, timeoutMs, externalCtrl);
 }
@@ -3754,8 +3768,8 @@ const alive = cachedClientModels.filter(m => !deadGeminiModels.has(m));
 if (alive.length) return alive;
 }
 const res = await fetchWithHardTimeout(
-`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
-{},
+`https://generativelanguage.googleapis.com/v1beta/models`,
+{ headers: { 'x-goog-api-key': apiKey } },
 5500
 );
 if (!res.ok) {
@@ -3820,14 +3834,15 @@ const reconPrompt = [
 for (const modelId of searchCandidates.slice(0, Math.max(1, maxModels))) {
 if (externalAbortCtrl && externalAbortCtrl.signal && externalAbortCtrl.signal.aborted) break;
 if (deadGeminiModels.has(modelId)) continue;
-const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;
+const authHeadersR = { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey };
 const isGem3R = /^gemini-3/i.test(modelId);
 const tryNoThink = isGem3R || /^gemini-2\.5/i.test(modelId);
 const cfg1 = tryNoThink ? { temperature: 0.15, maxOutputTokens: 900, thinkingConfig: isGem3R ? { thinkingLevel: 'minimal' } : { thinkingBudget: 0 } } : { temperature: 0.15, maxOutputTokens: 900 };
 try {
 let res = await fetchWithHardTimeout(url, {
 method: 'POST',
-headers: { 'Content-Type': 'application/json' },
+headers: authHeadersR,
 body: JSON.stringify({
 contents: [{ parts: [{ text: reconPrompt }] }],
 tools: [{ google_search: {} }],
@@ -3837,7 +3852,7 @@ generationConfig: cfg1
 if (res.status === 400 && tryNoThink) {
 res = await fetchWithHardTimeout(url, {
 method: 'POST',
-headers: { 'Content-Type': 'application/json' },
+headers: authHeadersR,
 body: JSON.stringify({
 contents: [{ parts: [{ text: reconPrompt }] }],
 tools: [{ google_search: {} }],
@@ -12623,7 +12638,9 @@ if (recon && recon.intelText) {
 reconText = recon.intelText;
 autoLearnFromSearchReconV76(reconText, gamesPayload);
 }
-} catch (e) {}
+} catch (e) {
+recordDataWarningV11317('Search Live', `Rớt Google Search (${labels}): ${String(e && e.message || e).slice(0, 60)}`);
+}
 }
 if (isAbortedNow() || batchCtrl.signal.aborted) {
 if (isAbortedNow()) break;
@@ -12675,6 +12692,7 @@ saveGamesHomeworkToCacheV1053(cleanedBatch, slateDateVal, rosterSigMap);
 cleanedBatch.forEach(gh => resolvedMap.set(gh.gameKey, gh));
 }
 } catch (err) {
+recordDataWarningV11317('13 BOX AI', `Lỗi nhóm ${labels}: ${String(err && err.message || err).slice(0, 65)}`);
 } finally {
 clearTimeout(batchHardTimer);
 if (extAbortCtrl && extAbortCtrl.signal) {
@@ -12768,6 +12786,7 @@ saveGamesHomeworkToCacheV1053(rCleaned, slateDateVal, rosterSigMap);
 rCleaned.forEach(gh => resolvedMap.set(gh.gameKey, gh));
 }
 } catch (err) {
+recordDataWarningV11317('13 BOX Retry', `Rớt vét lại ${rLabels}: ${String(err && err.message || err).slice(0, 65)}`);
 } finally {
 clearTimeout(retryTimer);
 if (extAbortCtrl && extAbortCtrl.signal) {
@@ -12784,6 +12803,9 @@ return [...resolvedMap.values()];
 window.CheckKeoBridge = {
 getActiveSport: () => activeSportV8,
 getHubDB: () => hubDB,
+getDataWarnings: () => (hubDB.dataWarnings || []).filter(w => w && (Date.now() - (w.ts || 0)) < 15 * 60 * 1000),
+recordDataWarning: (src, detail) => recordDataWarningV11317(src, detail),
+clearDataWarnings: () => clearDataWarningsV11317(),
 getLegs: () => currentLegs,
 getGamesHomework: () => currentGamesHomework,
 hasAiKeyReady: () => !!(hubDB.aiServerReady || cleanApiKeyStr(document.getElementById('geminiApiKey')?.value || '')),
@@ -12822,7 +12844,7 @@ auditNFLGuardrailsV89: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditNBAGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditAllGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 nflGuardrailsConfigV89: {
-version: '11.3.16',
+version: '11.3.17',
 blockUnderdogRbRushRecMargin: 7.0,
 healthyWrRoomWr3Compression: 0.84,
 recOver35MinProjEdge: 1.0,
@@ -12839,7 +12861,7 @@ extremeJuiceMinCushion: 25,
 maxRushingLegsPerRB: 1
 },
 nbaGuardrailsConfigV90: {
-version: '11.3.16',
+version: '11.3.17',
 canonicalAltFloorLock: true,
 forbidUnderTotalWithOverCount: 3,
 maxAltFloorLegsPerGame: 4,
@@ -12870,14 +12892,14 @@ h2hShutdownRatioCap: 0.72,
 recentUsageDropPctCap: 0.20
 },
 nhlGuardrailsConfigV1137: {
-version: '11.3.16',
+version: '11.3.17',
 maxSameTeamGoalsLowTotal: 1,
 lowTotalThreshold: 6.0,
 eliteGoalieSvCap: 0.912
 }
 };
 </script>
-<script src="./simulator.js?v=11316"></script>
+<script src="./simulator.js?v=11317"></script>
 </body>
 </html>
-<!-- Check Keo v11.3.16 -->
+<!-- Check Keo v11.3.17 -->
