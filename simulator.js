@@ -21306,8 +21306,7 @@ st.byKind.STRONG_EDGE.n ? `- 🔥 Edge mạnh (|ΔSp|≥1.5 / |ΔTot|≥4.5): ${
 '|---|---|---|---|---|---|',
 ...st.buckets.filter(bk => bk.n > 0).map(bk => `| ${bk.label} | ${bk.wins}/${bk.n} | ${bk.predPct}% | ${bk.actualPct}% | ${bk.diffPct >= 0 ? '+' : ''}${bk.diffPct}% | ${bk.brier} |`)
 ].filter(Boolean);
-if (b && b.copyText) b.copyText(lines.join('
-'), `📋 Đã copy Báo cáo Calibration (${st.overall.n} mẫu · Brier ${st.overall.brier})!`);
+if (b && b.copyText) b.copyText(lines.join('\n'), `📋 Đã copy Báo cáo Calibration (${st.overall.n} mẫu · Brier ${st.overall.brier})!`);
 },
 clearCalibLog() {
 const b = bridge();
