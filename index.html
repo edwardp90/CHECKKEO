@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v11 PRO" />
   <meta name="theme-color" content="#0d3b22" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v11.3.15 PRO — Trợ Lý Hỏi Sim (Long Alt-Floor SGP+ 15–20 Chân ~10k · Over/Under Pace Filter · NBA · NHL · NFL)</title>
+  <title>Check Kèo v11.3.16 PRO — Trợ Lý Hỏi Sim (Lotto Under-Window SGP+ 18–20 Chân ~10k · Core Score Fixes · NBA · NHL · NFL)</title>
   <style>:root {
 --bg: #0d3b22;
 --bg-deep: #062415;
@@ -1244,7 +1244,7 @@ box-shadow: 0 3px 12px rgba(251, 191, 36, 0.46);
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">👑 v11.3.15 PRO</span>
+          <span class="ver-badge">👑 v11.3.16 PRO</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1574,7 +1574,7 @@ box-shadow: 0 3px 12px rgba(251, 191, 36, 0.46);
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.15 PRO...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.16 PRO...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -5623,6 +5623,19 @@ const comp = (ev.competitions || [])[0];
 if (!comp) continue;
 const venueObj = comp.venue || {};
 const addrObj = venueObj.address || {};
+const oddsArrV11316 = Array.isArray(comp.odds) ? comp.odds : [];
+const oddsObjV11316 = oddsArrV11316.find(o => o && (Number(o.overUnder) > 0 || (o.details && String(o.details).trim()))) || oddsArrV11316[0] || null;
+const parsedOuV11316 = oddsObjV11316 ? parseFloat(oddsObjV11316.overUnder) : NaN;
+const parsedSpNumV11316 = oddsObjV11316 ? parseFloat(oddsObjV11316.spread) : NaN;
+const parsedAwayMlV11316 = oddsObjV11316 && oddsObjV11316.awayTeamOdds ? parseInt(oddsObjV11316.awayTeamOdds.moneyLine, 10) : NaN;
+const parsedHomeMlV11316 = oddsObjV11316 && oddsObjV11316.homeTeamOdds ? parseInt(oddsObjV11316.homeTeamOdds.moneyLine, 10) : NaN;
+const espnMarketV11316 = oddsObjV11316 ? {
+totalNum: (Number.isFinite(parsedOuV11316) && parsedOuV11316 > 0) ? parsedOuV11316 : null,
+spreadDetails: String(oddsObjV11316.details || '').trim(),
+spreadNum: Number.isFinite(parsedSpNumV11316) ? parsedSpNumV11316 : null,
+awayML: (Number.isFinite(parsedAwayMlV11316) && Math.abs(parsedAwayMlV11316) >= 100) ? parsedAwayMlV11316 : null,
+homeML: (Number.isFinite(parsedHomeMlV11316) && Math.abs(parsedHomeMlV11316) >= 100) ? parsedHomeMlV11316 : null
+} : null;
 const sharedVenueMeta = {
 kickoffIso: String(comp.date || ev.date || ''),
 venueName: venueObj.fullName ? String(venueObj.fullName) : '',
@@ -5630,6 +5643,7 @@ venueCity: addrObj.city ? String(addrObj.city) : '',
 venueState: addrObj.state ? String(addrObj.state) : '',
 venueIndoor: typeof venueObj.indoor === 'boolean' ? venueObj.indoor : null,
 neutralSite: !!comp.neutralSite,
+espnMarket: espnMarketV11316,
 espnWeather: ev.weather ? {
 text: String(ev.weather.displayValue || ''),
 tempF: Number(ev.weather.temperature || 0) || null
@@ -6247,12 +6261,20 @@ isLongTermOut: true, isQb1Out: false, playedEvIds: profile.playedEvIds
 }
 const effWeight = isLongTermStarLag ? Math.max(0.22, Math.min(0.48, seasonShare * 0.65)) : playedRatio;
 let offLoss = 0, defLoss = 0;
+let isDefAnchor = false;
 if (league === 'NBA') {
 if (a.mpg >= 12) {
 const rawOff = a.ppg + (0.70 * a.apg) - (0.80 * (a.tov || 1.4));
 offLoss = Math.max(0, rawOff - (0.42 * a.mpg)) * 0.32 * effWeight;
-const rawDef = (1.60 * (a.spg || 0.6)) + (1.20 * (a.bpg || 0.3)) + (0.25 * a.rpg);
-defLoss = Math.max(0, rawDef - (0.11 * a.mpg)) * 0.60 * effWeight;
+const spgV = a.spg || 0.6;
+const bpgV = a.bpg || 0.3;
+const isRimProt = bpgV >= 1.4;
+const isPerimStop = spgV >= 1.3;
+isDefAnchor = a.mpg >= 18 && (isRimProt || isPerimStop);
+const rimBonus = isRimProt ? (1.15 + Math.max(0, bpgV - 1.4) * 0.85) : 0;
+const perimBonus = isPerimStop ? (0.85 + Math.max(0, spgV - 1.3) * 0.70) : 0;
+const rawDef = (1.85 * spgV) + (1.55 * bpgV) + (0.28 * a.rpg) + rimBonus + perimBonus;
+defLoss = Math.max(0, rawDef - (0.10 * a.mpg)) * 0.78 * effWeight;
 }
 } else if (league === 'NHL') {
 if (effPos === 'G' || (a.svPct !== null && a.svPct !== undefined)) {
@@ -6282,11 +6304,12 @@ defLoss = Math.round(defLoss * 100) / 100;
 return {
 name: baseName,
 pos: effPos,
-mpg: a.mpg, ppg: a.ppg, rpg: a.rpg, apg: a.apg, fga: a.fga,
+mpg: a.mpg, ppg: a.ppg, rpg: a.rpg, apg: a.apg, fga: a.fga, spg: a.spg || 0, bpg: a.bpg || 0,
 offLoss, defLoss,
 netLoss: Math.round((offLoss + defLoss) * 100) / 100,
 playedRatio,
 gamesInL5,
+isDefAnchor,
 isLongTermOut: isLongTermStarLag,
 isQb1Out: isVerifiedQb1,
 playedEvIds: profile.playedEvIds
@@ -6476,7 +6499,20 @@ confirmedStarters.push({ name: pName, pos, team: tmAbbr });
 }
 }
 }
-const out = { injuries, confirmedStarters, teamsReported: [...teamsReported] };
+const pcArrV11316 = Array.isArray(sum.pickcenter) ? sum.pickcenter : [];
+const pcObjV11316 = pcArrV11316.find(o => o && (Number(o.overUnder) > 0 || (o.details && String(o.details).trim()))) || pcArrV11316[0] || null;
+const pcOuV11316 = pcObjV11316 ? parseFloat(pcObjV11316.overUnder) : NaN;
+const pcSpV11316 = pcObjV11316 ? parseFloat(pcObjV11316.spread) : NaN;
+const pcAwayMlV11316 = pcObjV11316 && pcObjV11316.awayTeamOdds ? parseInt(pcObjV11316.awayTeamOdds.moneyLine, 10) : NaN;
+const pcHomeMlV11316 = pcObjV11316 && pcObjV11316.homeTeamOdds ? parseInt(pcObjV11316.homeTeamOdds.moneyLine, 10) : NaN;
+const marketOdds = pcObjV11316 ? {
+totalNum: (Number.isFinite(pcOuV11316) && pcOuV11316 > 0) ? pcOuV11316 : null,
+spreadDetails: String(pcObjV11316.details || '').trim(),
+spreadNum: Number.isFinite(pcSpV11316) ? pcSpV11316 : null,
+awayML: (Number.isFinite(pcAwayMlV11316) && Math.abs(pcAwayMlV11316) >= 100) ? pcAwayMlV11316 : null,
+homeML: (Number.isFinite(pcHomeMlV11316) && Math.abs(pcHomeMlV11316) >= 100) ? pcHomeMlV11316 : null
+} : null;
+const out = { injuries, confirmedStarters, teamsReported: [...teamsReported], marketOdds };
 hubDB.espnSummaryCache[key] = { _ts: Date.now(), data: out };
 return out;
 }
@@ -6512,6 +6548,41 @@ homeTid ? ensureTeamSchedAndRosterV37(lg, homeTid, gDate) : Promise.resolve({ sc
 (lg === 'NFL' || lg === 'NCAAF') ? fetchFootballKickoffWeatherV502(gameObj, sbVenueMeta) : Promise.resolve(null),
 (liveEventId && (lg === 'NBA' || lg === 'NHL' || lg === 'NFL')) ? fetchEspnLiveGameSummaryClientV70(lg, liveEventId) : Promise.resolve(null)
 ]);
+{
+const mktSrcV11316 = (sbVenueMeta && sbVenueMeta.espnMarket) || null;
+const mktBackV11316 = (liveSummary && liveSummary.marketOdds) || null;
+const pickMktV11316 = (field) => {
+const v1 = mktSrcV11316 ? mktSrcV11316[field] : null;
+if (v1 !== null && v1 !== undefined && v1 !== '' && v1 !== 0) return v1;
+const v2 = mktBackV11316 ? mktBackV11316[field] : null;
+return (v2 !== null && v2 !== undefined && v2 !== '' && v2 !== 0) ? v2 : null;
+};
+const mTotV11316 = Number(pickMktV11316('totalNum'));
+if ((!gameObj.totalNum || Number(gameObj.totalNum) <= 0) && Number.isFinite(mTotV11316) && mTotV11316 > 0) {
+gameObj.totalNum = mTotV11316;
+}
+const mDetV11316 = String(pickMktV11316('spreadDetails') || '').trim();
+if (!gameObj.spreadDetails && mDetV11316) {
+gameObj.spreadDetails = mDetV11316;
+const dmV11316 = mDetV11316.match(/^([A-Z0-9]{2,4})\s*([+-]?\d+(?:\.\d+)?)$/);
+if (dmV11316) {
+const fAbV11316 = canonTeamAbbr(lg, dmV11316[1]);
+const spAbsV11316 = Math.abs(parseFloat(dmV11316[2]));
+if (Number.isFinite(spAbsV11316) && spAbsV11316 <= 40) {
+gameObj.spreadAbs = spAbsV11316;
+gameObj.favAbbr = fAbV11316;
+}
+}
+}
+const mAwayMlV11316 = Number(pickMktV11316('awayML'));
+const mHomeMlV11316 = Number(pickMktV11316('homeML'));
+if ((gameObj.awayML === null || gameObj.awayML === undefined) && Number.isFinite(mAwayMlV11316) && Math.abs(mAwayMlV11316) >= 100) {
+gameObj.awayML = mAwayMlV11316;
+}
+if ((gameObj.homeML === null || gameObj.homeML === undefined) && Number.isFinite(mHomeMlV11316) && Math.abs(mHomeMlV11316) >= 100) {
+gameObj.homeML = mHomeMlV11316;
+}
+}
 if (liveSummary) {
 const { map: manualOvMapV70 } = parseManualInjuryOverrideV62(getManualOverrideRawV62());
 const pushLiveInj = (item) => {
@@ -6889,11 +6960,22 @@ const teamRbCommitteeMap = {
 [gameObj.homeAbbr]: homeRbCommV506
 };
 const offCap = lg === 'NBA' ? 7.5 : (lg === 'NHL' ? 0.85 : 8.5);
-const defCap = lg === 'NBA' ? 5.5 : (lg === 'NHL' ? 0.55 : 4.5);
+const defCap = lg === 'NBA' ? 8.5 : (lg === 'NHL' ? 0.55 : 4.5);
+const calcTeamDefCollapseV11316 = (profs) => {
+if (lg !== 'NBA' || !Array.isArray(profs) || !profs.length) return 0;
+const anchorsOut = profs.filter(x => x && !x.isLongTermOut && x.isDefAnchor).length;
+const bigsOut = profs.filter(x => x && !x.isLongTermOut && /^(C|PF)$/i.test(x.pos || '') && (x.mpg || 0) >= 16).length;
+const guardsOut = profs.filter(x => x && !x.isLongTermOut && /^(PG|SG|G)$/i.test(x.pos || '') && (x.mpg || 0) >= 16).length;
+let bonus = 0;
+if (anchorsOut >= 2) bonus += Math.min(2.4, (anchorsOut - 1) * 1.15);
+if (bigsOut >= 2) bonus += 0.95;
+if (guardsOut >= 2) bonus += 0.75;
+return bonus;
+};
 const awayOffLoss = Math.round(Math.min(offCap, awayOutProfiles.reduce((s, x) => s + x.offLoss, 0)) * 100) / 100;
-const awayDefLoss = Math.round(Math.min(defCap, awayOutProfiles.reduce((s, x) => s + x.defLoss, 0)) * 100) / 100;
+const awayDefLoss = Math.round(Math.min(defCap, awayOutProfiles.reduce((s, x) => s + x.defLoss, 0) + calcTeamDefCollapseV11316(awayOutProfiles)) * 100) / 100;
 const homeOffLoss = Math.round(Math.min(offCap, homeOutProfiles.reduce((s, x) => s + x.offLoss, 0)) * 100) / 100;
-const homeDefLoss = Math.round(Math.min(defCap, homeOutProfiles.reduce((s, x) => s + x.defLoss, 0)) * 100) / 100;
+const homeDefLoss = Math.round(Math.min(defCap, homeOutProfiles.reduce((s, x) => s + x.defLoss, 0) + calcTeamDefCollapseV11316(homeOutProfiles)) * 100) / 100;
 let awayGoalieSvAdj = 0, homeGoalieSvAdj = 0;
 let awayGoalieSvPct = null, homeGoalieSvPct = null;
 if (lg === 'NHL') {
@@ -12740,7 +12822,7 @@ auditNFLGuardrailsV89: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditNBAGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditAllGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 nflGuardrailsConfigV89: {
-version: '11.3.15',
+version: '11.3.16',
 blockUnderdogRbRushRecMargin: 7.0,
 healthyWrRoomWr3Compression: 0.84,
 recOver35MinProjEdge: 1.0,
@@ -12757,7 +12839,7 @@ extremeJuiceMinCushion: 25,
 maxRushingLegsPerRB: 1
 },
 nbaGuardrailsConfigV90: {
-version: '11.3.15',
+version: '11.3.16',
 canonicalAltFloorLock: true,
 forbidUnderTotalWithOverCount: 3,
 maxAltFloorLegsPerGame: 4,
@@ -12788,14 +12870,14 @@ h2hShutdownRatioCap: 0.72,
 recentUsageDropPctCap: 0.20
 },
 nhlGuardrailsConfigV1137: {
-version: '11.3.15',
+version: '11.3.16',
 maxSameTeamGoalsLowTotal: 1,
 lowTotalThreshold: 6.0,
 eliteGoalieSvCap: 0.912
 }
 };
 </script>
-<script src="./simulator.js?v=11315p1"></script>
+<script src="./simulator.js?v=11316"></script>
 </body>
 </html>
-<!-- Check Keo v11.3.15 -->
+<!-- Check Keo v11.3.16 -->
