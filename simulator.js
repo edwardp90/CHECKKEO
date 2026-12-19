@@ -1,7 +1,7 @@
-// Check Kèo v11.3.10 PRO — Trợ Lý Hỏi Sim (Gemini 3 thinkingLevel='minimal' Fix + 429 Cooldown Cascade + Full 12/12 13-BOX)
+// Check Kèo v11.3.11 PRO — Trợ Lý Hỏi Sim (Fix AskSim TDZ Crash + Error Catch + History Field Sync + Zero-Loss Cache)
 (function () {
 'use strict';
-const SIM_VERSION = 'v11.3.10';
+const SIM_VERSION = 'v11.3.11';
 const TEAM_COLORS = {
 NBA: {
 ATL: '#e03a3e', BOS: '#007a33', BKN: '#94a3b8', CHA: '#00788c', CHI: '#ce1141',
@@ -86,7 +86,8 @@ if (b && b.norm) return b.norm(s);
 return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-const SIM_ENGINE_TAG = 'v11.3.10-pro';
+const SIM_ENGINE_TAG = 'v11.3.11-pro';
+const SIM_COMPAT_ENGINE_TAGS = new Set([SIM_ENGINE_TAG, 'v11.3.10-pro']);
 function clipWordSafeV1057(txt, maxLen = 460) {
 const s = String(txt || '').replace(/\s+/g, ' ').trim();
 if (s.length <= maxLen) return s;
@@ -13616,7 +13617,7 @@ Object.values(l2.games).forEach(gm => {
 });
 }
 const curDate = String((document.getElementById('slateDate')?.value) || '').trim();
-const hist = loadSimHistoryList().filter(x => x && x.sport === sp && x.mcResults && x.mcResults.engineTag === SIM_ENGINE_TAG && (!curDate || x.gameDate === curDate));
+const hist = loadSimHistoryList().filter(x => x && x.sport === sp && x.mcResults && SIM_COMPAT_ENGINE_TAGS.has(x.mcResults.engineTag) && (!curDate || x.gameDate === curDate));
 hist.forEach(sn => {
 const bf = sn.mcResults && sn.mcResults.boxForecast;
 if (!bf) return;
@@ -14635,7 +14636,8 @@ const statSnap = simState.sport === 'NBA'
       </div>
     `;
 }
-const SIM_LAYER2_KEY = 'checkkeo_layer2_v11310';
+const SIM_LAYER2_KEY = 'checkkeo_layer2_v11311';
+const SIM_LAYER2_FALLBACK_KEYS = ['checkkeo_layer2_v11310'];
 const SIM_LAYER2_TTL_MS = 12 * 60 * 60 * 1000;
 function makeEmptyLayer2State(sp) {
 return {
@@ -14693,7 +14695,14 @@ localStorage.setItem(SIM_LAYER2_KEY, JSON.stringify(saved));
 }
 function loadLayer2CacheV105() {
 try {
-const saved = JSON.parse(localStorage.getItem(SIM_LAYER2_KEY) || '{}');
+let rawSaved = localStorage.getItem(SIM_LAYER2_KEY);
+if (!rawSaved) {
+for (const fk of SIM_LAYER2_FALLBACK_KEYS) {
+const fb = localStorage.getItem(fk);
+if (fb) { rawSaved = fb; break; }
+}
+}
+const saved = JSON.parse(rawSaved || '{}');
 if (!saved || typeof saved !== 'object') return;
 ['NBA', 'NHL', 'NFL'].forEach(sp => {
 const s = saved[sp];
@@ -15707,6 +15716,16 @@ isFoulRisk: !!r.isFoulRisk, isReturningStar: !!r.isReturningStar, missedLastGame
 line: r.line || '', pp1: !!r.pp1, pfRate: Number(r.pfRate) || 0,
 baseTd: Number(r.stats?.td?.mean || 0),
 projMin: Number(r.stats?.min?.mean || r.baseMin || 0),
+baseMin: Number(r.baseMin || r.stats?.min?.mean || 0),
+minFloorL5: Number(r.minFloorL5 ?? r.baseMin ?? r.stats?.min?.mean ?? 0),
+minStdL5: Number(r.minStdL5 ?? 2.5),
+threePct: Number(r.threePct) || 0,
+baseFta: Number(r.baseFta) || 0,
+baseTpa: Number(r.baseTpa ?? r.tpa ?? 0),
+isPrimaryHandler: !!r.isPrimaryHandler,
+isPriceLag: !!r.isPriceLag,
+isT30m: !!r.isT30m,
+oppGoalieSv: sp === 'NHL' ? Number((sd === 'away' ? (sn.tuners?.homeGoalie?.svPct) : (sn.tuners?.awayGoalie?.svPct)) || 0.903) : 0,
 stats: r.stats || {}
 });
 });
@@ -16129,7 +16148,8 @@ const pTeam = String(p.teamAbbr || '').toUpperCase();
 if (validTeams.size && (!pTeam || !validTeams.has(pTeam))) return;
 if (p.gameKey && p.gameKey !== gm.gameKey) return;
 if (excludeSet.has(normStr(p.name))) return;
-// HARD PROJECTION-FIRST ANTI-TRASH GATE (v11.3.10: block returning/missed-last-game everywhere!)
+const isUserPinned = includeSet.has(normStr(p.name));
+// HARD PROJECTION-FIRST ANTI-TRASH GATE (v11.3.11: block returning/missed-last-game everywhere!)
 if (p.status === 'OUT' || p.status === 'GTD' || p.isReturningStar || p.missedLastGame) return;
 const isSoftRiskAlt = !!(isAltFloor && sp === 'NBA' && p.isFoulRisk);
 if (!isAltFloor && isHardBlockedPlayerV112(p, sp)) return;
@@ -16166,7 +16186,6 @@ else if ((p.projMin || 0) >= 24.0 && ptsM <= 13.8 && (rebM + astM) >= 5.2) arche
 else if (tpmM >= 2.2 && ptsM >= 12.0) archetype = 'SHOOTER';
 }
 
-const isUserPinned = includeSet.has(normStr(p.name));
 const oppDef = Number(p.oppDef || 1.0);
 const seenRungIds = new Set();
 
@@ -17236,7 +17255,7 @@ return;
 const analysis = buildLocalAnalysisForCardV113(card, sp, intent);
 const doneSteps = [
 `✓ Đọc kho ${games.length} trận ${sp} → chọn cứng ${card.gameCount} trận (${card.matchupsStr})`,
-`✓ Tối ưu v11.3.10 (Minutes/Star Gravity/TE Cap): Z-score sàn P20 · khóa ≤2 3PM/trận · Glue→Combo · chống tranh REB (${poolObj.cands.length} mốc sạch)`,
+`✓ Tối ưu v11.3.11 (Minutes/Star Gravity/TE Cap): Z-score sàn P20 · khóa ≤2 3PM/trận · Glue→Combo · chống tranh REB (${poolObj.cands.length} mốc sạch)`,
 `✓ Cân Odd sàn SGP+ thực tế → ~${card.estBookOddStr} (Fair ${card.fairOddStr})`,
 `✓ Đã dựng thẻ vé ${card.legCount} chân chuẩn Gambly (.5)`
 ];
@@ -17248,7 +17267,7 @@ st.steps = [...doneSteps.slice(0, 3), `• Đang viết nhận định ngắn g�
 renderAskSimTabV113();
 try {
 const aiSys = [
-'Bạn là Trợ Lý Phân Tích Kèo nội bộ của Check Kèo v11.3.10 (phong cách ngắn gọn, thẳng thắn như Rudy).',
+'Bạn là Trợ Lý Phân Tích Kèo nội bộ của Check Kèo v11.3.11 (phong cách ngắn gọn, thẳng thắn như Rudy).',
 'QUY TẮC TUYỆT ĐỐI: Chỉ bình luận trên ĐÚNG danh sách `lockedLegs` đã được lõi 3,000 Sims khóa sẵn. TUYỆT ĐỐI KHÔNG đổi tên cầu thủ, KHÔNG đổi mốc line, KHÔNG bịa thêm số liệu ngoài input.',
 'Viết tiếng Việt tự nhiên (hoặc tiếng Anh nếu user hỏi bằng tiếng Anh): 1 đoạn `intro` (2-3 câu nói rõ tổng Odd ước tính, tỷ lệ 1 ăn X, thuế SGP/shortfall nếu có) và mảng `bullets` (đúng số lượng `lockedLegs`, mỗi câu nêu rõ Proj vs Line, Sim % và 1 rủi ro thực tế ngắn gọn).',
 'Trả về JSON: {"intro":"...","bullets":["..."]}'
@@ -17289,6 +17308,19 @@ card,
 reroll: 0,
 swaps: {},
 intentSnap: intent
+});
+} catch (err) {
+console.error('[CheckKeo AskSim v11.3.11]', err);
+const errMsg = (err && err.message) ? err.message : String(err || 'Lỗi không xác định');
+st.messages.push({
+role: 'bot',
+steps: [
+`✓ Đọc kho dự phóng ${games.length} trận ${sp}`,
+`✗ Gặp lỗi khi dựng vé: ${errMsg}`
+],
+intro: `⚠️ Trợ lý Hỏi Sim gặp lỗi xử lý nội bộ (**${errMsg}**). Bạn thử bấm gửi lại hoặc làm mới kho Sim nhé!`,
+bullets: [],
+card: null
 });
 } finally {
 st.busy = false;
@@ -17746,7 +17778,7 @@ const storedSnap = findSavedSimSnapshot(sp, targetKey, chosenGame.gameDate);
 const curLiveSig = computeGameRosterSig(chosenGame, sp);
 const snapFresh = storedSnap && ((Date.now() - (storedSnap.savedAt || 0)) <= SIM_SNAP_MAX_AGE_MS);
 const sigMatches = storedSnap && storedSnap.rosterSig && storedSnap.rosterSig === curLiveSig;
-if (storedSnap && storedSnap.mcResults && storedSnap.mcResults.engineTag === SIM_ENGINE_TAG && snapFresh && sigMatches && applySavedSimSnapshot(storedSnap)) {
+if (storedSnap && storedSnap.mcResults && SIM_COMPAT_ENGINE_TAGS.has(storedSnap.mcResults.engineTag) && snapFresh && sigMatches && applySavedSimSnapshot(storedSnap)) {
 renderAll();
 return;
 }
@@ -18098,7 +18130,7 @@ const saved = findSavedSimSnapshot(simState.sport, gk, gm.gameDate);
 const curLiveSig = computeGameRosterSig(gm, simState.sport);
 const snapFresh = saved && ((Date.now() - (saved.savedAt || 0)) <= SIM_SNAP_MAX_AGE_MS);
 const sigMatches = saved && saved.rosterSig && saved.rosterSig === curLiveSig;
-if (saved && saved.mcResults && saved.mcResults.engineTag === SIM_ENGINE_TAG && snapFresh && sigMatches && applySavedSimSnapshot(saved)) {
+if (saved && saved.mcResults && SIM_COMPAT_ENGINE_TAGS.has(saved.mcResults.engineTag) && snapFresh && sigMatches && applySavedSimSnapshot(saved)) {
 renderAll();
 if (b && b.showToast) b.showToast(`📂 Đã mở Box Score mới nhất (${saved.savedAtStr}) · Bấm 🔄 Đồng bộ lại nếu muốn ép tải mới.`);
 return;
@@ -18973,6 +19005,7 @@ if (!msg || !msg.card || !msg.card.gamblyText) return;
 if (b && b.copyText) b.copyText(msg.card.gamblyText, `⚡ Đã copy Vé ${msg.card.legCount} chân (${msg.card.estBookOddStr} · .5 chuẩn Gambly)!`);
 },
 rerollAskSimCard(mIdx) {
+try {
 const sp = simState.sport;
 const st = getAskSimStateV113(sp);
 const msg = st && st.messages && st.messages[mIdx];
@@ -18990,8 +19023,14 @@ msg.intro = an.intro;
 msg.bullets = an.bullets;
 renderAskSimTabV113();
 }
+} catch (err) {
+console.error('[CheckKeo rerollAskSimCard]', err);
+const b = bridge();
+if (b && b.showToast) b.showToast(`⚠️ Lỗi đổi vé Hỏi Sim: ${(err && err.message) || err}`);
+}
 },
 swapAskSimCardLeg(mIdx, lIdx) {
+try {
 const sp = simState.sport;
 const st = getAskSimStateV113(sp);
 const msg = st && st.messages && st.messages[mIdx];
@@ -19008,6 +19047,11 @@ const an = buildLocalAnalysisForCardV113(nextCard, sp, msg.intentSnap);
 msg.intro = an.intro;
 msg.bullets = an.bullets;
 renderAskSimTabV113();
+}
+} catch (err) {
+console.error('[CheckKeo swapAskSimCardLeg]', err);
+const b = bridge();
+if (b && b.showToast) b.showToast(`⚠️ Lỗi đổi chân Hỏi Sim: ${(err && err.message) || err}`);
 }
 },
 async gradeAskSimCards() {
