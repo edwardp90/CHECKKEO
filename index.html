@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v11 PRO" />
   <meta name="theme-color" content="#0d3b22" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v11.3.14 PRO — Trợ Lý Hỏi Sim (Balanced Alt-Floor) + Calibrated Blowout & Book Odds (NBA · NHL · NFL)</title>
+  <title>Check Kèo v11.3.15 PRO — Trợ Lý Hỏi Sim (Long Alt-Floor SGP+ 15–20 Chân ~10k · Over/Under Pace Filter · NBA · NHL · NFL)</title>
   <style>:root {
 --bg: #0d3b22;
 --bg-deep: #062415;
@@ -1244,7 +1244,7 @@ box-shadow: 0 3px 12px rgba(251, 191, 36, 0.46);
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">👑 v11.3.14 PRO</span>
+          <span class="ver-badge">👑 v11.3.15 PRO</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1574,7 +1574,7 @@ box-shadow: 0 3px 12px rgba(251, 191, 36, 0.46);
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.14 PRO...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.15 PRO...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -12740,7 +12740,7 @@ auditNFLGuardrailsV89: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditNBAGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditAllGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 nflGuardrailsConfigV89: {
-version: '11.3.13',
+version: '11.3.15',
 blockUnderdogRbRushRecMargin: 7.0,
 healthyWrRoomWr3Compression: 0.84,
 recOver35MinProjEdge: 1.0,
@@ -12757,10 +12757,15 @@ extremeJuiceMinCushion: 25,
 maxRushingLegsPerRB: 1
 },
 nbaGuardrailsConfigV90: {
-version: '11.3.13',
+version: '11.3.15',
 canonicalAltFloorLock: true,
 forbidUnderTotalWithOverCount: 3,
 maxAltFloorLegsPerGame: 4,
+longAltFloorLegsPerGameRange: [7, 10],
+longAltFloorHitPctBand: [62.0, 74.5],
+longAltFloorMinMinutes: 21.5,
+longAltFloorStarGravityCush: 14.5,
+longAltFloorMaxUnderdogOvers: 5,
 maxPrNonTier1Line: 18.5,
 maxCeilingRebLine: 12.5,
 maxUnderdogOversDeepSpread: 1,
@@ -12783,14 +12788,14 @@ h2hShutdownRatioCap: 0.72,
 recentUsageDropPctCap: 0.20
 },
 nhlGuardrailsConfigV1137: {
-version: '11.3.13',
+version: '11.3.15',
 maxSameTeamGoalsLowTotal: 1,
 lowTotalThreshold: 6.0,
 eliteGoalieSvCap: 0.912
 }
 };
 </script>
-<script src="./simulator.js?v=11314"></script>
+<script src="./simulator.js?v=11315"></script>
 </body>
 </html>
-<!-- Check Keo v11.3.14 -->
+<!-- Check Keo v11.3.15 -->
