@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v11 PRO" />
   <meta name="theme-color" content="#0d3b22" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v11.3.18 PRO — Trợ Lý Hỏi Sim (13 BOX 1-1 Song Song · NBA Variance Calibrated · Brier Score · 5K–10K Sims)</title>
+  <title>Check Kèo v11.3.19 PRO — Trợ Lý Hỏi Sim (13 BOX Tuần Tự Chống 429 · RosterSig Đồng Bộ · Auto-Repair JSON · 5K–10K Sims)</title>
   <style>:root {
 --bg: #0d3b22;
 --bg-deep: #062415;
@@ -1244,7 +1244,7 @@ box-shadow: 0 3px 12px rgba(251, 191, 36, 0.46);
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">👑 v11.3.18 PRO</span>
+          <span class="ver-badge">👑 v11.3.19 PRO</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1574,7 +1574,7 @@ box-shadow: 0 3px 12px rgba(251, 191, 36, 0.46);
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.18 PRO...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.19 PRO...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -3647,15 +3647,28 @@ let verifiedWorkingModel = '';
 try { verifiedWorkingModel = sessionStorage.getItem('mh_verified_model_v11310') || ''; } catch (e) {}
 const deadGeminiModels = new Set();
 const rateLimitedModelsUntil = new Map();
-function markModelCooldown429(modelId, ms = 65000) {
+const rateLimitStrikeCount = new Map();
+function markModelCooldown429(modelId, ms = 0) {
 if (!modelId) return;
-rateLimitedModelsUntil.set(modelId, Date.now() + ms);
+const strikes = (rateLimitStrikeCount.get(modelId) || 0) + 1;
+rateLimitStrikeCount.set(modelId, strikes);
+const effMs = ms > 0 ? ms : Math.min(55000, strikes === 1 ? 20000 : (strikes === 2 ? 35000 : 50000));
+rateLimitedModelsUntil.set(modelId, Date.now() + effMs);
+}
+function clearModelCooldown429(modelId) {
+if (!modelId) return;
+rateLimitedModelsUntil.delete(modelId);
+rateLimitStrikeCount.delete(modelId);
+}
+function getModelCooldownRemainMs(modelId) {
+const exp = rateLimitedModelsUntil.get(modelId);
+if (!exp) return 0;
+const rem = exp - Date.now();
+if (rem <= 0) { rateLimitedModelsUntil.delete(modelId); return 0; }
+return rem;
 }
 function isModelCoolingDown(modelId) {
-const exp = rateLimitedModelsUntil.get(modelId);
-if (!exp) return false;
-if (Date.now() >= exp) { rateLimitedModelsUntil.delete(modelId); return false; }
-return true;
+return getModelCooldownRemainMs(modelId) > 0;
 }
 try {
 const savedDead = JSON.parse(sessionStorage.getItem('mh_dead_models_v501') || '[]');
@@ -3675,7 +3688,7 @@ sessionStorage.setItem('mh_dead_models_v501', JSON.stringify([...deadGeminiModel
 function promoteWorkingModel(modelId) {
 if (!modelId || deadGeminiModels.has(modelId)) return;
 verifiedWorkingModel = modelId;
-rateLimitedModelsUntil.delete(modelId);
+clearModelCooldown429(modelId);
 try { sessionStorage.setItem('mh_verified_model_v11310', modelId); } catch (e) {}
 if (Array.isArray(cachedClientModels)) {
 cachedClientModels = [modelId, ...cachedClientModels.filter(m => m !== modelId && !deadGeminiModels.has(m))];
@@ -3810,21 +3823,53 @@ cachedClientKey = apiKey;
 cachedClientModels = ranked.slice(0, 9);
 return cachedClientModels;
 }
+function repairJsonStringV11319(s) {
+let out = '';
+let inStr = false;
+let esc = false;
+for (let i = 0; i < s.length; i++) {
+const ch = s[i];
+if (inStr) {
+if (esc) { out += ch; esc = false; continue; }
+if (ch === '\\') { out += ch; esc = true; continue; }
+if (ch === '"') { out += ch; inStr = false; continue; }
+if (ch === '\n') { out += '\\n'; continue; }
+if (ch === '\r') { continue; }
+if (ch === '\t') { out += ' '; continue; }
+out += ch;
+} else {
+if (ch === '"') { inStr = true; out += ch; continue; }
+out += ch;
+}
+}
+return out.replace(/,\s*([}\]])/g, '$1');
+}
 function extractJsonSafe(rawText) {
 const cleaned = String(rawText || '')
+.replace(/[\u200B-\u200D\uFEFF]/g, '')
 .replace(/```json/gi, '')
 .replace(/```/g, '')
 .trim();
-try {
-return JSON.parse(cleaned);
-} catch (e) {
-const first = cleaned.indexOf('{');
-const last = cleaned.lastIndexOf('}');
-if (first !== -1 && last > first) {
-return JSON.parse(cleaned.slice(first, last + 1));
+const tryParse = (candidate) => {
+try { return JSON.parse(candidate); } catch (e1) {}
+try { return JSON.parse(repairJsonStringV11319(candidate)); } catch (e2) {}
+return null;
+};
+const direct = tryParse(cleaned);
+if (direct !== null) return direct;
+const firstObj = cleaned.indexOf('{');
+const lastObj = cleaned.lastIndexOf('}');
+const firstArr = cleaned.indexOf('[');
+const lastArr = cleaned.lastIndexOf(']');
+if (firstArr !== -1 && lastArr > firstArr && (firstObj === -1 || firstArr < firstObj)) {
+const arrParsed = tryParse(cleaned.slice(firstArr, lastArr + 1));
+if (arrParsed !== null) return arrParsed;
 }
-throw e;
+if (firstObj !== -1 && lastObj > firstObj) {
+const objParsed = tryParse(cleaned.slice(firstObj, lastObj + 1));
+if (objParsed !== null) return objParsed;
 }
+throw new Error('JSON không hợp lệ từ AI');
 }
 async function runLiveGoogleSearchReconV501(models, apiKey, slateDateVal, gamesList, compactLegs, externalAbortCtrl = null, maxModels = 5, timeoutMs = 10500) {
 const searchCandidates = models.filter(m => !deadGeminiModels.has(m) && !m.includes('lite')).concat(
@@ -3910,11 +3955,20 @@ async function runStructuredHomeworkJsonV501(models, apiKey, sysText, payloadObj
 const errors = [];
 let rateLimitHits = 0;
 const aliveAll = models.filter(m => !deadGeminiModels.has(m));
-const freshOrder = [
-...aliveAll.filter(m => !isModelCoolingDown(m)),
-...aliveAll.filter(m => isModelCoolingDown(m))
-];
-const aliveList = freshOrder.slice(0, Math.max(1, maxModels));
+if (!aliveAll.length) throw new Error('Không còn model Flash nào hoạt động');
+const readyNow = aliveAll.filter(m => !isModelCoolingDown(m));
+const coolingNow = aliveAll
+.filter(m => isModelCoolingDown(m))
+.sort((a, b) => getModelCooldownRemainMs(a) - getModelCooldownRemainMs(b));
+if (!readyNow.length && coolingNow.length) {
+const waitMs = Math.min(12000, Math.max(2500, getModelCooldownRemainMs(coolingNow[0]) + 400));
+await new Promise(r => setTimeout(r, waitMs));
+if (externalAbortCtrl && externalAbortCtrl.signal && externalAbortCtrl.signal.aborted) {
+throw new Error('Hết thời gian chờ hoặc đã hủy nhóm AI');
+}
+}
+const effMax = Math.max(Math.min(aliveAll.length, 6), maxModels);
+const aliveList = [...readyNow, ...coolingNow].slice(0, Math.max(1, effMax));
 for (const modelId of aliveList) {
 if (externalAbortCtrl && externalAbortCtrl.signal && externalAbortCtrl.signal.aborted) throw new Error('Hết thời gian chờ hoặc đã hủy nhóm AI');
 if (deadGeminiModels.has(modelId)) continue;
@@ -3938,10 +3992,10 @@ continue;
 if (!gRes.ok) {
 errors.push(`${modelId}:HTTP ${gRes.status}`);
 if (gRes.status === 429 || gRes.status === 503) {
-markModelCooldown429(modelId);
+markModelCooldown429(modelId, gRes.status === 503 ? 15000 : 0);
 rateLimitHits += 1;
-if (rateLimitHits >= 4) break;
-await new Promise(r => setTimeout(r, 250));
+const pauseMs = Math.min(4500, 950 + rateLimitHits * 650);
+await new Promise(r => setTimeout(r, pauseMs));
 }
 continue;
 }
@@ -3951,12 +4005,12 @@ const nonThought = gParts.filter(p => p && !p.thought).map(p => p.text || '').jo
 const gTxt = nonThought || gParts.map(p => p.text || '').join('').trim();
 const parsed = extractJsonSafe(gTxt);
 promoteWorkingModel(modelId);
-return { data: parsed, modelUsed: modelId };
+return { data: parsed, modelUsed: modelId, rateLimitHits };
 } catch (err) {
-errors.push(`${modelId}:${String(err && err.message || err).slice(0, 32)}`);
+errors.push(`${modelId}:${String(err && err.message || err).slice(0, 36)}`);
 }
 }
-throw new Error(errors.join(' | ') || 'Không tìm thấy model khả dụng');
+throw new Error(errors.slice(0, 3).join(' | ') || 'Không tìm thấy model khả dụng');
 }
 function saveHwNotes() {
 const cleanKey = cleanApiKeyStr(document.getElementById('geminiApiKey').value);
@@ -12313,16 +12367,16 @@ entries.forEach(([k, v]) => { clean[k] = v; });
 localStorage.setItem(HW13_CACHE_KEY_V1053, JSON.stringify(clean));
 } catch (e) {}
 }
-function getCachedGameHomeworkV1053(gameKey, gameDate = '', rosterSig = '') {
+function getCachedGameHomeworkV1053(gameKey, gameDate = '', rosterSig = '', strictSig = false) {
 if (!gameKey || !String(gameKey).includes(':')) return null;
 const dStr = String(gameDate || (document.getElementById('slateDate')?.value) || getCstDateStr()).trim();
 const inMem = (currentGamesHomework || []).find(gh => gh && gh.gameKey === gameKey && (!dStr || !gh._hwDate || gh._hwDate === dStr));
-if (inMem && (!rosterSig || !inMem._rosterSig || inMem._rosterSig === rosterSig)) return inMem;
+if (inMem && (!strictSig || !rosterSig || !inMem._rosterSig || inMem._rosterSig === rosterSig)) return inMem;
 const map = loadHw13CacheMapV1053();
-const hit = dStr ? map[`${gameKey}|${dStr}`] : map[gameKey];
+const hit = (dStr && map[`${gameKey}|${dStr}`]) || map[gameKey];
 if (!hit || !hit.gh || hit.gh.gameKey !== gameKey) return null;
 if ((Date.now() - (hit.ts || 0)) > HW13_CACHE_TTL_MS) return null;
-if (rosterSig && hit.rosterSig && hit.rosterSig !== rosterSig) return null;
+if (strictSig && rosterSig && hit.rosterSig && hit.rosterSig !== rosterSig) return null;
 if (String(gameKey).startsWith('NFL:') && hit.gh.coachPlan) {
 return { ...hit.gh, coachPlan: null };
 }
@@ -12553,10 +12607,10 @@ if (!models.length) return [...resolvedMap.values()];
 const isBulkSlateScan = missing.length >= 3;
 // v11.3.13: Skip slow Google Search Recon on bulk slate scans (>=3 games) to avoid 429s & 25s aborts; keep Search Live for 1-2 single-game scans
 const wantSearch = !isBulkSlateScan && !opts.skipSearch && (!document.getElementById('liveSearchToggle') || document.getElementById('liveSearchToggle').checked);
-// v11.3.18: 1 trận/request chạy song song 2 luồng (lệch nhịp 380ms), 24s/model (55s/trận, maxModels=3) + kéo bù 1-1 không giới hạn (28s/model, 62s/trận)
+// v11.3.19: Hàng đợi tuần tự chống 429 + đồng bộ rosterSig sau ESPN V37 + xoay đủ dãy Flash/Flash-Lite + auto-repair JSON
 hubDB.dataWarnings = (hubDB.dataWarnings || []).filter(w => w && w.source !== '13 BOX AI' && w.source !== '13 BOX Retry');
 const sportPlanLabel = sp === 'NFL' ? 'Coach/QB' : (sp === 'NHL' ? 'Line/Goalie' : 'Coach/Rotation');
-const concurrency = Math.min(2, missing.length);
+const concurrency = 1;
 const extAbortCtrl = opts.abortCtrl || null;
 const isAbortedNow = () => !!(
 (opts.shouldAbort && opts.shouldAbort()) ||
@@ -12607,20 +12661,28 @@ const retrySysPrompt = [
 'Trả về đúng JSON hợp lệ:',
 schemaBySportV1054
 ].join('\n');
-const normalizeHwListV11318 = (rawArr, gameObj, usedSearchFlag) => {
-const arr = Array.isArray(rawArr) ? rawArr : [];
-const targetGk = `${gameObj.league || sp}:${gameObj.awayAbbr}@${gameObj.homeAbbr}`;
-return arr.filter(gh => gh && (gh.gameKey || gh.matchup)).map(gh => {
-let gkFixed = String(gh.gameKey || '').trim();
-if (!gkFixed || gkFixed !== targetGk) {
-gkFixed = targetGk;
+const normalizeHwListV11319 = (rawData, gameObj, usedSearchFlag) => {
+let arr = [];
+if (Array.isArray(rawData)) {
+arr = rawData;
+} else if (rawData && typeof rawData === 'object') {
+if (Array.isArray(rawData.gamesHomework)) arr = rawData.gamesHomework;
+else if (Array.isArray(rawData.games)) arr = rawData.games;
+else if (rawData.boxCoachAndRotation || rawData.boxGameScript || rawData.boxEnvAndInjuries || rawData.gameKey || rawData.matchup) arr = [rawData];
 }
+const targetGk = `${gameObj.league || sp}:${gameObj.awayAbbr}@${gameObj.homeAbbr}`;
+const targetMatchup = `${gameObj.awayAbbr} @ ${gameObj.homeAbbr}`;
+return arr.filter(gh => gh && typeof gh === 'object' && (gh.gameKey || gh.matchup || gh.boxCoachAndRotation || gh.boxGameScript)).map(gh => {
+const sanitizedNbaCp = (sp === 'NBA')
+? (sanitizeCoachPlanGlobalV1053(gh.coachPlan) || { awayRotationDepth: 9, homeRotationDepth: 9, minuteShifts: [], usageShifts: [], staggerQ1: [], paceDelta: 0 })
+: null;
 return {
 ...gh,
-gameKey: gkFixed,
+gameKey: targetGk,
+matchup: String(gh.matchup || targetMatchup).trim(),
 rolePivots: Array.isArray(gh.rolePivots) ? gh.rolePivots.map(x => sanitizeIndependentText(x)).filter(Boolean).slice(0, 4) : [],
 coachPlan: (sp === 'NBA')
-? sanitizeCoachPlanGlobalV1053(gh.coachPlan)
+? sanitizedNbaCp
 : (sp === 'NHL'
 ? (() => {
 const nhlCp = sanitizeCoachPlanGlobalV1053(gh.coachPlan);
@@ -12656,8 +12718,7 @@ entities: (it.entities || []).slice(0, 6)
 const firstPassErrors = new Map();
 let pass1Done = 0;
 let queueIdx = 0;
-const runPass1Worker = async (workerId) => {
-if (workerId > 0) await new Promise(r => setTimeout(r, workerId * 380));
+const runPass1Worker = async () => {
 while (!isAbortedNow()) {
 const myIdx = queueIdx++;
 if (myIdx >= missing.length) break;
@@ -12665,7 +12726,7 @@ const g = missing[myIdx];
 const gk = `${g.league || sp}:${g.awayAbbr}@${g.homeAbbr}`;
 const gLabel = `${g.awayAbbr}@${g.homeAbbr}`;
 if (opts.onProgress) {
-opts.onProgress(`🧠 Bước 1/2 · 13 BOX + ${sportPlanLabel} (${pass1Done + 1}/${missing.length}: ${gLabel}) · 2 luồng song song...`);
+opts.onProgress(`🧠 Bước 1/2 · 13 BOX + ${sportPlanLabel} (${pass1Done + 1}/${missing.length}: ${gLabel}) · tuần tự chống 429...`);
 }
 const gameCtrl = new AbortController();
 const onExtCancel = () => { try { gameCtrl.abort(); } catch (e) {} };
@@ -12673,12 +12734,16 @@ if (extAbortCtrl && extAbortCtrl.signal) {
 extAbortCtrl.signal.addEventListener('abort', onExtCancel, { once: true });
 }
 let gameTimedOut = false;
-const gameHardTimer = setTimeout(() => { gameTimedOut = true; try { gameCtrl.abort(); } catch (e) {} }, 55000);
+let hitRateLimitThisGame = false;
+const gameHardTimer = setTimeout(() => { gameTimedOut = true; try { gameCtrl.abort(); } catch (e) {} }, 68000);
 try {
 await Promise.race([
 ensureGameV37Ready(g).catch(() => null),
-new Promise(res => setTimeout(() => res(null), 3500))
+new Promise(res => setTimeout(() => res(null), 4000))
 ]);
+if (opts.getRosterSig) {
+rosterSigMap[gk] = opts.getRosterSig(g, sp) || rosterSigMap[gk] || '';
+}
 if (isAbortedNow() || gameCtrl.signal.aborted) {
 if (isAbortedNow()) break;
 firstPassErrors.set(gk, 'Hết thời gian chờ chuẩn bị dữ liệu');
@@ -12689,7 +12754,7 @@ const gameIntel = buildIntelForSingleGameV11318(g, 10);
 let reconText = '';
 if (wantSearch && !gameCtrl.signal.aborted) {
 try {
-const recon = await runLiveGoogleSearchReconV501(models, clientApiKey, slateDateVal, gamePayload, [], gameCtrl, 2, 6500);
+const recon = await runLiveGoogleSearchReconV501(models, clientApiKey, slateDateVal, gamePayload, [], gameCtrl, 2, 5500);
 if (recon && recon.intelText) {
 reconText = recon.intelText;
 autoLearnFromSearchReconV76(reconText, gamePayload);
@@ -12700,7 +12765,7 @@ recordDataWarningV11317('Search Live', `Rớt Google Search (${gLabel}): ${Strin
 }
 if (isAbortedNow() || gameCtrl.signal.aborted) {
 if (isAbortedNow()) break;
-firstPassErrors.set(gk, 'Hết thời gian chờ AI (55s)');
+firstPassErrors.set(gk, 'Hết thời gian chờ AI (68s)');
 continue;
 }
 const outJson = await runStructuredHomeworkJsonV501(
@@ -12714,11 +12779,12 @@ liveIntelMemory: gameIntel,
 liveGoogleSearchIntel: reconText || 'Dùng dữ liệu thực tế 7 cổng & Bộ Nhớ 5 Hộc bên dưới.',
 games: gamePayload
 },
-24000,
+26000,
 gameCtrl,
-3
+6
 );
-const cleaned = normalizeHwListV11318(outJson && outJson.data && outJson.data.gamesHomework, g, !!reconText);
+if (outJson && outJson.rateLimitHits > 0) hitRateLimitThisGame = true;
+const cleaned = normalizeHwListV11319(outJson && outJson.data, g, !!reconText);
 if (cleaned.length) {
 saveGamesHomeworkToCacheV1053(cleaned, slateDateVal, rosterSigMap);
 cleaned.forEach(gh => resolvedMap.set(gh.gameKey, gh));
@@ -12728,7 +12794,8 @@ firstPassErrors.set(gk, 'AI trả về JSON rỗng');
 }
 } catch (err) {
 if (!isAbortedNow()) {
-const bReason = gameTimedOut ? 'Hết thời gian chờ AI (55s)' : String(err && err.message || err).slice(0, 65);
+const bReason = gameTimedOut ? 'Hết thời gian chờ AI (68s)' : String(err && err.message || err).slice(0, 75);
+if (/429|503|quota|rate/i.test(bReason)) hitRateLimitThisGame = true;
 firstPassErrors.set(gk, bReason);
 }
 } finally {
@@ -12742,15 +12809,20 @@ opts.onProgress(`🧠 Bước 1/2 · 13 BOX + ${sportPlanLabel} (${Math.min(pass
 }
 }
 if (queueIdx < missing.length && !isAbortedNow()) {
-await new Promise(r => setTimeout(r, 380));
+const paceDelay = hitRateLimitThisGame ? 3200 : (isBulkSlateScan ? 1150 : 450);
+await new Promise(r => setTimeout(r, paceDelay));
 }
 }
 };
-await Promise.all(Array.from({ length: concurrency }, (_, wIdx) => runPass1Worker(wIdx)));
-// v11.3.18 Unlimited 1-1 Catch-up: tự động kéo bù toàn bộ các trận rớt (không giới hạn trần 3 nhóm) với prompt rút gọn (28s/model, 62s/trận)
+await runPass1Worker();
+// v11.3.19 Smart Catch-up: nghỉ hồi nhịp 4.5s trước khi kéo bù từng trận rớt với prompt rút gọn & đủ 6 model Flash/Lite
 const stillMissing = missing.filter(g => !resolvedMap.has(`${g.league || sp}:${g.awayAbbr}@${g.homeAbbr}`));
 const retryErrors = new Map();
 if (stillMissing.length > 0 && !isAbortedNow()) {
+if (opts.onProgress) {
+opts.onProgress(`⏳ Nghỉ 4.5s hồi hạn mức API trước khi kéo bù ${stillMissing.length} trận thiếu 13 BOX...`);
+}
+await new Promise(r => setTimeout(r, 4500));
 for (let rIdx = 0; rIdx < stillMissing.length; rIdx++) {
 if (isAbortedNow()) break;
 const gR = stillMissing[rIdx];
@@ -12765,8 +12837,11 @@ if (extAbortCtrl && extAbortCtrl.signal) {
 extAbortCtrl.signal.addEventListener('abort', onExtCancelR, { once: true });
 }
 let retryTimedOut = false;
-const retryTimer = setTimeout(() => { retryTimedOut = true; try { retryCtrl.abort(); } catch (e) {} }, 62000);
+const retryTimer = setTimeout(() => { retryTimedOut = true; try { retryCtrl.abort(); } catch (e) {} }, 72000);
 try {
+if (opts.getRosterSig) {
+rosterSigMap[gkR] = opts.getRosterSig(gR, sp) || rosterSigMap[gkR] || '';
+}
 const rPayload = [buildStandaloneGamePayloadV1053(gR, slateDateVal)];
 const rIntel = buildIntelForSingleGameV11318(gR, 6);
 const outRetry = await runStructuredHomeworkJsonV501(
@@ -12780,11 +12855,11 @@ liveIntelMemory: rIntel,
 liveGoogleSearchIntel: 'Lượt kéo bù 1-1 rút gọn: dùng trực tiếp dữ liệu 7 cổng & Bộ Nhớ 5 Hộc.',
 games: rPayload
 },
-28000,
+30000,
 retryCtrl,
-3
+6
 );
-const rCleaned = normalizeHwListV11318(outRetry && outRetry.data && outRetry.data.gamesHomework, gR, false);
+const rCleaned = normalizeHwListV11319(outRetry && outRetry.data, gR, false);
 if (rCleaned.length) {
 saveGamesHomeworkToCacheV1053(rCleaned, slateDateVal, rosterSigMap);
 rCleaned.forEach(gh => resolvedMap.set(gh.gameKey, gh));
@@ -12794,7 +12869,7 @@ retryErrors.set(gkR, 'AI kéo bù trả JSON rỗng');
 }
 } catch (err) {
 if (!isAbortedNow()) {
-const rReason = retryTimedOut ? 'Hết thời gian chờ kéo bù (62s)' : String(err && err.message || err).slice(0, 65);
+const rReason = retryTimedOut ? 'Hết thời gian chờ kéo bù (72s)' : String(err && err.message || err).slice(0, 75);
 retryErrors.set(gkR, rReason);
 }
 } finally {
@@ -12804,7 +12879,7 @@ try { extAbortCtrl.signal.removeEventListener('abort', onExtCancelR); } catch (e
 }
 }
 if (rIdx + 1 < stillMissing.length && !isAbortedNow()) {
-await new Promise(r => setTimeout(r, 420));
+await new Promise(r => setTimeout(r, 1800));
 }
 }
 }
@@ -12864,7 +12939,7 @@ auditNFLGuardrailsV89: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditNBAGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditAllGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 nflGuardrailsConfigV89: {
-version: '11.3.18',
+version: '11.3.19',
 blockUnderdogRbRushRecMargin: 7.0,
 healthyWrRoomWr3Compression: 0.84,
 recOver35MinProjEdge: 1.0,
@@ -12881,7 +12956,7 @@ extremeJuiceMinCushion: 25,
 maxRushingLegsPerRB: 1
 },
 nbaGuardrailsConfigV90: {
-version: '11.3.18',
+version: '11.3.19',
 canonicalAltFloorLock: true,
 forbidUnderTotalWithOverCount: 3,
 maxAltFloorLegsPerGame: 4,
@@ -12912,14 +12987,14 @@ h2hShutdownRatioCap: 0.72,
 recentUsageDropPctCap: 0.20
 },
 nhlGuardrailsConfigV1137: {
-version: '11.3.18',
+version: '11.3.19',
 maxSameTeamGoalsLowTotal: 1,
 lowTotalThreshold: 6.0,
 eliteGoalieSvCap: 0.912
 }
 };
 </script>
-<script src="./simulator.js?v=11318"></script>
+<script src="./simulator.js?v=11319"></script>
 </body>
 </html>
-<!-- Check Keo v11.3.18 -->
+<!-- Check Keo v11.3.19 -->
