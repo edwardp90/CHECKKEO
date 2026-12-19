@@ -14848,6 +14848,8 @@ stats: {}
 l2.slateDate = gObj.gameDate || (document.getElementById('slateDate')?.value) || getNowCstPartsV94().dateStr;
 l2.updatedAt = Date.now();
 const tmInfoL2 = classifyGameTimeV94(gObj, sp);
+const outCountAway = players.filter(p => p && p.status === 'OUT' && p.side === 'away').length;
+const outCountHome = players.filter(p => p && p.status === 'OUT' && p.side === 'home').length;
 l2.games[gk] = {
 gameKey: gk,
 matchup,
@@ -14867,6 +14869,8 @@ awayWinPct: mc.awayWinPct,
 homeWinPct: mc.homeWinPct,
 blowoutPct: mc.blowoutPct,
 has13Box: !!mc.has13Box,
+outCountAway,
+outCountHome,
 weatherLabel: String(t.weatherLabel || ''),
 pace: +pace.toFixed(2),
 awayDef: +awayDef.toFixed(2),
@@ -15619,17 +15623,24 @@ host.innerHTML = topBarHtml + bodyHtml;
 // NEVER chases plus-money odds by inserting low-projection / trash players!
 // ============================================================================
 const askSimStateBySportV113 = {
-NBA: { messages: [], busy: false, steps: [], lastCard: null, lastIntent: null, draftText: '', gameUseCount: {}, recentCeilingPlayers: [] },
-NHL: { messages: [], busy: false, steps: [], lastCard: null, lastIntent: null, draftText: '', gameUseCount: {}, recentCeilingPlayers: [] },
-NFL: { messages: [], busy: false, steps: [], lastCard: null, lastIntent: null, draftText: '', gameUseCount: {}, recentCeilingPlayers: [] }
+NBA: { messages: [], busy: false, steps: [], lastCard: null, lastIntent: null, draftText: '', gameUseCount: {}, recentComboSigs: [], recentCeilingPlayers: [] },
+NHL: { messages: [], busy: false, steps: [], lastCard: null, lastIntent: null, draftText: '', gameUseCount: {}, recentComboSigs: [], recentCeilingPlayers: [] },
+NFL: { messages: [], busy: false, steps: [], lastCard: null, lastIntent: null, draftText: '', gameUseCount: {}, recentComboSigs: [], recentCeilingPlayers: [] }
 };
 
 function recordAskSimHistoryV1133(st, card, intent) {
 if (!st || !card) return;
 if (!st.gameUseCount) st.gameUseCount = {};
+if (!Array.isArray(st.recentComboSigs)) st.recentComboSigs = [];
 if (!Array.isArray(st.recentCeilingPlayers)) st.recentCeilingPlayers = [];
 const gks = [...new Set((card.legs || []).map(l => l && l.gameKey).filter(Boolean))];
 gks.forEach(gk => { st.gameUseCount[gk] = (st.gameUseCount[gk] || 0) + 1; });
+if (gks.length) {
+const sig = [...gks].sort().join('|');
+st.recentComboSigs = st.recentComboSigs.filter(s => s !== sig);
+st.recentComboSigs.push(sig);
+if (st.recentComboSigs.length > 4) st.recentComboSigs.shift();
+}
 if (intent && intent.ceilingMode) {
 const plNames = [...new Set((card.legs || []).filter(l => l && !l.isGameTotal && l.player).map(l => normStr(l.player)))];
 st.recentCeilingPlayers.push(plNames);
@@ -15689,6 +15700,8 @@ const tmInfo = meta ? classifyGameTimeV94(meta, sp) : { startMin: gm.startMin ??
 byGk.set(gm.gameKey, {
 ...gm,
 players: cleanPlayers,
+outCountAway: gm.outCountAway !== undefined ? Number(gm.outCountAway) : cleanPlayers.filter(p => p && p.status === 'OUT' && p.side === 'away').length,
+outCountHome: gm.outCountHome !== undefined ? Number(gm.outCountHome) : cleanPlayers.filter(p => p && p.status === 'OUT' && p.side === 'home').length,
 awayName: gm.awayName || (meta && meta.awayName) || gm.awayAbbr,
 homeName: gm.homeName || (meta && meta.homeName) || gm.homeAbbr,
 timeStr: gm.timeStr || (meta && meta.timeStr) || '',
@@ -15714,6 +15727,8 @@ if (cleanP2.length) {
 byGk.set(gkCur, {
 ...gm2,
 players: cleanP2,
+outCountAway: gm2.outCountAway !== undefined ? Number(gm2.outCountAway) : cleanP2.filter(p => p && p.status === 'OUT' && p.side === 'away').length,
+outCountHome: gm2.outCountHome !== undefined ? Number(gm2.outCountHome) : cleanP2.filter(p => p && p.status === 'OUT' && p.side === 'home').length,
 awayName: gCur.awayName || gCur.awayAbbr,
 homeName: gCur.homeName || gCur.homeAbbr,
 timeStr: gCur.timeStr || '',
@@ -16682,7 +16697,7 @@ return { workingGames, skippedStarted, cands, totalCandsByGame, rejectedNotes };
 
 // Helper: choose exact K cleanest games when user asks "lựa 2 trận bất kì" / maxGames
 // v11.3.15: Over/Under Script-Aligned Pace Filter + Two-Team Depth Reward + Blowout Guard + Cumulative Rotation
-function selectScopedGamesV113(workingGames, cands, maxGames, rerollOffset = 0, intent = null, sp = 'NBA', gameUseCount = null) {
+function selectScopedGamesV113(workingGames, cands, maxGames, rerollOffset = 0, intent = null, sp = 'NBA', gameUseCount = null, recentComboSigs = null) {
 if (!maxGames || workingGames.length <= maxGames) return workingGames;
 const isLongAltFloor = isLongAltFloorIntentV113(intent);
 const isPureUnderScript = !!(intent && intent.dir === 'UNDER' && (sp === 'NBA' || sp === 'NFL'));
@@ -16764,20 +16779,26 @@ if (rawCombos.length >= 28) return;
 bt(0, []);
 if (!rawCombos.length) return scored.slice(0, maxGames).map(x => x.gm);
 
-// v11.3.13 Cumulative Game-Usage Balancing: rotates cleanly across ALL competitive games before any game repeats!
+// v11.3.15 Cumulative Game-Usage Balancing + Recent-Combo Anti-Repeat: rotates cleanly through every distinct combo without double-shift!
 const orderedCombos = [];
 const remaining = [...rawCombos];
 const cumUse = Object.assign({}, gameUseCount || {});
+const recentSigsArr = Array.isArray(recentComboSigs) ? recentComboSigs : [];
+const lastRecentSig = recentSigsArr.length ? recentSigsArr[recentSigsArr.length - 1] : '';
+const recentSigSet = new Set(recentSigsArr);
 const lastUsedKeys = new Set();
 while (remaining.length > 0 && orderedCombos.length < 24) {
 let bestIdx = 0;
 let bestCost = 1e9;
+const isFirstPick = orderedCombos.length === 0;
 for (let i = 0; i < remaining.length; i++) {
 const combo = remaining[i];
 const ov = combo.filter(g => lastUsedKeys.has(g.gameKey)).length;
 const sumUse = combo.reduce((s, g) => s + (cumUse[g.gameKey] || 0), 0);
 const maxUse = combo.reduce((m, g) => Math.max(m, (cumUse[g.gameKey] || 0)), 0);
-const cost = sumUse * 100 + maxUse * 40 + ov * 25 + i * 0.1;
+const sig = combo.map(g => g.gameKey).sort().join('|');
+const recentPen = isFirstPick ? (sig === lastRecentSig ? 80 : (recentSigSet.has(sig) ? 30 : 0)) : 0;
+const cost = sumUse * 100 + maxUse * 40 + ov * 25 + recentPen + i * 0.1;
 if (cost < bestCost) {
 bestCost = cost;
 bestIdx = i;
@@ -16799,6 +16820,7 @@ function assembleProjectionFirstCardV113(poolObj, sp, intent, rerollOffset = 0, 
 const { workingGames, skippedStarted, cands, totalCandsByGame = {} } = poolObj;
 if (!workingGames.length || !cands.length) return null;
 const histGameUse = (historyCtx && historyCtx.gameUseCount) ? historyCtx.gameUseCount : null;
+const histRecentComboSigs = (historyCtx && Array.isArray(historyCtx.recentComboSigs)) ? historyCtx.recentComboSigs : null;
 const histCeilCooldown = (historyCtx && historyCtx.recentCeilingPlayers instanceof Set) ? historyCtx.recentCeilingPlayers : new Set();
 
 const targetOdd = Math.max(200, Number(intent.targetOdd) || 1500);
@@ -16809,7 +16831,7 @@ const userExplicit3pm = /\b(3pm|threes?|3\s*pointers?|ba diem|3 diem)\b/.test(no
 // Step 1: Strictly enforce maxGames / singleGameOnly BEFORE selecting legs!
 const effectiveMaxGames = intent.singleGameOnly ? 1 : (Number(intent.maxGames) || 0);
 const selectedGames = effectiveMaxGames > 0
-? selectScopedGamesV113(workingGames, cands, effectiveMaxGames, rerollOffset, intent, sp, histGameUse)
+? selectScopedGamesV113(workingGames, cands, effectiveMaxGames, rerollOffset, intent, sp, histGameUse, histRecentComboSigs)
 : workingGames;
 const allowedGameKeys = new Set(selectedGames.map(g => g.gameKey));
 const scopedCands = cands.filter(c => allowedGameKeys.has(c.gameKey));
@@ -17713,7 +17735,10 @@ card: null
 return;
 }
 
-const histCtxInit = { gameUseCount: st.gameUseCount || {}, recentCeilingPlayers: getRecentCeilingCooldownSetV1133(st) };
+const gameUseSnap = { ...(st.gameUseCount || {}) };
+const comboSigsSnap = [...(st.recentComboSigs || [])];
+const ceilCooldownSetInit = getRecentCeilingCooldownSetV1133(st);
+const histCtxInit = { gameUseCount: gameUseSnap, recentComboSigs: comboSigsSnap, recentCeilingPlayers: ceilCooldownSetInit };
 const card = assembleProjectionFirstCardV113(poolObj, sp, intent, 0, {}, histCtxInit);
 if (!card) {
 st.messages.push({
@@ -17785,6 +17810,9 @@ bullets: analysis.bullets,
 card,
 reroll: 0,
 swaps: {},
+gameUseSnap,
+comboSigsSnap,
+ceilCooldownSnap: [...ceilCooldownSetInit],
 intentSnap: intent
 });
 } catch (err) {
@@ -19459,7 +19487,7 @@ setAskSimDraft(v) { const st = getAskSimStateV113(); if (st) st.draftText = Stri
 clearAskSimChat() {
 const st = getAskSimStateV113();
 if (!st) return;
-st.messages = []; st.lastCard = null; st.lastIntent = null; st.steps = []; st.busy = false; st.gameUseCount = {}; st.recentCeilingPlayers = [];
+st.messages = []; st.lastCard = null; st.lastIntent = null; st.steps = []; st.busy = false; st.gameUseCount = {}; st.recentComboSigs = []; st.recentCeilingPlayers = [];
 renderAskSimTabV113();
 },
 askAboutGameV113(gk) {
@@ -19494,7 +19522,11 @@ const games = collectSimWarehouseGamesV113(sp);
 const poolObj = buildProjectionFirstCandidatesV113(games, sp, msg.intentSnap);
 msg.reroll = (msg.reroll || 0) + 1;
 msg.swaps = {};
-const histCtxRr = { gameUseCount: st.gameUseCount || {}, recentCeilingPlayers: getRecentCeilingCooldownSetV1133(st) };
+if (!msg.gameUseSnap) msg.gameUseSnap = {};
+if (!Array.isArray(msg.comboSigsSnap)) msg.comboSigsSnap = [];
+const ceilCooldownRr = getRecentCeilingCooldownSetV1133(st);
+msg.ceilCooldownSnap = [...ceilCooldownRr];
+const histCtxRr = { gameUseCount: msg.gameUseSnap, recentComboSigs: msg.comboSigsSnap, recentCeilingPlayers: ceilCooldownRr };
 const nextCard = assembleProjectionFirstCardV113(poolObj, sp, msg.intentSnap, msg.reroll, {}, histCtxRr);
 if (nextCard) {
 msg.card = nextCard;
@@ -19521,7 +19553,11 @@ const games = collectSimWarehouseGamesV113(sp);
 const poolObj = buildProjectionFirstCandidatesV113(games, sp, msg.intentSnap);
 if (!msg.swaps) msg.swaps = {};
 msg.swaps[lIdx] = (msg.swaps[lIdx] || 0) + 1;
-const histCtxSw = { gameUseCount: st.gameUseCount || {}, recentCeilingPlayers: getRecentCeilingCooldownSetV1133(st) };
+const histCtxSw = {
+gameUseCount: msg.gameUseSnap || {},
+recentComboSigs: Array.isArray(msg.comboSigsSnap) ? msg.comboSigsSnap : [],
+recentCeilingPlayers: new Set(Array.isArray(msg.ceilCooldownSnap) ? msg.ceilCooldownSnap : [])
+};
 const nextCard = assembleProjectionFirstCardV113(poolObj, sp, msg.intentSnap, msg.reroll || 0, msg.swaps, histCtxSw);
 if (nextCard) {
 msg.card = nextCard;
