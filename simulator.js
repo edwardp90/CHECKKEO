@@ -1,7 +1,7 @@
-// Check Kèo v11.3.19 PRO — Trợ Lý Hỏi Sim (13 BOX Tuần Tự Chống 429 · RosterSig Đồng Bộ · Depleted-Team Calibration · Edge/Conflict Guard · 5K–10K Sims)
+// Check Kèo v11.3.20 PRO — Trợ Lý Hỏi Sim (Override Chấn Thương 3 Tầng OUT/D/Q · Cảnh Báo Đỏ B2B 1:30 CST · Tự Xả Cache 13 BOX · 5K–10K Sims)
 (function () {
 'use strict';
-const SIM_VERSION = 'v11.3.19';
+const SIM_VERSION = 'v11.3.20';
 const TEAM_COLORS = {
 NBA: {
 ATL: '#e03a3e', BOS: '#007a33', BKN: '#94a3b8', CHA: '#00788c', CHI: '#ce1141',
@@ -86,8 +86,8 @@ if (b && b.norm) return b.norm(s);
 return String(s || '').replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-const SIM_ENGINE_TAG = 'v11.3.19-pro';
-const SIM_COMPAT_ENGINE_TAGS = new Set([SIM_ENGINE_TAG, 'v11.3.18-pro', 'v11.3.17-pro', 'v11.3.16-pro', 'v11.3.15-pro', 'v11.3.14-pro', 'v11.3.13-pro', 'v11.3.11-pro', 'v11.3.10-pro']);
+const SIM_ENGINE_TAG = 'v11.3.20-pro';
+const SIM_COMPAT_ENGINE_TAGS = new Set([SIM_ENGINE_TAG, 'v11.3.19-pro', 'v11.3.18-pro', 'v11.3.17-pro', 'v11.3.16-pro', 'v11.3.15-pro', 'v11.3.14-pro', 'v11.3.13-pro', 'v11.3.11-pro', 'v11.3.10-pro']);
 function sportHwPlanLabelV11318(sp) { return sp === 'NFL' ? 'Coach/QB' : (sp === 'NHL' ? 'Line/Goalie' : 'Coach/Rotation'); }
 function clipWordSafeV1057(txt, maxLen = 460) {
 const s = String(txt || '').replace(/\s+/g, ' ').trim();
@@ -634,6 +634,8 @@ const hw = gameObj.homework || {};
 const normList = (arr) => (arr || []).map(x => canonName(x && x.name) || normStr(x && x.name)).filter(Boolean).sort().join(',');
 const aOut = normList(hw.awayOut);
 const hOut = normList(hw.homeOut);
+const aDbt = normList(hw.awayDoubtful);
+const hDbt = normList(hw.homeDoubtful);
 const aQ = normList(hw.awayQ);
 const hQ = normList(hw.homeQ);
 let stSig = '';
@@ -649,7 +651,7 @@ stSig = Object.values(hub.nbaStarters)
 stSig = `${hw.awayGoalie?.goalie || ''}|${hw.homeGoalie?.goalie || ''}`;
 }
 const ovSig = (b && b.getManualOverrideSig) ? b.getManualOverrideSig() : '';
-return `${aOut}|${hOut}|${aQ}|${hQ}|${stSig}|${ovSig}`;
+return `${aOut}|${hOut}|${aDbt}|${hDbt}|${aQ}|${hQ}|${stSig}|${ovSig}`;
 }
 function makeSimSnapId(gameObj, sp) {
 if (!gameObj) return '';
@@ -691,6 +693,9 @@ avgTotal: mc.avgTotal,
 blowoutPct: mc.blowoutPct,
 closeGameAdvisory: mc.closeGameAdvisory || null,
 modeLabel: mc.modeLabel || '',
+injurySyncStr: mc.injurySyncStr || '',
+b2bPendingAlerts: mc.b2bPendingAlerts || [],
+doubtfulPlayers: mc.doubtfulPlayers || [],
 gtdPlayers: mc.gtdPlayers || [],
 boxForecast: {
 away: stripSide(mc.boxForecast && mc.boxForecast.away),
@@ -1111,6 +1116,8 @@ style.id = 'ckSimStylesV88';
       }
       .sim-hw-chip.hot { background:rgba(22,163,74,0.28); color:#bbf7d0; border-color:#4ade80; }
       .sim-hw-chip.warn { background:rgba(220,38,38,0.34); color:#fecaca; border-color:#f87171; }
+      .sim-hw-chip.danger { background:rgba(220,38,38,0.84); color:#ffffff; border-color:#fca5a5; font-weight:900; box-shadow:0 0 8px rgba(239,68,68,0.45); }
+      .sim-hw-chip.sync { background:rgba(15,118,110,0.40); color:#99f6e4; border-color:#2dd4bf; }
       .sim-scoreboard {
         display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px;
         padding:10px 12px; border-radius:14px; margin-bottom:9px;
@@ -1215,6 +1222,7 @@ style.id = 'ckSimStylesV88';
       }
       .sim-st-ACTIVE { background:rgba(34,197,94,0.28); color:#bbf7d0; border-color:#4ade80; }
       .sim-st-GTD { background:rgba(250,204,21,0.28); color:#fef08a; border-color:#fde047; }
+      .sim-st-DOUBTFUL { background:rgba(234,88,12,0.38); color:#fed7aa; border-color:#fb923c; }
       .sim-st-OUT { background:rgba(239,68,68,0.34); color:#fecaca; border-color:#f87171; }
       .sim-slider-row {
         display:grid; grid-template-columns:125px 1fr 48px; align-items:center; gap:8px;
@@ -1599,16 +1607,20 @@ tags: [],
 isSynthetic: false
 };
 }
-function buildFallbackRotation(sport, teamAbbr, targetTeamPts, knownPlayers = [], outNamesSet = new Set(), gtdNamesSet = new Set()) {
+function buildFallbackRotation(sport, teamAbbr, targetTeamPts, knownPlayers = [], outNamesSet = new Set(), gtdNamesSet = new Set(), doubtfulNamesSet = new Set()) {
 const usedNorm = new Set();
 const list = [];
 const pushP = (p) => {
 const k = normStr(p.name);
+const ck = canonName(p.name) || k;
 if (!k || usedNorm.has(k)) return;
 usedNorm.add(k);
-const isOut = outNamesSet.has(k) || p.status === 'OUT';
-const isGtd = !isOut && (gtdNamesSet.has(k) || p.status === 'GTD');
-list.push({ ...p, status: isOut ? 'OUT' : (isGtd ? 'GTD' : 'ACTIVE') });
+const isOut = outNamesSet.has(k) || outNamesSet.has(ck) || p.status === 'OUT';
+const isDbt = !isOut && (doubtfulNamesSet.has(k) || doubtfulNamesSet.has(ck) || p.status === 'DOUBTFUL');
+const isGtd = !isOut && !isDbt && (gtdNamesSet.has(k) || gtdNamesSet.has(ck) || p.status === 'GTD');
+const finalSt = isOut ? 'OUT' : (isDbt ? 'DOUBTFUL' : (isGtd ? 'GTD' : 'ACTIVE'));
+const playProb = finalSt === 'OUT' ? 0 : (finalSt === 'DOUBTFUL' ? 0.20 : (finalSt === 'GTD' ? 0.50 : 1.0));
+list.push({ ...p, status: finalSt, playProb });
 };
 knownPlayers.forEach(pushP);
 if (sport === 'NBA') {
@@ -1840,10 +1852,17 @@ const hasStarDepletion = starOutCount >= 1 || starterOuts.length >= 2;
 const starOutEffTax = starOutCount >= 2 ? 0.93 : (starOutCount === 1 ? 0.965 : (starterOuts.length >= 2 ? 0.975 : 1.0));
 const thinRosterTaxV11312 = outs.length >= 5 ? 0.34 : (outs.length >= 4 ? 0.40 : 1.0);
 const vacPtsEffMult = Math.min(thinRosterTaxV11312, starOutCount >= 2 ? 0.36 : (starOutCount === 1 ? 0.44 : (starterOuts.length >= 2 ? 0.48 : 0.58)));
-const vacMin = Math.min(56, outs.reduce((s, p) => s + (p.baseMin || 0) * (p.outWeight ?? 0.35), 0));
-const vacPts = Math.min(30, outs.reduce((s, p) => s + (p.basePts || 0) * (p.outWeight ?? 0.35), 0));
-const vacReb = Math.min(8.0, outs.reduce((s, p) => s + (p.baseReb || 0) * (p.outWeight ?? 0.35), 0));
-const vacAst = Math.min(7.5, outs.reduce((s, p) => s + (p.baseAst || 0) * (p.outWeight ?? 0.35), 0));
+const doubtfulsV11320 = actives.filter(p => p.status === 'DOUBTFUL');
+const gtdsV11320 = actives.filter(p => p.status === 'GTD');
+const vacWeightPool = (fn) => (
+outs.reduce((s, p) => s + fn(p) * (p.outWeight ?? 0.35), 0) +
+doubtfulsV11320.reduce((s, p) => s + fn(p) * 0.65, 0) +
+gtdsV11320.reduce((s, p) => s + fn(p) * 0.25, 0)
+);
+const vacMin = Math.min(58, vacWeightPool(p => p.baseMin || 0));
+const vacPts = Math.min(32, vacWeightPool(p => p.basePts || 0));
+const vacReb = Math.min(8.5, vacWeightPool(p => p.baseReb || 0));
+const vacAst = Math.min(8.0, vacWeightPool(p => p.baseAst || 0));
 const totW = actives.reduce((s, p) => s + Math.max(8, p.baseMin || 18), 0) || 1;
 const totFga = actives.reduce((s, p) => s + Math.max(3, p.baseFga || 8), 0) || 1;
 const isBigProfile = (p) => {
@@ -1873,7 +1892,7 @@ p.tags = [];
 p._isBackupCProtected = false;
 p.isDeepReserve = false;
 p.coachStaggerQ1 = false;
-const gtdMult = p.status === 'GTD' ? 0.90 : 1.0;
+const gtdMult = p.status === 'DOUBTFUL' ? 0.55 : (p.status === 'GTD' ? 0.88 : 1.0);
 const intelMod = checkIntelMod(p.name);
 p._intelMod = intelMod;
 if (intelMod.coachStaggerQ1) p.coachStaggerQ1 = true;
@@ -2034,7 +2053,7 @@ if (oppGuardThin) pickTopMismatch(p => /^(PG|SG|G)$/i.test(p.pos || ''), '🔥 M
 if (oppWingThin) pickTopMismatch(p => !isBigProfile(p) && !/^(PG|SG|G)$/i.test(p.pos || ''), '🔥 Mismatch Wing', 1.04, 1.0, 1.0, 2);
 const sumActMin = actives.reduce((s, x) => s + Math.max(3, x.min || 10), 0) || 1;
 actives.forEach(p => {
-const gtdMult = p.status === 'GTD' ? 0.90 : 1.0;
+const gtdMult = p.status === 'DOUBTFUL' ? 0.55 : (p.status === 'GTD' ? 0.88 : 1.0);
 const intelMod = p._intelMod || { roleBoost: 1.0 };
 const wMin = Math.max(3, p.min || 10) / sumActMin;
 const wUsage = Math.max(2, p.baseFga || 6) / totFga;
@@ -2060,7 +2079,7 @@ mmReb *= mmHit.rebM;
 mmAst *= mmHit.astM;
 p.tags.push(mmHit.tag);
 }
-const isGtdPlayer = p.status === 'GTD';
+const isGtdPlayer = (p.status === 'GTD' || p.status === 'DOUBTFUL');
 const isHighVolStar = (p.basePts || 0) >= 26.0 || (p.baseFga || 0) >= 18.0;
 const isDepletedTeam = outs.length >= 2;
 const isQualitySixthMan = !p.starter && !p.isDeepReserve && !p.isReturningStar && !isGtdPlayer && (p.basePts || 0) >= 10.5 && (p.min || 0) >= 18.0;
@@ -2252,9 +2271,10 @@ const hasPriceLagNba = !p.isDeepReserve && (
 );
 p.isPriceLag = !!hasPriceLagNba;
 if (p.isPriceLag && !p.tags.includes('📈 Trễ Giá')) p.tags.push('📈 Trễ Giá');
-const teamHasGtd = actives.some(x => x.status === 'GTD');
-p.isT30m = (p.status === 'GTD') || (teamHasGtd && !p.isDeepReserve && (p.min || 0) >= 18);
-if (p.status === 'GTD' && !p.tags.includes('⏳ T-30m')) p.tags.push('⏳ T-30m');
+const teamHasGtd = actives.some(x => x.status === 'GTD' || x.status === 'DOUBTFUL');
+p.isT30m = (p.status === 'GTD' || p.status === 'DOUBTFUL') || (teamHasGtd && !p.isDeepReserve && (p.min || 0) >= 18);
+if (p.status === 'DOUBTFUL' && !p.tags.includes('🟠 D (20%)')) p.tags.push('🟠 D (20%)');
+else if (p.status === 'GTD' && !p.tags.includes('⚠️ Q (~50%)')) p.tags.push('⚠️ Q (~50%)');
 delete p._intelMod;
 });
 } else if (sport === 'NHL') {
@@ -2265,7 +2285,7 @@ const totW = skatersOnly.reduce((s, p) => s + (p.baseMin || 15), 0) || 1;
 const oppThinD = oppAlerts.some(a => a.tag === 'NHL_DEFENSE_THIN_SOG');
 skatersOnly.forEach(p => {
 p.tags = [];
-const gtdMult = p.status === 'GTD' ? 0.90 : 1.0;
+const gtdMult = p.status === 'DOUBTFUL' ? 0.55 : (p.status === 'GTD' ? 0.88 : 1.0);
 const intelMod = checkIntelMod(p.name);
 if (intelMod.badge) p.tags.push(intelMod.badge);
 const w = (p.baseMin || 15) / totW;
@@ -2354,7 +2374,7 @@ const rawOlCrisisMult = ownOlCrisis ? (isMobileQbSide ? 0.99 : 0.96) : 1.0;
 const qbCombinedCrisisMult = Math.max(isMobileQbSide ? 0.95 : 0.91, rawWrDepMult * rawOlCrisisMult);
 actives.forEach(p => {
 p.tags = [];
-const gtdMult = p.status === 'GTD' ? 0.88 : 1.0;
+const gtdMult = p.status === 'DOUBTFUL' ? 0.50 : (p.status === 'GTD' ? 0.86 : 1.0);
 const intelMod = checkIntelMod(p.name);
 if (intelMod.badge) p.tags.push(intelMod.badge);
 if (hasNewPlaycaller && p.pos === 'QB') p.tags.push('⚡ OC Mới');
@@ -2720,9 +2740,23 @@ const hw = gameObj.homework || {};
 const hub = (b && b.getHubDB) ? b.getHubDB() : {};
 const gk = `${sport}:${gameObj.awayAbbr}@${gameObj.homeAbbr}`;
 const curRSig = computeGameRosterSig(gameObj, sport);
+const curInjHash = (b && b.computeInjuryHash) ? b.computeInjuryHash(gameObj) : '';
+const isHwFreshForSig = (gh) => {
+if (!gh) return false;
+if (curInjHash && gh._injuryHash && gh._injuryHash !== curInjHash) return false;
+if (curRSig && gh._rosterSig && gh._rosterSig !== curRSig) return false;
+if (curRSig && !gh._rosterSig && !gh._injuryHash) return false;
+return true;
+};
+const ramHwHit = !opts.forceAiHw
+? (gamesHomework || []).find(gh => gh && (gh.gameKey === gk || (normStr(gh.matchup).includes(normStr(gameObj.awayAbbr)) && normStr(gh.matchup).includes(normStr(gameObj.homeAbbr)))))
+: null;
+if (ramHwHit && !isHwFreshForSig(ramHwHit) && b && b.purgeStaleHomeworkCache) {
+b.purgeStaleHomeworkCache(gk);
+}
 let aiHw = !opts.forceAiHw
-? ((gamesHomework || []).find(gh => gh && (gh.gameKey === gk || (normStr(gh.matchup).includes(normStr(gameObj.awayAbbr)) && normStr(gh.matchup).includes(normStr(gameObj.homeAbbr)))))
-|| (b && b.getCachedGameHomework ? b.getCachedGameHomework(gk, gameObj.gameDate, curRSig) : null))
+? ((ramHwHit && isHwFreshForSig(ramHwHit) ? ramHwHit : null)
+|| (b && b.getCachedGameHomework ? b.getCachedGameHomework(gk, gameObj.gameDate, curRSig, true) : null))
 : null;
 if ((!aiHw || opts.forceAiHw) && !gameObj._isDemo && !opts.skipAiHw && b && b.ensureGameHomework13Box && b.hasAiKeyReady && b.hasAiKeyReady()) {
 if (!opts.batchMode) {
@@ -2740,7 +2774,7 @@ getRosterSig: (gm, sp2) => computeGameRosterSig(gm, sp2)
 }).catch(() => []).finally(() => clearTimeout(singleHwTimer));
 if (seq !== simState.hydrateSeq) return;
 const freshHit = (hwArr || []).find(gh => gh && gh.gameKey === gk)
-|| (b.getCachedGameHomework ? b.getCachedGameHomework(gk, gameObj.gameDate, curRSig) : null);
+|| (b.getCachedGameHomework ? b.getCachedGameHomework(gk, gameObj.gameDate, curRSig, true) : null);
 if (freshHit) aiHw = freshHit;
 else {
 const existingBridgeWarn = (b && b.getDataWarnings) ? (b.getDataWarnings() || []).some(w => w && w.source === '13 BOX AI' && w.msg.includes(`${gameObj.awayAbbr}@${gameObj.homeAbbr}`)) : false;
@@ -3041,12 +3075,24 @@ factors.push({ text: `🎙️ Coach Brain: ${aD}/${hD} người${mCnt ? ` · ${m
 } else if (sport === 'NHL' && aiCoachPlan && Array.isArray(aiCoachPlan.usageShifts) && aiCoachPlan.usageShifts.length) {
 factors.push({ text: `🏒 Line Shifts: ${aiCoachPlan.usageShifts.length} chỉnh line/PP`, cls: 'hot' });
 }
-const awayInjTotalV11319 = (hw.awayOut || []).length + (hw.awayQ || []).length;
-const homeInjTotalV11319 = (hw.homeOut || []).length + (hw.homeQ || []).length;
-if (gameObj.awayB2B) factors.push({ text: `⚡ ${gameObj.awayAbbr} Road B2B${sport === 'NBA' && awayInjTotalV11319 <= 1 ? ' (⏳ Chờ Injury Report)' : ''}`, cls: 'warn' });
-if (gameObj.homeB2B) factors.push({ text: `⚡ ${gameObj.homeAbbr} B2B${sport === 'NBA' && homeInjTotalV11319 <= 1 ? ' (⏳ Chờ Injury Report)' : ''}`, cls: 'warn' });
+const injSyncMetaV11320 = (b && b.getInjurySyncMeta) ? b.getInjurySyncMeta() : null;
+if (injSyncMetaV11320 && injSyncMetaV11320.str) {
+factors.push({ text: `🕒 Injury Sync: ${injSyncMetaV11320.str}${injSyncMetaV11320.overrides > 0 ? ` · ⚡${injSyncMetaV11320.overrides} đè ESPN` : ''}`, cls: 'sync' });
+}
+const b2bAlertsV11320 = (b && b.getGameB2bReportAlert) ? b.getGameB2bReportAlert(gameObj) : [];
+b2bAlertsV11320.forEach(al => {
+factors.push({ text: al.badgeText, cls: 'danger' });
+});
+const hasAwayNoRep = b2bAlertsV11320.some(a => a.side === 'away');
+const hasHomeNoRep = b2bAlertsV11320.some(a => a.side === 'home');
+if (gameObj.awayB2B && !hasAwayNoRep) factors.push({ text: `⚡ ${gameObj.awayAbbr} Road B2B`, cls: 'warn' });
+if (gameObj.homeB2B && !hasHomeNoRep) factors.push({ text: `⚡ ${gameObj.homeAbbr} B2B`, cls: 'warn' });
 const totOuts = (hw.awayOut || []).length + (hw.homeOut || []).length;
-if (totOuts > 0) factors.push({ text: `🏥 ${totOuts} ca OUT (${gameObj.awayAbbr}:${(hw.awayOut || []).length} / ${gameObj.homeAbbr}:${(hw.homeOut || []).length})`, cls: 'warn' });
+const totDbt = (hw.awayDoubtful || []).length + (hw.homeDoubtful || []).length;
+const totQs = (hw.awayQ || []).length + (hw.homeQ || []).length;
+if (totOuts > 0) factors.push({ text: `🚫 ${totOuts} OUT (${gameObj.awayAbbr}:${(hw.awayOut || []).length}/${gameObj.homeAbbr}:${(hw.homeOut || []).length})`, cls: 'warn' });
+if (totDbt > 0) factors.push({ text: `🟠 ${totDbt} DOUBTFUL (${gameObj.awayAbbr}:${(hw.awayDoubtful || []).length}/${gameObj.homeAbbr}:${(hw.homeDoubtful || []).length})`, cls: 'warn' });
+if (totQs > 0) factors.push({ text: `⚠️ ${totQs} Q ~50% (${gameObj.awayAbbr}:${(hw.awayQ || []).length}/${gameObj.homeAbbr}:${(hw.homeQ || []).length})`, cls: '' });
 const seenAlertKeys = new Set();
 roomAlerts.forEach(a => {
 const ak = `${a.team || ''}:${a.tag || ''}`;
@@ -3081,7 +3127,7 @@ hwLines.push(`📖 ${hw.scriptRead}`);
 }
 if (roomAlerts.length) hwLines.push(`🚨 ${roomAlerts.map(a => a.read).join(' · ')}`);
 simState.hwNotesText = hwLines.join(' | ');
-const buildRealSide = async (side, teamAbbr, oppAbbr, outsArr, qArr, targetPts, preApiBundle = null) => {
+const buildRealSide = async (side, teamAbbr, oppAbbr, outsArr, doubtfulArr, qArr, targetPts, preApiBundle = null) => {
 const rosterMap = (p37 && p37.teamRosters && p37.teamRosters[teamAbbr]) || null;
 const apiBundle = preApiBundle || ((hub.backendOnline && !gameObj._isDemo) ? await fetchBackendSimRoster(sport, teamAbbr) : null);
 const apiVerifiedRoster = !!(apiBundle && apiBundle.verifiedActiveRoster && Array.isArray(apiBundle.activeRosterNames) && apiBundle.activeRosterNames.length >= 8);
@@ -3109,9 +3155,14 @@ sc.add(ck);
 return true;
 });
 };
-const cleanOutsArr = dedupeArrByCanon(outsArr);
+const nearTipOff = (b && b.isGameNearTipOff) ? b.isGameNearTipOff(gameObj, 90) : false;
+const cleanDoubtfulRaw = dedupeArrByCanon(doubtfulArr);
+const promotedDbtOuts = nearTipOff ? cleanDoubtfulRaw : cleanDoubtfulRaw.filter(x => x && x._nearTipOut);
+const activeDoubtfulArr = nearTipOff ? [] : cleanDoubtfulRaw.filter(x => !(x && x._nearTipOut));
+const cleanOutsArr = dedupeArrByCanon([...(outsArr || []), ...promotedDbtOuts]);
 const cleanQArr = dedupeArrByCanon(qArr);
 const outSet = new Set(cleanOutsArr.flatMap(x => [normStr(x.name), canonName(x.name)]).filter(Boolean));
+const doubtfulSet = new Set(activeDoubtfulArr.flatMap(x => [normStr(x.name), canonName(x.name)]).filter(Boolean));
 const gtdSet = new Set(cleanQArr.flatMap(x => [normStr(x.name), canonName(x.name)]).filter(Boolean));
 const candMap = new Map(); // canonKey -> { name, pos, starter, line, pp1, apiAvgs, status }
 const upsertCand = (name, info = {}) => {
@@ -3119,7 +3170,8 @@ const k = normStr(name);
 const ck = canonName(name) || k;
 if (!ck || ck.length < 3) return;
 const isOutHit = outSet.has(k) || outSet.has(ck);
-const isGtdHit = !isOutHit && (gtdSet.has(k) || gtdSet.has(ck));
+const isDbtHit = !isOutHit && (doubtfulSet.has(k) || doubtfulSet.has(ck));
+const isGtdHit = !isOutHit && !isDbtHit && (gtdSet.has(k) || gtdSet.has(ck));
 const prev = candMap.get(ck);
 if (!prev) {
 candMap.set(ck, {
@@ -3135,7 +3187,7 @@ verifiedActiveRoster: !!info.verifiedActiveRoster,
 newlyAcquired: !!info.newlyAcquired,
 fromSlip: !!info.fromSlip,
 apiAvgs: info.apiAvgs || null,
-status: isOutHit ? 'OUT' : (isGtdHit ? 'GTD' : (info.status || 'ACTIVE'))
+status: isOutHit ? 'OUT' : (isDbtHit ? 'DOUBTFUL' : (isGtdHit ? 'GTD' : (info.status || 'ACTIVE')))
 });
 } else {
 if (info.starter) prev.starter = true;
@@ -3676,7 +3728,7 @@ min: (op && op.mpg) || 18, pts: (op && op.ppg) || 8, reb: (op && op.rpg) || 3, a
 }));
 }
 });
-const full = buildFallbackRotation(sport, teamAbbr, targetPts, collected, outSet, gtdSet);
+const full = buildFallbackRotation(sport, teamAbbr, targetPts, collected, outSet, gtdSet, doubtfulSet);
 const oppRoomAlerts = roomAlerts.filter(a => a.team === oppAbbr);
 const oppOutRaw = side === 'away' ? (hw.homeOut || []) : (hw.awayOut || []);
 const oppOutProfs = (p37 && p37.outProfilesByTeam && p37.outProfilesByTeam[oppAbbr]) || [];
@@ -3703,8 +3755,8 @@ return full;
 };
 const [awayRoster, homeRoster] = await Promise.race([
 Promise.all([
-buildRealSide('away', gameObj.awayAbbr, gameObj.homeAbbr, hw.awayOut, hw.awayQ, simState.tuners.awayTargetPts, awayApiBundlePre),
-buildRealSide('home', gameObj.homeAbbr, gameObj.awayAbbr, hw.homeOut, hw.homeQ, simState.tuners.homeTargetPts, homeApiBundlePre)
+buildRealSide('away', gameObj.awayAbbr, gameObj.homeAbbr, hw.awayOut, hw.awayDoubtful, hw.awayQ, simState.tuners.awayTargetPts, awayApiBundlePre),
+buildRealSide('home', gameObj.homeAbbr, gameObj.awayAbbr, hw.homeOut, hw.homeDoubtful, hw.homeQ, simState.tuners.homeTargetPts, homeApiBundlePre)
 ]),
 new Promise((_, rej) => setTimeout(() => rej(new Error('Quá thời gian kéo chỉ số ESPN — bấm 🎲 Dự Báo để thử lại')), opts.batchMode ? 12000 : 16000))
 ]);
@@ -7347,7 +7399,7 @@ return '-' + Math.round(100 / (d - 1));
 }
 function isHardBlockedPlayerV112(r, sp) {
 if (!r) return true;
-if (r.status === 'OUT' || r.status === 'GTD') return true;
+if (r.status === 'OUT' || r.status === 'DOUBTFUL' || r.status === 'GTD') return true;
 if (r.isReturningStar || r.missedLastGame) return true;
 if (sp === 'NBA' && r.isFoulRisk) return true;
 return false;
@@ -9260,6 +9312,13 @@ avgTotal: +(avgAway + avgHome).toFixed(1),
 blowoutPct: +(blowouts / effSims * 100).toFixed(1),
 closeGameAdvisory,
 modeLabel: cProf.label,
+injurySyncStr: (b && b.getInjurySyncMeta) ? (b.getInjurySyncMeta().str || '') : '',
+b2bPendingAlerts: (b && b.getGameB2bReportAlert && simState.activeGame) ? b.getGameB2bReportAlert(simState.activeGame) : [],
+doubtfulPlayers: ['away', 'home'].flatMap(sd =>
+simState.rosters[sd]
+.filter(p => p.status === 'DOUBTFUL')
+.map(p => ({ name: p.name, side: sd, teamAbbr: sd === 'away' ? simState.activeGame.awayAbbr : simState.activeGame.homeAbbr, starter: !!p.starter, basePts: Number(p.basePts || p.pts || 0) }))
+),
 gtdPlayers: ['away', 'home'].flatMap(sd =>
 simState.rosters[sd]
 .filter(p => p.status === 'GTD')
@@ -13142,7 +13201,15 @@ const sameDateAndMode = !scanOpts.forceFull && ap.slateDate === curDateValV11319
 const readyDoneKeysV11319 = new Set(
 sameDateAndMode
 ? (ap.scannedGames || [])
-.filter(sg => sg && sg.gameKey && (ap.useAiHomework === false || sg.has13Box))
+.filter(sg => {
+if (!sg || !sg.gameKey) return false;
+if (ap.useAiHomework === false) return true;
+if (!sg.has13Box) return false;
+const liveObj = allEligibleGames.find(g => `${sp}:${g.awayAbbr}@${g.homeAbbr}` === sg.gameKey);
+if (!liveObj) return true;
+const curSigNow = computeGameRosterSig(liveObj, sp);
+return !!(b && b.getCachedGameHomework && b.getCachedGameHomework(sg.gameKey, liveObj.gameDate || curDateValV11319, curSigNow, true));
+})
 .map(sg => sg.gameKey)
 : []
 );
@@ -14635,15 +14702,17 @@ if (winCueRe.test(hwTxt) || reverseWinRe.test(hwTxt)) {
 conflicts.push(`CONFLICT(13BOX:${loseAb}≠Sim:${simWinner})`);
 }
 }
+const hasB2bNoReportV11320 = /CHƯA CÓ BÁO CÁO B2B/i.test(facTxt);
 const hasConflict = conflicts.length > 0;
 const missing13BoxFlag = (gm.has13Box === false);
-const lockAtsEdge = hasConflict || missing13BoxFlag;
-const lockTotEdge = missing13BoxFlag;
+const lockAtsEdge = hasConflict || missing13BoxFlag || hasB2bNoReportV11320;
+const lockTotEdge = missing13BoxFlag || hasB2bNoReportV11320;
 if (lockAtsEdge) atsEdgeStrong = false;
 if (lockTotEdge) totEdgeStrong = false;
 const badgeList = [];
 if (atsEdgeStrong) badgeList.push(`<span class="sim-badge-mini" style="margin-left:0;">🔥 ATS ${esc(atsLeanStr)} (Δ${Math.abs(deltaSpread).toFixed(1)})</span>`);
 if (totEdgeStrong) badgeList.push(`<span class="sim-badge-mini" style="margin-left:0;background:rgba(56,189,248,0.24);color:#bae6fd;border-color:#38bdf8;">🔥 ${esc(totLeanStr)} (Δ${deltaTotal >= 0 ? '+' : ''}${deltaTotal})</span>`);
+if (hasB2bNoReportV11320) badgeList.push(`<span class="sim-badge-mini warn" style="margin-left:0;background:rgba(220,38,38,0.78);color:#fff;border-color:#fca5a5;">🚨 CHƯA CÓ BÁO CÁO B2B · Khóa Edge</span>`);
 if (hasConflict) badgeList.push(`<span class="sim-badge-mini warn" style="margin-left:0;background:rgba(239,68,68,0.28);color:#fecaca;border-color:#f87171;">⚠️ ${esc(conflicts[0])} · Khóa Edge</span>`);
 const copyBits = [];
 if (atsEdgeStrong) copyBits.push(`🔥 ATS Edge: ${atsLeanStr} (ΔSp ${Math.abs(deltaSpread).toFixed(1)})`);
@@ -14955,7 +15024,7 @@ const hasGrades = ap.gradeResults && Object.keys(ap.gradeResults).length > 0;
     host.innerHTML = `
       <div style="padding:10px;border-radius:13px;margin-bottom:10px;background:rgba(9, 44, 25, 0.88);border:1.4px solid ${ap.testMode ? 'rgba(251,191,36,0.92)' : 'rgba(254,240,138,0.62)'};">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px;">
-          <strong style="font-size:11.6px;color:#fef08a;">⚡ KHO DỮ LIỆU SIM · ${esc(sp)} (${SIM_VERSION})</strong>
+          <strong style="font-size:11.6px;color:#fef08a;">⚡ KHO DỮ LIỆU SIM · ${esc(sp)} (${SIM_VERSION})</strong>${(bridge() && bridge().getInjurySyncMeta && bridge().getInjurySyncMeta().str) ? `<span class="sim-hw-chip sync" style="font-size:9.5px;padding:1.5px 6px;">🕒 Injury Sync: ${esc(bridge().getInjurySyncMeta().str)}</span>` : ''}
           ${ap.scannedAtStr ? `<span style="font-size:10px;color:#bbf7d0;">${ap.wasBacktest ? '🧪 Backtest · ' : ''}${esc(ap.scannedAtStr)}</span>` : ''}
         </div>
         ${ap.running ? `
@@ -15126,7 +15195,7 @@ const stlS = st.stl ? calcPeriodStatSummaryV91(st.stl, sh, `${r.name}|STL|${curP
 const praS = calcPeriodStatSummaryV91(st.pra, sh, `${r.name}|PRA|${curPer}`);
 const tagsHtml = (r.tags || []).slice(0, 2).map(tg => `<span class="sim-badge-mini ${tg.includes('Limit') ? 'warn' : ''}">${esc(tg)}</span>`).join('');
             return `<tr>
-              <td><strong>${esc(r.name)}</strong>${r.status === 'GTD' ? '<span class="sim-badge-mini warn">⚠️ GTD</span>' : ''}${q1WarnBadge}${tagsHtml}<span class="sim-p-sub">${esc(r.pos)}${r.starter ? ' · Starter' : ' · Bench'}${curPer !== 'FULL' ? ` · ${Math.round(sh * 100)}%` : ''}</span></td>
+              <td><strong>${esc(r.name)}</strong>${r.status === 'DOUBTFUL' ? '<span class="sim-badge-mini warn" style="background:rgba(234,88,12,0.42);color:#fed7aa;border-color:#fb923c;">🟠 D (20%)</span>' : (r.status === 'GTD' ? '<span class="sim-badge-mini warn">⚠️ Q (50%)</span>' : '')}${q1WarnBadge}${tagsHtml}<span class="sim-p-sub">${esc(r.pos)}${r.starter ? ' · Starter' : ' · Bench'}${curPer !== 'FULL' ? ` · ${Math.round(sh * 100)}%` : ''}</span></td>
               <td>${pMin}</td>
               <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','PTS',${ptsS.mean},'${perScopeArg}')"><strong style="color:#fef08a;">${ptsS.mean}</strong><span class="sim-p-sub">${ptsS.p20}–${ptsS.p80}</span></td>
               <td class="sim-stat-tap" onclick="window.CheckKeoSimulator.quickPickFromBox('${qEnc(r.name)}','${sd}','REB',${rebS.mean},'${perScopeArg}')"><strong>${rebS.mean}</strong><span class="sim-p-sub">${rebS.p20}–${rebS.p80}</span></td>
@@ -15225,10 +15294,15 @@ return curSigMc.badgesHtml ? `<div style="margin-bottom:8px;">${curSigMc.badgesH
       })()}
 
       ${simState.hwFactors.length ? `<div class="sim-hw-chips">${simState.hwFactors.map(f => `<span class="sim-hw-chip ${f.cls}">${esc(f.text)}</span>`).join('')}</div>` : ''}
+      ${(mc.b2bPendingAlerts && mc.b2bPendingAlerts.length) ? `<div style="padding:8px 10px;border-radius:10px;margin-bottom:9px;background:rgba(220,38,38,0.42);border:1.5px solid #fca5a5;font-size:11.2px;color:#ffffff;font-weight:800;line-height:1.45;">🚨 ${esc(mc.b2bPendingAlerts.map(a => a.badgeText).join(' · '))} — Đội B2B được NBA cho nộp báo cáo muộn đến 1:00 PM giờ địa phương; nên chạy lại Lượt 1 lúc <strong>1:30–1:45 PM CST</strong> và Lượt 2 trước tip-off <strong>30–40 phút</strong>!</div>` : ''}
+      ${(mc.doubtfulPlayers && mc.doubtfulPlayers.length) ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;margin-bottom:9px;background:rgba(234,88,12,0.28);border:1px solid #fb923c;font-size:11px;color:#ffedd5;">
+        <span>🟠 <strong>${mc.doubtfulPlayers.length} ca DOUBTFUL (~20% ra sân):</strong> ${esc(mc.doubtfulPlayers.map(x => `${x.name} (${x.teamAbbr})`).join(', '))} — tự động loại khỏi rotation khi còn ≤ 90p trước tip-off!</span>
+        <button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ Chỉnh tay</button>
+      </div>` : ''}
       ${(mc.closeGameAdvisory && mc.closeGameAdvisory.active) ? `<div style="padding:7.5px 10px;border-radius:10px;margin-bottom:9px;background:rgba(251,191,36,0.20);border:1.2px solid #fde047;font-size:11px;color:#fef9c3;line-height:1.4;">${esc(mc.closeGameAdvisory.text)}</div>` : ''}
       ${(mc.gtdPlayers && mc.gtdPlayers.length) ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;margin-bottom:9px;background:rgba(245,158,11,0.22);border:1px solid #fde047;font-size:11px;color:#fef9c3;">
-        <span>⚠️ <strong>${mc.gtdPlayers.length} ca GTD đã bị loại khỏi Kèo Sáng:</strong> ${esc(mc.gtdPlayers.map(x => `${x.name} (${x.teamAbbr})`).join(', '))} — trước tip-off bấm chuyển <strong>GTD → OUT</strong> nếu nghỉ!</span>
-        <button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ Chỉnh GTD → OUT</button>
+        <span>⚠️ <strong>${mc.gtdPlayers.length} ca QUESTIONABLE (~50% ra sân · không ép thành OUT):</strong> ${esc(mc.gtdPlayers.map(x => `${x.name} (${x.teamAbbr})`).join(', '))} — đã khóa khỏi Kèo Sáng, chốt lại 30–40p trước tip-off!</span>
+        <button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.switchSubTab('hw')">⚙️ Chỉnh Q/D/OUT</button>
       </div>` : ''}
 
       <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px;">
@@ -15384,7 +15458,7 @@ const t = simState.tuners;
 const renderTeamRoster = (sd, abbr) => {
 const list = simState.rosters[sd] || [];
       return `<div>
-        <div class="sim-panel-title"><span>${esc(abbr)} (${list.filter(x => x.status !== 'OUT').length} Active)</span><span style="font-size:9.6px;color:#fde68a;">Chạm để đổi OUT/GTD</span></div>
+        <div class="sim-panel-title"><span>${esc(abbr)} (${list.filter(x => x.status !== 'OUT').length} Active)</span><span style="font-size:9.6px;color:#fde68a;">Chạm đổi Q / D / OUT</span></div>
         ${list.map((p, idx) => {
 const statSnap = simState.sport === 'NBA'
 ? `${p.min}p · ${p.pts}/${p.reb}/${p.ast}`
@@ -15422,8 +15496,8 @@ const statSnap = simState.sport === 'NBA'
       </div>
     `;
 }
-const SIM_LAYER2_KEY = 'checkkeo_layer2_v11319';
-const SIM_LAYER2_FALLBACK_KEYS = ['checkkeo_layer2_v11318', 'checkkeo_layer2_v11317', 'checkkeo_layer2_v11316', 'checkkeo_layer2_v11312', 'checkkeo_layer2_v11311', 'checkkeo_layer2_v11310'];
+const SIM_LAYER2_KEY = 'checkkeo_layer2_v11320';
+const SIM_LAYER2_FALLBACK_KEYS = ['checkkeo_layer2_v11319', 'checkkeo_layer2_v11318', 'checkkeo_layer2_v11317', 'checkkeo_layer2_v11316', 'checkkeo_layer2_v11312', 'checkkeo_layer2_v11311', 'checkkeo_layer2_v11310'];
 const SIM_LAYER2_TTL_MS = 12 * 60 * 60 * 1000;
 function makeEmptyLayer2State(sp) {
 return {
@@ -17102,7 +17176,7 @@ if (p.gameKey && p.gameKey !== gm.gameKey) return;
 if (excludeSet.has(normStr(p.name))) return;
 const isUserPinned = includeSet.has(normStr(p.name));
 // HARD PROJECTION-FIRST ANTI-TRASH GATE (v11.3.11: block returning/missed-last-game everywhere!)
-if (p.status === 'OUT' || p.status === 'GTD' || p.isReturningStar || p.missedLastGame) return;
+if (p.status === 'OUT' || p.status === 'DOUBTFUL' || p.status === 'GTD' || p.isReturningStar || p.missedLastGame) return;
 const isFoulProneNba = !!(sp === 'NBA' && (p.isFoulRisk || (Number(p.pfRate || 0) >= 3.4)));
 if (isLottoUnderWin && isFoulProneNba && !isUserPinned) return;
 if (isAltFloor && !isLottoUnderWin && sp === 'NBA' && isFoulProneNba && !isUserPinned && (!p.starter || (p.projMin || 0) < (isLongAltFloor ? 24.5 : 28.0))) return;
@@ -19075,7 +19149,7 @@ const scrim = (p.baseRushYds || 0) + (p.baseRecYds || 0);
 return { off: clamp(scrim / 55, 0.3, 1.65), def: (p.pos === 'LB' || p.pos === 'CB' || p.pos === 'S') ? 0.55 : 0 };
 }
 function statusActiveFactor(st) {
-return st === 'OUT' ? 0.0 : (st === 'GTD' ? 0.88 : 1.0);
+return st === 'OUT' ? 0.0 : (st === 'DOUBTFUL' ? 0.25 : (st === 'GTD' ? 0.72 : 1.0));
 }
 function recalcManualRvTargets() {
 const sp = simState.sport;
@@ -19632,7 +19706,8 @@ cycleStatus(sd, idx) {
 const p = simState.rosters[sd] && simState.rosters[sd][idx];
 if (!p) return;
 simState.hasManualEdits = true;
-p.status = p.status === 'ACTIVE' ? 'GTD' : (p.status === 'GTD' ? 'OUT' : 'ACTIVE');
+p.status = p.status === 'ACTIVE' ? 'GTD' : (p.status === 'GTD' ? 'DOUBTFUL' : (p.status === 'DOUBTFUL' ? 'OUT' : 'ACTIVE'));
+p.playProb = p.status === 'OUT' ? 0 : (p.status === 'DOUBTFUL' ? 0.20 : (p.status === 'GTD' ? 0.50 : 1.0));
 p.outWeight = (p.status === 'OUT' && p.initialStatus !== 'OUT') ? 0.85 : (p.status === 'OUT' ? 0.20 : 1.0);
 const g = simState.activeGame;
 const b = bridge();
@@ -21485,7 +21560,10 @@ const arr = [...gPrefix, ...sArr];
 return arr.length ? `${abbr}: ${arr.join(', ')}` : '';
 };
 const outLine = [fmtStatusList('away', g.awayAbbr, 'OUT'), fmtStatusList('home', g.homeAbbr, 'OUT')].filter(Boolean).join(' | ');
+const dbtLine = [fmtStatusList('away', g.awayAbbr, 'DOUBTFUL'), fmtStatusList('home', g.homeAbbr, 'DOUBTFUL')].filter(Boolean).join(' | ');
 const gtdLine = [fmtStatusList('away', g.awayAbbr, 'GTD'), fmtStatusList('home', g.homeAbbr, 'GTD')].filter(Boolean).join(' | ');
+const syncLineRep = mc.injurySyncStr ? `🕒 Injury Sync: ${mc.injurySyncStr}` : '';
+const b2bNoRepLine = (mc.b2bPendingAlerts && mc.b2bPendingAlerts.length) ? `🚨 ${mc.b2bPendingAlerts.map(a => a.badgeText).join(' · ')}` : '';
 const fmtBoxTable = (sd, abbr) => {
 const rows = (mc.boxForecast && mc.boxForecast[sd]) || [];
 if (!rows.length) return '';
@@ -21525,8 +21603,11 @@ const lines = [
 `CHECK KÈO ${SIM_VERSION} · BÁO CÁO GIẢ LẬP [${sp}] — ${g.awayAbbr} @ ${g.homeAbbr}${dateStr ? ` (${dateStr})` : ''}`,
 `🔒 Dự báo Chuẩn ${mc.nSims.toLocaleString()} Sims (Seed #${mc.seedCode || 'STD'}): **${g.awayAbbr} ${mc.avgAway} - ${mc.avgHome} ${g.homeAbbr}** | Thắng: ${g.awayAbbr} ${mc.awayWinPct}% / ${g.homeAbbr} ${mc.homeWinPct}% | Spread: ${spHomeTxt} | Tổng: ${mc.avgTotal} | ${sp === 'NHL' ? 'Blowout 3+ bàn' : 'Blowout Q4'}: ${mc.blowoutPct}%`,
 `⚙️ Tham số: Pace ${Math.round(t.pace * 100)}% · Thủ ${g.awayAbbr} ${Math.round(t.awayDef * 100)}% / ${g.homeAbbr} ${Math.round(t.homeDef * 100)}% · ${sp === 'NHL' ? `Meltdown/EN P1-P3=${t.blowoutQ4 ? 'Bật' : 'Tắt'}` : `Q4 Blowout=${t.blowoutQ4 ? 'Bật' : 'Tắt'}`}${sp === 'NHL' && (t.awayGoalie?.name || t.homeGoalie?.name) ? ` · Goalies: ${g.awayAbbr} ${t.awayGoalie?.name || '?'}${t.awayGoalie?.svPct ? ' (' + (t.awayGoalie.svPct * 100).toFixed(1) + '%)' : ''} vs ${g.homeAbbr} ${t.homeGoalie?.name || '?'}${t.homeGoalie?.svPct ? ' (' + (t.homeGoalie.svPct * 100).toFixed(1) + '%)' : ''}` : ''}${t.weatherLabel ? ` · Thời tiết: ${t.weatherLabel}` : ''}`,
-outLine ? `🏥 OUT áp dụng: ${outLine}` : '',
-gtdLine ? `⚠️ GTD áp dụng: ${gtdLine}` : '',
+syncLineRep,
+b2bNoRepLine,
+outLine ? `🚫 OUT áp dụng: ${outLine}` : '',
+dbtLine ? `🟠 DOUBTFUL (~20%) áp dụng: ${dbtLine}` : '',
+gtdLine ? `⚠️ QUESTIONABLE (~50%) áp dụng: ${gtdLine}` : '',
 mc.closeGameAdvisory && mc.closeGameAdvisory.active ? mc.closeGameAdvisory.text : '',
 simState.hwFactors.length ? `📌 Tín hiệu Homework: ${simState.hwFactors.map(f => f.text).join(' · ')}` : '',
 simState.activeAiHw && simState.activeAiHw.boxCoachAndRotation ? `🎙️ Coach Read (13 BOX): ${simState.activeAiHw.boxCoachAndRotation}` : '',

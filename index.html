@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v11 PRO" />
   <meta name="theme-color" content="#0d3b22" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v11.3.19 PRO — Trợ Lý Hỏi Sim (13 BOX Tuần Tự Chống 429 · RosterSig Đồng Bộ · Auto-Repair JSON · 5K–10K Sims)</title>
+  <title>Check Kèo v11.3.20 PRO — Trợ Lý Hỏi Sim (Override Chấn Thương 3 Tầng · Cảnh Báo B2B 1:30 CST · Tự Xả Cache 13 BOX)</title>
   <style>:root {
 --bg: #0d3b22;
 --bg-deep: #062415;
@@ -548,6 +548,9 @@ color: #fef3c7;
 .slate-item { padding: 11px 12px; background: rgba(13, 60, 34, 0.76); border: 1px solid var(--border-soft); border-left: 3.5px solid #fde047; border-radius: 13px; margin-bottom: 9px; font-size: 12.2px; color: #ffffff; }
 .tag { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; margin-right: 4px; }
 .tag-b2b { background: rgba(239, 68, 68, 0.34); color: #fecaca; border: 1px solid #f87171; }
+.tag-b2b-noreport { background: rgba(220, 38, 38, 0.80); color: #ffffff; border: 1.4px solid #fca5a5; font-weight: 900; box-shadow: 0 0 8px rgba(239,68,68,0.45); }
+.tag-injsync { background: rgba(15, 118, 110, 0.38); color: #99f6e4; border: 1px solid #2dd4bf; font-weight: 800; }
+.tag-doubtful { background: rgba(234, 88, 12, 0.38); color: #fed7aa; border: 1px solid #fb923c; font-weight: 800; }
 .tag-blowout { background: rgba(251, 191, 36, 0.28); color: #fef08a; border: 1px solid #fde047; }
 .tag-sport { background: var(--gold-grad); color: var(--crimson-ink); border: 1px solid #fef9c3; }
 .api-key-input { width: 100%; background: #fffdf5; color: #072415; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
@@ -1244,7 +1247,7 @@ box-shadow: 0 3px 12px rgba(251, 191, 36, 0.46);
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge">👑 v11.3.19 PRO</span>
+          <span class="ver-badge">👑 v11.3.20 PRO</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1574,7 +1577,7 @@ box-shadow: 0 3px 12px rgba(251, 191, 36, 0.46);
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.19 PRO...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.20 PRO...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -1628,6 +1631,10 @@ weatherCache: {},
 geoCache: {},
 lastSyncTs: 0,
 syncedAtStr: '',
+injurySyncTs: 0,
+injurySyncStr: '',
+injurySourceSummary: 'NBA Official / RotoWire / Underdog / 5 Hộc > ESPN',
+injuryOverrideCountV11320: 0,
 userPinnedCustomDate: false,
 lastAutoCstDate: '',
 activeSyncPromise: null,
@@ -2396,9 +2403,11 @@ if (g.dayOffset && g.dayOffset > 0 && (lg !== 'NFL' || hasTodayForLg)) continue;
 const hw = g.homework || {};
 const aOut = (hw.awayOut || []).filter(p => p && p.name);
 const hOut = (hw.homeOut || []).filter(p => p && p.name);
+const aDbt = (hw.awayDoubtful || []).filter(p => p && p.name);
+const hDbt = (hw.homeDoubtful || []).filter(p => p && p.name);
 const aQ = (hw.awayQ || []).filter(p => p && p.name);
 const hQ = (hw.homeQ || []).filter(p => p && p.name);
-if (!aOut.length && !hOut.length && !aQ.length && !hQ.length) continue;
+if (!aOut.length && !hOut.length && !aDbt.length && !hDbt.length && !aQ.length && !hQ.length) continue;
 const titleParts = [];
 if (aOut.length) titleParts.push(`${g.awayAbbr} OUT (${aOut.length}): ${aOut.slice(0, 5).map(p => p.name).join(', ')}`);
 if (hOut.length) titleParts.push(`${g.homeAbbr} OUT (${hOut.length}): ${hOut.slice(0, 5).map(p => p.name).join(', ')}`);
@@ -2407,10 +2416,10 @@ if (aQ.length) titleParts.push(`${g.awayAbbr} GTD: ${aQ.slice(0, 4).map(p => p.n
 if (hQ.length) titleParts.push(`${g.homeAbbr} GTD: ${hQ.slice(0, 4).map(p => p.name).join(', ')}`);
 }
 const qSummaryParts = [];
-if (titleParts.length && (aQ.length || hQ.length)) {
-if (aQ.length) qSummaryParts.push(`${g.awayAbbr} Q/GTD: ${aQ.slice(0, 5).map(p => p.name).join(', ')}`);
-if (hQ.length) qSummaryParts.push(`${g.homeAbbr} Q/GTD: ${hQ.slice(0, 5).map(p => p.name).join(', ')}`);
-}
+if (aDbt.length) qSummaryParts.push(`${g.awayAbbr} DOUBTFUL: ${aDbt.slice(0, 4).map(p => p.name).join(', ')}`);
+if (hDbt.length) qSummaryParts.push(`${g.homeAbbr} DOUBTFUL: ${hDbt.slice(0, 4).map(p => p.name).join(', ')}`);
+if (aQ.length) qSummaryParts.push(`${g.awayAbbr} Q (~50%): ${aQ.slice(0, 5).map(p => p.name).join(', ')}`);
+if (hQ.length) qSummaryParts.push(`${g.homeAbbr} Q (~50%): ${hQ.slice(0, 5).map(p => p.name).join(', ')}`);
 const roomAlerts = typeof getGameRoomAlertsV74 === 'function' ? getGameRoomAlertsV74(g) : [];
 if (roomAlerts.length) {
 qSummaryParts.push(roomAlerts.map(a => a.read).join(' · '));
@@ -2532,6 +2541,15 @@ if (liveItems.length) srcParts.push('ESPN Direct');
 }
 if (liveItems.length) totalAdded += mergeIntoIntelMemoryV76(liveItems);
 intelRadarStateV76.lastSyncTs = Date.now();
+if (totalAdded > 0 && (hubDB.games.length || hubDB.nextDayGames.length)) {
+try {
+const ovResV11320 = applyInjuryNormalizationAndOverridesV62();
+renderSlateDrawer();
+if (window.CheckKeoSimulator && activeSubViewV8 === 'sim' && ovResV11320 && ovResV11320.purgedGamesCount > 0) {
+window.CheckKeoSimulator.syncFromCheckKeo({ background: true, manual: false });
+}
+} catch (e) {}
+}
 const metaEl = document.getElementById('intelSyncMeta');
 if (metaEl) {
 metaEl.textContent = `Sync ${intelRadarStateV76.syncedAtStr || intelRadarStateV76.repoSyncedAt || 'OK'} (${srcParts.join(' + ') || 'Local'} · +${totalAdded} mới)`;
@@ -3103,6 +3121,251 @@ return el ? String(el.value || '').trim() : '';
 function getManualOverrideSigV62() {
 return norm(getManualOverrideRawV62());
 }
+function getCstNowPartsV11320() {
+try {
+const now = new Date();
+const fmt = new Intl.DateTimeFormat('en-US', {
+timeZone: 'America/Chicago',
+year: 'numeric', month: '2-digit', day: '2-digit',
+hour: '2-digit', minute: '2-digit', hour12: false
+});
+const parts = fmt.formatToParts(now);
+const getP = (t) => (parts.find(p => p.type === t) || {}).value || '00';
+const yr = getP('year');
+const mo = getP('month');
+const dy = getP('day');
+let hr = parseInt(getP('hour'), 10);
+if (hr === 24) hr = 0;
+const mn = parseInt(getP('minute'), 10);
+const hh = String(hr).padStart(2, '0');
+const mm = String(mn).padStart(2, '0');
+return {
+dateStr: `${yr}-${mo}-${dy}`,
+hour24: hr,
+minute: mn,
+hhmmCst: `${hh}:${mm} CST`,
+isBefore1330Cst: (hr < 13) || (hr === 13 && mn < 30),
+ts: now.getTime()
+};
+} catch (e) {
+const d = new Date();
+const hh = String(d.getHours()).padStart(2, '0');
+const mm = String(d.getMinutes()).padStart(2, '0');
+return {
+dateStr: d.toISOString().slice(0, 10),
+hour24: d.getHours(),
+minute: d.getMinutes(),
+hhmmCst: `${hh}:${mm} CST`,
+isBefore1330Cst: d.getHours() < 13 || (d.getHours() === 13 && d.getMinutes() < 30),
+ts: d.getTime()
+};
+}
+}
+function parseGameTipOffMinutesUntilV11320(g) {
+if (!g) return null;
+const nowMs = Date.now();
+const isoCand = g.commenceTime || g.isoDate || g.startTimeIso || g.dateIso || '';
+if (isoCand) {
+const tMs = Date.parse(isoCand);
+if (Number.isFinite(tMs)) return Math.round((tMs - nowMs) / 60000);
+}
+const gDate = String(g.gameDate || '').trim();
+const cstNow = getCstNowPartsV11320();
+if (gDate && gDate > cstNow.dateStr) return 999;
+if (gDate && gDate < cstNow.dateStr) return -180;
+const tsStr = String(g.timeStr || '').trim();
+const m = tsStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+if (!m) return null;
+let hh = parseInt(m[1], 10);
+const mm = parseInt(m[2], 10);
+const ap = (m[3] || '').toUpperCase();
+if (ap === 'PM' && hh < 12) hh += 12;
+if (ap === 'AM' && hh === 12) hh = 0;
+if (/\b(ET|EST|EDT)\b/i.test(tsStr)) hh -= 1;
+else if (/\b(PT|PST|PDT)\b/i.test(tsStr)) hh += 2;
+else if (/\b(MT|MST|MDT)\b/i.test(tsStr)) hh += 1;
+const tipMinOfDay = hh * 60 + mm;
+const nowMinOfDay = cstNow.hour24 * 60 + cstNow.minute;
+return tipMinOfDay - nowMinOfDay;
+}
+function isGameNearTipOffV11320(g, thresholdMin = 90) {
+const mins = parseGameTipOffMinutesUntilV11320(g);
+return mins !== null && mins <= thresholdMin;
+}
+function getGameB2bReportAlertV11320(g) {
+if (!g || String(g.league || '').toUpperCase() !== 'NBA') return [];
+const cstNow = getCstNowPartsV11320();
+const gDate = String(g.gameDate || cstNow.dateStr).trim();
+if (gDate !== cstNow.dateStr || !cstNow.isBefore1330Cst) return [];
+const hw = g.homework || {};
+const awayCnt = (hw.awayOut || []).length + (hw.awayDoubtful || []).length + (hw.awayQ || []).length;
+const homeCnt = (hw.homeOut || []).length + (hw.homeDoubtful || []).length + (hw.homeQ || []).length;
+const alerts = [];
+if (g.awayB2B && awayCnt === 0) {
+alerts.push({
+side: 'away',
+team: g.awayAbbr,
+road: true,
+badgeText: `⚠️ CHƯA CÓ BÁO CÁO B2B (${g.awayAbbr} · 0 ca trước 1:30 PM CST)`
+});
+}
+if (g.homeB2B && homeCnt === 0) {
+alerts.push({
+side: 'home',
+team: g.homeAbbr,
+road: false,
+badgeText: `⚠️ CHƯA CÓ BÁO CÁO B2B (${g.homeAbbr} · 0 ca trước 1:30 PM CST)`
+});
+}
+return alerts;
+}
+function getInjurySourcePriorityV11320(srcInput, obj = null) {
+if (obj && obj._manual) return 100;
+const joined = Array.isArray(srcInput)
+? srcInput.map(x => String(x || '')).join(' | ')
+: String(srcInput || (obj && (obj.source || (Array.isArray(obj.sources) ? obj.sources.join(' | ') : ''))) || '');
+const s = joined.toLowerCase();
+if (!s) return 35;
+if (/manual\s*override/.test(s)) return 100;
+if (/nba\.com|nba\s*official|official\s*injury\s*report|official\s*pdf/.test(s)) return 92;
+if (/underdog|rotowire|shams|charania|woj|haynes|stein|beat|twitter|x\.com/.test(s)) return 84;
+if (/dailyfaceoff|cbs\s*sports|nhl\.com|nfl\.com|5\s*hộc|repo\s*24\/7/.test(s)) return 72;
+if (/espn/.test(s)) return 30;
+return 50;
+}
+function getPrimaryInjurySourceLabelV11320(srcInput, obj = null) {
+if (obj && obj._manual) return 'Manual';
+const arr = Array.isArray(srcInput) ? srcInput : [srcInput || (obj && obj.source) || ''];
+const list = arr.map(x => String(x || '').trim()).filter(Boolean);
+if (!list.length) return 'API';
+list.sort((a, b) => getInjurySourcePriorityV11320(b) - getInjurySourcePriorityV11320(a));
+return list[0];
+}
+function extractIntelInjuryOverridesV11320() {
+const outMap = new Map();
+const nowMs = Date.now();
+const MAX_AGE_MS = 18 * 3600 * 1000;
+const items = (typeof intelRadarStateV76 !== 'undefined' && Array.isArray(intelRadarStateV76.items))
+? intelRadarStateV76.items
+: [];
+const putIntel = (rawName, tier, meta) => {
+const nFull = norm(rawName);
+if (!nFull || nFull.length < 4) return;
+const nBase = canonicalPlayerKeyV88(rawName) || stripSuffixTokens(nFull).join(' ') || nFull;
+const rec = {
+displayName: rawName.trim(),
+tier,
+nFull,
+nBase,
+sport: meta.sport || '',
+source: meta.source || '5 Hộc Live',
+priority: meta.priority || 80,
+ts: meta.ts || nowMs,
+comment: meta.comment || '',
+tradePending: !!meta.tradePending
+};
+const prev = outMap.get(nBase);
+if (!prev || rec.priority > prev.priority || (rec.priority === prev.priority && rec.ts >= prev.ts)) {
+outMap.set(nBase, rec);
+outMap.set(nFull, rec);
+}
+};
+for (const it of items) {
+if (!it || it.archived) continue;
+if (String(it.id || '').startsWith('slate_live_inj_')) continue;
+const ts = Number(it.ts) || 0;
+if (ts > 0 && (nowMs - ts) > MAX_AGE_MS) continue;
+const srcStr = String(it.source || '');
+const pri = getInjurySourcePriorityV11320(srcStr, it);
+const isFastFeed = pri >= 70 || /underdog|rotowire|nba\s*official|shams|beat|repo|x\.com|twitter|manual/i.test(srcStr);
+if (!isFastFeed) continue;
+const sp = String(it.sport || '').toUpperCase();
+const title = String(it.title || '');
+const summary = String(it.summary || '');
+const fullTxt = `${title} ${summary}`;
+const isTradePending = /\b(trade\s*pending|pending\s*physical|recently\s*traded|not\s*yet\s*with\s*team)\b/i.test(fullTxt);
+if (it.injuryOverride && String(it.injuryOverride).trim()) {
+const parsed = parseManualInjuryOverrideV62(it.injuryOverride);
+parsed.list.forEach(r => {
+putIntel(r.displayName, r.tier, {
+sport: sp,
+source: srcStr || '5 Hộc Override',
+priority: Math.max(78, pri),
+ts,
+comment: clipClean(title, 95),
+tradePending: isTradePending
+});
+});
+}
+const ents = Array.isArray(it.entities) ? it.entities : [];
+if (!ents.length) continue;
+const hasUpgradeIn = /\b(upgraded\s+to\s+(?:available|active|probable)|cleared\s+to\s+play|will\s+play|available\s+to\s+play|off\s+injury\s+report|removed\s+from\s+injury\s+report)\b/i.test(fullTxt);
+const hasUpgradeQ = /\b(upgraded\s+to\s+questionable|listed\s+as\s+questionable|now\s+questionable|downgraded\s+to\s+questionable|game-time\s+decision|\bgtd\b)\b/i.test(fullTxt);
+const hasDoubtful = /\b(listed\s+as\s+doubtful|downgraded\s+to\s+doubtful|doubtful\s+for|doubtful\s+vs|doubtful\s+to\s+play)\b/i.test(fullTxt);
+const hasRuledOut = /\b(ruled\s+out|will\s+not\s+play|won't\s+play|late\s+scratch|scratched\s+for|sidelined\s+for|out\s+tonight|out\s+vs)\b/i.test(fullTxt);
+if (hasUpgradeIn || hasUpgradeQ || hasDoubtful || hasRuledOut || isTradePending) {
+const inferredTier = hasRuledOut ? 'OUT'
+: (hasDoubtful ? 'DOUBTFUL'
+: (hasUpgradeQ || isTradePending ? 'Q' : 'IN'));
+ents.forEach(ent => {
+const eStr = String(ent || '').trim();
+if (!eStr || eStr.length < 5 || !eStr.includes(' ')) return;
+const escE = eStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const nearRe = new RegExp(`${escE}[^.;|]{0,55}(?:ruled\\s+out|will\\s+not\\s+play|won't\\s+play|late\\s+scratch|doubtful|questionable|gtd|available|probable|cleared|trade\\s+pending|pending\\s+physical)`, 'i');
+const revRe = new RegExp(`(?:ruled\\s+out|doubtful|questionable|available|upgraded|trade\\s+pending)[^.;|]{0,35}${escE}`, 'i');
+if (nearRe.test(fullTxt) || revRe.test(fullTxt) || ents.filter(x => String(x || '').includes(' ')).length === 1) {
+putIntel(eStr, inferredTier, {
+sport: sp,
+source: srcStr || '5 Hộc Live',
+priority: Math.max(76, pri),
+ts,
+comment: clipClean(title, 95),
+tradePending: isTradePending
+});
+}
+});
+}
+}
+return outMap;
+}
+function computeGameInjuryHashV11320(g) {
+if (!g) return '';
+const hw = g.homework || {};
+const ser = (arr) => (arr || [])
+.map(p => canonicalPlayerKeyV88(p && p.name) || stripSuffixTokens(norm(p && p.name)).join(' ') || norm(p && p.name))
+.filter(Boolean)
+.sort()
+.join(',');
+return `O:${ser(hw.awayOut)}|${ser(hw.homeOut)}||D:${ser(hw.awayDoubtful)}|${ser(hw.homeDoubtful)}||Q:${ser(hw.awayQ)}|${ser(hw.homeQ)}||M:${getManualOverrideSigV62()}`;
+}
+function purgeStaleHomeworkCacheForKeysV11320(changedKeysSet) {
+if (!changedKeysSet || !changedKeysSet.size) return 0;
+let purged = 0;
+if (Array.isArray(currentGamesHomework) && currentGamesHomework.length) {
+const before = currentGamesHomework.length;
+currentGamesHomework = currentGamesHomework.filter(gh => !(gh && gh.gameKey && changedKeysSet.has(gh.gameKey)));
+purged += Math.max(0, before - currentGamesHomework.length);
+}
+Object.values(sportWorkspacesV8 || {}).forEach(ws => {
+if (ws && Array.isArray(ws.gamesHomework) && ws.gamesHomework.length) {
+ws.gamesHomework = ws.gamesHomework.filter(gh => !(gh && gh.gameKey && changedKeysSet.has(gh.gameKey)));
+}
+});
+try {
+const map = loadHw13CacheMapV1053();
+let touched = false;
+Object.keys(map).forEach(k => {
+const gkPart = k.split('|')[0];
+if (changedKeysSet.has(gkPart)) {
+delete map[k];
+touched = true;
+purged++;
+}
+});
+if (touched) writeHw13CacheMapV1053(map);
+} catch (e) {}
+return purged;
+}
 function getScopedManualOverrideV63(legs) {
 const raw = getManualOverrideRawV62();
 if (!raw) return '';
@@ -3115,7 +3378,7 @@ const activeLeagues = new Set(
 if (!activeLeagues.size) return raw;
 const { list } = parseManualInjuryOverrideV62(raw);
 if (!list.length) return raw;
-const kept = { Q: [], IN: [], OUT: [] };
+const kept = { Q: [], DOUBTFUL: [], IN: [], OUT: [] };
 const allGames = [...(hubDB.games || []), ...(hubDB.nextDayGames || []), ...(hubDB.nflDay2Games || [])];
 list.forEach(rec => {
 const inj = (hubDB.origInjuries && (hubDB.origInjuries[rec.nFull] || hubDB.origInjuries[rec.nBase])) || null;
@@ -3135,30 +3398,36 @@ break;
 }
 }
 if (!lg || activeLeagues.has(lg)) {
-kept[rec.tier].push(rec.displayName);
+(kept[rec.tier] || kept.Q).push(rec.displayName);
 }
 });
 return [
+kept.OUT.length ? `OUT: ${kept.OUT.join(', ')}` : '',
+kept.DOUBTFUL.length ? `DOUBTFUL: ${kept.DOUBTFUL.join(', ')}` : '',
 kept.Q.length ? `Q: ${kept.Q.join(', ')}` : '',
-kept.IN.length ? `IN: ${kept.IN.join(', ')}` : '',
-kept.OUT.length ? `OUT: ${kept.OUT.join(', ')}` : ''
+kept.IN.length ? `IN: ${kept.IN.join(', ')}` : ''
 ].filter(Boolean).join(' | ');
 }
 function classifyInjuryTierV62(rawStatus = '', rawComment = '', isListedStarter = false) {
 const st = String(rawStatus || '').toLowerCase().trim();
 const cmt = String(rawComment || '').toLowerCase().trim();
 const text = `${st} ${cmt}`;
-const explicitRuledOut = /\b(ruled\s+out|will\s+not\s+play|won't\s+play|out\s+indefinitely|out\s+for\s+season|remains\s+out|placed\s+on\s+ir|inactive|suspended|g\s*league|two-way)\b/i.test(text);
+const explicitRuledOut = /\b(ruled\s+out|will\s+not\s+play|won't\s+play|out\s+indefinitely|out\s+for\s+season|remains\s+out|placed\s+on\s+ir|inactive|suspended|g\s*league|two-way|late\s+scratch|scratched)\b/i.test(text);
 const explicitProbableOrIn = /\b(probable|available|active|cleared|expected\s+to\s+play|will\s+play|upgraded\s+to\s+available|upgraded\s+to\s+probable|removed\s+from\s+injury|off\s+injury\s+report|healthy|full\s+go)\b/i.test(text);
-const explicitQ = /\b(questionable|gtd|game-time|day-to-day|dtd|uncertain|downgraded\s+to\s+questionable)\b/i.test(text);
-if (explicitProbableOrIn && !explicitRuledOut) return 'IN';
-if (explicitQ && !explicitRuledOut) return 'Q';
-if (/^(o|out|ofs|ir|ltir)$/i.test(st) || /\b(out|doubtful|ir|ltir|injured\s+reserve|pup|suspended|inactive|resting|load\s+management|dnp|sidelined)\b/i.test(st)) {
+const explicitDoubtful = /^(d|dbt|doubtful)$/i.test(st) || /\b(doubtful|unlikely\s+to\s+play|not\s+expected\s+to\s+play)\b/i.test(text);
+const explicitTradePending = /\b(trade\s*pending|pending\s*physical|recently\s*traded|not\s*yet\s*with\s*team)\b/i.test(text);
+const explicitQ = /\b(questionable|gtd|game-time|day-to-day|dtd|uncertain|upgraded\s+to\s+questionable|downgraded\s+to\s+questionable)\b/i.test(text);
+if (explicitProbableOrIn && !explicitRuledOut && !explicitDoubtful) return 'IN';
+if (explicitQ && !explicitRuledOut && !explicitDoubtful) return 'Q';
+if (explicitDoubtful && !explicitRuledOut) return 'DOUBTFUL';
+if (explicitTradePending && !explicitRuledOut) return 'Q';
+if (/^(o|out|ofs|ir|ltir)$/i.test(st) || /\b(out|ir|ltir|injured\s+reserve|pup|suspended|inactive|resting|load\s+management|dnp|sidelined)\b/i.test(st)) {
 if (isListedStarter === true && !explicitRuledOut && !/\b(manual|dnp|game-day)\b/i.test(text)) return 'Q';
 return 'OUT';
 }
 if (explicitRuledOut) return 'OUT';
-if (explicitQ) return 'Q';
+if (explicitDoubtful) return 'DOUBTFUL';
+if (explicitQ || explicitTradePending) return 'Q';
 return 'IN';
 }
 function parseManualInjuryOverrideV62(rawText = '') {
@@ -3167,12 +3436,14 @@ const list = [];
 if (!rawText || !rawText.trim()) return { map, list };
 const segments = String(rawText).split(/[|\n;]+/);
 for (const seg of segments) {
-const m = seg.match(/^\s*(OUT|DOUBTFUL|Q|GTD|QUESTIONABLE|IN|PROBABLE|AVAILABLE|ACTIVE)\s*:\s*(.+)$/i);
+const m = seg.match(/^\s*(OUT|DOUBTFUL|DBT|Q|GTD|QUESTIONABLE|IN|PROBABLE|AVAILABLE|ACTIVE)\s*:\s*(.+)$/i);
 if (!m) continue;
 const tag = m[1].toUpperCase();
-const tier = (tag === 'OUT' || tag === 'DOUBTFUL')
+const tier = (tag === 'OUT')
 ? 'OUT'
-: ((tag === 'IN' || tag === 'PROBABLE' || tag === 'AVAILABLE' || tag === 'ACTIVE') ? 'IN' : 'Q');
+: ((tag === 'DOUBTFUL' || tag === 'DBT')
+? 'DOUBTFUL'
+: ((tag === 'IN' || tag === 'PROBABLE' || tag === 'AVAILABLE' || tag === 'ACTIVE') ? 'IN' : 'Q'));
 const names = m[2].split(',').map(s => s.trim()).filter(Boolean);
 for (const displayName of names) {
 const nFull = norm(displayName);
@@ -3205,8 +3476,10 @@ const src = hw || {};
 return {
 ...src,
 awayOut: Array.isArray(src.awayOut) ? src.awayOut.map(x => ({ ...x })) : [],
+awayDoubtful: Array.isArray(src.awayDoubtful) ? src.awayDoubtful.map(x => ({ ...x })) : [],
 awayQ: Array.isArray(src.awayQ) ? src.awayQ.map(x => ({ ...x })) : [],
 homeOut: Array.isArray(src.homeOut) ? src.homeOut.map(x => ({ ...x })) : [],
+homeDoubtful: Array.isArray(src.homeDoubtful) ? src.homeDoubtful.map(x => ({ ...x })) : [],
 homeQ: Array.isArray(src.homeQ) ? src.homeQ.map(x => ({ ...x })) : [],
 positionalRoomAlerts: Array.isArray(src.positionalRoomAlerts) ? src.positionalRoomAlerts.map(x => ({ ...x })) : []
 };
@@ -3214,39 +3487,69 @@ positionalRoomAlerts: Array.isArray(src.positionalRoomAlerts) ? src.positionalRo
 function updateOverrideStatusBadgeV62(countManual = 0) {
 const badge = document.getElementById('ckOverrideStatus');
 if (!badge) return;
-const tsPart = hubDB.syncedAtStr ? `Sync ${hubDB.syncedAtStr}` : '3-Tier RV';
+const syncStamp = hubDB.injurySyncStr ? `Injury Sync: ${hubDB.injurySyncStr}` : (hubDB.syncedAtStr ? `Sync ${hubDB.syncedAtStr}` : '3-Tier RV');
+const intelOvNote = hubDB.injuryOverrideCountV11320 > 0 ? ` · ⚡ ${hubDB.injuryOverrideCountV11320} đè ESPN` : '';
 if (countManual > 0) {
 badge.className = 'override-badge active';
-badge.textContent = `⚡ ${countManual} ghi đè bật · ${tsPart}`;
+badge.textContent = `⚡ ${countManual} ghi đè tay${intelOvNote} · ${syncStamp}`;
 } else {
 badge.className = 'override-badge';
-badge.textContent = `${tsPart} · 0 ghi đè tay`;
+badge.textContent = `${syncStamp}${intelOvNote} · 0 ghi đè tay`;
 }
 }
 function applyInjuryNormalizationAndOverridesV62() {
 const rawOv = getManualOverrideRawV62();
 const { map: manualMap, list: manualList } = parseManualInjuryOverrideV62(rawOv);
+const intelOvMap = extractIntelInjuryOverridesV11320();
 const freshInjuries = {};
 const origInjMap = hubDB.origInjuries || {};
+let fastSourceOverrides = 0;
+const cstNow = getCstNowPartsV11320();
+hubDB.injurySyncTs = cstNow.ts;
+hubDB.injurySyncStr = cstNow.hhmmCst;
+
 Object.entries(origInjMap).forEach(([k, v]) => {
 if (!v) return;
-const stRecV70 = hubDB.nbaStarters && (hubDB.nbaStarters[k] || hubDB.nbaStarters[norm(v.name)]);
+const nFull = norm(v.name || k);
+const nBase = canonicalPlayerKeyV88(v.name || k) || stripSuffixTokens(nFull).join(' ') || nFull;
+const stRecV70 = hubDB.nbaStarters && (hubDB.nbaStarters[k] || hubDB.nbaStarters[nFull] || hubDB.nbaStarters[nBase]);
 const isStarter = !!(stRecV70 && stRecV70.confirmed === true);
-const tier = classifyInjuryTierV62(v.status, v.comment, isStarter);
+const srcPri = getInjurySourcePriorityV11320(v.sources || v.source, v);
+const srcLbl = getPrimaryInjurySourceLabelV11320(v.sources || v.source, v);
+const intelHit = intelOvMap.get(nBase) || intelOvMap.get(nFull) || null;
+let tier = classifyInjuryTierV62(v.status, v.comment, isStarter);
+let effSource = srcLbl;
+let effComment = v.comment || '';
+let isTradePending = /\b(trade\s*pending|pending\s*physical|recently\s*traded)\b/i.test(`${v.status || ''} ${v.comment || ''}`);
+if (intelHit && (!intelHit.sport || !v.league || intelHit.sport === String(v.league).toUpperCase()) && intelHit.priority > srcPri) {
+if (intelHit.tier !== tier) fastSourceOverrides++;
+tier = intelHit.tier;
+effSource = `${intelHit.source} (Đè ${srcLbl})`;
+effComment = intelHit.comment || effComment;
+if (intelHit.tradePending) isTradePending = true;
+}
 if (tier === 'IN') return;
 freshInjuries[k] = {
 ...v,
-status: tier === 'Q' ? 'Questionable (GTD)' : (v.status || 'OUT'),
-_tier: tier
+status: tier === 'OUT'
+? (v.status && !/questionable|gtd|doubtful/i.test(v.status) ? v.status : 'OUT')
+: (tier === 'DOUBTFUL' ? 'Doubtful' : (isTradePending ? 'Questionable (Trade Pending)' : 'Questionable (GTD)')),
+comment: effComment,
+source: effSource,
+sourcePriority: Math.max(srcPri, intelHit ? intelHit.priority : 0),
+playProb: tier === 'OUT' ? 0 : (tier === 'DOUBTFUL' ? 0.20 : 0.50),
+_tier: tier,
+_tradePending: isTradePending
 };
 });
+
 const inferTeamForManualPlayer = (rec) => {
 const origHit = origInjMap[rec.nFull] || origInjMap[rec.nBase];
 if (origHit && origHit.team) return { team: origHit.team, league: origHit.league || '' };
 const stHit = hubDB.nbaStarters && (hubDB.nbaStarters[rec.nFull] || hubDB.nbaStarters[rec.nBase]);
 if (stHit && stHit.team) return { team: stHit.team, league: 'NBA' };
-const allGames = getSportGamesV8(activeSportV8).all;
-for (const g of allGames) {
+const allGamesInf = [...(hubDB.games || []), ...(hubDB.nextDayGames || []), ...(hubDB.nflDay2Games || [])];
+for (const g of allGamesInf) {
 const p37 = g._v37Proj;
 if (!p37 || !p37.teamRosters) continue;
 if (resolveRosterPlayerV37(rec.displayName, p37.teamRosters[g.awayAbbr])) return { team: g.awayAbbr, league: g.league };
@@ -3254,6 +3557,37 @@ if (resolveRosterPlayerV37(rec.displayName, p37.teamRosters[g.homeAbbr])) return
 }
 return { team: '', league: '' };
 };
+
+const seenIntelBases = new Set();
+intelOvMap.forEach((irec) => {
+if (!irec || seenIntelBases.has(irec.nBase)) return;
+seenIntelBases.add(irec.nBase);
+if (irec.tier === 'IN') {
+delete freshInjuries[irec.nFull];
+delete freshInjuries[irec.nBase];
+return;
+}
+if (!freshInjuries[irec.nFull] && !freshInjuries[irec.nBase]) {
+const inf = inferTeamForManualPlayer(irec);
+const obj = {
+name: irec.displayName,
+team: inf.team,
+league: irec.sport || inf.league || '',
+status: irec.tier === 'OUT' ? 'OUT' : (irec.tier === 'DOUBTFUL' ? 'Doubtful' : (irec.tradePending ? 'Questionable (Trade Pending)' : 'Questionable (GTD)')),
+comment: irec.comment || `Cập nhật ưu tiên từ ${irec.source}`,
+source: irec.source,
+sources: [irec.source],
+sourcePriority: irec.priority,
+playProb: irec.tier === 'OUT' ? 0 : (irec.tier === 'DOUBTFUL' ? 0.20 : 0.50),
+_tier: irec.tier,
+_tradePending: !!irec.tradePending
+};
+freshInjuries[irec.nFull] = obj;
+if (irec.nBase) freshInjuries[irec.nBase] = obj;
+fastSourceOverrides++;
+}
+});
+
 for (const rec of manualList) {
 if (rec.tier === 'IN') {
 delete freshInjuries[rec.nFull];
@@ -3267,9 +3601,14 @@ const injObj = {
 name: rec.displayName,
 team: inferred.team,
 league: inferred.league,
-status: rec.tier === 'OUT' ? 'OUT (Manual Override)' : 'Questionable (Manual Override)',
-comment: 'Ghi đè sát giờ bởi người dùng (ưu tiên cao hơn API)',
+status: rec.tier === 'OUT'
+? 'OUT (Manual Override)'
+: (rec.tier === 'DOUBTFUL' ? 'Doubtful (Manual Override)' : 'Questionable (Manual Override)'),
+comment: 'Ghi đè sát giờ bởi người dùng (ưu tiên tuyệt đối)',
+source: 'Manual Override',
 sources: ['Manual Override'],
+sourcePriority: 100,
+playProb: rec.tier === 'OUT' ? 0 : (rec.tier === 'DOUBTFUL' ? 0.20 : 0.50),
 _tier: rec.tier,
 _manual: true
 };
@@ -3277,6 +3616,7 @@ freshInjuries[rec.nFull] = injObj;
 if (rec.nBase) freshInjuries[rec.nBase] = injObj;
 }
 }
+hubDB.injuryOverrideCountV11320 = fastSourceOverrides;
 hubDB.injuries = freshInjuries;
 const bySpMap = { NBA: {}, NHL: {}, NFL: {} };
 Object.entries(freshInjuries).forEach(([k, v]) => {
@@ -3285,76 +3625,152 @@ const lg = String(v.league || (v._manual ? activeSportV8 : '')).toUpperCase();
 if (bySpMap[lg]) bySpMap[lg][k] = v;
 });
 hubDB.injuriesBySport = bySpMap;
+
 const allGames = [...(hubDB.games || []), ...(hubDB.nextDayGames || []), ...(hubDB.nflDay2Games || [])];
 const ovSig = getManualOverrideSigV62();
+const changedGameKeys = new Set();
 for (const g of allGames) {
 if (!g._origHomework) g._origHomework = cloneHomeworkObjV62(g.homework);
+const prevInjHash = g._injuryHashV11320 || '';
 const hw = cloneHomeworkObjV62(g._origHomework);
-const rebuildSide = (rawOut, rawQ, teamAbbr) => {
+const nearTip = isGameNearTipOffV11320(g, 90);
+const rebuildSide = (rawOut, rawDoubtful, rawQ, teamAbbr) => {
 const outMap = new Map();
+const dbtMap = new Map();
 const qMap = new Map();
 const putPlayer = (item, defaultTier) => {
 if (!item || !item.name) return;
-const nBase = canonicalPlayerKeyV88(item.name) || stripSuffixTokens(norm(item.name)).join(' ') || norm(item.name);
+const nFull = norm(item.name);
+const nBase = canonicalPlayerKeyV88(item.name) || stripSuffixTokens(nFull).join(' ') || nFull;
 const ov = lookupManualOverrideV62(item.name, manualMap);
+const intelHit = intelOvMap.get(nBase) || intelOvMap.get(nFull) || null;
+const injRec = origInjMap[nFull] || origInjMap[nBase];
+const srcPri = getInjurySourcePriorityV11320((item.sources || item.source || (injRec && (injRec.sources || injRec.source))), item);
+const srcLbl = getPrimaryInjurySourceLabelV11320((item.sources || item.source || (injRec && (injRec.sources || injRec.source))), item);
 let tier = defaultTier;
+let effSource = srcLbl;
+let isTradePending = /\b(trade\s*pending|pending\s*physical|recently\s*traded)\b/i.test(`${item.status || ''} ${item.comment || ''} ${(injRec && injRec.comment) || ''}`);
 if (ov) {
 tier = ov.tier;
+effSource = 'Manual';
+} else if (intelHit && (!intelHit.sport || intelHit.sport === String(g.league || '').toUpperCase()) && intelHit.priority > srcPri) {
+tier = intelHit.tier;
+effSource = `${intelHit.source} > ${srcLbl}`;
+if (intelHit.tradePending) isTradePending = true;
 } else {
-const stRecItem = hubDB.nbaStarters && (hubDB.nbaStarters[norm(item.name)] || hubDB.nbaStarters[nBase]);
+const stRecItem = hubDB.nbaStarters && (hubDB.nbaStarters[nFull] || hubDB.nbaStarters[nBase]);
 const isSt = !!(stRecItem && stRecItem.confirmed === true);
-const injRec = origInjMap[norm(item.name)] || origInjMap[nBase];
-tier = classifyInjuryTierV62(item.status || (injRec && injRec.status) || (defaultTier === 'OUT' ? 'Out' : 'Questionable'), item.comment || (injRec && injRec.comment) || '', isSt);
+tier = classifyInjuryTierV62(
+item.status || (injRec && injRec.status) || (defaultTier === 'OUT' ? 'Out' : (defaultTier === 'DOUBTFUL' ? 'Doubtful' : 'Questionable')),
+item.comment || (injRec && injRec.comment) || '',
+isSt
+);
 }
-if (tier === 'IN') {
 outMap.delete(nBase);
+dbtMap.delete(nBase);
 qMap.delete(nBase);
-} else if (tier === 'OUT') {
-qMap.delete(nBase);
-outMap.set(nBase, { ...item, status: ov ? 'OUT (Manual)' : (item.status || 'Out'), _manual: !!ov });
+if (tier === 'IN') return;
+if (tier === 'OUT') {
+outMap.set(nBase, { ...item, status: ov ? 'OUT (Manual)' : (item.status && !/questionable|gtd|doubtful/i.test(item.status) ? item.status : 'OUT'), source: effSource, playProb: 0, _tier: 'OUT', _manual: !!ov });
+} else if (tier === 'DOUBTFUL') {
+dbtMap.set(nBase, { ...item, status: ov ? 'Doubtful (Manual)' : (nearTip ? 'Doubtful (Sát giờ)' : 'Doubtful'), source: effSource, playProb: nearTip ? 0.05 : 0.20, _tier: 'DOUBTFUL', _nearTipOut: nearTip, _manual: !!ov });
 } else {
-outMap.delete(nBase);
-qMap.set(nBase, { ...item, status: ov ? 'Questionable (Manual)' : 'Questionable (GTD)', _manual: !!ov });
+qMap.set(nBase, { ...item, status: ov ? 'Questionable (Manual)' : (isTradePending ? 'Questionable (Trade Pending)' : 'Questionable (GTD)'), source: effSource, playProb: 0.50, _tier: 'Q', _tradePending: isTradePending, _manual: !!ov });
 }
 };
 (rawOut || []).forEach(p => putPlayer(p, 'OUT'));
+(rawDoubtful || []).forEach(p => putPlayer(p, 'DOUBTFUL'));
 (rawQ || []).forEach(p => putPlayer(p, 'Q'));
+
+intelOvMap.forEach((irec) => {
+if (!irec || irec.tier === 'IN') return;
+if (irec.sport && irec.sport !== String(g.league || '').toUpperCase()) return;
+const inf = inferTeamForManualPlayer(irec);
+if (inf.team && canonTeamAbbr(g.league, inf.team) === canonTeamAbbr(g.league, teamAbbr)) {
+if (!outMap.has(irec.nBase) && !dbtMap.has(irec.nBase) && !qMap.has(irec.nBase)) {
+putPlayer({ name: irec.displayName, team: teamAbbr, status: irec.tier, comment: irec.comment, source: irec.source }, irec.tier);
+}
+}
+});
+
 for (const rec of manualList) {
 if (rec.tier === 'IN') {
 outMap.delete(rec.nBase);
+dbtMap.delete(rec.nBase);
 qMap.delete(rec.nBase);
 continue;
 }
 const inf = inferTeamForManualPlayer(rec);
 if (inf.team && canonTeamAbbr(g.league, inf.team) === canonTeamAbbr(g.league, teamAbbr) && (!inf.league || inf.league === g.league)) {
-const entry = { name: rec.displayName, team: teamAbbr, status: rec.tier === 'OUT' ? 'OUT (Manual)' : 'Questionable (Manual)', _manual: true };
-if (rec.tier === 'OUT') { qMap.delete(rec.nBase); outMap.set(rec.nBase, entry); }
-else { outMap.delete(rec.nBase); qMap.set(rec.nBase, entry); }
-}
-}
-return { out: [...outMap.values()], q: [...qMap.values()] };
+const entry = {
+name: rec.displayName,
+team: teamAbbr,
+status: rec.tier === 'OUT' ? 'OUT (Manual)' : (rec.tier === 'DOUBTFUL' ? 'Doubtful (Manual)' : 'Questionable (Manual)'),
+source: 'Manual',
+playProb: rec.tier === 'OUT' ? 0 : (rec.tier === 'DOUBTFUL' ? 0.20 : 0.50),
+_tier: rec.tier,
+_manual: true
 };
-const awayRes = rebuildSide(hw.awayOut, hw.awayQ, g.awayAbbr);
-const homeRes = rebuildSide(hw.homeOut, hw.homeQ, g.homeAbbr);
+outMap.delete(rec.nBase);
+dbtMap.delete(rec.nBase);
+qMap.delete(rec.nBase);
+if (rec.tier === 'OUT') outMap.set(rec.nBase, entry);
+else if (rec.tier === 'DOUBTFUL') dbtMap.set(rec.nBase, entry);
+else qMap.set(rec.nBase, entry);
+}
+}
+return { out: [...outMap.values()], doubtful: [...dbtMap.values()], q: [...qMap.values()] };
+};
+const awayRes = rebuildSide(hw.awayOut, hw.awayDoubtful, hw.awayQ, g.awayAbbr);
+const homeRes = rebuildSide(hw.homeOut, hw.homeDoubtful, hw.homeQ, g.homeAbbr);
 hw.awayOut = awayRes.out;
+hw.awayDoubtful = awayRes.doubtful;
 hw.awayQ = awayRes.q;
 hw.homeOut = homeRes.out;
+hw.homeDoubtful = homeRes.doubtful;
 hw.homeQ = homeRes.q;
 g.homework = hw;
-if (g._v37OverrideSig !== ovSig) {
+const newInjHash = computeGameInjuryHashV11320(g);
+g._injuryHashV11320 = newInjHash;
+const gk = `${g.league}:${g.awayAbbr}@${g.homeAbbr}`;
+if ((prevInjHash && prevInjHash !== newInjHash) || g._v37OverrideSig !== ovSig) {
 g._v37Proj = null;
 g._v37Ts = 0;
+if (prevInjHash && prevInjHash !== newInjHash) changedGameKeys.add(gk);
 }
+}
+try {
+const cacheMapV11320 = loadHw13CacheMapV1053();
+let cacheTouched = false;
+for (const g of allGames) {
+const gk = `${g.league}:${g.awayAbbr}@${g.homeAbbr}`;
+const dStr = g.gameDate || getCstDateStr();
+const ck = `${gk}|${dStr}`;
+const hit = cacheMapV11320[ck] || cacheMapV11320[gk];
+if (hit && hit.injuryHash && g._injuryHashV11320 && hit.injuryHash !== g._injuryHashV11320) {
+delete cacheMapV11320[ck];
+delete cacheMapV11320[gk];
+changedGameKeys.add(gk);
+cacheTouched = true;
+}
+}
+if (cacheTouched) writeHw13CacheMapV1053(cacheMapV11320);
+} catch (e) {}
+
+const purgedCount = purgeStaleHomeworkCacheForKeysV11320(changedGameKeys);
+if (changedGameKeys.size > 0 && typeof showToast === 'function') {
+showToast(`🔄 Danh sách chấn thương đổi ở ${changedGameKeys.size} trận — đã tự xả cache 13 BOX cũ để build mới!`);
 }
 updateOverrideStatusBadgeV62(manualList.length);
-return { manualMap, manualList };
+return { manualMap, manualList, fastSourceOverrides, purgedGamesCount: changedGameKeys.size, purgedCount };
 }
 function injectManualOverridesByRosterV62(hw, awayRoster, homeRoster, awayAbbr, homeAbbr) {
 const rawOv = getManualOverrideRawV62();
 const { list: manualList } = parseManualInjuryOverrideV62(rawOv);
 if (!manualList.length) return;
-const applyToSide = (sideOut, sideQ, rosterMap, teamAbbr) => {
+const applyToSide = (sideOut, sideDoubtful, sideQ, rosterMap, teamAbbr) => {
 let outArr = [...(sideOut || [])];
+let dbtArr = [...(sideDoubtful || [])];
 let qArr = [...(sideQ || [])];
 for (const rec of manualList) {
 const hit = rosterMap ? resolveRosterPlayerV37(rec.displayName, rosterMap) : null;
@@ -3365,20 +3781,25 @@ const pk = stripSuffixTokens(norm(p.name)).join(' ');
 return pk !== matchKey && pk !== rec.nBase;
 };
 outArr = outArr.filter(stripFn);
+dbtArr = dbtArr.filter(stripFn);
 qArr = qArr.filter(stripFn);
 if (rec.tier === 'OUT') {
-outArr.push({ name: hit.name, athleteId: hit.athleteId, pos: hit.pos, team: teamAbbr, status: 'OUT (Manual)', _manual: true });
+outArr.push({ name: hit.name, athleteId: hit.athleteId, pos: hit.pos, team: teamAbbr, status: 'OUT (Manual)', _tier: 'OUT', playProb: 0, _manual: true });
+} else if (rec.tier === 'DOUBTFUL') {
+dbtArr.push({ name: hit.name, athleteId: hit.athleteId, pos: hit.pos, team: teamAbbr, status: 'Doubtful (Manual)', _tier: 'DOUBTFUL', playProb: 0.20, _manual: true });
 } else if (rec.tier === 'Q') {
-qArr.push({ name: hit.name, athleteId: hit.athleteId, pos: hit.pos, team: teamAbbr, status: 'Questionable (Manual)', _manual: true });
+qArr.push({ name: hit.name, athleteId: hit.athleteId, pos: hit.pos, team: teamAbbr, status: 'Questionable (Manual)', _tier: 'Q', playProb: 0.50, _manual: true });
 }
 }
-return { out: outArr, q: qArr };
+return { out: outArr, doubtful: dbtArr, q: qArr };
 };
-const aRes = applyToSide(hw.awayOut, hw.awayQ, awayRoster, awayAbbr);
-const hRes = applyToSide(hw.homeOut, hw.homeQ, homeRoster, homeAbbr);
+const aRes = applyToSide(hw.awayOut, hw.awayDoubtful, hw.awayQ, awayRoster, awayAbbr);
+const hRes = applyToSide(hw.homeOut, hw.homeDoubtful, hw.homeQ, homeRoster, homeAbbr);
 hw.awayOut = aRes.out;
+hw.awayDoubtful = aRes.doubtful;
 hw.awayQ = aRes.q;
 hw.homeOut = hRes.out;
+hw.homeDoubtful = hRes.doubtful;
 hw.homeQ = hRes.q;
 }
 function onManualOverrideInputV62() {
@@ -3493,7 +3914,7 @@ refreshAiChip();
 const activeCount = Object.values(st).filter(Boolean).length;
 const nflT2Badge = hubDB.nflDay2Games.length ? ` · +${hubDB.nflDay2Games.length} NFL T+2` : '';
 dot.className = 'dot ok';
-txt.textContent = `LIVE ${activeCount}/7 · ${data.syncedAt}`;
+txt.textContent = `LIVE ${activeCount}/7 · Injury Sync: ${hubDB.injurySyncStr || data.syncedAt}`;
 updateSportTabCountsV8();
 warmActiveLeaguesStandingsV37([...hubDB.games, ...hubDB.nextDayGames, ...hubDB.nflDay2Games]);
 renderSlateDrawer();
@@ -3501,7 +3922,7 @@ if (window.CheckKeoSimulator && activeSubViewV8 === 'sim') {
 window.CheckKeoSimulator.syncFromCheckKeo({ background: !opts.manual, manual: !!opts.manual });
 }
 syncLiveIntelRadar({ fresh: !!opts.manual, manual: false });
-if (opts.manual) showToast('✅ Đã cập nhật Live 7 cổng + ESPN Game-Day + Bộ Nhớ 5 Hộc + Homework-First Sim (v10.1.3)!');
+if (opts.manual) showToast(`✅ Injury Sync: ${hubDB.injurySyncStr || 'OK'} · Ưu tiên Official/RotoWire/5 Hộc > ESPN · 3 Tầng OUT/D/Q (v11.3.20)!`);
 return true;
 }
 } catch (e) {
@@ -3568,8 +3989,17 @@ riskBadge = `<span class="tag tag-blowout">Blowout Risk (${g.spreadDetails})</sp
 } else if (g.league === 'NHL' && g.mlAbs >= 245) {
 riskBadge = `<span class="tag tag-blowout">Cửa trên sâu (${g.spreadDetails})</span>`;
 }
+const b2bAlerts = getGameB2bReportAlertV11320(g);
+const b2bRedAlertHtml = b2bAlerts.map(a => `<span class="tag tag-b2b-noreport">${escapeHtml(a.badgeText)}</span>`).join(' ');
+const syncTagHtml = hubDB.injurySyncStr ? `<span class="tag tag-injsync">🕒 Injury Sync: ${escapeHtml(hubDB.injurySyncStr)}</span>` : '';
 const outLine = ((hw.awayOut && hw.awayOut.length) || (hw.homeOut && hw.homeOut.length))
-? `<div style="color:#fca5a5;margin-top:3px;">🏥 OUT: ${g.awayAbbr}: ${(hw.awayOut || []).map(p => p.name).join(', ') || '0'} · ${g.homeAbbr}: ${(hw.homeOut || []).map(p => p.name).join(', ') || '0'}</div>`
+? `<div style="color:#fca5a5;margin-top:3px;">🚫 OUT: ${g.awayAbbr}: ${(hw.awayOut || []).map(p => p.name).join(', ') || '0'} · ${g.homeAbbr}: ${(hw.homeOut || []).map(p => p.name).join(', ') || '0'}</div>`
+: '';
+const dbtLine = ((hw.awayDoubtful && hw.awayDoubtful.length) || (hw.homeDoubtful && hw.homeDoubtful.length))
+? `<div style="color:#fdba74;margin-top:3px;font-weight:700;">🟠 DOUBTFUL (20%${isGameNearTipOffV11320(g, 90) ? ' · Sát giờ → Loại' : ''}): ${g.awayAbbr}: ${(hw.awayDoubtful || []).map(p => p.name).join(', ') || '0'} · ${g.homeAbbr}: ${(hw.homeDoubtful || []).map(p => p.name).join(', ') || '0'}</div>`
+: '';
+const qLine = ((hw.awayQ && hw.awayQ.length) || (hw.homeQ && hw.homeQ.length))
+? `<div style="color:#fde047;margin-top:3px;">⚠️ QUESTIONABLE (~50%): ${g.awayAbbr}: ${(hw.awayQ || []).map(p => p.name + (p._tradePending ? ' [Trade]' : '')).join(', ') || '0'} · ${g.homeAbbr}: ${(hw.homeQ || []).map(p => p.name + (p._tradePending ? ' [Trade]' : '')).join(', ') || '0'}</div>`
 : '';
 const drawerRoomAlerts = getGameRoomAlertsV74(g);
 const roomAlertLine = drawerRoomAlerts.length
@@ -3587,10 +4017,12 @@ const wxLine = (g._v37Proj && g._v37Proj.weather && g._v37Proj.weather.badgeText
 : '';
       return `<div class="slate-item">
         <div><span class="tag tag-sport">${g.league}${g.isNextDay && g.gameDate ? ' · ' + g.gameDate.slice(5) : ''}</span> <strong>${g.awayAbbr} (${g.awayRec}${g.awaySplit ? ' · Khách ' + g.awaySplit : ''}) @ ${g.homeAbbr} (${g.homeRec}${g.homeSplit ? ' · Nhà ' + g.homeSplit : ''})</strong> · ${g.timeStr} ${g.spreadDetails ? `· ${g.spreadDetails}` : ''} ${g.totalNum ? `· O/U ${g.totalNum}` : ''}</div>
-        <div style="margin-top:3px;">${b2b}${riskBadge}</div>
+        <div style="margin-top:3px;">${b2b}${b2bRedAlertHtml}${syncTagHtml}${riskBadge}</div>
         ${v37Line}
         ${wxLine}
         ${outLine}
+        ${dbtLine}
+        ${qLine}
         ${roomAlertLine}
         ${goalieLine}
         ${hw.scriptRead ? `<div style="color:#fde68a;margin-top:3px;">📖 ${escapeHtml(hw.scriptRead)}</div>` : ''}
@@ -6675,15 +7107,30 @@ const tier = classifyInjuryTierV62(item.status, item.comment, false);
 const nKey = norm(item.name);
 const nBase = stripSuffixTokens(nKey).join(' ');
 const stripFrom = (arr) => (arr || []).filter(x => stripSuffixTokens(norm(x.name)).join(' ') !== nBase);
-if (isAwaySide) { hw.awayOut = stripFrom(hw.awayOut); hw.awayQ = stripFrom(hw.awayQ); }
-if (isHomeSide) { hw.homeOut = stripFrom(hw.homeOut); hw.homeQ = stripFrom(hw.homeQ); }
+const isEspnGameDayDnpV11320 = /ESPN Game-Day DNP/i.test(String(item.comment || ''));
+const intelMapLiveV11320 = extractIntelInjuryOverridesV11320();
+const cKeyLiveV11320 = canonicalPlayerKeyV88(item.name) || nBase;
+const fastHitLiveV11320 = intelMapLiveV11320.get(cKeyLiveV11320) || intelMapLiveV11320.get(nKey);
+if (!isEspnGameDayDnpV11320 && fastHitLiveV11320 && (!fastHitLiveV11320.sport || fastHitLiveV11320.sport === lg) && fastHitLiveV11320.priority > 30) return;
+const existingHighPriV11320 = hubDB.injuries[nKey] || hubDB.injuries[nBase] || hubDB.injuries[cKeyLiveV11320];
+if (!isEspnGameDayDnpV11320 && existingHighPriV11320 && (existingHighPriV11320.sourcePriority || getInjurySourcePriorityV11320(existingHighPriV11320.sources || existingHighPriV11320.source, existingHighPriV11320)) > 30) return;
+if (isAwaySide) { hw.awayOut = stripFrom(hw.awayOut); hw.awayDoubtful = stripFrom(hw.awayDoubtful); hw.awayQ = stripFrom(hw.awayQ); }
+if (isHomeSide) { hw.homeOut = stripFrom(hw.homeOut); hw.homeDoubtful = stripFrom(hw.homeDoubtful); hw.homeQ = stripFrom(hw.homeQ); }
 if (tier === 'OUT') {
-const entry = { name: item.name, pos: item.pos || '', team: tCanon, league: lg, status: item.status || 'Out', comment: item.comment || 'ESPN Live Game-Day', sources: ['ESPN Live Summary'] };
+const entry = { name: item.name, pos: item.pos || '', team: tCanon, league: lg, status: item.status || 'Out', comment: item.comment || 'ESPN Live Game-Day', source: 'ESPN Live Summary', sources: ['ESPN Live Summary'], _tier: 'OUT', playProb: 0 };
 if (isAwaySide) hw.awayOut.push(entry); else hw.homeOut.push(entry);
 hubDB.injuries[nKey] = entry;
 if (nBase) hubDB.injuries[nBase] = entry;
+} else if (tier === 'DOUBTFUL') {
+const nearT = isGameNearTipOffV11320(gameObj, 90);
+const entry = { name: item.name, pos: item.pos || '', team: tCanon, league: lg, status: nearT ? 'Doubtful (Sát giờ)' : 'Doubtful', comment: item.comment || 'ESPN Live Game-Day', source: 'ESPN Live Summary', sources: ['ESPN Live Summary'], _tier: 'DOUBTFUL', _nearTipOut: nearT, playProb: nearT ? 0.05 : 0.20 };
+if (!Array.isArray(hw.awayDoubtful)) hw.awayDoubtful = [];
+if (!Array.isArray(hw.homeDoubtful)) hw.homeDoubtful = [];
+if (isAwaySide) hw.awayDoubtful.push(entry); else hw.homeDoubtful.push(entry);
+hubDB.injuries[nKey] = entry;
+if (nBase) hubDB.injuries[nBase] = entry;
 } else if (tier === 'Q') {
-const entry = { name: item.name, pos: item.pos || '', team: tCanon, league: lg, status: 'Questionable (GTD)', comment: item.comment || 'ESPN Live Game-Day', sources: ['ESPN Live Summary'] };
+const entry = { name: item.name, pos: item.pos || '', team: tCanon, league: lg, status: 'Questionable (GTD)', comment: item.comment || 'ESPN Live Game-Day', source: 'ESPN Live Summary', sources: ['ESPN Live Summary'], _tier: 'Q', playProb: 0.50 };
 if (isAwaySide) hw.awayQ.push(entry); else hw.homeQ.push(entry);
 hubDB.injuries[nKey] = entry;
 if (nBase) hubDB.injuries[nBase] = entry;
@@ -6733,8 +7180,10 @@ return true;
 });
 };
 hw.awayOut = clearClearedSideV22(hw.awayOut, gameObj.awayAbbr);
+hw.awayDoubtful = clearClearedSideV22(hw.awayDoubtful, gameObj.awayAbbr);
 hw.awayQ = clearClearedSideV22(hw.awayQ, gameObj.awayAbbr);
 hw.homeOut = clearClearedSideV22(hw.homeOut, gameObj.homeAbbr);
+hw.homeDoubtful = clearClearedSideV22(hw.homeDoubtful, gameObj.homeAbbr);
 hw.homeQ = clearClearedSideV22(hw.homeQ, gameObj.homeAbbr);
 (liveSummary.confirmedStarters || []).forEach(st => {
 if (!st || !st.name) return;
@@ -6747,8 +7196,10 @@ if (!lookupManualOverrideV62(st.name, manualOvMapV70)) {
 delete hubDB.injuries[nKey];
 if (nBase) delete hubDB.injuries[nBase];
 hw.awayOut = (hw.awayOut || []).filter(x => stripSuffixTokens(norm(x.name)).join(' ') !== nBase);
+hw.awayDoubtful = (hw.awayDoubtful || []).filter(x => stripSuffixTokens(norm(x.name)).join(' ') !== nBase);
 hw.awayQ = (hw.awayQ || []).filter(x => stripSuffixTokens(norm(x.name)).join(' ') !== nBase);
 hw.homeOut = (hw.homeOut || []).filter(x => stripSuffixTokens(norm(x.name)).join(' ') !== nBase);
+hw.homeDoubtful = (hw.homeDoubtful || []).filter(x => stripSuffixTokens(norm(x.name)).join(' ') !== nBase);
 hw.homeQ = (hw.homeQ || []).filter(x => stripSuffixTokens(norm(x.name)).join(' ') !== nBase);
 }
 });
@@ -6775,9 +7226,17 @@ return out;
 };
 injectManualOverridesByRosterV62(hw, awayCtx.roster, homeCtx.roster, gameObj.awayAbbr, gameObj.homeAbbr);
 hw.awayOut = filterAndDedupeInjV5011(hw.awayOut, awayCtx.roster, gameObj.awayAbbr);
+hw.awayDoubtful = filterAndDedupeInjV5011(hw.awayDoubtful, awayCtx.roster, gameObj.awayAbbr);
 hw.awayQ = filterAndDedupeInjV5011(hw.awayQ, awayCtx.roster, gameObj.awayAbbr);
 hw.homeOut = filterAndDedupeInjV5011(hw.homeOut, homeCtx.roster, gameObj.homeAbbr);
+hw.homeDoubtful = filterAndDedupeInjV5011(hw.homeDoubtful, homeCtx.roster, gameObj.homeAbbr);
 hw.homeQ = filterAndDedupeInjV5011(hw.homeQ, homeCtx.roster, gameObj.homeAbbr);
+const prevLiveHashV11320 = gameObj._injuryHashV11320 || '';
+const nextLiveHashV11320 = computeGameInjuryHashV11320(gameObj);
+gameObj._injuryHashV11320 = nextLiveHashV11320;
+if (prevLiveHashV11320 && nextLiveHashV11320 !== prevLiveHashV11320) {
+purgeStaleHomeworkCacheForKeysV11320(new Set([`${lg}:${gameObj.awayAbbr}@${gameObj.homeAbbr}`]));
+}
 const isFootballLgV503 = (lg === 'NFL' || lg === 'NCAAF');
 const prioritizeOutsV503 = (list, rosterMap) => {
 const arr = [...(list || [])];
@@ -8323,11 +8782,14 @@ showToast(`✅ Đã đổi & kiểm định xong: ${newRaw}`);
 function resolveEffectiveInjuryStatusV38(injHit, isListedStarter = false) {
 if (!injHit) return '';
 if (injHit._manual && injHit._tier) {
-return injHit._tier === 'OUT' ? 'OUT (Manual Override)' : (injHit._tier === 'Q' ? 'Questionable (Manual Override)' : 'Active');
+return injHit._tier === 'OUT'
+? 'OUT (Manual Override)'
+: (injHit._tier === 'DOUBTFUL' ? 'Doubtful (Manual Override)' : (injHit._tier === 'Q' ? 'Questionable (Manual Override)' : 'Active'));
 }
-const tier = classifyInjuryTierV62(injHit.status, injHit.comment, isListedStarter);
+const tier = injHit._tier || classifyInjuryTierV62(injHit.status, injHit.comment, isListedStarter);
 if (tier === 'IN') return 'Active';
-if (tier === 'Q') return 'Questionable (GTD)';
+if (tier === 'DOUBTFUL') return 'Doubtful (20%)';
+if (tier === 'Q') return injHit._tradePending ? 'Questionable (Trade Pending)' : 'Questionable (GTD · 50%)';
 return String(injHit.status || 'OUT').trim();
 }
 function pruneStaleGreenReasonsV5011(reasons, status) {
@@ -10889,10 +11351,14 @@ gameDate: g.gameDate || slateDateVal,
 matchup: `${g.awayName} (${g.awayAbbr}, ${g.awayRec || ''}) @ ${g.homeName} (${g.homeAbbr}, ${g.homeRec || ''})`,
 kickoffTime: g.timeStr || '',
 restB2B: `${g.awayAbbr} B2B=${!!g.awayB2B}, ${g.homeAbbr} B2B=${!!g.homeB2B}`,
+injurySyncAt: hubDB.injurySyncStr || '',
+b2bPendingReportAlerts: getGameB2bReportAlertV11320(g).map(a => a.badgeText),
 verifiedInjuries: {
 awayOut: (hw.awayOut || []).map(x => x.name),
+awayDoubtful: (hw.awayDoubtful || []).map(x => x.name),
 awayGTD: (hw.awayQ || []).map(x => x.name),
 homeOut: (hw.homeOut || []).map(x => x.name),
+homeDoubtful: (hw.homeDoubtful || []).map(x => x.name),
 homeGTD: (hw.homeQ || []).map(x => x.name)
 },
 activeRoleLineups: buildActiveRoleLineupsV6(g),
@@ -12367,16 +12833,39 @@ entries.forEach(([k, v]) => { clean[k] = v; });
 localStorage.setItem(HW13_CACHE_KEY_V1053, JSON.stringify(clean));
 } catch (e) {}
 }
-function getCachedGameHomeworkV1053(gameKey, gameDate = '', rosterSig = '', strictSig = false) {
+function findGameObjByKeyV11320(gameKey) {
+if (!gameKey) return null;
+const allG = [...(hubDB.games || []), ...(hubDB.nextDayGames || []), ...(hubDB.nflDay2Games || [])];
+return allG.find(g => g && `${g.league}:${g.awayAbbr}@${g.homeAbbr}` === gameKey) || null;
+}
+function getCachedGameHomeworkV1053(gameKey, gameDate = '', rosterSig = '', strictSig = true) {
 if (!gameKey || !String(gameKey).includes(':')) return null;
 const dStr = String(gameDate || (document.getElementById('slateDate')?.value) || getCstDateStr()).trim();
+const liveG = findGameObjByKeyV11320(gameKey);
+const curInjHash = liveG ? (liveG._injuryHashV11320 || computeGameInjuryHashV11320(liveG)) : '';
+const isSigValid = (savedRSig, savedInjHash) => {
+if (!strictSig) return true;
+if (curInjHash && savedInjHash && savedInjHash !== curInjHash) return false;
+if (rosterSig && savedRSig && savedRSig !== rosterSig) return false;
+if (rosterSig && !savedRSig) return false;
+return true;
+};
 const inMem = (currentGamesHomework || []).find(gh => gh && gh.gameKey === gameKey && (!dStr || !gh._hwDate || gh._hwDate === dStr));
-if (inMem && (!strictSig || !rosterSig || !inMem._rosterSig || inMem._rosterSig === rosterSig)) return inMem;
+if (inMem) {
+if (isSigValid(inMem._rosterSig || '', inMem._injuryHash || '')) return inMem;
+currentGamesHomework = currentGamesHomework.filter(gh => gh !== inMem);
+}
 const map = loadHw13CacheMapV1053();
-const hit = (dStr && map[`${gameKey}|${dStr}`]) || map[gameKey];
+const cacheKey = `${gameKey}|${dStr}`;
+const hit = (dStr && map[cacheKey]) || map[gameKey];
 if (!hit || !hit.gh || hit.gh.gameKey !== gameKey) return null;
 if ((Date.now() - (hit.ts || 0)) > HW13_CACHE_TTL_MS) return null;
-if (strictSig && rosterSig && hit.rosterSig && hit.rosterSig !== rosterSig) return null;
+if (!isSigValid(hit.rosterSig || hit.gh._rosterSig || '', hit.injuryHash || hit.gh._injuryHash || '')) {
+delete map[cacheKey];
+delete map[gameKey];
+writeHw13CacheMapV1053(map);
+return null;
+}
 if (String(gameKey).startsWith('NFL:') && hit.gh.coachPlan) {
 return { ...hit.gh, coachPlan: null };
 }
@@ -12389,9 +12878,11 @@ const map = loadHw13CacheMapV1053();
 const activeSpPrefix = `${activeSportV8}:`;
 ghList.forEach(gh => {
 if (!gh || !gh.gameKey) return;
-const rSig = rosterSigMap[gh.gameKey] || gh._rosterSig || '';
-const enriched = { ...gh, _rosterSig: rSig, _hwDate: dStr };
-map[`${gh.gameKey}|${dStr}`] = { ts: Date.now(), rosterSig: rSig, gh: enriched };
+const liveG = findGameObjByKeyV11320(gh.gameKey);
+const injHash = liveG ? (liveG._injuryHashV11320 || computeGameInjuryHashV11320(liveG)) : '';
+const rSig = rosterSigMap[gh.gameKey] || gh._rosterSig || injHash || '';
+const enriched = { ...gh, _rosterSig: rSig, _injuryHash: injHash, _hwDate: dStr, _injurySyncStr: hubDB.injurySyncStr || '' };
+map[`${gh.gameKey}|${dStr}`] = { ts: Date.now(), rosterSig: rSig, injuryHash: injHash, gh: enriched };
 if (String(gh.gameKey).startsWith(activeSpPrefix)) {
 const idx = currentGamesHomework.findIndex(x => x && x.gameKey === gh.gameKey);
 if (idx !== -1) currentGamesHomework[idx] = enriched;
@@ -12545,10 +13036,14 @@ gameDate: g.gameDate || slateDateVal,
 matchup: `${g.awayName} (${g.awayAbbr}, ${g.awayRec || ''}) @ ${g.homeName} (${g.homeAbbr}, ${g.homeRec || ''})`,
 kickoffTime: g.timeStr || '',
 restB2B: `${g.awayAbbr} B2B=${!!g.awayB2B}, ${g.homeAbbr} B2B=${!!g.homeB2B}`,
+injurySyncAt: hubDB.injurySyncStr || '',
+b2bPendingReportAlerts: getGameB2bReportAlertV11320(g).map(a => a.badgeText),
 verifiedInjuries: {
 awayOut: (hw.awayOut || []).map(x => x.name),
+awayDoubtful: (hw.awayDoubtful || []).map(x => x.name),
 awayGTD: (hw.awayQ || []).map(x => x.name),
 homeOut: (hw.homeOut || []).map(x => x.name),
+homeDoubtful: (hw.homeDoubtful || []).map(x => x.name),
 homeGTD: (hw.homeQ || []).map(x => x.name)
 },
 activeRoleLineups,
@@ -12583,10 +13078,10 @@ const missing = [];
 for (const g of games) {
 const gk = `${g.league || sp}:${g.awayAbbr}@${g.homeAbbr}`;
 const gDate = g.gameDate || slateDateVal;
-const rSig = (opts.getRosterSig ? opts.getRosterSig(g, sp) : '') || '';
+const rSig = (opts.getRosterSig ? opts.getRosterSig(g, sp) : '') || computeGameInjuryHashV11320(g);
 rosterSigMap[gk] = rSig;
 if (!force) {
-const cached = getCachedGameHomeworkV1053(gk, gDate, rSig);
+const cached = getCachedGameHomeworkV1053(gk, gDate, rSig, true);
 if (cached) {
 resolvedMap.set(gk, cached);
 continue;
@@ -12904,7 +13399,12 @@ clearDataWarnings: () => clearDataWarningsV11317(),
 getLegs: () => currentLegs,
 getGamesHomework: () => currentGamesHomework,
 hasAiKeyReady: () => !!(hubDB.aiServerReady || cleanApiKeyStr(document.getElementById('geminiApiKey')?.value || '')),
-getCachedGameHomework: (gk, gameDate, rosterSig) => getCachedGameHomeworkV1053(gk, gameDate, rosterSig),
+getCachedGameHomework: (gk, gameDate, rosterSig, strictSig = true) => getCachedGameHomeworkV1053(gk, gameDate, rosterSig, strictSig),
+computeInjuryHash: (g) => computeGameInjuryHashV11320(g),
+getGameB2bReportAlert: (g) => getGameB2bReportAlertV11320(g),
+isGameNearTipOff: (g, thresholdMin = 90) => isGameNearTipOffV11320(g, thresholdMin),
+getInjurySyncMeta: () => ({ ts: hubDB.injurySyncTs || hubDB.lastSyncTs || 0, str: hubDB.injurySyncStr || hubDB.syncedAtStr || '', overrides: hubDB.injuryOverrideCountV11320 || 0, sourcePriority: hubDB.injurySourceSummary || 'Official/RotoWire/Underdog/5 Hộc > ESPN' }),
+purgeStaleHomeworkCache: (keys) => purgeStaleHomeworkCacheForKeysV11320(keys instanceof Set ? keys : new Set(Array.isArray(keys) ? keys : [keys])),
 ensureGameHomework13Box: (gamesOrOne, opts) => ensureGameHomework13BoxV1053(gamesOrOne, opts),
 runSimAssistantAi: async (sysPrompt, payloadObj, timeoutMs = 14000) => {
 const key = cleanApiKeyStr(document.getElementById('geminiApiKey')?.value || '');
@@ -12939,7 +13439,7 @@ auditNFLGuardrailsV89: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditNBAGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditAllGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 nflGuardrailsConfigV89: {
-version: '11.3.19',
+version: '11.3.20',
 blockUnderdogRbRushRecMargin: 7.0,
 healthyWrRoomWr3Compression: 0.84,
 recOver35MinProjEdge: 1.0,
@@ -12956,7 +13456,7 @@ extremeJuiceMinCushion: 25,
 maxRushingLegsPerRB: 1
 },
 nbaGuardrailsConfigV90: {
-version: '11.3.19',
+version: '11.3.20',
 canonicalAltFloorLock: true,
 forbidUnderTotalWithOverCount: 3,
 maxAltFloorLegsPerGame: 4,
@@ -12987,14 +13487,14 @@ h2hShutdownRatioCap: 0.72,
 recentUsageDropPctCap: 0.20
 },
 nhlGuardrailsConfigV1137: {
-version: '11.3.19',
+version: '11.3.20',
 maxSameTeamGoalsLowTotal: 1,
 lowTotalThreshold: 6.0,
 eliteGoalieSvCap: 0.912
 }
 };
 </script>
-<script src="./simulator.js?v=11319"></script>
+<script src="./simulator.js?v=11320"></script>
 </body>
 </html>
-<!-- Check Keo v11.3.19 -->
+<!-- Check Keo v11.3.20 -->
