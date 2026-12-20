@@ -3772,7 +3772,7 @@ Promise.all([
 buildRealSide('away', gameObj.awayAbbr, gameObj.homeAbbr, hw.awayOut, hw.awayDoubtful, hw.awayQ, simState.tuners.awayTargetPts, awayApiBundlePre),
 buildRealSide('home', gameObj.homeAbbr, gameObj.awayAbbr, hw.homeOut, hw.homeDoubtful, hw.homeQ, simState.tuners.homeTargetPts, homeApiBundlePre)
 ]),
-new Promise((_, rej) => setTimeout(() => rej(new Error('Quá thời gian kéo chỉ số ESPN — bấm 🎲 Dự Báo để thử lại')), opts.batchMode ? 12000 : 16000))
+new Promise((_, rej) => setTimeout(() => rej(new Error('Quá thời gian kéo chỉ số ESPN — bấm 🎲 Dự Báo để thử lại')), opts.batchTimeoutMs || (opts.batchMode ? (sport === 'NFL' ? 20000 : 15000) : 18000)))
 ]);
 if (seq !== simState.hydrateSeq) return;
 awayRoster.forEach(p => { p.initialStatus = p.status; });
@@ -10567,10 +10567,33 @@ const pTxt = sLeg.periodScope ? (pMap[sLeg.periodScope] || `${sLeg.periodScope} 
 return `${sLeg.player} ${dirW} ${sLeg.line} ${pTxt}${mLbl}`;
 }
 function convertCheckKeoLegToSimLeg(l, allGames, sp) {
+const matchGameByPairV11322 = (ab1, ab2) => {
+const c1 = canonTeam(sp, ab1);
+const c2 = canonTeam(sp, ab2);
+if (!c1 || !c2) return null;
+return allGames.find(g => {
+const ga = canonTeam(sp, g.awayAbbr);
+const gh = canonTeam(sp, g.homeAbbr);
+return (ga === c1 && gh === c2) || (ga === c2 && gh === c1);
+}) || null;
+};
 const findGame = () => {
 if (l.gameKey) {
 const byGk = allGames.find(g => `${g.league}:${g.awayAbbr}@${g.homeAbbr}` === l.gameKey);
 if (byGk) return byGk;
+const gkParts = String(l.gameKey).split(':')[1] || String(l.gameKey);
+const gkM = gkParts.match(/^([A-Za-z0-9]{2,4})@([A-Za-z0-9]{2,4})$/);
+if (gkM) {
+const byCanonGk = matchGameByPairV11322(gkM[1], gkM[2]);
+if (byCanonGk) return byCanonGk;
+}
+}
+if (l.matchupLabel) {
+const mlM = String(l.matchupLabel).match(/\b([A-Za-z]{2,4})\s*(?:@|vs\.?)\s*([A-Za-z]{2,4})\b/i);
+if (mlM) {
+const byMl = matchGameByPairV11322(mlM[1], mlM[2]);
+if (byMl) return byMl;
+}
 }
 if (l.teamAbbr) {
 const cAb = canonTeam(sp, l.teamAbbr);
@@ -11363,61 +11386,140 @@ return await openFromScannedSlipInner(opts);
 if (b && b.setComputeBusy) b.setComputeBusy(false);
 }
 }
+let _suppressTabOpenAutoAuditV11322 = false;
 async function openFromScannedSlipInner(opts = {}) {
 const b = bridge();
 const sp = (b && b.getActiveSport) ? b.getActiveSport() : simState.sport;
 const rawLegs = (b && b.getLegs) ? b.getLegs() : [];
 const gamesHw = (b && b.getGamesHomework) ? b.getGamesHomework() : [];
+const collectAllSportGamesV11322 = () => {
 const spGamesObj = (b && b.getSportGames) ? b.getSportGames(sp) : { today: [], all: [] };
-const allGames = (spGamesObj.all && spGamesObj.all.length) ? spGamesObj.all : (spGamesObj.today || []);
+const merged = [];
+const seenG = new Set();
+const pushG = (g) => {
+if (!g || g._isDemo || !g.awayAbbr || !g.homeAbbr) return;
+if (String(g.league || sp).toUpperCase() !== sp) return;
+const k = `${sp}:${canonTeam(sp, g.awayAbbr)}@${canonTeam(sp, g.homeAbbr)}`;
+if (seenG.has(k)) return;
+seenG.add(k);
+merged.push(g);
+};
+(spGamesObj.today || []).forEach(pushG);
+(spGamesObj.all || []).forEach(pushG);
+(simState.gamesList || []).forEach(pushG);
+return merged;
+};
+let allGames = collectAllSportGamesV11322();
 simState.sport = sp;
 simState.subTab = 'mc';
 simClearedBySport[sp] = false;
 dismissedSlipSigBySport[sp] = '';
-if (b && b.switchSubView) b.switchSubView('sim');
 if (!rawLegs || !rawLegs.length) {
+try {
+_suppressTabOpenAutoAuditV11322 = true;
+if (b && b.switchSubView) b.switchSubView('sim');
+} finally {
+_suppressTabOpenAutoAuditV11322 = false;
+}
 await syncFromCheckKeo({ force: true, manual: !!opts.manual });
 return;
 }
 const mySeq = ++slipAuditSeq;
 const cProf = (b && b.getCushionProfile) ? b.getCushionProfile() : { mode: 'mainline', label: 'Mainline 10%' };
-const simLegs = rawLegs.map(l => convertCheckKeoLegToSimLeg(l, allGames, sp));
-const gameCounts = {};
-const gameObjMap = {};
-simLegs.forEach(sl => {
+const buildLegGameMapV11322 = (gamesPool) => {
+const sLegs = rawLegs.map(l => convertCheckKeoLegToSimLeg(l, gamesPool, sp));
+const gCounts = {};
+const gMap = {};
+const findG = (gkStr) => {
+const direct = gamesPool.find(g => `${g.league}:${g.awayAbbr}@${g.homeAbbr}` === gkStr);
+if (direct) return direct;
+const pStr = String(gkStr || '').split(':')[1] || '';
+const pm = pStr.match(/^([A-Za-z0-9]{2,4})@([A-Za-z0-9]{2,4})$/);
+if (!pm) return null;
+const c1 = canonTeam(sp, pm[1]);
+const c2 = canonTeam(sp, pm[2]);
+return gamesPool.find(g => {
+const ga = canonTeam(sp, g.awayAbbr);
+const gh = canonTeam(sp, g.homeAbbr);
+return (ga === c1 && gh === c2) || (ga === c2 && gh === c1);
+}) || null;
+};
+let missingGameCount = 0;
+sLegs.forEach(sl => {
 if (!sl.gameKey || sl.unmapped) return;
-const gObj = allGames.find(g => `${g.league}:${g.awayAbbr}@${g.homeAbbr}` === sl.gameKey);
+const gObj = findG(sl.gameKey);
 if (gObj) {
-gameCounts[sl.gameKey] = (gameCounts[sl.gameKey] || 0) + 1;
-gameObjMap[sl.gameKey] = gObj;
+const canonGk = `${gObj.league}:${gObj.awayAbbr}@${gObj.homeAbbr}`;
+sl.gameKey = canonGk;
+sl.matchup = `${gObj.awayAbbr} @ ${gObj.homeAbbr}`;
+gCounts[canonGk] = (gCounts[canonGk] || 0) + 1;
+gMap[canonGk] = gObj;
+} else {
+missingGameCount++;
 }
 });
-const uniqueGameKeys = Object.keys(gameCounts).sort((a, b2) => gameCounts[b2] - gameCounts[a]);
+return { sLegs, gCounts, gMap, missingGameCount };
+};
+let mapped = buildLegGameMapV11322(allGames);
 const audit = {
 sport: sp,
 slipSig: rawLegs.map(l => l && l.id).filter(Boolean).join(','),
 running: true,
-progressText: `Đang chạy 100,000 Sims cho ${simLegs.length} chân (${uniqueGameKeys.length} trận)...`,
+progressText: `Đang chuẩn bị 100,000 Sims cho ${mapped.sLegs.length} chân...`,
 gamesDone: 0,
-gamesTotal: uniqueGameKeys.length,
+gamesTotal: Object.keys(mapped.gCounts).length,
 gameResults: {},
-legs: simLegs,
+legs: mapped.sLegs,
 jointHitPct: 0, indepHitPct: 0, corrDelta: 0, fairOddsStr: '—',
 cntG: 0, cntY: 0, cntR: 0, cntNeedFix: 0
 };
+// Lock slipAuditBySport BEFORE switchSubView('sim') so onTabOpen NEVER re-enters recursively!
 slipAuditBySport[sp] = audit;
 slipAuditFilter = 'ALL';
+try {
+_suppressTabOpenAutoAuditV11322 = true;
+if (b && b.switchSubView) b.switchSubView('sim');
+} finally {
+_suppressTabOpenAutoAuditV11322 = false;
+}
 if (!simState.mounted || !simState.activeGame) {
-const firstG = (uniqueGameKeys.length && gameObjMap[uniqueGameKeys[0]]) || allGames[0] || createDemoGameForSport(sp);
+const initKeys = Object.keys(mapped.gCounts);
+const firstG = (initKeys.length && mapped.gMap[initKeys[0]]) || allGames[0] || createDemoGameForSport(sp);
 simState.gamesList = allGames.length ? allGames : [firstG];
 simState.activeGame = firstG;
 simState.selectedGameKey = `${firstG.league}:${firstG.awayAbbr}@${firstG.homeAbbr}`;
 simState.mounted = true;
-} else {
-simState.gamesList = allGames.length ? allGames : simState.gamesList;
+} else if (allGames.length) {
+simState.gamesList = allGames;
 }
 renderAll();
+// If any leg points to a game missing from current slate cache, refresh live slate once before running sims
+if (mapped.missingGameCount > 0 && b && b.syncMultiSource) {
+audit.progressText = `Đang đồng bộ lại lịch ${sp} để khớp đủ các trận trên vé...`;
+renderMcTab();
+try {
+await b.syncMultiSource({ fresh: true, silent: true });
+} catch (e) {}
+if (mySeq !== slipAuditSeq) return;
+allGames = collectAllSportGamesV11322();
+if (allGames.length) simState.gamesList = allGames;
+mapped = buildLegGameMapV11322(allGames);
+audit.legs = mapped.sLegs;
+}
+const simLegs = mapped.sLegs;
+const gameCounts = mapped.gCounts;
+const gameObjMap = mapped.gMap;
+const uniqueGameKeys = Object.keys(gameCounts).sort((a, b2) => gameCounts[b2] - gameCounts[a]);
+audit.gamesTotal = uniqueGameKeys.length;
+audit.progressText = `Đang chạy 100,000 Sims cho ${simLegs.length} chân (${uniqueGameKeys.length} trận)...`;
+renderMcTab();
 let primaryStateBackup = null;
+const failedGameReasons = {};
+const hasUsableLiveMcArraysV11322 = (mcObj) => {
+if (!mcObj || isMcForecastSynthetic(mcObj) || !mcObj._rawScores || !mcObj._rawScores.away || !mcObj._rawScores.away.length) return false;
+const rows = [...((mcObj.boxForecast && mcObj.boxForecast.away) || []), ...((mcObj.boxForecast && mcObj.boxForecast.home) || [])];
+return rows.some(r => r && r.stats && Object.values(r.stats).some(st => st && st.arr && st.arr.length));
+};
 for (let gi = 0; gi < uniqueGameKeys.length; gi++) {
 if (mySeq !== slipAuditSeq) return;
 const gk = uniqueGameKeys[gi];
@@ -11426,11 +11528,43 @@ audit.progressText = `Đang chạy 100,000 Sims (${gi + 1}/${uniqueGameKeys.leng
 renderMcTab();
 await new Promise(r => setTimeout(r, 25));
 if (mySeq !== slipAuditSeq) return;
+let gameOk = false;
+let lastErrMsg = '';
+const canReuseActive = !opts.manual && simState.hydratedGameKey === gk && hasUsableLiveMcArraysV11322(simState.mcResults) && (!simState.lastRosterSig || simState.lastRosterSig === computeGameRosterSig(gObj, sp));
+if (canReuseActive) {
+gameOk = true;
+} else {
+for (let attempt = 1; attempt <= 2 && !gameOk; attempt++) {
+if (mySeq !== slipAuditSeq) return;
+if (attempt === 2) {
+audit.progressText = `Đang tải lại trận ${gObj.awayAbbr} @ ${gObj.homeAbbr} (lần 2/2)...`;
+renderMcTab();
+await new Promise(r => setTimeout(r, 120));
+if (mySeq !== slipAuditSeq) return;
+}
 simState.selectedGameKey = gk;
 simState.activeGame = gObj;
-await hydrateGameData(gObj, rawLegs, gamesHw, { batchMode: true });
+simState.mcResults = null;
+simState.hydratedGameKey = '';
+try {
+await hydrateGameData(gObj, rawLegs, gamesHw, {
+batchMode: true,
+skipAiHw: true,
+batchTimeoutMs: sp === 'NFL' ? (attempt === 1 ? 20000 : 25000) : (attempt === 1 ? 15000 : 20000)
+});
 if (mySeq !== slipAuditSeq) return;
-const mc = simState.mcResults;
+if (simState.hydratedGameKey === gk && simState.mcResults && !isMcForecastSynthetic(simState.mcResults)) {
+gameOk = true;
+} else {
+lastErrMsg = 'Nhịp tải bị ngắt giữa chừng';
+}
+} catch (gErr) {
+lastErrMsg = String((gErr && gErr.message) || gErr || 'Timeout tải ESPN').slice(0, 90);
+}
+}
+}
+if (mySeq !== slipAuditSeq) return;
+const mc = gameOk ? simState.mcResults : null;
 if (mc) {
 audit.gameResults[gk] = {
 gameKey: gk,
@@ -11449,11 +11583,7 @@ simLegs.filter(sl => sl.gameKey === gk).forEach(sl => {
 extractValsForSlipLeg(sl, mc, simState.rosters, gObj, sp);
 scoreSlipLegFromVals(sl, cProf, sp);
 });
-}
-if (gi > 0 && simState.mcResults) {
-stripHeavyArraysFromMc(simState.mcResults);
-}
-if (gi === 0) {
+if (!primaryStateBackup) {
 primaryStateBackup = {
 gameKey: gk,
 gameObj: gObj,
@@ -11469,17 +11599,26 @@ realStatsCount: simState.realStatsCount,
 props: (simState.props || []).map(p => ({ ...p })),
 mcResults: simState.mcResults
 };
+} else if (simState.mcResults) {
+stripHeavyArraysFromMc(simState.mcResults);
+}
+} else {
+failedGameReasons[gk] = lastErrMsg || `Không tải kịp dữ liệu ESPN cho ${gObj.awayAbbr} @ ${gObj.homeAbbr}`;
 }
 audit.gamesDone = gi + 1;
 }
 simLegs.forEach(sl => {
 if (!sl.unmapped && !sl.isOut && (!sl.vals || !sl.vals.length)) {
 sl.unmapped = true;
+if (sl.gameKey && failedGameReasons[sl.gameKey]) {
+sl.unmappedReason = `⚠️ Lỗi tải ${sl.matchup}: ${failedGameReasons[sl.gameKey]} — bấm 🔄 để chạy lại`;
+} else {
 sl.unmappedReason = sl.gameKey ? `Không tìm thấy dữ liệu trận ${sl.matchup} ở ngày đang chọn` : 'Chưa khớp được cặp đấu cho chân này';
+}
 sl.verdict = sl.hwStatus || 'yellow';
 }
 });
-if (primaryStateBackup && uniqueGameKeys.length > 1) {
+if (primaryStateBackup && simState.hydratedGameKey !== primaryStateBackup.gameKey) {
 simState.selectedGameKey = primaryStateBackup.gameKey;
 simState.activeGame = primaryStateBackup.gameObj;
 simState.tuners = primaryStateBackup.tuners;
@@ -11501,8 +11640,9 @@ const simViewEl = document.getElementById('viewSimV8');
 if (simViewEl && typeof simViewEl.scrollIntoView === 'function') {
 try { simViewEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
 }
+const simGamesOkCnt = Object.keys(audit.gameResults || {}).length;
 if (b && b.showToast) {
-b.showToast(`✅ Đã chấm 100,000 Sims đủ ${simLegs.length} chân (${uniqueGameKeys.length} trận): 🟢${audit.cntG} · 🟡${audit.cntY} · 🔴${audit.cntR}!`);
+b.showToast(`✅ Đã chấm 100,000 Sims đủ ${simLegs.length} chân (${simGamesOkCnt}/${uniqueGameKeys.length} trận): 🟢${audit.cntG} · 🟡${audit.cntY} · 🔴${audit.cntR}!`);
 }
 }
 function renderSgpxBasketBoxImpl(isLotto = false) {
@@ -17599,10 +17739,11 @@ const apCur = autoPilotBySport[sp];
 if (apCur && apCur.testMode) intent.includeStarted = true;
 if (/\b(backtest|da da|da xong|all games|tat ca tran)\b/.test(low)) intent.includeStarted = true;
 
-// Follow-up carry-over if user says "bỏ X", "thay X", "đẩy odd lên...", "đổi sang 6 chân"
-const isFollowUp = !!(prevIntent && prevCard && (
-/\b(bo chan|bo |remove |drop |thay |swap |doi |day odd|tang odd|ha odd|them |giam |chi |khac)\b/.test(low)
-));
+// Follow-up carry-over ONLY on true edit requests (never on fresh build prompts or Vietnamese words like "đôi công" / "chỉ")
+const looksLikeFreshBuildV11322 = /^(?:lotto|lua|len\s+ve|len\s+keo|tao\s+ve|build|make|create|chon\s+\d+\s+tran)\b/.test(low);
+const hasRawFollowUpEditV11322 = /(?:^|\s)(?:bỏ\s+chân|bỏ\s+|đổi\s+|thay\s+|đẩy\s+odd|tăng\s+odd|hạ\s+odd|thêm\s+chân|giảm\s+chân|bớt\s+chân|chỉ\s+(?:giữ|lấy|đánh)|remove\s+|drop\s+|swap\s+)/i.test(raw)
+|| (!looksLikeFreshBuildV11322 && /\b(bo chan|remove |drop |thay |swap |day odd|tang odd|ha odd|them chan|giam chan)\b/.test(low));
+const isFollowUp = !!(prevIntent && prevCard && !looksLikeFreshBuildV11322 && hasRawFollowUpEditV11322);
 if (isFollowUp && prevIntent) {
 intent.gameKeys = [...(prevIntent.gameKeys || [])];
 intent.maxGames = prevIntent.maxGames || 0;
@@ -17816,14 +17957,44 @@ intent.windowFilter = 'late';
 intent.windowFilter = 'early';
 }
 
-// Match explicit teams / matchups mentioned in prompt FIRST
+// Match explicit teams / matchups mentioned in prompt FIRST (v11.3.22: immune to Vietnamese words like "đến"->DEN, "chỉ"->CHI, "tên"->TEN, "né"->NE, "nó"->NO, "phí"->PHI, "vẫn"->VAN!)
 const matchedGameKeys = [];
-const padLow = ` ${low} `;
+const rawCleanTeamV11322 = String(raw || '');
+const rawMatchupPairTokensV11322 = new Set();
+const pairReV11322 = /\b([A-Za-z]{2,4})\s*(?:@|vs\.?|\-)\s*([A-Za-z]{2,4})\b/g;
+let pmV11322;
+while ((pmV11322 = pairReV11322.exec(rawCleanTeamV11322)) !== null) {
+rawMatchupPairTokensV11322.add(pmV11322[1].toUpperCase());
+rawMatchupPairTokensV11322.add(pmV11322[2].toUpperCase());
+}
+const rawAsciiWordsLowerV11322 = new Set(
+(rawCleanTeamV11322.split(/[^A-Za-zÀ-ỹ]+/).filter(w => /^[A-Za-z]{4,}$/.test(w)) || []).map(w => w.toLowerCase())
+);
+const rawAsciiTextLowerV11322 = ` ${rawCleanTeamV11322.replace(/[^A-Za-z0-9\s]/g, ' ').toLowerCase().replace(/\s+/g, ' ').trim()} `;
+const viEnglishAbbrStopV11322 = new Set(['DEN', 'CHI', 'PHI', 'TEN', 'NO', 'NE', 'VAN', 'LAC', 'MIN', 'CAR', 'WAS', 'IND', 'DET', 'ORL', 'MIA', 'SEA', 'TOR', 'SAC', 'ATL', 'DAL', 'POR', 'CHA', 'BOS', 'LAL', 'NYK', 'OKC', 'MIL', 'CLE', 'HOU', 'UTA', 'MEM', 'PHX', 'SAS', 'GSW', 'BKN', 'NOP', 'BUF', 'BAL', 'CIN', 'PIT', 'JAX', 'LV', 'KC', 'GB', 'SF', 'TB', 'ARI', 'LAR', 'NYG', 'NYJ']);
 games.forEach(gm => {
-const toks = [gm.awayAbbr, gm.homeAbbr, gm.awayName, gm.homeName]
-.map(normStr).filter(Boolean);
-const hit = toks.some(tk => tk.length <= 3 ? padLow.includes(` ${tk} `) : padLow.includes(tk));
-if (hit && !matchedGameKeys.includes(gm.gameKey)) matchedGameKeys.push(gm.gameKey);
+const abbrs = [gm.awayAbbr, gm.homeAbbr].map(a => String(a || '').toUpperCase().trim()).filter(Boolean);
+const fullNames = [gm.awayName, gm.homeName].map(nm => String(nm || '').trim()).filter(Boolean);
+const abbrHit = abbrs.some(ab => {
+if (rawMatchupPairTokensV11322.has(ab)) return true;
+// Case-sensitive UPPERCASE exact token in raw prompt (so "DEN" matches, "đến"/"den" does NOT!)
+const exactUpperRe = new RegExp(`(?:^|[^A-Za-zÀ-ỹ])${ab}(?![A-Za-zÀ-ỹ])`);
+if (exactUpperRe.test(rawCleanTeamV11322)) return true;
+if (!viEnglishAbbrStopV11322.has(ab) && ab.length >= 3) {
+const ciAsciiRe = new RegExp(`(?:^|[^A-Za-zÀ-ỹ])${ab.toLowerCase()}(?![A-Za-zÀ-ỹ])`);
+if (ciAsciiRe.test(rawCleanTeamV11322)) return true;
+}
+return false;
+});
+const nameHit = fullNames.some(fn => {
+const fnLow = fn.replace(/[^A-Za-z0-9\s]/g, ' ').toLowerCase().replace(/\s+/g, ' ').trim();
+if (fnLow.length >= 5 && rawAsciiTextLowerV11322.includes(` ${fnLow} `)) return true;
+const parts = fnLow.split(' ').filter(Boolean);
+const mascot = parts.length ? parts[parts.length - 1] : '';
+if (mascot.length >= 5 && rawAsciiWordsLowerV11322.has(mascot)) return true;
+return false;
+});
+if ((abbrHit || nameHit) && !matchedGameKeys.includes(gm.gameKey)) matchedGameKeys.push(gm.gameKey);
 });
 if (matchedGameKeys.length) {
 intent.gameKeys = matchedGameKeys;
@@ -19533,7 +19704,7 @@ bullets: stLines
 };
 }
 
-async function submitAskSimPromptV113(promptText = null) {
+async function submitAskSimPromptV113(promptText = null, isQuickChip = false) {
 const sp = simState.sport;
 const st = getAskSimStateV113(sp);
 if (st.busy) return;
@@ -19567,7 +19738,7 @@ renderAskSimTabV113();
 await new Promise(r => setTimeout(r, 80));
 
 try {
-const intent = parseAskSimIntentLocalV113(raw, sp, games, st.lastIntent, st.lastCard);
+const intent = parseAskSimIntentLocalV113(raw, sp, games, isQuickChip ? null : st.lastIntent, isQuickChip ? null : st.lastCard);
 if (intent.action === 'qa' && intent.qaPlayer) {
 const qaAns = answerPlayerQaV113(intent.qaPlayer, games, sp);
 st.messages.push({
@@ -19844,7 +20015,7 @@ host.innerHTML = `
         ` : ''}
 
         <div class="sim-ask-chips">
-          ${quickPrompts.map(qp => `<button type="button" class="sim-ask-chip" onclick="window.CheckKeoSimulator.submitAskSimPrompt('${esc(qp.q).replace(/'/g, '&#39;')}')">${esc(qp.lbl)}</button>`).join('')}
+          ${quickPrompts.map(qp => `<button type="button" class="sim-ask-chip" onclick="window.CheckKeoSimulator.submitAskSimPrompt('${esc(qp.q).replace(/'/g, '&#39;')}', true)">${esc(qp.lbl)}</button>`).join('')}
         </div>
 
         <div class="sim-ask-feed" id="ckAskSimFeedV113">
@@ -20075,6 +20246,7 @@ const demo = createDemoGameForSport(sp);
 demo._isDemo = true;
 list = [demo];
 }
+if (opts.background && slipAuditBySport[sp] && slipAuditBySport[sp].running) return;
 if (opts.background && simState.mounted && simState.activeGame && !simState.activeGame._isDemo && prevSp === sp) {
 simState.gamesList = list;
 updateHistoryCountBadge();
@@ -20319,6 +20491,7 @@ const b = bridge();
 if (b && b.showToast) b.showToast('🧹 Đã dọn lịch sử Box Score!');
 },
 onTabOpen() {
+if (_suppressTabOpenAutoAuditV11322) return;
 try {
 injectStyles();
 const b = bridge();
@@ -20326,6 +20499,10 @@ const sp = (b && b.getActiveSport) ? b.getActiveSport() : 'NBA';
 const curLegsNow = (b && b.getLegs) ? b.getLegs() : [];
 const slipSigNow = curLegsNow.map(l => l && l.id).filter(Boolean).join(',');
 const curAuditNow = slipAuditBySport[sp];
+if (curAuditNow && curAuditNow.running) {
+renderAll();
+return;
+}
 const isDismissedSlip = !!(slipSigNow && dismissedSlipSigBySport[sp] === slipSigNow);
 if (curLegsNow.length > 0 && !isDismissedSlip && (!curAuditNow || curAuditNow.slipSig !== slipSigNow) && !(b && b.isAiRunning && b.isAiRunning())) {
 openFromScannedSlip({ autoTriggered: true });
@@ -21434,7 +21611,7 @@ const lbl = sp === 'NHL'
 const btPrefix = ap.wasBacktest ? '🧪 [BACKTEST] ' : '⚡ ';
 if (b && b.copyText) b.copyText(tk.gamblyText, `${btPrefix}Đã copy ${lbl} (${tk.legCount} chân · Fair ${tk.fairOddsStr}) sang Gambly!`);
 },
-submitAskSimPrompt(q) { return submitAskSimPromptV113(q !== undefined ? q : null); },
+submitAskSimPrompt(q, isQuickChip = false) { return submitAskSimPromptV113(q !== undefined ? q : null, !!isQuickChip); },
 setAskSimDraft(v) { const st = getAskSimStateV113(); if (st) st.draftText = String(v || ''); },
 clearAskSimChat() {
 const st = getAskSimStateV113();
