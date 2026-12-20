@@ -15284,7 +15284,8 @@ loadAutoPilotCacheV94();
 
 // ==============================================================================
 // CHECK KÈO v11.3.22 PRO — GAMBLY-GRADE 100K MODULE
-// Typical Sim · 5 Scenario Buckets · + Your Take · Anytime TD/Goal +EV Scanner
+// Typical Sim · 5 Scenario Buckets (📘 HW Tagged) · + Your Take (📘 HW Chips)
+// Anytime TD/Goal +EV Scanner (Anti-Double-Count Clean 100K + Conditional Arrow)
 // ==============================================================================
 const gamblyUiStateV11322 = {
   activeScenario: '', // '' | 'slugfest' | 'shootout' | 'blowout' | 'nailbiter' | 'dogUpset'
@@ -15292,6 +15293,71 @@ const gamblyUiStateV11322 = {
   bookOddsByKey: {},  // gameKey::player::metric -> American odds string (e.g. "+230")
   tdPanelOpen: true
 };
+
+function detectHomeworkScenarioV11322(mc, g, sp) {
+  if (!mc || !g) return null;
+  const aiHw = simState.activeAiHw || null;
+  const rawBlob = [
+    aiHw && aiHw.boxGameScript,
+    aiHw && aiHw.boxCoachAndRotation,
+    aiHw && aiHw.boxSchemeMatchup,
+    aiHw && aiHw.boxEnvAndInjuries,
+    simState.hwNotesText || ''
+  ].filter(Boolean).join(' | ');
+  const txt = normStr(rawBlob);
+  const has13Box = !!(aiHw && (aiHw.boxGameScript || aiHw.boxCoachAndRotation || aiHw.boxSchemeMatchup));
+  const scores = { shootout: 0, slugfest: 0, blowout: 0, nailbiter: 0, dogUpset: 0 };
+  const addRe = (key, re, pts) => { if (txt && re.test(txt)) scores[key] += pts; };
+  // 13 BOX text cues (Vietnamese + English)
+  addRe('shootout', /\b(shootout|doi cong|mua diem|no tai|bung no|track meet|high scoring|pace nhanh|toc do cao|over tong|no diem|an mieng tra mieng)\b/i, 5);
+  addRe('slugfest', /\b(slugfest|giang co|siet thu|no xiu|under tong|low scoring|bop nhip|tempo cham|bao lon|mua lon|gio manh|severe impact|defensive battle|grind)\b/i, 5);
+  addRe('blowout',  /\b(blowout|vo tran|nghien nat|rut tru cot|garbage time|cach biet lon|de bep|chenh lech sau|ap dao)\b/i, 5);
+  addRe('nailbiter',/\b(sat nut|nail biter|nailbiter|clutch|cang thang|co ke|can bang|1 possession|kho tach biet|siet phut cuoi)\b/i, 4.5);
+  addRe('dogUpset', /\b(upset|lat keo|cua duoi|underdog|can nguoc|bat ngo|keo duoi thang)\b/i, 4.5);
+
+  // Structural alignment cues from Sim + Homework tuners (tie-breaker / fallback)
+  const sc = mc.scenarios || {};
+  const spreadAbs = Math.abs((mc.avgAway || 0) - (mc.avgHome || 0));
+  if (mc.closeGameAdvisory && mc.closeGameAdvisory.active) scores.nailbiter += 2.2;
+  if (sp === 'NFL') {
+    if ((mc.avgTotal || 0) >= 48.5) scores.shootout += 2.2;
+    else if ((mc.avgTotal || 0) <= 41.5) scores.slugfest += 2.2;
+    if (spreadAbs >= 7.5 || (sc.blowout || 0) >= 26) scores.blowout += 2.2;
+    if (spreadAbs <= 2.8) scores.nailbiter += 1.6;
+  } else if (sp === 'NBA') {
+    if ((mc.avgTotal || 0) >= 233) scores.shootout += 2.2;
+    else if ((mc.avgTotal || 0) <= 216) scores.slugfest += 2.2;
+    if (spreadAbs >= 9.0 || (sc.blowout || 0) >= 25) scores.blowout += 2.4;
+    if (spreadAbs <= 3.2) scores.nailbiter += 1.6;
+  } else {
+    if ((mc.avgTotal || 0) >= 6.4) scores.shootout += 2.2;
+    else if ((mc.avgTotal || 0) <= 5.5) scores.slugfest += 2.2;
+    if ((sc.blowout || 0) >= 24) scores.blowout += 2.0;
+    if (spreadAbs <= 0.35) scores.nailbiter += 1.5;
+  }
+  if ((sc.dogUpset || 0) >= 44) scores.dogUpset += 1.4;
+
+  const metaMap = {
+    slugfest:  { icon: '🧱', lbl: 'Slugfest' },
+    shootout:  { icon: '🔥', lbl: 'Shootout' },
+    blowout:   { icon: '💥', lbl: 'Blowout' },
+    nailbiter: { icon: '⚡', lbl: 'Sát nút' },
+    dogUpset:  { icon: '🐶', lbl: 'Upset' }
+  };
+  let bestKey = '';
+  let bestVal = 0;
+  Object.entries(scores).forEach(([k, v]) => {
+    const tieAdd = (Number(sc[k]) || 0) * 0.015;
+    if ((v + tieAdd) > bestVal) { bestVal = v + tieAdd; bestKey = k; }
+  });
+  if (!bestKey || bestVal < 1.8) return null;
+  return {
+    key: bestKey,
+    icon: metaMap[bestKey].icon,
+    lbl: metaMap[bestKey].lbl,
+    from13Box: has13Box && scores[bestKey] >= 4.5
+  };
+}
 
 function parseYourTakeClausesV11322(rawTake, mc, g, sp) {
   const txt = String(rawTake || '').trim();
@@ -15457,20 +15523,42 @@ function evalConditionalFilterV11322(mc, g, sp, scenarioKey, rawTakeText) {
   const pct = +((mCnt / dLen) * 100).toFixed(1);
   const scaledMatched = Math.round((mCnt / dLen) * (mc.nSims || SIM_DEFAULT_N));
   if (mCnt === 0) {
-    return { matchedCount: 0, scaledMatched: 0, pct: 0, clauses, scenarioKey, shifts: [] };
+    return { matchedCount: 0, scaledMatched: 0, pct: 0, clauses, scenarioKey, shifts: [], condTdByPlayer: {} };
   }
   const condAwayWin = +((aWins / mCnt) * 100).toFixed(1);
   const condHomeWin = +(100 - condAwayWin).toFixed(1);
   const condAwayAvg = +(sumA / mCnt).toFixed(1);
   const condHomeAvg = +(sumH / mCnt).toFixed(1);
   const condTot = +(condAwayAvg + condHomeAvg).toFixed(1);
-  // Compute top 5 shifted player stats / TD rates under this condition
   const shifts = [];
+  const condTdByPlayer = {};
   ['away', 'home'].forEach(sd => {
     const abbr = sd === 'away' ? g.awayAbbr : g.homeAbbr;
     ((mc.boxForecast && mc.boxForecast[sd]) || []).forEach(bf => {
       const pMap = mc._playerDist[sd] && mc._playerDist[sd][bf.name];
       if (!pMap) return;
+      // Conditional 1+ TD / 1+ Goal / 20+ PTS / DD tracking for TD scanner preview (never alters clean 100K +EV)
+      if (sp === 'NFL' && pMap.td) {
+        let t1 = 0;
+        for (let k = 0; k < mCnt; k++) { if ((pMap.td[matchedIdx[k]] || 0) >= 1) t1++; }
+        condTdByPlayer[`${sd}::${bf.name}`] = +((t1 / mCnt) * 100).toFixed(1);
+      } else if (sp === 'NHL' && pMap.goals) {
+        let g1 = 0;
+        for (let k = 0; k < mCnt; k++) { if ((pMap.goals[matchedIdx[k]] || 0) >= 1) g1++; }
+        condTdByPlayer[`${sd}::${bf.name}`] = +((g1 / mCnt) * 100).toFixed(1);
+      } else if (sp === 'NBA' && pMap.pts) {
+        let p20 = 0, dd = 0;
+        const rA = pMap.reb, aA = pMap.ast;
+        for (let k = 0; k < mCnt; k++) {
+          const idx = matchedIdx[k];
+          const pv = pMap.pts[idx] || 0;
+          if (pv >= 20) p20++;
+          const c10 = (pv >= 10 ? 1 : 0) + ((rA && rA[idx] >= 10) ? 1 : 0) + ((aA && aA[idx] >= 10) ? 1 : 0);
+          if (c10 >= 2) dd++;
+        }
+        condTdByPlayer[`${sd}::${bf.name}::PTS`] = +((p20 / mCnt) * 100).toFixed(1);
+        condTdByPlayer[`${sd}::${bf.name}::DD`] = +((dd / mCnt) * 100).toFixed(1);
+      }
       const key = sp === 'NFL'
         ? (normNflPos(bf.pos) === 'QB' ? 'passYds' : (normNflPos(bf.pos) === 'RB' ? 'rushYds' : 'recYds'))
         : (sp === 'NHL' ? 'sog' : 'pts');
@@ -15510,39 +15598,173 @@ function evalConditionalFilterV11322(mc, g, sp, scenarioKey, rawTakeText) {
     condHomeAvg,
     condTot,
     totDelta: +(condTot - (mc.avgTotal || 0)).toFixed(1),
-    shifts: shifts.slice(0, 5)
+    shifts: shifts.slice(0, 5),
+    condTdByPlayer
   };
 }
 
-function buildQuickTakeSuggestionsV11322(mc, g, sp) {
+function buildQuickTakeSuggestionsV11322(mc, g, sp, hwScen = null) {
   if (!mc || !mc.boxForecast || !g) return [];
   const all = [
-    ...((mc.boxForecast.away || []).map(r => ({ ...r, side: 'away' }))),
-    ...((mc.boxForecast.home || []).map(r => ({ ...r, side: 'home' })))
-  ];
-  const out = [];
+    ...((mc.boxForecast.away || []).map(r => ({ ...r, side: 'away', teamAbbr: g.awayAbbr }))),
+    ...((mc.boxForecast.home || []).map(r => ({ ...r, side: 'home', teamAbbr: g.homeAbbr })))
+  ].filter(r => r && r.status !== 'OUT');
+  const findBf = (nm) => {
+    if (!nm) return null;
+    return all.find(r => matchCoachPlayerNameV102(r.name, nm)) || null;
+  };
+  const chips = [];
+  const seenKey = new Set();
+  const pushChip = (queryText, isHw = false, badge = '') => {
+    const q = String(queryText || '').trim();
+    const nk = normStr(q);
+    if (!q || !nk || seenKey.has(nk)) return;
+    seenKey.add(nk);
+    chips.push({ text: q, isHw, badge: badge || (isHw ? '📘 HW' : '') });
+  };
+  const aiHw = simState.activeAiHw || null;
+
+  // 1. PRIORITY: Pull directly from Master Homework 13 BOX (zero double-counting — clickable 1-tap test chips)
+  if (aiHw) {
+    if (sp === 'NFL' && aiHw.qbPlan) {
+      const qp = aiHw.qbPlan;
+      (qp.favTargets || []).slice(0, 2).forEach(ft => {
+        const bf = findBf(ft && (ft.player || ft));
+        if (!bf) return;
+        const mRec = Number(bf.stats?.recYds?.mean || 45);
+        const tgt = Math.max(40, Math.round((mRec * 1.18) / 5) * 5);
+        pushChip(`${bf.name} ${tgt}+ rec yds`, true, '📘 HW Fav');
+      });
+      (qp.redZoneVultures || []).slice(0, 2).forEach(vn => {
+        const bf = findBf(vn && (vn.player || vn));
+        if (!bf) return;
+        pushChip(`${bf.name} 1+ td`, true, '📘 HW RZ');
+      });
+      (qp.rolePromotions || []).slice(0, 1).forEach(pr => {
+        const bf = findBf(pr && (pr.player || pr));
+        if (!bf) return;
+        const pos = normNflPos(bf.pos);
+        if (pos === 'RB') {
+          const tgt = Math.max(45, Math.round((Number(pr.rushFloor || bf.stats?.rushYds?.mean || 50) * 1.15) / 5) * 5);
+          pushChip(`${bf.name} ${tgt}+ rush yds`, true, '📘 HW Role');
+        } else {
+          const tgt = Math.max(40, Math.round((Number(pr.recYdsFloor || bf.stats?.recYds?.mean || 45) * 1.15) / 5) * 5);
+          pushChip(`${bf.name} ${tgt}+ rec yds`, true, '📘 HW Role');
+        }
+      });
+      (qp.fadeTargets || []).slice(0, 1).forEach(fd => {
+        const bf = findBf(fd && (fd.player || fd));
+        if (!bf) return;
+        const mRec = Number(bf.stats?.recYds?.mean || 45);
+        if (mRec >= 25) {
+          const cap = Math.max(20.5, Math.round((mRec * 0.85) / 5) * 5 - 0.5);
+          pushChip(`${bf.name} Under ${cap} rec yds`, true, '📘 HW Fade');
+        }
+      });
+    } else if (sp === 'NBA' && aiHw.coachPlan) {
+      const cp = aiHw.coachPlan;
+      (cp.minuteShifts || []).slice(0, 2).forEach(ms => {
+        const bf = findBf(ms && ms.player);
+        if (!bf) return;
+        const mPts = Number(bf.stats?.pts?.mean || 14);
+        if ((ms.cap && ms.cap <= 28) || (Number(ms.delta) || 0) <= -2) {
+          const uLine = Math.max(8.5, Math.round(mPts) - 0.5);
+          pushChip(`${bf.name} Under ${uLine} pts`, true, '📘 HW Cap');
+        } else {
+          const oLine = Math.max(12, Math.round(mPts + 3));
+          pushChip(`${bf.name} ${oLine}+ pts`, true, '📘 HW Phút');
+        }
+      });
+      (cp.usageShifts || []).slice(0, 2).forEach(us => {
+        const bf = findBf(us && us.player);
+        if (!bf) return;
+        const mPts = Number(bf.stats?.pts?.mean || 15);
+        const mult = Number(us.mult) || 1.0;
+        if (mult >= 1.03) pushChip(`${bf.name} ${Math.max(14, Math.round(mPts + 3))}+ pts`, true, '📘 HW Usg');
+        else if (mult <= 0.97) pushChip(`${bf.name} Under ${Math.max(9.5, Math.round(mPts) - 0.5)} pts`, true, '📘 HW Fade');
+      });
+    } else if (sp === 'NHL' && aiHw.coachPlan) {
+      (aiHw.coachPlan.usageShifts || []).slice(0, 2).forEach(us => {
+        const bf = findBf(us && us.player);
+        if (!bf) return;
+        pushChip(`${bf.name} 1+ goal`, true, '📘 HW Line');
+      });
+    }
+    // Check rolePivots text for any active player mentioned
+    if (Array.isArray(aiHw.rolePivots) && chips.length < 4) {
+      const pivBlob = normStr(aiHw.rolePivots.join(' | '));
+      for (const bf of all) {
+        if (chips.length >= 4) break;
+        if (bf.name && normStr(bf.name).length >= 5 && pivBlob.includes(normStr(bf.name))) {
+          if (sp === 'NFL') {
+            const pos = normNflPos(bf.pos);
+            if (pos === 'RB') pushChip(`${bf.name} ${Math.max(50, Math.round(((bf.stats?.rushYds?.mean || 55) * 1.15) / 5) * 5)}+ rush yds`, true, '📘 HW Pivot');
+            else if (pos === 'QB') pushChip(`${bf.name} ${Math.max(2, Math.round((bf.stats?.passTd?.mean || 1.6) + 1))}+ pass td`, true, '📘 HW Pivot');
+            else pushChip(`${bf.name} ${Math.max(45, Math.round(((bf.stats?.recYds?.mean || 48) * 1.15) / 5) * 5)}+ rec yds`, true, '📘 HW Pivot');
+          } else if (sp === 'NBA') {
+            pushChip(`${bf.name} ${Math.max(15, Math.round((bf.stats?.pts?.mean || 16) + 3))}+ pts`, true, '📘 HW Pivot');
+          } else {
+            pushChip(`${bf.name} 3+ sog`, true, '📘 HW Pivot');
+          }
+        }
+      }
+    }
+    // Script total / upset chip from Homework scenario
+    if (hwScen && hwScen.from13Box) {
+      if (hwScen.key === 'shootout') {
+        const bump = sp === 'NBA' ? 6.5 : (sp === 'NFL' ? 4.5 : 0.5);
+        pushChip(`Over ${+(Math.floor((mc.avgTotal || (sp === 'NBA' ? 224 : 46)) + bump) + 0.5).toFixed(1)}`, true, '📘 HW Script');
+      } else if (hwScen.key === 'slugfest') {
+        const drop = sp === 'NBA' ? 6.5 : (sp === 'NFL' ? 4.5 : 0.5);
+        pushChip(`Under ${+(Math.max(4.5, Math.floor((mc.avgTotal || (sp === 'NBA' ? 220 : 44)) - drop)) + 0.5).toFixed(1)}`, true, '📘 HW Script');
+      } else if (hwScen.key === 'dogUpset') {
+        const dogAbbr = (mc.scenarios && mc.scenarios.dogIsAway) ? g.awayAbbr : g.homeAbbr;
+        pushChip(`${dogAbbr} win`, true, '📘 HW Script');
+      }
+    }
+  }
+
+  // 2. SECONDARY: Tagged Homework/5 Hộc role players on roster if < 4 chips
+  if (chips.length < 4) {
+    const tagged = all.filter(r => (r.tags || []).some(tg => /5 Hộc|HW Role|Mismatch|Fav Target|RZ Vulture|Đôn/i.test(String(tg || ''))));
+    for (const bf of tagged) {
+      if (chips.length >= 4) break;
+      if (sp === 'NFL') {
+        const pos = normNflPos(bf.pos);
+        if (pos === 'RB') pushChip(`${bf.name} ${Math.max(50, Math.round(((bf.stats?.rushYds?.mean || 55) * 1.15) / 5) * 5)}+ rush yds`, true, '📘 HW');
+        else if (pos === 'QB') pushChip(`${bf.name} ${Math.max(2, Math.round((bf.stats?.passTd?.mean || 1.6) + 1))}+ pass td`, true, '📘 HW');
+        else pushChip(`${bf.name} ${Math.max(45, Math.round(((bf.stats?.recYds?.mean || 48) * 1.15) / 5) * 5)}+ rec yds`, true, '📘 HW');
+      } else if (sp === 'NBA') {
+        pushChip(`${bf.name} ${Math.max(15, Math.round((bf.stats?.pts?.mean || 16) + 3))}+ pts`, true, '📘 HW');
+      } else {
+        pushChip(`${bf.name} 1+ goal`, true, '📘 HW');
+      }
+    }
+  }
+
+  // 3. FALLBACK: Statistical leaders so user always has 4-5 ready 1-tap chips
   if (sp === 'NFL') {
     const topWr = all.filter(r => ['WR', 'TE'].includes(normNflPos(r.pos))).sort((a, b) => (b.stats?.recYds?.mean || 0) - (a.stats?.recYds?.mean || 0))[0];
     const topQb = all.filter(r => normNflPos(r.pos) === 'QB').sort((a, b) => (b.stats?.passYds?.mean || 0) - (a.stats?.passYds?.mean || 0))[0];
     const topRb = all.filter(r => normNflPos(r.pos) === 'RB').sort((a, b) => (b.stats?.rushYds?.mean || 0) - (a.stats?.rushYds?.mean || 0))[0];
-    if (topWr) out.push(`${topWr.name} ${Math.max(45, Math.round(((topWr.stats?.recYds?.mean || 55) * 1.2) / 5) * 5)}+ rec yds`);
-    if (topQb) out.push(`${topQb.name} ${Math.max(2, Math.round((topQb.stats?.passTd?.mean || 1.8) + 1))}+ pass td`);
-    if (topRb) out.push(`${topRb.name} ${Math.max(60, Math.round(((topRb.stats?.rushYds?.mean || 65) * 1.2) / 5) * 5)}+ rush yds`);
-    out.push(`Over ${Math.round((mc.avgTotal || 46) + 4.5)}`);
+    if (topWr) pushChip(`${topWr.name} ${Math.max(45, Math.round(((topWr.stats?.recYds?.mean || 55) * 1.2) / 5) * 5)}+ rec yds`, false);
+    if (topQb) pushChip(`${topQb.name} ${Math.max(2, Math.round((topQb.stats?.passTd?.mean || 1.8) + 1))}+ pass td`, false);
+    if (topRb) pushChip(`${topRb.name} ${Math.max(60, Math.round(((topRb.stats?.rushYds?.mean || 65) * 1.2) / 5) * 5)}+ rush yds`, false);
+    pushChip(`Over ${Math.round((mc.avgTotal || 46) + 4.5)}`, false);
   } else if (sp === 'NBA') {
     const topSc = [...all].sort((a, b) => (b.stats?.pts?.mean || 0) - (a.stats?.pts?.mean || 0))[0];
     const topAs = [...all].sort((a, b) => (b.stats?.ast?.mean || 0) - (a.stats?.ast?.mean || 0))[0];
-    if (topSc) out.push(`${topSc.name} ${Math.max(20, Math.round((topSc.stats?.pts?.mean || 22) + 4))}+ pts`);
-    if (topAs) out.push(`${topAs.name} ${Math.max(6, Math.round((topAs.stats?.ast?.mean || 6) + 2))}+ ast`);
-    out.push(`Over ${Math.round((mc.avgTotal || 224) + 6.5)}`);
+    if (topSc) pushChip(`${topSc.name} ${Math.max(20, Math.round((topSc.stats?.pts?.mean || 22) + 4))}+ pts`, false);
+    if (topAs) pushChip(`${topAs.name} ${Math.max(6, Math.round((topAs.stats?.ast?.mean || 6) + 2))}+ ast`, false);
+    pushChip(`Over ${Math.round((mc.avgTotal || 224) + 6.5)}`, false);
   } else {
     const topG = [...all].sort((a, b) => (b.stats?.goals?.p1Plus || 0) - (a.stats?.goals?.p1Plus || 0))[0];
     const topS = [...all].sort((a, b) => (b.stats?.sog?.mean || 0) - (a.stats?.sog?.mean || 0))[0];
-    if (topG) out.push(`${topG.name} 1+ goal`);
-    if (topS) out.push(`${topS.name} 4+ sog`);
-    out.push(`Over 6.5`);
+    if (topG) pushChip(`${topG.name} 1+ goal`, false);
+    if (topS) pushChip(`${topS.name} 4+ sog`, false);
+    pushChip(`Over 6.5`, false);
   }
-  return out.slice(0, 4);
+  return chips.slice(0, 6);
 }
 
 function buildTdGoalScannerRowsV11322(mc, g, sp) {
@@ -15603,11 +15825,13 @@ function renderGamblyPackV11322(mc, g, sp) {
   const cHome = teamColor(sp, g.homeAbbr, '#fbbf24');
   const rep = mc.representativeRun || null;
   const scen = mc.scenarios || { slugfest: 0, shootout: 0, blowout: mc.blowoutPct || 0, nailbiter: 0, dogUpset: 0 };
+  const hwScen = detectHomeworkScenarioV11322(mc, g, sp);
   const activeScen = gamblyUiStateV11322.activeScenario || '';
   const curTake = gamblyUiStateV11322.takeTextByGame[gk] || '';
   const cond = evalConditionalFilterV11322(mc, g, sp, activeScen, curTake);
-  const takeSugs = buildQuickTakeSuggestionsV11322(mc, g, sp);
+  const takeSugs = buildQuickTakeSuggestionsV11322(mc, g, sp, hwScen);
   const tdRows = buildTdGoalScannerRowsV11322(mc, g, sp);
+  const hasHwChips = takeSugs.some(c => c.isHw);
 
   // Typical Sim Leaders
   const renderTypLeaders = (sd, abbr) => {
@@ -15656,7 +15880,7 @@ function renderGamblyPackV11322(mc, g, sp) {
   const col2Lbl = sp === 'NFL' ? '2+ TD' : (sp === 'NHL' ? '2+ G' : 'Phụ');
 
   return `
-    <!-- GAMBLY PACK v11.3.22: TYPICAL SIM + WIN CHANCE BAR + 5 SCENARIOS -->
+    <!-- GAMBLY PACK v11.3.22: TYPICAL SIM + WIN CHANCE BAR + 5 SCENARIOS (HW TAGGED) -->
     <div style="padding:10px 11px;border-radius:14px;margin-bottom:9px;background:rgba(48, 5, 14, 0.88);border:1.3px solid rgba(254,240,138,0.58);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
         <span style="font-size:10.8px;font-weight:900;color:#fef08a;letter-spacing:0.3px;">🎯 TYPICAL SIM · ${(mc.nSims || SIM_DEFAULT_N).toLocaleString()} LƯỢT MÔ PHỎNG</span>
@@ -15674,21 +15898,29 @@ function renderGamblyPackV11322(mc, g, sp) {
         <div><div style="font-size:9.8px;font-weight:900;color:#fde68a;margin-bottom:3px;">${esc(g.awayAbbr)} LEADERS (TYPICAL)</div>${renderTypLeaders('away', g.awayAbbr)}</div>
         <div><div style="font-size:9.8px;font-weight:900;color:#fde68a;margin-bottom:3px;">${esc(g.homeAbbr)} LEADERS (TYPICAL)</div>${renderTypLeaders('home', g.homeAbbr)}</div>
       </div>
-      <div style="font-size:10px;font-weight:800;color:#fde68a;margin-bottom:5px;">🎭 5 RỔ KỊCH BẢN (Chạm 1 rổ để lọc lại Win% &amp; chỉ số cầu thủ):</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:10px;font-weight:800;color:#fde68a;margin-bottom:5px;">
+        <span>🎭 5 RỔ KỊCH BẢN (Tách vé Over/Under &amp; Stress-test):</span>
+        ${hwScen ? `<span style="color:#bbf7d0;">📘 ${hwScen.from13Box ? '13 BOX' : 'Sim HW'}: ${hwScen.icon} ${esc(hwScen.lbl)}</span>` : ''}
+      </div>
       <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;">
-        ${scenDefs.map(sc => `
-          <button type="button" class="sim-lotto-pill ${activeScen === sc.key ? 'active' : ''}" style="padding:5px 2px;font-size:9.8px;text-align:center;border-radius:9px;" onclick="window.CheckKeoSimulator.toggleScenarioV11322('${sc.key}')">
+        ${scenDefs.map(sc => {
+          const isHwMain = !!(hwScen && hwScen.key === sc.key);
+          const isAct = activeScen === sc.key;
+          const hwBorderStyle = (isHwMain && !isAct) ? 'border-color:#4ade80 !important;box-shadow:0 0 0 1px rgba(74,222,128,0.45);' : '';
+          return `
+          <button type="button" class="sim-lotto-pill ${isAct ? 'active' : ''}" style="padding:5px 2px;font-size:9.8px;text-align:center;border-radius:9px;position:relative;${hwBorderStyle}" onclick="window.CheckKeoSimulator.toggleScenarioV11322('${sc.key}')">
+            ${isHwMain ? `<div style="font-size:8.4px;font-weight:900;line-height:1;margin-bottom:2px;color:${isAct ? '#14532d' : '#4ade80'};">📘 HW</div>` : ''}
             <div>${sc.icon} ${sc.lbl}</div>
             <div style="font-size:11.5px;font-weight:900;margin-top:1px;">${sc.val}%</div>
-          </button>
-        `).join('')}
+          </button>`;
+        }).join('')}
       </div>
     </div>
 
-    <!-- + YOUR TAKE CONDITIONAL FILTER (GAMBLY-STYLE) -->
+    <!-- + YOUR TAKE CONDITIONAL FILTER (GAMBLY-STYLE + 📘 HW 1-TAP CHIPS) -->
     <div style="padding:10px 11px;border-radius:14px;margin-bottom:9px;background:rgba(48, 5, 14, 0.88);border:1.3px solid rgba(254,240,138,0.58);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-        <span style="font-size:11px;font-weight:900;color:#fef08a;">💬 + YOUR TAKE (Lọc điều kiện từ 100,000 Sims)</span>
+        <span style="font-size:11px;font-weight:900;color:#fef08a;">💬 + YOUR TAKE ${hasHwChips ? '· Gợi ý 1 chạm từ 📘 Homework' : '(Lọc điều kiện 100K Sims)'}</span>
         ${(curTake || activeScen) ? `<button type="button" class="sim-step-btn" onclick="window.CheckKeoSimulator.clearYourTakeV11322()">↺ Reset</button>` : ''}
       </div>
       <div style="display:flex;gap:5px;margin-bottom:6px;">
@@ -15696,7 +15928,13 @@ function renderGamblyPackV11322(mc, g, sp) {
         <button type="button" class="sim-btn gold" style="padding:6px 11px;white-space:nowrap;" onclick="window.CheckKeoSimulator.applyYourTakeV11322()">⚡ Lọc</button>
       </div>
       <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:${cond ? '8px' : '0'};">
-        ${takeSugs.map(sg => `<button type="button" class="sim-ask-chip" onclick="window.CheckKeoSimulator.pickQuickTakeV11322('${esc(sg).replace(/'/g, '&#39;')}')">+ ${esc(sg)}</button>`).join('')}
+        ${takeSugs.map(sg => {
+          const isCur = normStr(curTake) === normStr(sg.text);
+          const chipStyle = sg.isHw
+            ? (isCur ? 'background:var(--gold-grad) !important;color:var(--crimson-ink) !important;border-color:#fef9c3 !important;' : 'border-color:rgba(74,222,128,0.72) !important;color:#dcfce7 !important;')
+            : (isCur ? 'background:var(--gold-grad) !important;color:var(--crimson-ink) !important;border-color:#fef9c3 !important;' : '');
+          return `<button type="button" class="sim-ask-chip" style="${chipStyle}" onclick="window.CheckKeoSimulator.pickQuickTakeV11322('${esc(sg.text).replace(/'/g, '&#39;')}')">${sg.badge ? `<strong>${esc(sg.badge)}</strong> · ` : '+ '}${esc(sg.text)}</button>`;
+        }).join('')}
       </div>
       ${cond ? `
         <div style="padding:8px 9px;border-radius:11px;background:rgba(0,0,0,0.34);border:1px solid ${cond.matchedCount ? 'rgba(74,222,128,0.58)' : 'rgba(248,113,113,0.58)'};font-size:11px;">
@@ -15720,13 +15958,15 @@ function renderGamblyPackV11322(mc, g, sp) {
       ` : ''}
     </div>
 
-    <!-- ANYTIME TD / GOAL / MILESTONE +EV SCANNER (100K SIMS) -->
+    <!-- ANYTIME TD / GOAL / MILESTONE +EV SCANNER (100K CLEAN SIMS + CONDITIONAL ARROW) -->
     ${tdRows.length ? `
       <details class="sim-fold-v94" ${gamblyUiStateV11322.tdPanelOpen ? 'open' : ''} ontoggle="window.CheckKeoSimulator.setTdPanelOpenV11322(this.open)">
         <summary><span>${tdTitle} (${tdRows.length})</span><span>▾</span></summary>
         <div class="sim-fold-body-v94">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px;font-size:10.3px;color:#fde68a;">
-            <span>Nhập giá nhà cái (VD: <strong>+230</strong>, <strong>-115</strong>) để tính <strong>Value % (+EV)</strong> ngay:</span>
+            <span>${(cond && cond.matchedCount > 0)
+              ? 'Đang hiện thêm nhánh điều kiện (<strong style="color:#4ade80;">→%</strong>) · <strong>Fair Odd &amp; +EV</strong> giữ sạch chuẩn 100K gốc:'
+              : 'Nhập giá nhà cái (VD: <strong>+230</strong>, <strong>-115</strong>) để tính <strong>Value % (+EV)</strong> ngay:'}</span>
             <button type="button" class="sim-mini-pick-btn" onclick="window.CheckKeoSimulator.copyTopTdGamblyV11322()">⚡ Copy Top Gambly (.5)</button>
           </div>
           <div class="sim-box-wrap" style="margin-bottom:0;">
@@ -15753,11 +15993,22 @@ function renderGamblyPackV11322(mc, g, sp) {
                     const evPct = Math.round(((clamp(rw.p1 / 100, 0.005, 0.99) * dec) - 1) * 100);
                     evHtml = `<span class="sim-ev-badge ${evPct < 0 ? 'neg' : ''}">${evPct >= 0 ? '+' : ''}${evPct}%</span>`;
                   }
+                  let condArrowHtml = '';
+                  if (cond && cond.matchedCount > 0 && cond.condTdByPlayer) {
+                    const cKey = sp === 'NBA' ? `${rw.side}::${rw.player}::${rw.metric}` : `${rw.side}::${rw.player}`;
+                    const cVal = cond.condTdByPlayer[cKey];
+                    if (typeof cVal === 'number') {
+                      const cDiff = +(cVal - rw.p1).toFixed(1);
+                      if (Math.abs(cDiff) >= 0.5) {
+                        condArrowHtml = `<span class="sim-p-sub" style="color:${cDiff > 0 ? '#4ade80' : '#fca5a5'};font-weight:800;">→ ${cVal}%</span>`;
+                      }
+                    }
+                  }
                   const qP = esc(rw.player).replace(/'/g, '&#39;');
                   const qK = esc(key).replace(/'/g, '&#39;');
                   return `<tr>
                     <td><strong>${esc(shortInitialName(rw.player))}</strong> <span class="sim-p-sub">${esc(rw.abbr)} · ${esc(rw.pos)} · ${esc(rw.meanLbl)}</span></td>
-                    <td><strong style="color:#4ade80;">${rw.p1}%</strong></td>
+                    <td><strong style="color:#4ade80;">${rw.p1}%</strong>${condArrowHtml}</td>
                     <td style="color:#fde68a;">${rw.p2}%</td>
                     <td><strong>${esc(rw.fairOdd)}</strong></td>
                     <td><input type="text" class="sim-lotto-odd-input" style="width:56px;" placeholder="+200" value="${esc(savedBook)}" onchange="window.CheckKeoSimulator.setTdBookOddV11322('${qK}', this.value)" /></td>
@@ -19951,7 +20202,8 @@ pickQuickTakeV11322(txt) {
 const g = simState.activeGame;
 if (!g) return;
 const gk = `${simState.sport}:${g.awayAbbr}@${g.homeAbbr}`;
-gamblyUiStateV11322.takeTextByGame[gk] = txt;
+const cur = String(gamblyUiStateV11322.takeTextByGame[gk] || '').trim();
+gamblyUiStateV11322.takeTextByGame[gk] = (normStr(cur) === normStr(txt)) ? '' : txt;
 rerenderKeepScrollV1081(renderMcTab);
 },
 clearYourTakeV11322() {
