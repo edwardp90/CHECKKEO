@@ -1280,7 +1280,7 @@ body[data-theme="crimson-gold"] .sport-switcher-v8 {
   background: linear-gradient(160deg, rgba(78, 9, 22, 0.88) 0%, rgba(40, 4, 11, 0.94) 100%);
   border-color: rgba(254, 240, 138, 0.68);
 }
-body[data-theme="crimson-gold"] .subnav-btn {
+body[data-theme="crimson-gold"] .subnav-btn:not(.active) {
   background: linear-gradient(160deg, rgba(80, 10, 23, 0.86) 0%, rgba(42, 4, 12, 0.92) 100%);
   border-color: rgba(254, 240, 138, 0.54);
   box-shadow: 0 6px 16px rgba(22, 2, 7, 0.44);
@@ -1301,16 +1301,16 @@ body[data-theme="crimson-gold"] .btn-upload {
 body[data-theme="crimson-gold"] .quick-opts-toggle,
 body[data-theme="crimson-gold"] .quick-opts-body,
 body[data-theme="crimson-gold"] .retention-pill-v81,
-body[data-theme="crimson-gold"] .ibstat,
-body[data-theme="crimson-gold"] .intel-pill,
+body[data-theme="crimson-gold"] .ibstat:not(.active),
+body[data-theme="crimson-gold"] .intel-pill:not(.active),
 body[data-theme="crimson-gold"] .btn-ghost,
-body[data-theme="crimson-gold"] .src-chip,
+body[data-theme="crimson-gold"] .src-chip:not(.on):not(.ai-on),
 body[data-theme="crimson-gold"] input[type="date"],
 body[data-theme="crimson-gold"] .icon-btn,
 body[data-theme="crimson-gold"] .ocr-status-box,
 body[data-theme="crimson-gold"] .ai-progress-pill,
 body[data-theme="crimson-gold"] .ai-overview-banner,
-body[data-theme="crimson-gold"] .mode-seg-btn {
+body[data-theme="crimson-gold"] .mode-seg-btn:not(.active-mainline):not(.active-safe) {
   background: rgba(54, 6, 16, 0.82);
   border-color: rgba(254, 240, 138, 0.46);
 }
@@ -1427,7 +1427,7 @@ body[data-theme="obsidian-quant"] .sum-pill::after {
 }
 body[data-theme="obsidian-quant"] .v8-topbar,
 body[data-theme="obsidian-quant"] .sport-switcher-v8,
-body[data-theme="obsidian-quant"] .subnav-btn,
+body[data-theme="obsidian-quant"] .subnav-btn:not(.active),
 body[data-theme="obsidian-quant"] .box,
 body[data-theme="obsidian-quant"] .master-table-box,
 body[data-theme="obsidian-quant"] .game-hw-panel,
@@ -1450,10 +1450,10 @@ body[data-theme="obsidian-quant"] .v8-brand h1 {
 body[data-theme="obsidian-quant"] .quick-opts-toggle,
 body[data-theme="obsidian-quant"] .quick-opts-body,
 body[data-theme="obsidian-quant"] .retention-pill-v81,
-body[data-theme="obsidian-quant"] .ibstat,
-body[data-theme="obsidian-quant"] .intel-pill,
+body[data-theme="obsidian-quant"] .ibstat:not(.active),
+body[data-theme="obsidian-quant"] .intel-pill:not(.active),
 body[data-theme="obsidian-quant"] .btn-ghost,
-body[data-theme="obsidian-quant"] .src-chip,
+body[data-theme="obsidian-quant"] .src-chip:not(.on):not(.ai-on),
 body[data-theme="obsidian-quant"] input[type="date"],
 body[data-theme="obsidian-quant"] .icon-btn,
 body[data-theme="obsidian-quant"] .leg-card,
@@ -13927,7 +13927,7 @@ eliteGoalieSvCap: 0.912
 }
 };
 </script>
-<script src="./simulator.js?v=11322"></script>
+<script src="./simulator.js?v=11322b"></script>
 </body>
 </html>
 <!-- Check Keo v11.3.22 -->

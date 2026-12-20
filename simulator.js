@@ -20257,9 +20257,7 @@ if (!useList.length) return;
 const lines = useList.map(rw => rw.metric === 'DD'
 ? `- ${rw.player} Double-Double`
 : `- ${rw.player} Over ${rw.line} ${formatGamblyMetricLabel(rw.metric, rw.line)}`);
-const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:
-${lines.join('
-')}`;
+const out = `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${lines.join('\n')}`;
 if (b && b.copyText) b.copyText(out, `⚡ Đã copy ${lines.length} kèo ${evPos.length ? '+EV' : 'Top Sim'} (.5 chuẩn Gambly)!`);
 },
 
