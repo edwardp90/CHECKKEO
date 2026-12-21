@@ -4903,13 +4903,11 @@ function preprocessImageForOcr(dataUrl) {
 return new Promise((resolve, reject) => {
 const img = new Image();
 img.onload = () => {
-const isFullPhoneScreen = (img.height / img.width) > 1.75;
-const cropTop = isFullPhoneScreen ? Math.round(img.height * 0.055) : 0;
-const cropBottom = isFullPhoneScreen ? Math.round(img.height * 0.09) : 0;
-const srcH = Math.max(50, img.height - cropTop - cropBottom);
+// Keep full height (never chop bottom 9% on cropped FanDuel/DK SGP+ cards!)
+const srcH = Math.max(50, img.height);
 const srcW = img.width;
 let scale = 1;
-if (srcW < 1100) scale = 1.6;
+if (srcW < 1100) scale = Math.min(2.0, 1280 / Math.max(1, srcW));
 else if (srcW > 2000) scale = 1600 / srcW;
 const outW = Math.round(srcW * scale);
 const outH = Math.round(srcH * scale);
@@ -4917,25 +4915,47 @@ const canvas = document.createElement('canvas');
 canvas.width = outW;
 canvas.height = outH;
 const ctx = canvas.getContext('2d');
-ctx.drawImage(img, 0, cropTop, srcW, srcH, 0, 0, outW, outH);
+ctx.drawImage(img, 0, 0, srcW, srcH, 0, 0, outW, outH);
 const imgData = ctx.getImageData(0, 0, outW, outH);
 const d = imgData.data;
-let lumSum = 0;
-const totalPx = d.length / 4;
-for (let i = 0; i < d.length; i += 16) {
-lumSum += (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+// Sample mid-card background (35%-85% height) so bright blue FanDuel headers don't skew dark-mode threshold
+const histR = new Int32Array(256), histG = new Int32Array(256), histB = new Int32Array(256);
+let lumSum = 0, sampleCnt = 0;
+const yStart = Math.floor(outH * 0.25);
+const yEnd = Math.floor(outH * 0.90);
+for (let y = yStart; y < yEnd; y += 2) {
+const rowOff = y * outW * 4;
+for (let x = 0; x < outW; x += 4) {
+const idx = rowOff + x * 4;
+const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+histR[r]++; histG[g]++; histB[b]++;
+lumSum += (0.299 * r + 0.587 * g + 0.114 * b);
+sampleCnt++;
 }
-const avgLum = lumSum / Math.ceil(totalPx / 4);
+}
+const avgLum = sampleCnt ? (lumSum / sampleCnt) : 128;
 const isDark = avgLum < 128;
+const medianOf = (hist) => {
+let acc = 0;
+const half = sampleCnt >> 1;
+for (let k = 0; k < 256; k++) { acc += hist[k]; if (acc >= half) return k; }
+return 30;
+};
+const bgR = medianOf(histR), bgG = medianOf(histG), bgB = medianOf(histB);
 for (let i = 0; i < d.length; i += 4) {
-const rawLum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+const r = d[i], g = d[i + 1], b = d[i + 2];
 let v;
 if (isDark) {
-const delta = rawLum - avgLum;
-if (delta <= 16) v = 255;
-else if (delta >= 52) v = 0;
-else v = Math.round(255 - ((delta - 16) / 36) * 235);
+// Color-distance from dark card background preserves FanDuel blue player names (RGB 24,93,174) crisply!
+const dr = r - bgR, dg = g - bgG, db = b - bgB;
+const cDist = Math.sqrt(dr * dr + dg * dg + db * db);
+const maxChLift = Math.max(r, g, b) - Math.max(bgR, bgG, bgB);
+const effContrast = Math.max(cDist * 0.72, maxChLift);
+if (effContrast <= 24) v = 255;
+else if (effContrast >= 72) v = 0;
+else v = Math.round(255 - ((effContrast - 24) / 48) * 255);
 } else {
+const rawLum = 0.299 * r + 0.587 * g + 0.114 * b;
 if (rawLum >= 232) v = 255;
 else if (rawLum <= 75) v = 0;
 else v = Math.round(Math.pow((rawLum - 75) / 157, 1.35) * 255);
@@ -4987,8 +5007,8 @@ const img = new Image();
 img.onload = () => {
 let w = img.width || 1000;
 let h = img.height || 1800;
-const maxW = 1240;
-const maxH = 2400;
+const maxW = 1080;
+const maxH = 2200;
 let scale = 1;
 if (w > maxW) scale = Math.min(scale, maxW / w);
 if (h * scale > maxH) scale = Math.min(scale, maxH / h);
@@ -5001,7 +5021,7 @@ const ctx = canvas.getContext('2d');
 ctx.fillStyle = '#ffffff';
 ctx.fillRect(0, 0, outW, outH);
 ctx.drawImage(img, 0, 0, outW, outH);
-resolve(canvas.toDataURL('image/jpeg', 0.84));
+resolve(canvas.toDataURL('image/jpeg', 0.80));
 };
 img.onerror = () => resolve(dataUrl);
 img.src = dataUrl;
@@ -5014,15 +5034,19 @@ const compressedUrls = await Promise.all(rawUrls.map(compressImageForVision));
 const parts = [
 {
 text: [
-'Extract ONLY the actual sports betting legs from these betslip screenshots. Output strictly ONE leg per line, plain text, no numbering, no bullets, no markdown.',
+'Extract EVERY SINGLE sports betting leg from these betslip screenshots. Output strictly ONE leg per line, plain text, no numbering, no bullets, no markdown.',
+'CRITICAL FOR FANDUEL / DRAFTKINGS / FANATICS SGP & SGP+ CARDS:',
+'- Dark-mode SGP cards often show the Player Name in blue on one line and "15+ POINTS", "2+ THREES", "4+ ASSISTS", "12+ REBOUNDS", or "PLAYER - ALT REB + AST" right underneath it, WITH NO INDIVIDUAL ODDS per leg (only a total parlay odd at top).',
+'- You MUST combine each player name with the stat line immediately beneath it into ONE line and extract ALL legs from top to bottom — NEVER skip legs just because they have no individual odds!',
 'Format rules:',
-'- Player prop: "Player Name Over/Under X.5 Stat Name (Odds)" or "Player Name X+ Stat Name (Odds)" (if screenshot shows Decimal odds like 3.62 or 1.91, convert to American odds like +262 or -110, or keep in parentheses)',
-'- Team spread: "Team Name +X.5 Alternate Spread (Odds)" or "Team Name -X.5 Spread (Odds)" (preserve Alternate vs standard Spread)',
+'- Player milestone prop (e.g. Ace Bailey / 15+ POINTS): "Player Name 15+ Points" (append (Odds) ONLY if individual leg odds are shown)',
+'- Player Over/Under prop (e.g. Jusuf Nurkic Over 14.5 / ALT REB + AST): "Player Name Over 14.5 Rebounds + Assists"',
+'- Team spread: "Team Name +X.5 Alternate Spread (Odds)" or "Team Name -X.5 Spread (Odds)"',
 '- Team moneyline: "Team Name Moneyline (Odds)"',
-'- Game total: "Away Team vs Home Team Over/Under X.5 Total Points/Goals (Odds)" (preserve Alternate if shown)',
+'- Game total: "Away Team vs Home Team Over/Under X.5 Total Points/Goals (Odds)"',
 '- Team total: "Team Name Team Total Over/Under X.5 Points/Goals (Odds)"',
-'- Dual-player or Game/Quarter/TD/Goal prop (e.g. Player A or Player B to Score 1st TD / Either to Score First / Team To Score In Every Quarter): "Player A or Player B — Exact Prop Market: Yes/No (Odds)"',
-'STRICTLY IGNORE: Reuse selections, Share, Cash Out, My Bets, matchup lines (Team A @ Team B), game dates/times (Sat Nov 28, 9:00 AM), parlay summary paragraphs, wager, payout, profit boost banners.'
+'- Dual-player or Game/Quarter/TD/Goal prop: "Player A or Player B — Exact Prop Market: Yes/No (Odds)"',
+'STRICTLY IGNORE: SGP headers ("10 Leg Same Game Parlay+", "Includes: 2 Same Game Parlay bets", "Same Game Parlay"), Reuse selections, Share, Cash Out, My Bets, matchup lines (Team A @ Team B), game dates/times (5:10PM CT), wager, payout, profit boost banners.'
 ].join('\n')
 },
 ...compressedUrls.map(u => {
@@ -5041,7 +5065,7 @@ const res = await postGeminiGenerateSafe(
 modelId,
 apiKey,
 { contents: [{ parts }], generationConfig: { temperature: 0 } },
-8500,
+mIdx === 0 ? 16000 : 12000,
 activeVisionAbortCtrl
 );
 if (!res.ok) {
@@ -5076,9 +5100,9 @@ let s = ln
 .replace(/^[^A-Za-z0-9+-]+/, '')
 .replace(/\s+/g, ' ')
 .trim();
-s = s.replace(/^[A-Za-z0-9]{1,2}\s+(?=\d+\+\s*[A-Za-z]|(?:over|under)\s+\d+(?:\.\d+)?)/i, '');
-s = s.replace(/^(?:[a-z]{1,2}|[0O©@])\s+(?=[A-Z][a-z]{2,})/, '');
-const icon3Word = s.match(/^([A-Za-z]{1,2})\s+([A-Z][A-Za-z'.\-]{2,})\s+([A-Z][A-Za-z'.\-]{2,})(?=\s|$)/);
+s = s.replace(/^(?:\(?[A-Za-z0-9©®@€£¥°oO<>]{1,3}\)?\s+|[^A-Za-z0-9]{1,4}\s*)(?=\d+\+\s*[A-Za-z]|(?:over|under)\s+\d+(?:\.\d+)?)/i, '');
+s = s.replace(/^(?:[a-z]{1,2}|[0-9]{1,2}|[0O©®@]|\(?[A-Za-z0-9]{1,2}\))\s+(?=[A-Z][a-z'.\-]{1,})/, '');
+const icon3Word = s.match(/^([A-Za-z]{1,2})\s+([A-Z][A-Za-z'.\-]{1,})\s+([A-Z][A-Za-z'.\-]{2,})(?=\s|$)/);
 if (icon3Word && !keepPrefixRe.test(icon3Word[1]) && !stopWordAfterNameRe.test(icon3Word[3])) {
 s = s.slice(icon3Word[1].length).trim();
 }
@@ -5131,7 +5155,21 @@ chunks.push(cleanOcrTextBlock(ret.data.text));
 }
 extractedText = chunks.join('\n');
 }
-const parsedItems = parseRawSlipToItems(extractedText);
+let parsedItems = parseRawSlipToItems(extractedText);
+if (userApiKey && parsedItems.length <= 1 && rawUrls.length >= 1) {
+// Guard: if Vision returned unexpectedly few legs (e.g. partial response), retry local OCR and keep whichever found more legs
+try {
+const workerFb = await loadTesseractWorker();
+const fbChunks = [];
+for (let fi = 0; fi < rawUrls.length; fi++) {
+const enhFb = await preprocessImageForOcr(rawUrls[fi]);
+const retFb = await workerFb.recognize(enhFb);
+if (retFb && retFb.data && retFb.data.text) fbChunks.push(cleanOcrTextBlock(retFb.data.text));
+}
+const fbParsed = parseRawSlipToItems(fbChunks.join('\n'));
+if (fbParsed.length > parsedItems.length) parsedItems = fbParsed;
+} catch (fbErr) {}
+}
 const cleanLines = parsedItems.map(it => it.raw).filter(Boolean);
 const slipBox = document.getElementById('slipInput');
 if (cleanLines.length) {
@@ -5426,7 +5464,7 @@ function parseRawSlipToItems(rawText) {
 const rawLines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 const preFiltered = [];
 const headerSummaryChunks = [];
-const ignoreRe = /^(wager|total\s*wager|total\s*charged|total\s*payout|total\s*stake|to\s*pay|to\s*win|to\s*return|est\.?\s*payout|potential\s*payout|payout|stake|risk|balance|round\s*robins?|straight\s*bets?|always\s*accept|enter\s*wager|cashed\s*out|cash\s*out|reuse|open|settled|lost|won|final|finished|live|must\s*be\s*21|gambling\s*problem|gambler|exact\s*lines\s*only|my\s*bets|bet\s*slip|betslip|selections|home|rewards|all\s*sports|place\s*bet|share\s*bet|hide\s*picks|show\s*picks|remove\s*all|clear\s*all|profit\s*boost|odds\s*boost|no\s*sweat|bonus\s*bet|bet\s*protect|inc\.?\s*\d+%|free\s*bet|\$\s*\d|\+\d+%\s*(?:profit|parlay)?\s*boost|\d+\s*(?:leg|pick)s?\s*(?:parlay|sgp|same\s*game)|same\s*game\s*parlay|sgp\+?$|nba\s*•|nhl\s*•|nfl\s*•|4th\s*-|q1\s+q2|p1\s+p2|includes\s*overtime|to\s*the\s*team\s*winning|placed:|bet\s*id:|total\s*odds|\[slip|slip\s*\d+|---|\*\*)/i;
+const ignoreRe = /^(wager|total\s*wager|total\s*charged|total\s*payout|total\s*stake|to\s*pay|to\s*win|to\s*return|est\.?\s*payout|potential\s*payout|payout|stake|risk|balance|round\s*robins?|straight\s*bets?|always\s*accept|enter\s*wager|cashed\s*out|cash\s*out|reuse|open|settled|lost|won|final|finished|live|must\s*be\s*21|gambling\s*problem|gambler|exact\s*lines\s*only|my\s*bets|bet\s*slip|betslip|selections|home|rewards|all\s*sports|place\s*bet|share\s*bet|hide\s*picks|show\s*picks|remove\s*all|clear\s*all|profit\s*boost|odds\s*boost|no\s*sweat|bonus\s*bet|bet\s*protect|inc\.?\s*\d+%|free\s*bet|\$\s*\d|\+\d+%\s*(?:profit|parlay)?\s*boost|\d+\s*(?:leg|pick)s?\s*(?:parlay|sgp|same\s*game)|includes:\s*\d+\s*same\s*game|same\s*game\s*parlay|sgp\+?$|nba\s*•|nhl\s*•|nfl\s*•|4th\s*-|q1\s+q2|p1\s+p2|includes\s*overtime|to\s*the\s*team\s*winning|placed:|bet\s*id:|total\s*odds|\[slip|slip\s*\d+|---|\*\*)/i;
 const inlineMoneyOrUiRe = /(\$\s*\d+(?:\.\d{1,2})?|\btotal\s*(?:charged|payout|wager|stake|odds)\b|\bbet\s*protect\b|\binc\.?\s*\d+%\b|\d+%\s*(?:bet\s*protect|boost|fee|tax)|\bpotential\s*payout\b|\best\.?\s*payout\b|\bround\s*robins?\b|\bstraight\s*bets?\b|\balways\s*accept\s*odds\b|\bremove\s*all\s*selections\b|\bbalance\s*:)/i;
 const scoreRowRe = /^[A-Za-z\s.]+\s+\d{1,2}\s+\d{1,2}\s+\d{1,2}(\s+\d{1,2})?\s+\d{2,3}$/;
 const iosStatusBarRe = /^\d{1,2}:\d{2}(\s*(am|pm|5g|lte|wifi|\d+%))?$/i;
@@ -5446,8 +5484,9 @@ if ((ln.includes(',') && commaMarkets >= 2) || /\.\.\.\s*\^?$|moneyl\.\.\./i.tes
 headerSummaryChunks.push(ln);
 continue;
 }
-ln = ln.replace(/^[A-Za-z0-9]{1,2}\s+(?=\d+\+\s*[A-Za-z]|(?:over|under)\s+\d+(?:\.\d+)?)/i, '').trim();
-const icon3m = ln.match(/^([A-Za-z]{1,2})\s+([A-Z][A-Za-z'.\-]{2,})\s+([A-Z][A-Za-z'.\-]{2,})(?=\s|$)/);
+ln = ln.replace(/^(?:\(?[A-Za-z0-9©®@€£¥°oO<>]{1,3}\)?\s+|[^A-Za-z0-9]{1,4}\s*)(?=\d+\+\s*[A-Za-z]|(?:over|under)\s+\d+(?:\.\d+)?)/i, '').trim();
+ln = ln.replace(/^(?:[0-9]{1,2}|\(?[A-Za-z0-9]{1,2}\))\s+(?=[A-Z][a-z'.\-]{1,}\s+[A-Z])/, '').trim();
+const icon3m = ln.match(/^([A-Za-z]{1,2})\s+([A-Z][A-Za-z'.\-]{1,})\s+([A-Z][A-Za-z'.\-]{2,})(?=\s|$)/);
 if (icon3m && !keepPrefixReV73.test(icon3m[1]) && !stopWordAfterNameReV73.test(icon3m[3])) {
 ln = ln.slice(icon3m[1].length).trim();
 }
@@ -5497,9 +5536,9 @@ const fmtOddsTokenV72 = (tok) => {
 const us = parseStandaloneOddsTokenV72(tok);
 return us !== null ? formatAmericanOddsV72(us) : String(tok || '').replace(/[()]/g, '');
 };
-const toRecordPropRe = /^(?:[A-Za-z]{1,2}\s+)?(?:to\s+record\s+(?:a\s+)?|to\s+score\s+)?(\d+\+|over\s+\d+(?:\.\d+)?|under\s+\d+(?:\.\d+)?|double[\s-]*double)\b/i;
+const toRecordPropRe = /^(?:\(?[A-Za-z0-9©®@€£¥°oO<>]{1,3}\)?\s+|[^A-Za-z0-9]{1,4}\s*)?(?:to\s+record\s+(?:a\s+)?|to\s+score\s+)?(\d+\+|over\s+\d+(?:\.\d+)?|under\s+\d+(?:\.\d+)?|double[\s-]*double)\b/i;
 const isNoveltySublineRe = /^(?:team\s+(?:to\s+score\s+)?in\s+every\s+quarter|both\s+teams\s+to\s+score|(?:to\s+)?score\s+the\s+(?:1st|first)\s+(?:touchdown|td)|(?:1st|first)\s+(?:touchdown|td)(?:\s+scorer)?|(?:either\s+to\s+|to\s+)?score\s+first|(?:1st|first)\s+goal(?:scorer)?|anytime\s+(?:touchdown|td|goal)(?:\s+scorer)?|will\s+there\s+be\s+overtime|1st\s+half\s+.*|1st\s+quarter\s+.*)$/i;
-const cleanStatSublineV73 = (s) => String(s || '').replace(/^[A-Za-z0-9]{1,2}\s+(?=\d+\+|(?:over|under)\s+\d)/i, '').trim();
+const cleanStatSublineV73 = (s) => String(s || '').replace(/^(?:\(?[A-Za-z0-9©®@€£¥°oO<>]{1,3}\)?\s+|[^A-Za-z0-9]{1,4}\s*)(?=\d+\+|(?:over|under)\s+\d)/i, '').trim();
 for (let i = 0; i < cleaned.length; i++) {
 const cur = cleaned[i];
 const nxt = cleaned[i + 1] || '';
@@ -6148,6 +6187,49 @@ PASS_ATT: 'Passing Attempts',
 TACKLES: 'Tackles + Assists',
 SACKS: 'Sacks'
 };
+const NFL_COACHES_2026_V11323 = {
+ARI: 'HC Mike LaFleur / OC Nathaniel Hackett',
+ATL: 'HC Kevin Stefanski / OC Tommy Rees',
+BAL: 'HC Jesse Minter / OC Declan Doyle',
+BUF: 'HC Joe Brady / OC Pete Carmichael Jr.',
+CAR: 'HC Dave Canales / OC Brad Idzik',
+CHI: 'HC Ben Johnson / OC Press Taylor',
+CIN: 'HC Zac Taylor / OC Dan Pitcher',
+CLE: 'HC Todd Monken / OC Travis Switzer',
+DAL: 'HC Brian Schottenheimer / OC Klayton Adams',
+DEN: 'HC Sean Payton (play-caller) / OC Davis Webb',
+DET: 'HC Dan Campbell / OC Drew Petzing',
+GB:  'HC Matt LaFleur / OC Adam Stenavich',
+HOU: 'HC DeMeco Ryans / OC Nick Caley',
+IND: 'HC Shane Steichen / OC Jim Bob Cooter',
+JAX: 'HC Liam Coen / OC Grant Udinski',
+KC:  'HC Andy Reid / OC Eric Bieniemy',
+LV:  'HC Klint Kubiak / OC Andrew Janocko',
+LAC: 'HC Jim Harbaugh / OC Mike McDaniel',
+LAR: 'HC Sean McVay / OC Nathan Scheelhaase',
+MIA: 'HC Jeff Hafley / OC Bobby Slowik',
+MIN: 'HC Kevin O\'Connell / OC Wes Phillips',
+NE:  'HC Mike Vrabel / OC Josh McDaniels',
+NO:  'HC Kellen Moore / OC Doug Nussmeier',
+NYG: 'HC John Harbaugh / OC Matt Nagy',
+NYJ: 'HC Aaron Glenn / OC Frank Reich',
+PHI: 'HC Nick Sirianni / OC Sean Mannion',
+PIT: 'HC Mike McCarthy / OC Brian Angelichio',
+SF:  'HC Kyle Shanahan / OC Klay Kubiak',
+SEA: 'HC Mike Macdonald / OC Brian Fleury',
+TB:  'HC Todd Bowles / OC Zac Robinson',
+TEN: 'HC Robert Saleh / OC Brian Daboll',
+WAS: 'HC Dan Quinn / OC David Blough'
+};
+function getVerifiedNflCoachesV11323(g) {
+if (!g || String(g.league || '').toUpperCase() !== 'NFL') return undefined;
+const a = canonTeamAbbr('NFL', g.awayAbbr);
+const h = canonTeamAbbr('NFL', g.homeAbbr);
+return {
+[g.awayAbbr]: NFL_COACHES_2026_V11323[a] || `HLV đội ${g.awayAbbr}`,
+[g.homeAbbr]: NFL_COACHES_2026_V11323[h] || `HLV đội ${g.homeAbbr}`
+};
+}
 const NFL_STADIUMS_V502 = {
 ARI: { stadium: 'State Farm Stadium', city: 'Glendale', roof: 'RETRACTABLE', lat: 33.5276, lon: -112.2626 },
 ATL: { stadium: 'Mercedes-Benz Stadium', city: 'Atlanta', roof: 'RETRACTABLE', lat: 33.7554, lon: -84.4010 },
@@ -11744,6 +11826,7 @@ activeRoleLineups: buildActiveRoleLineupsV6(g),
 positionalRoomAlerts: getGameRoomAlertsV74(g).map(a => `[${a.tag}] ${a.read}`),
 nhlGoalies: g.league === 'NHL' ? { away: hw.awayGoalie || null, home: hw.homeGoalie || null } : undefined,
 verifiedStadiumWeather: (g._v37Proj && g._v37Proj.weather) ? g._v37Proj.weather.aiLockText : undefined,
+verifiedCoaches2026: getVerifiedNflCoachesV11323(g),
 qb1OutDetected: (g._v37Proj && g._v37Proj.qb1OutNames && g._v37Proj.qb1OutNames.length) ? g._v37Proj.qb1OutNames : undefined,
 verifiedQbHabits: (g._v37Proj && g._v37Proj.teamQbHabitMap) ? {
 [g.awayAbbr]: g._v37Proj.teamQbHabitMap[g.awayAbbr]?.summary || null,
@@ -11864,7 +11947,7 @@ NFL: [
 'GIAI ĐOẠN 1 (`gamesHomework`): Dựng 13 BOX cho từng trận NFL từ dữ liệu thực tế + Google Search + Bộ Nhớ 5 Hộc NFL:',
 '  * `boxEnvAndInjuries` (BOX 1-4): Chấn thương OUT/IR/DNP/Did Not Travel (ưu tiên tuyệt đối `manualInjuryOverrides`), phòng vị trí rỗng tính cả IR (`positionalRoomAlerts`: NFL_TE_WIPEOUT_VULTURE, NFL_OL_CRISIS, NFL_WR_DEPLETED, NFL_INTERIOR_RUN_FUNNEL, NFL_MIDDLE_CHECKDOWN_FUNNEL), và BẮT BUỘC dùng đúng `verifiedStadiumWeather` (Open-Meteo — cấm bịa mưa gió ở sân Dome kín!).',
 '  * `boxSchemeMatchup` (BOX 5-8): Phễu phòng ngự theo vị trí (mở WR biên vs Slot vs TE vs RB checkdown vs Run D) & `comparableOpponents`.',
-'  * `boxCoachAndRotation` (BOX 9-11): BẮT BUỘC ghi đúng tên HLV trưởng (HC) & OC đương nhiệm mùa 2026 từ Google Search/5 Hộc (cấm gọi tên HLV đã bị sa thải từ mùa cũ!). Phân tích ý đồ gọi bài (12/13 personnel, red-zone habit, RB Bellcow vs `verifiedRbBackfields` Committee, `verifiedQbHabits` & Top 2 Fav Targets) kết hợp `cleanL5CoachHabit` (bỏ blowout ≥17đ).',
+'  * `boxCoachAndRotation` (BOX 9-11): KHÓA TÊN HLV 2026 BẮT BUỘC — CHỈ ĐƯỢC DÙNG ĐÚNG tên HC & OC trong `verifiedCoaches2026` (nếu thiếu thì ghi "HLV đội [Mã]", TUYỆT ĐỐI CẤM tự đoán hay gọi nhầm HLV cũ như Mike McDaniel ở MIA, John Harbaugh ở BAL, Mike Tomlin ở PIT, Doug Pederson ở JAX, Antonio Pierce ở LV, Mike McCarthy ở DAL, Brian Daboll ở NYG, Raheem Morris ở ATL, Ben Johnson làm OC ở DET!). Phân tích ý đồ gọi bài (12/13 personnel, red-zone habit, RB Bellcow vs `verifiedRbBackfields` Committee, `verifiedQbHabits` & Top 2 Fav Targets) kết hợp `cleanL5CoachHabit` (bỏ blowout ≥17đ).',
 '  * `qbPlan` (JSON cho Giả Lập QB & Player Habits v10.3): BẮT BUỘC số hóa thói quen QB & mục tiêu mỗi trận NFL: `awayStyle` & `homeStyle` ("CHECKDOWN"|"DEEP_GUN"|"RUSHER"|"LOW_VOL"|"BALANCED"), `favTargets` (Top 2-4 mục tiêu ruột của 2 QB: `[{"player":"Tên","mult":1.10,"reason":"Fav target #1"}]`), `fadeTargets` (cầu thủ bị CB1 theo kèm / TE chặn bóng ít target: `[{"player":"Tên","mult":0.88,"reason":"..."}]`), `redZoneVultures` (mảng tên RB/TE chuyên ăn TD cự ly gần). Không chắc thì để mảng rỗng `[]` và style `"BALANCED"`.',
 '  * `boxGameScript` (BOX 12-13): Kịch bản 4 hiệp, dẫn điểm chạy đốt giờ vs rượt đuổi ném bóng & chốt `predScore`. Thêm `rolePivots` (2–3 cầu thủ NFL khỏe mạnh hưởng lợi snap/funnel).',
 'GIAI ĐOẠN 2 (`results` — thẩm định từng chân NFL, trả đúng `legId` và `bet` gốc):',
@@ -13451,6 +13534,7 @@ activeRoleLineups,
 positionalRoomAlerts: getGameRoomAlertsV74(g).map(a => `[${a.tag}] ${a.read}`),
 nhlGoalies: lg === 'NHL' ? { away: hw.awayGoalie || null, home: hw.homeGoalie || null } : undefined,
 verifiedStadiumWeather: (p37 && p37.weather) ? p37.weather.aiLockText : undefined,
+verifiedCoaches2026: getVerifiedNflCoachesV11323(g),
 qb1OutDetected: (p37 && p37.qb1OutNames && p37.qb1OutNames.length) ? p37.qb1OutNames : undefined,
 verifiedQbHabits: (p37 && p37.teamQbHabitMap) ? {
 [g.awayAbbr]: p37.teamQbHabitMap[g.awayAbbr]?.summary || null,
@@ -13535,7 +13619,7 @@ NFL: [
 'Với MỖI trận NFL trong `games`, đọc kỹ chấn thương OUT/GTD, `positionalRoomAlerts` (OL_CRISIS, RUN_FUNNEL, CHECKDOWN_FUNNEL, WR_DEPLETED), `verifiedStadiumWeather`, `verifiedQbHabits`, `verifiedRbBackfields`, `liveIntelMemory` (5 Hộc) & Google Search để trả về 13 BOX + JSON `qbPlan`:',
 '  * `boxEnvAndInjuries`: Chấn thương trọng yếu, TÂN BINH MỚI KÝ / VỪA KÍCH HOẠT từ Practice Squad (7 ngày qua — bắt buộc ghi tên nếu ra sân chia tải!), OL/DL/WR/TE rỗng & đúng thời tiết `verifiedStadiumWeather` (cấm bịa mưa gió ở sân kín!).',
 '  * `boxSchemeMatchup`: Phễu phòng ngự đối thủ mở vị trí nào (Run vs WR biên vs Slot vs TE/RB checkdown).',
-'  * `boxCoachAndRotation`: BẮT BUỘC xác minh đúng tên HC & OC đương nhiệm mùa 2026 từ Google Search/5 Hộc (cấm dùng tên HLV cũ đã bị sa thải!). Ý đồ gọi bài (cày đất vs xả checkdown nhanh khi OL yếu, RB Bellcow vs Committee, ai được đôn vai khi RB1/TE1/WR1 nghỉ).',
+'  * `boxCoachAndRotation`: KHÓA TÊN HLV 2026 BẮT BUỘC — CHỈ ĐƯỢC DÙNG ĐÚNG tên HC & OC trong `verifiedCoaches2026` của trận đó (nếu thiếu thì ghi "HLV đội [Mã]", TUYỆT ĐỐI CẤM bịa hoặc lấy tên HLV cũ từ trí nhớ 2024–2025!). Ý đồ gọi bài (cày đất vs xả checkdown nhanh khi OL yếu, RB Bellcow vs Committee, ai được đôn vai khi RB1/TE1/WR1 nghỉ).',
 '  * `boxGameScript`: Kịch bản 4 hiệp & chốt `predScore`.',
 '  * `qbPlan`: `awayStyle`/`homeStyle` ("CHECKDOWN"|"DEEP_GUN"|"RUSHER"|"LOW_VOL"|"BALANCED"), `favTargets` (Top 2-4 mục tiêu ruột của 2 QB: `[{"player":"Tên","mult":1.10,"reason":"..."}]`), `fadeTargets` (`[{"player":"Tên","mult":0.88,"reason":"..."}]`), `redZoneVultures` (mảng tên RB/TE chuyên ăn TD vạch vôi), `rolePromotions` (Điền khi cầu thủ dự bị được đôn vai HOẶC tân binh mới ký/kích hoạt ra sân chia tải như RB2 mới ký, VD: `[{"player":"Sam Roush","role":"TE1","rushFloor":null,"recFloor":3.2,"recYdsFloor":32,"reason":"Loveland+Kmet OUT, 90% snaps"}]` hoặc `[{"player":"Dylan Sampson","role":"RB1","rushFloor":54,"recFloor":2.4,"recYdsFloor":18,"reason":"Judkins OUT + mưa"}]`). Không chắc thì để mảng rỗng `[]`.',
 '  * `rolePivots`: 2–3 cầu thủ NFL khỏe mạnh sáng cửa nhất trận.'
@@ -13553,7 +13637,7 @@ isBulkSlateScan ? 'QUÉT NHANH TOÀN NGÀY: Viết cực súc tích (1-2 câu g�
 schemaBySportV1054
 ].filter(Boolean).join('\n');
 const retrySysPrompt = [
-`Chuyên Gia Master Homework 13 BOX — ${sp} (Chế độ kéo bù nhanh 1 trận, viết cực ngắn gọn 1 câu/BOX, giữ đúng gameKey & chỉ dùng tên trong activeRoleLineups/verifiedInjuries).`,
+`Chuyên Gia Master Homework 13 BOX — ${sp} (Chế độ kéo bù nhanh 1 trận, viết cực ngắn gọn 1 câu/BOX, giữ đúng gameKey, chỉ dùng tên cầu thủ trong activeRoleLineups/verifiedInjuries & CHỈ dùng tên HLV trong verifiedCoaches2026 hoặc ghi "HLV đội [Mã]").`,
 'Trả về đúng JSON hợp lệ:',
 schemaBySportV1054
 ].join('\n');
@@ -13928,7 +14012,7 @@ eliteGoalieSvCap: 0.912
 }
 };
 </script>
-<script src="./simulator.js?v=11322d"></script>
+<script src="./simulator.js?v=11322e"></script>
 </body>
 </html>
 <!-- Check Keo v11.3.22 -->

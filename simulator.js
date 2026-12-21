@@ -1558,11 +1558,17 @@ isSynthetic: false
 const pUp = normNflPos((prof && prof.pos) || pos || 'WR') || 'WR';
 const isSt = extra.starter === true;
 const qbLogs = pUp === 'QB' ? allLogs.filter(g => (g.passAtt || 0) >= 8 || (g.passYds || 0) >= 50) : allLogs;
+const isUnprovenQb = (pUp === 'QB') && (qbLogs.length === 0 || (!!extra.isEmergencyQb && qbLogs.length <= 1));
 const uLogs = qbLogs.length >= 1 ? qbLogs : allLogs;
-const fbPassYds = a.passYds || ((pUp === 'QB' && isSt) ? 215 : 0);
-const fbPassTd = (pUp === 'QB' && isSt) ? 1.4 : 0;
-const fbPassAtt = (pUp === 'QB' && isSt) ? 31 : 0;
-const fbPassComp = (pUp === 'QB' && isSt) ? 20 : 0;
+const qbDefPassYds = isUnprovenQb ? 166 : 212;
+const qbDefPassTd = isUnprovenQb ? 0.92 : 1.38;
+const qbDefPassAtt = isUnprovenQb ? 26.5 : 31;
+const qbDefPassComp = isUnprovenQb ? 16.5 : 20;
+const rawApiPassYds = Number(a.passYds) || 0;
+const fbPassYds = (rawApiPassYds > 0 && (!isUnprovenQb || rawApiPassYds <= 195)) ? rawApiPassYds : ((pUp === 'QB' && isSt) ? qbDefPassYds : 0);
+const fbPassTd = (pUp === 'QB' && isSt) ? qbDefPassTd : 0;
+const fbPassAtt = (pUp === 'QB' && isSt) ? qbDefPassAtt : 0;
+const fbPassComp = (pUp === 'QB' && isSt) ? qbDefPassComp : 0;
 const fbRushAtt = (pUp === 'RB' && isSt) ? 13 : ((pUp === 'QB' && isSt) ? 3.5 : 0);
 const fbRushYds = a.rushYds || ((pUp === 'RB' && isSt) ? 56 : ((pUp === 'QB' && isSt) ? 15 : 0));
 const fbRec = ((pUp === 'WR' || pUp === 'TE') && isSt) ? 3.8 : ((pUp === 'RB' && isSt) ? 2.1 : 0);
@@ -1598,20 +1604,25 @@ else if (passAtt >= 24 && nflCompPct >= 0.665 && (passYds / Math.max(1, passAtt)
 else if (passAtt >= 25 && (passYds / Math.max(1, passAtt)) >= 7.85) nflHabit = 'DEEP_GUN_QB';
 else if (passAtt > 0 && passAtt < 25) nflHabit = 'LOW_VOL_QB';
 }
+const effPassYds = (isUnprovenQb && qbLogs.length === 0) ? Math.min(passYds, 172) : ((isUnprovenQb && qbLogs.length === 1) ? +(0.55 * passYds + 0.45 * 168).toFixed(1) : passYds);
+const effPassTd = (isUnprovenQb && qbLogs.length === 0) ? Math.min(passTd, 1.0) : passTd;
+const effPassAtt = (isUnprovenQb && qbLogs.length === 0) ? Math.min(passAtt, 28) : passAtt;
+const effPassComp = (isUnprovenQb && qbLogs.length === 0) ? Math.min(passComp, 17.5) : passComp;
 return {
 name: (prof && prof.name) || rawName,
 pos: pUp,
-nflHabit,
+nflHabit: (isUnprovenQb && nflHabit === 'BALANCED') ? 'LOW_VOL_QB' : nflHabit,
 ypr: nflYpr,
 compPct: nflCompPct,
 starter: isSt,
+isUnprovenQb: !!isUnprovenQb,
 hasRealStats: hasRealLogs,
 baseMin: 1, min: 1,
-basePassYds: +passYds.toFixed(1), passYds: +passYds.toFixed(1),
-basePassTd: +passTd.toFixed(2), passTd: +passTd.toFixed(2),
+basePassYds: +effPassYds.toFixed(1), passYds: +effPassYds.toFixed(1),
+basePassTd: +effPassTd.toFixed(2), passTd: +effPassTd.toFixed(2),
 basePassInt: +passInt.toFixed(2), passInt: +passInt.toFixed(2),
-basePassAtt: +passAtt.toFixed(1), passAtt: +passAtt.toFixed(1),
-basePassComp: +passComp.toFixed(1), passComp: +passComp.toFixed(1),
+basePassAtt: +effPassAtt.toFixed(1), passAtt: +effPassAtt.toFixed(1),
+basePassComp: +effPassComp.toFixed(1), passComp: +effPassComp.toFixed(1),
 baseRushAtt: +rushAtt.toFixed(1), rushAtt: +rushAtt.toFixed(1),
 baseRushYds: +rushYds.toFixed(1), rushYds: +rushYds.toFixed(1),
 baseRec: +rec.toFixed(1), rec: +rec.toFixed(1),
@@ -2942,11 +2953,17 @@ simState.tuners.basePace = simState.tuners.pace;
 } else if (sport === 'NFL') {
 let curTot = rawAwayTgt + rawHomeTgt;
 let curSpH = rawAwayTgt - rawHomeTgt;
+const nflHasHeavyInjV11323 = (
+  (p37 && Array.isArray(p37.qb1OutNames) && p37.qb1OutNames.length > 0) ||
+  ((hw.awayOut || []).length + (hw.homeOut || []).length >= 22)
+);
+const mktW = nflHasHeavyInjV11323 ? 0.30 : 0.35;
+const modW = 1.0 - mktW;
 if (mktTotRaw >= 26 && mktTotRaw <= 65) {
-curTot = clamp(0.55 * mktTotRaw + 0.45 * curTot, mktTotRaw - 4.5, mktTotRaw + 4.5);
+curTot = clamp(mktW * mktTotRaw + modW * curTot, mktTotRaw - 6.5, mktTotRaw + 6.5);
 }
 if (mktSpreadHomeVal !== null && Math.abs(mktSpreadHomeVal) <= 21) {
-curSpH = clamp(0.55 * mktSpreadHomeVal + 0.45 * curSpH, mktSpreadHomeVal - 3.5, mktSpreadHomeVal + 3.5);
+curSpH = clamp(mktW * mktSpreadHomeVal + modW * curSpH, mktSpreadHomeVal - 5.5, mktSpreadHomeVal + 5.5);
 }
 rawAwayTgt = (curTot + curSpH) / 2;
 rawHomeTgt = (curTot - curSpH) / 2;
@@ -3549,8 +3566,9 @@ return;
 isReturningStar = true;
 playedInL5 = Math.max(playedInL5, 2);
 }
+const teamHasQbOutSide = (sport === 'NFL') && cleanOutsArr.some(o => o && normNflPos(o.pos) === 'QB');
 const spObj = profileToSimPlayer(sport, cand.name, cand.pos, prof, {
-starter: cand.starter, line: cand.line, pp1: cand.pp1, status: cand.status
+starter: cand.starter, line: cand.line, pp1: cand.pp1, status: cand.status, isEmergencyQb: teamHasQbOutSide
 });
 spObj.playedInL5 = cand.newlyAcquired ? Math.max(2, playedInL5) : playedInL5;
 spObj.confirmed = !!cand.confirmed;
@@ -3791,22 +3809,37 @@ simState.hwFactors.push({ text: `📈 L5 GF: ${gameObj.awayAbbr} ${aF.l5Gf} (${a
 }
 }
 if (sport === 'NFL') {
-const reconcileNflTarget = (rosterSide, curTgt, oppDefVal) => {
+const reconcileNflTarget = (rosterSide, curTgt, oppDefVal, sideOutsArr, sideDepleted) => {
 const act = (rosterSide || []).filter(p => p && p.status !== 'OUT');
 const qb = act.find(p => normNflPos(p.pos) === 'QB');
-const qbPass = qb ? (qb.passYds || 0) : 165;
+const qbPass = qb ? (qb.passYds || 0) : 155;
 const totRush = act.reduce((s, p) => s + (p.rushYds || 0), 0);
 const totYds = qbPass + totRush;
 if (totYds < 140) return curTgt;
+const hasQbOut = (sideOutsArr || []).some(o => o && normNflPos(o.pos) === 'QB') || !qb || !qb.hasRealStats || !!qb.isUnprovenQb;
 const defAdj = clamp(1.0 / Math.max(0.84, oppDefVal || 1.0), 0.88, 1.14);
-const impliedPts = clamp(((totYds * defAdj) - 92) / 11.4, 11.5, 33.5);
-if (Math.abs(curTgt - impliedPts) >= 3.2) {
-return +clamp(0.58 * curTgt + 0.42 * impliedPts, 10.5, 36.5).toFixed(1);
+const impliedPts = clamp(((totYds * defAdj) - 92) / 11.4, 10.5, 33.5);
+const delta = impliedPts - curTgt;
+// v11.3.23: NEVER pull NFL team target UP when QB1 is OUT, QB is unproven, or offense is heavily depleted (preserves Zero-Bias Model RV deductions!)
+if (delta > 0 && (hasQbOut || sideDepleted || (sideOutsArr || []).length >= 8)) {
+return curTgt;
+}
+if (delta < -3.5) {
+// Allow gentle downward pull when active roster yardage is genuinely weak (e.g. emergency QB)
+const shiftDown = clamp(delta * 0.28, -3.0, 0);
+return +clamp(curTgt + shiftDown, 10.0, 36.5).toFixed(1);
+}
+if (delta > 3.5) {
+// Healthy offense with proven QB only: cap upward nudge to max +1.6 pts
+const shiftUp = clamp(delta * 0.16, 0, 1.6);
+return +clamp(curTgt + shiftUp, 10.0, 36.5).toFixed(1);
 }
 return curTgt;
 };
-simState.tuners.awayTargetPts = reconcileNflTarget(awayRoster, simState.tuners.awayTargetPts, simState.tuners.homeDef);
-simState.tuners.homeTargetPts = reconcileNflTarget(homeRoster, simState.tuners.homeTargetPts, simState.tuners.awayDef);
+const awayDepNfl = !!(simState.tuners.nflOlCrisisAway || simState.tuners.nflWrDepletedAway);
+const homeDepNfl = !!(simState.tuners.nflOlCrisisHome || simState.tuners.nflWrDepletedHome);
+simState.tuners.awayTargetPts = reconcileNflTarget(awayRoster, simState.tuners.awayTargetPts, simState.tuners.homeDef, hw.awayOut, awayDepNfl);
+simState.tuners.homeTargetPts = reconcileNflTarget(homeRoster, simState.tuners.homeTargetPts, simState.tuners.awayDef, hw.homeOut, homeDepNfl);
 simState.tuners.baseAwayTargetPts = simState.tuners.awayTargetPts;
 simState.tuners.baseHomeTargetPts = simState.tuners.homeTargetPts;
 }
@@ -14993,11 +15026,24 @@ if (winCueRe.test(hwTxt) || reverseWinRe.test(hwTxt)) {
 conflicts.push(`CONFLICT(13BOX:${loseAb}≠Sim:${simWinner})`);
 }
 }
+// 3. Check Model Total vs Sim Total conflict against Market Total (v11.3.23)
+let hasTotConflictV11323 = false;
+const modTotM = facTxt.match(/Model:[^()]{4,40}\(Tot\s+(\d+(?:\.\d+)?)\)/i);
+if (modTotM && mktTot > 0 && avgTot > 0) {
+const modTotVal = parseFloat(modTotM[1]);
+const totGapThresh = sp === 'NHL' ? 0.65 : (sp === 'NFL' ? 3.5 : 5.5);
+const oppSideMkt = ((modTotVal > mktTot) !== (avgTot > mktTot)) && Math.abs(modTotVal - mktTot) >= (sp === 'NHL' ? 0.25 : 1.5);
+if (Number.isFinite(modTotVal) && (oppSideMkt || Math.abs(modTotVal - avgTot) >= totGapThresh + 1.5) && Math.abs(modTotVal - avgTot) >= totGapThresh) {
+hasTotConflictV11323 = true;
+conflicts.push(`CONFLICT(Tot:Mod ${modTotVal}≠Sim ${avgTot})`);
+}
+}
 const hasB2bNoReportV11320 = /CHƯA CÓ BÁO CÁO B2B/i.test(facTxt);
 const hasConflict = conflicts.length > 0;
+const hasWinnerConflict = conflicts.some(c => !c.startsWith('CONFLICT(Tot:'));
 const missing13BoxFlag = (gm.has13Box === false);
-const lockAtsEdge = hasConflict || missing13BoxFlag || hasB2bNoReportV11320;
-const lockTotEdge = missing13BoxFlag || hasB2bNoReportV11320;
+const lockAtsEdge = hasWinnerConflict || missing13BoxFlag || hasB2bNoReportV11320;
+const lockTotEdge = hasTotConflictV11323 || missing13BoxFlag || hasB2bNoReportV11320;
 if (lockAtsEdge) atsEdgeStrong = false;
 if (lockTotEdge) totEdgeStrong = false;
 const badgeList = [];
@@ -15008,7 +15054,7 @@ if (hasConflict) badgeList.push(`<span class="sim-badge-mini warn" style="margin
 const copyBits = [];
 if (atsEdgeStrong) copyBits.push(`🔥 ATS Edge: ${atsLeanStr} (ΔSp ${Math.abs(deltaSpread).toFixed(1)})`);
 if (totEdgeStrong) copyBits.push(`🔥 O/U Edge: ${totLeanStr} (ΔTot ${deltaTotal >= 0 ? '+' : ''}${deltaTotal})`);
-if (hasConflict) copyBits.push(`⚠️ ${conflicts.join(' · ')} (Khóa ATS Edge)`);
+if (hasConflict) copyBits.push(`⚠️ ${conflicts.join(' · ')} (${lockAtsEdge && lockTotEdge ? 'Khóa ATS & O/U Edge' : (lockTotEdge ? 'Khóa O/U Edge' : 'Khóa ATS Edge')})`);
 return {
 atsEdgeStrong, totEdgeStrong, deltaSpread, deltaTotal,
 atsLeanStr, atsLeanSide, atsLineUsed, mktSpreadHome,
