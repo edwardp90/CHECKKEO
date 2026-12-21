@@ -3565,17 +3565,26 @@ function getGameB2bReportAlertV11320(g) {
 if (!g || String(g.league || '').toUpperCase() !== 'NBA') return [];
 const cstNow = getCstNowPartsV11320();
 const gDate = String(g.gameDate || cstNow.dateStr).trim();
-if (gDate !== cstNow.dateStr || !cstNow.isBefore1330Cst) return [];
+if (gDate !== cstNow.dateStr) return [];
+const nearTip = isGameNearTipOffV11320(g, 90);
+const isBefore1345Cst = (cstNow.hour24 < 13) || (cstNow.hour24 === 13 && cstNow.minute < 45);
 const hw = g.homework || {};
 const awayCnt = (hw.awayOut || []).length + (hw.awayDoubtful || []).length + (hw.awayQ || []).length;
 const homeCnt = (hw.homeOut || []).length + (hw.homeDoubtful || []).length + (hw.homeQ || []).length;
+const buildB2bBadge = (team, isRoad) => {
+if (isBefore1345Cst) return `⚠️ CHƯA CÓ BÁO CÁO B2B (${team} · 0 ca trước 1:45 PM CST)`;
+if (nearTip) return `⏳ B2B SÁT GIỜ (${team} · ≤90p tip-off · 0 ca — xác minh lineup)`;
+return `⏳ B2B CHƯA THẤY CA NGHỈ (${team} · 0 ca sau 1:45 PM CST — soi lại trước tip)`;
+};
 const alerts = [];
 if (g.awayB2B && awayCnt === 0) {
 alerts.push({
 side: 'away',
 team: g.awayAbbr,
 road: true,
-badgeText: `⚠️ CHƯA CÓ BÁO CÁO B2B (${g.awayAbbr} · 0 ca trước 1:30 PM CST)`
+nearTip,
+hardLock: isBefore1345Cst,
+badgeText: buildB2bBadge(g.awayAbbr, true)
 });
 }
 if (g.homeB2B && homeCnt === 0) {
@@ -3583,7 +3592,9 @@ alerts.push({
 side: 'home',
 team: g.homeAbbr,
 road: false,
-badgeText: `⚠️ CHƯA CÓ BÁO CÁO B2B (${g.homeAbbr} · 0 ca trước 1:30 PM CST)`
+nearTip,
+hardLock: isBefore1345Cst,
+badgeText: buildB2bBadge(g.homeAbbr, false)
 });
 }
 return alerts;
@@ -8825,7 +8836,7 @@ const gh = hw.homeGoalie ? `${hw.homeGoalie.goalie} (${hw.homeGoalie.status})` :
 goalieSuffix = ` | 🥅 Thủ môn: ${gameObj.awayAbbr} ${ga} vs ${gameObj.homeAbbr} ${gh}`;
 }
 const r3 = `⚡ Thể lực: ${restTxt}${goalieSuffix}`;
-const fmtTeamInj = (abbr, outs, qs) => {
+const fmtTeamInj = (abbr, outs, doubtfuls, qs) => {
 const profList = (p37.outProfilesByTeam && p37.outProfilesByTeam[abbr]) || [];
 const parts = [];
 if (outs && outs.length) {
@@ -8835,9 +8846,10 @@ if (hitP && hitP.netLoss >= 0.25) return `${p.name} (-${hitP.netLoss.toFixed(1)}
 if (hitP && hitP.isLongTermOut) return `${p.name} (nghỉ dài hạn)`;
 return p.name;
 });
-parts.push(`OUT: ${outFormatted.join(', ')}`);
+parts.push(`OUT(${outs.length}): ${outFormatted.join(', ')}`);
 }
-if (qs && qs.length) parts.push(`GTD/Q: ${qs.slice(0, 3).map(p => p.name).join(', ')}`);
+if (doubtfuls && doubtfuls.length) parts.push(`DOUBTFUL(${doubtfuls.length}): ${doubtfuls.slice(0, 4).map(p => p.name).join(', ')}`);
+if (qs && qs.length) parts.push(`GTD/Q(${qs.length}): ${qs.slice(0, 4).map(p => p.name).join(', ')}`);
 return `${abbr}: ${parts.length ? parts.join(' · ') : 'Đủ chủ lực'}`;
 };
 const rows = [r1, rModel, rMarket, r3];
@@ -8859,7 +8871,11 @@ rows.push(`🏃 Chia tải Backfield (v5.0.13): ${gameObj.awayAbbr}: ${aR ? aR.s
 }
 }
 if (gameObj.league !== 'NCAAF') {
-rows.push(`🏥 Nhân sự & RV 2 đội: ${fmtTeamInj(gameObj.awayAbbr, hw.awayOut, hw.awayQ)} | ${fmtTeamInj(gameObj.homeAbbr, hw.homeOut, hw.homeQ)}`);
+rows.push(`🏥 Nhân sự & RV 2 đội: ${fmtTeamInj(gameObj.awayAbbr, hw.awayOut, hw.awayDoubtful, hw.awayQ)} | ${fmtTeamInj(gameObj.homeAbbr, hw.homeOut, hw.homeDoubtful, hw.homeQ)}`);
+}
+const b2bDossierAlerts = getGameB2bReportAlertV11320(gameObj);
+if (b2bDossierAlerts.length) {
+rows.push(`🕒 Báo cáo B2B: ${b2bDossierAlerts.map(a => a.badgeText).join(' | ')}`);
 }
 const roomAlertsV74 = getGameRoomAlertsV74(gameObj);
 if (roomAlertsV74.length) {
@@ -9647,7 +9663,12 @@ const maxMktOffset = isGoals ? 1.5 : 6.5; // v5.0.13 NO-FLOOR TOTAL CAP: Khóa c
 const mktCush = (leg.dir === 'GAME_TOTAL' && gameObj.totalNum && gameObj.totalNum > 0)
 ? (leg.totalDir === 'OVER' ? (gameObj.totalNum - leg.lineVal) : (leg.lineVal - gameObj.totalNum))
 : null;
-const conflictThreshV507 = isGoals ? 0.60 : (gameObj.league === 'NBA' ? 4.5 : 3.0);
+const mktTotAgreesV11325 = (leg.dir === 'GAME_TOTAL' && gameObj.totalNum && gameObj.totalNum > 0)
+? (leg.totalDir === 'OVER' ? (gameObj.totalNum >= leg.lineVal - (isGoals ? 0.25 : 1.5)) : (gameObj.totalNum <= leg.lineVal + (isGoals ? 0.25 : 1.5)))
+: false;
+const conflictThreshV507 = isGoals
+? (mktTotAgreesV11325 ? 0.90 : 0.60)
+: (gameObj.league === 'NBA' ? (mktTotAgreesV11325 ? 7.0 : 4.5) : (mktTotAgreesV11325 ? 4.5 : 3.0));
 const isModelVsTicketConflictV507 = (edgeU <= -conflictThreshV507);
 const buildAltTotalUpgrade = (forceDir = null) => {
 const useDir = forceDir || leg.totalDir;
@@ -11740,15 +11761,20 @@ const lg = g.league;
 const p37 = g._v37Proj || null;
 const out = {};
 [g.awayAbbr, g.homeAbbr].forEach(tm => {
+const hwG = g.homework || {};
+const mkInjSet = (arr) => new Set((arr || []).flatMap(x => [norm(x && x.name || ''), canonicalPlayerKeyV88(x && x.name || '')]).filter(Boolean));
+const sideOutSet = mkInjSet(tm === g.awayAbbr ? hwG.awayOut : hwG.homeOut);
+const sideDbtSet = mkInjSet(tm === g.awayAbbr ? hwG.awayDoubtful : hwG.homeDoubtful);
+const sideQSet = mkInjSet(tm === g.awayAbbr ? hwG.awayQ : hwG.homeQ);
+const isInSet = (sObj, nm) => sObj.has(norm(nm)) || sObj.has(canonicalPlayerKeyV88(nm));
+const injStatusTag = (nm) => isInSet(sideDbtSet, nm) ? ' [DOUBTFUL]' : (isInSet(sideQSet, nm) ? ' [GTD/Q]' : '');
 if (lg === 'NBA') {
 const st = Object.values(hubDB.nbaStarters || {})
-.filter(s => s && s.team === tm)
-.map(s => `${s.name} (${s.pos || 'S'})`);
+.filter(s => s && s.team === tm && !isInSet(sideOutSet, s.name))
+.map(s => `${s.name} (${s.pos || 'S'})${injStatusTag(s.name)}`);
 const vac = ((p37 && p37.outProfilesByTeam && p37.outProfilesByTeam[tm]) || [])
 .filter(op => (op.ppg || 0) >= 12 || (op.rpg || 0) >= 7 || (op.apg || 0) >= 5)
 .map(op => `${op.name} OUT (${op.ppg.toFixed(1)}p/${op.rpg.toFixed(1)}r/${op.apg.toFixed(1)}a)`);
-const hwG = g.homework || {};
-const sideOutSet = new Set(((tm === g.awayAbbr ? hwG.awayOut : hwG.homeOut) || []).map(x => norm(x.name || '')));
 const sbDateKey = `NBA:${g.gameDate || slateDateVal}`;
 const sbTeamMeta = (hubDB.espnScoreboardMap && hubDB.espnScoreboardMap[sbDateKey] && hubDB.espnScoreboardMap[sbDateKey][tm]) || null;
 const tid = sbTeamMeta && sbTeamMeta.teamId ? String(sbTeamMeta.teamId) : '';
@@ -11759,9 +11785,9 @@ if (rosObj && rosObj.byName) {
 Object.values(rosObj.byName).forEach(rec => {
 if (!rec || !rec.name) return;
 const nk = norm(rec.name);
-if (!nk || seenRos.has(nk) || sideOutSet.has(nk)) return;
+if (!nk || seenRos.has(nk) || isInSet(sideOutSet, rec.name)) return;
 seenRos.add(nk);
-verifiedActiveRoster.push(`${rec.name}${rec.pos ? ` (${rec.pos})` : ''}`);
+verifiedActiveRoster.push(`${rec.name}${rec.pos ? ` (${rec.pos})` : ''}${injStatusTag(rec.name)}`);
 });
 }
 out[tm] = {
@@ -12054,7 +12080,7 @@ player: String(x.player).trim(),
 delta: Number.isFinite(d) ? Math.max(-8, Math.min(7, d)) : 0,
 cap: Number.isFinite(c) ? Math.max(8, Math.min(38, c)) : null,
 floor: Number.isFinite(fl) ? Math.max(12, Math.min(36, fl)) : null,
-reason: String(x.reason || '').slice(0, 80)
+reason: String(x.reason || '').slice(0, 160)
 };
 }).filter(Boolean) : [];
 const uShifts = Array.isArray(cp.usageShifts) ? cp.usageShifts.slice(0, 6).map(x => {
@@ -12064,7 +12090,7 @@ if (!Number.isFinite(m) || Math.abs(m - 1.0) < 0.02) return null;
 return {
 player: String(x.player).trim(),
 mult: Math.max(0.82, Math.min(1.18, +m.toFixed(2))),
-reason: String(x.reason || '').slice(0, 80)
+reason: String(x.reason || '').slice(0, 160)
 };
 }).filter(Boolean) : [];
 const stagQ1 = Array.isArray(cp.staggerQ1)
@@ -12091,7 +12117,7 @@ const m = Number(x.mult);
 return {
 player: String(x.player).trim(),
 mult: Number.isFinite(m) ? Math.max(lo, Math.min(hi, +m.toFixed(2))) : fb,
-reason: String(x.reason || '').slice(0, 80)
+reason: String(x.reason || '').slice(0, 160)
 };
 }).filter(Boolean) : [];
 const favTargets = cleanTargetList(qp.favTargets, 1.03, 1.16, 1.09);
@@ -12534,18 +12560,20 @@ const pivotsTxt = (Array.isArray(gh.rolePivots) && gh.rolePivots.length)
 : '';
 gameLines.push(
 `${headerLine}\n` +
-`  - B1-4: ${clipClean(gh.boxEnvAndInjuries, 175)}\n` +
-`  - B5-8 Funnel: ${clipClean(gh.boxSchemeMatchup, 175)}\n` +
-`  - B9-11 Role: ${clipClean(gh.boxCoachAndRotation, 175)}\n` +
-`  - B12-13 Script: ${clipClean(gh.boxGameScript, 155)}${pivotsTxt}`
+`  - B1-4: ${clipClean(gh.boxEnvAndInjuries, 360)}\n` +
+`  - B5-8 Funnel: ${clipClean(gh.boxSchemeMatchup, 360)}\n` +
+`  - B9-11 Role: ${clipClean(gh.boxCoachAndRotation, 360)}\n` +
+`  - B12-13 Script: ${clipClean(gh.boxGameScript, 340)}${pivotsTxt}`
 );
 } else {
 const hwObj = g.homework || {};
 const outs = [
 (hwObj.awayOut && hwObj.awayOut.length) ? `${g.awayAbbr} OUT (${hwObj.awayOut.length}): ${hwObj.awayOut.map(x => x.name).join(', ')}` : '',
 (hwObj.homeOut && hwObj.homeOut.length) ? `${g.homeAbbr} OUT (${hwObj.homeOut.length}): ${hwObj.homeOut.map(x => x.name).join(', ')}` : '',
-(hwObj.awayQ && hwObj.awayQ.length) ? `${g.awayAbbr} Q: ${hwObj.awayQ.map(x => x.name).join(', ')}` : '',
-(hwObj.homeQ && hwObj.homeQ.length) ? `${g.homeAbbr} Q: ${hwObj.homeQ.map(x => x.name).join(', ')}` : ''
+(hwObj.awayDoubtful && hwObj.awayDoubtful.length) ? `${g.awayAbbr} DOUBTFUL (${hwObj.awayDoubtful.length}): ${hwObj.awayDoubtful.map(x => x.name).join(', ')}` : '',
+(hwObj.homeDoubtful && hwObj.homeDoubtful.length) ? `${g.homeAbbr} DOUBTFUL (${hwObj.homeDoubtful.length}): ${hwObj.homeDoubtful.map(x => x.name).join(', ')}` : '',
+(hwObj.awayQ && hwObj.awayQ.length) ? `${g.awayAbbr} Q (${hwObj.awayQ.length}): ${hwObj.awayQ.map(x => x.name).join(', ')}` : '',
+(hwObj.homeQ && hwObj.homeQ.length) ? `${g.homeAbbr} Q (${hwObj.homeQ.length}): ${hwObj.homeQ.map(x => x.name).join(', ')}` : ''
 ].filter(Boolean).join(' | ');
 const rmAlertsExp = getGameRoomAlertsV74(g);
 const rmExpTxt = rmAlertsExp.length ? `\n  - 🚨 Phòng vị trí (IR/OUT): ${rmAlertsExp.map(a => `[${a.tag}] ${a.read}`).join(' ; ')}` : '';
@@ -13310,14 +13338,9 @@ const curRawHash = liveG ? (liveG._rawInjuryHashV11321 || (hubDB.rawInjuryHashes
 const curV37Hash = liveG ? (liveG._v37InjuryHashV11321 || '') : '';
 const isSigValid = (savedRSig, savedInjHash, savedRawHash) => {
 if (!strictSig) return true;
+if (rosterSig && savedRSig && savedRSig !== rosterSig) return false;
 if (curRawHash && savedRawHash && savedRawHash !== curRawHash) return false;
-if (curV37Hash) {
-if (savedInjHash && savedInjHash !== curV37Hash) return false;
-if (rosterSig && savedRSig && savedRSig !== rosterSig) return false;
-} else {
-if (curRawHash && savedRawHash && savedRawHash === curRawHash) return true;
-if (rosterSig && savedRSig && savedRSig !== rosterSig) return false;
-}
+if (curV37Hash && savedInjHash && savedInjHash !== curV37Hash) return false;
 if (rosterSig && !savedRSig && !savedInjHash && !savedRawHash) return false;
 return true;
 };
@@ -13395,7 +13418,7 @@ player: String(x.player).trim(),
 delta: Number.isFinite(d) ? Math.max(-8, Math.min(7, d)) : 0,
 cap: Number.isFinite(c) ? Math.max(8, Math.min(38, c)) : null,
 floor: Number.isFinite(fl) ? Math.max(12, Math.min(36, fl)) : null,
-reason: String(x.reason || '').slice(0, 80)
+reason: String(x.reason || '').slice(0, 160)
 };
 }).filter(Boolean) : [];
 const uShifts = Array.isArray(cp.usageShifts) ? cp.usageShifts.slice(0, 6).map(x => {
@@ -13405,7 +13428,7 @@ if (!Number.isFinite(m) || Math.abs(m - 1.0) < 0.02) return null;
 return {
 player: String(x.player).trim(),
 mult: Math.max(0.82, Math.min(1.18, +m.toFixed(2))),
-reason: String(x.reason || '').slice(0, 80)
+reason: String(x.reason || '').slice(0, 160)
 };
 }).filter(Boolean) : [];
 const stagQ1 = Array.isArray(cp.staggerQ1)
@@ -13427,7 +13450,7 @@ const m = Number(x.mult);
 return {
 player: String(x.player).trim(),
 mult: Number.isFinite(m) ? Math.max(lo, Math.min(hi, +m.toFixed(2))) : fb,
-reason: String(x.reason || '').slice(0, 80)
+reason: String(x.reason || '').slice(0, 160)
 };
 }).filter(Boolean) : [];
 const favTargets = cleanTargetList(qp.favTargets, 1.03, 1.16, 1.09);
@@ -13446,7 +13469,7 @@ role: String(x.role || '').toUpperCase().slice(0, 10),
 rushFloor: (Number.isFinite(rf) && rf >= 20) ? Math.min(68, Math.round(rf)) : null,
 recFloor: (Number.isFinite(cf) && cf >= 1.5) ? Math.min(5.0, +cf.toFixed(1)) : null,
 recYdsFloor: (Number.isFinite(yf) && yf >= 15) ? Math.min(54, Math.round(yf)) : null,
-reason: String(x.reason || '').slice(0, 80)
+reason: String(x.reason || '').slice(0, 160)
 };
 }).filter(x => x && (x.rushFloor !== null || x.recFloor !== null || x.recYdsFloor !== null)) : [];
 const aSt = normSt(qp.awayStyle);
@@ -13461,14 +13484,19 @@ const hw = g.homework || {};
 const p37 = g._v37Proj || null;
 const activeRoleLineups = {};
 [g.awayAbbr, g.homeAbbr].forEach(tm => {
+const mkInjSetS = (arr) => new Set((arr || []).flatMap(x => [norm(x && x.name || ''), canonicalPlayerKeyV88(x && x.name || '')]).filter(Boolean));
+const sideOutSet = mkInjSetS(tm === g.awayAbbr ? hw.awayOut : hw.homeOut);
+const sideDbtSet = mkInjSetS(tm === g.awayAbbr ? hw.awayDoubtful : hw.homeDoubtful);
+const sideQSet = mkInjSetS(tm === g.awayAbbr ? hw.awayQ : hw.homeQ);
+const isInSetS = (sObj, nm) => sObj.has(norm(nm)) || sObj.has(canonicalPlayerKeyV88(nm));
+const injStatusTagS = (nm) => isInSetS(sideDbtSet, nm) ? ' [DOUBTFUL]' : (isInSetS(sideQSet, nm) ? ' [GTD/Q]' : '');
 if (lg === 'NBA') {
 const st = Object.values(hubDB.nbaStarters || {})
-.filter(s => s && s.team === tm)
-.map(s => `${s.name} (${s.pos || 'S'})`);
+.filter(s => s && s.team === tm && !isInSetS(sideOutSet, s.name))
+.map(s => `${s.name} (${s.pos || 'S'})${injStatusTagS(s.name)}`);
 const vac = ((p37 && p37.outProfilesByTeam && p37.outProfilesByTeam[tm]) || [])
 .filter(op => (op.ppg || 0) >= 12 || (op.rpg || 0) >= 7 || (op.apg || 0) >= 5)
 .map(op => `${op.name} OUT (${op.ppg.toFixed(1)}p/${op.rpg.toFixed(1)}r/${op.apg.toFixed(1)}a)`);
-const sideOutSet = new Set(((tm === g.awayAbbr ? hw.awayOut : hw.homeOut) || []).map(x => norm(x.name || '')));
 const sbDateKey = `NBA:${g.gameDate || slateDateVal}`;
 const sbTeamMeta = (hubDB.espnScoreboardMap && hubDB.espnScoreboardMap[sbDateKey] && hubDB.espnScoreboardMap[sbDateKey][tm]) || null;
 const tid = sbTeamMeta && sbTeamMeta.teamId ? String(sbTeamMeta.teamId) : '';
@@ -13479,9 +13507,9 @@ if (rosObj && rosObj.byName) {
 Object.values(rosObj.byName).forEach(rec => {
 if (!rec || !rec.name) return;
 const nk = norm(rec.name);
-if (!nk || seenRos.has(nk) || sideOutSet.has(nk)) return;
+if (!nk || seenRos.has(nk) || isInSetS(sideOutSet, rec.name)) return;
 seenRos.add(nk);
-verifiedActiveRoster.push(`${rec.name}${rec.pos ? ` (${rec.pos})` : ''}`);
+verifiedActiveRoster.push(`${rec.name}${rec.pos ? ` (${rec.pos})` : ''}${injStatusTagS(rec.name)}`);
 });
 }
 activeRoleLineups[tm] = {
@@ -13492,7 +13520,7 @@ vacatedWorkload: vac
 } else if (lg === 'NFL' || lg === 'NCAAF') {
 const dc = p37 && p37.teamDepthCharts && p37.teamDepthCharts[tm];
 const st = (dc && Array.isArray(dc.offStarters))
-? dc.offStarters.map(x => `${x.name} (#1 ${x.slotPos || x.posGroup})`)
+? dc.offStarters.filter(x => x && !isInSetS(sideOutSet, x.name)).map(x => `${x.name} (#1 ${x.slotPos || x.posGroup})${injStatusTagS(x.name)}`)
 : [];
 const vac = ((p37 && p37.outProfilesByTeam && p37.outProfilesByTeam[tm]) || [])
 .filter(op => op.isQb1Out || (op.netLoss || 0) >= 0.4)
@@ -13748,7 +13776,7 @@ extAbortCtrl.signal.addEventListener('abort', onExtCancel, { once: true });
 }
 let gameTimedOut = false;
 let hitRateLimitThisGame = false;
-const gameHardTimer = setTimeout(() => { gameTimedOut = true; try { gameCtrl.abort(); } catch (e) {} }, 68000);
+const gameHardTimer = setTimeout(() => { gameTimedOut = true; try { gameCtrl.abort(); } catch (e) {} }, 75000);
 try {
 await Promise.race([
 ensureGameV37Ready(g).catch(() => null),
@@ -13778,7 +13806,7 @@ recordDataWarningV11317('Search Live', `Rớt Google Search (${gLabel}): ${Strin
 }
 if (isAbortedNow() || gameCtrl.signal.aborted) {
 if (isAbortedNow()) break;
-firstPassErrors.set(gk, 'Hết thời gian chờ AI (68s)');
+firstPassErrors.set(gk, 'Hết thời gian chờ AI (75s)');
 continue;
 }
 const outJson = await runStructuredHomeworkJsonV501(
@@ -13807,7 +13835,7 @@ firstPassErrors.set(gk, 'AI trả về JSON rỗng');
 }
 } catch (err) {
 if (!isAbortedNow()) {
-const bReason = gameTimedOut ? 'Hết thời gian chờ AI (68s)' : String(err && err.message || err).slice(0, 75);
+const bReason = gameTimedOut ? 'Hết thời gian chờ AI (75s)' : String(err && err.message || err).slice(0, 75);
 if (/429|503|quota|rate/i.test(bReason)) hitRateLimitThisGame = true;
 firstPassErrors.set(gk, bReason);
 }
@@ -13850,7 +13878,7 @@ if (extAbortCtrl && extAbortCtrl.signal) {
 extAbortCtrl.signal.addEventListener('abort', onExtCancelR, { once: true });
 }
 let retryTimedOut = false;
-const retryTimer = setTimeout(() => { retryTimedOut = true; try { retryCtrl.abort(); } catch (e) {} }, 72000);
+const retryTimer = setTimeout(() => { retryTimedOut = true; try { retryCtrl.abort(); } catch (e) {} }, 78000);
 try {
 if (opts.getRosterSig) {
 rosterSigMap[gkR] = opts.getRosterSig(gR, sp) || rosterSigMap[gkR] || '';
@@ -13882,7 +13910,7 @@ retryErrors.set(gkR, 'AI kéo bù trả JSON rỗng');
 }
 } catch (err) {
 if (!isAbortedNow()) {
-const rReason = retryTimedOut ? 'Hết thời gian chờ kéo bù (72s)' : String(err && err.message || err).slice(0, 75);
+const rReason = retryTimedOut ? 'Hết thời gian chờ kéo bù (78s)' : String(err && err.message || err).slice(0, 75);
 retryErrors.set(gkR, rReason);
 }
 } finally {
@@ -14014,7 +14042,7 @@ eliteGoalieSvCap: 0.912
 }
 };
 </script>
-<script src="./simulator.js?v=11322j"></script>
+<script src="./simulator.js?v=11322k"></script>
 </body>
 </html>
 <!-- Check Keo v11.3.22 -->
