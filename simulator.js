@@ -264,13 +264,17 @@ return firstClean ? `${firstClean[0].toUpperCase()}. ${last}` : last;
 function getNhlOutGoalieLabelsV1085(sport, side, tunersObj, gameObj, useFullName = false) {
 if (sport !== 'NHL') return [];
 const seen = new Set();
+const seenLbl = new Set();
 const out = [];
 const addG = (nm) => {
 if (!nm) return;
 const ck = canonName(nm) || normStr(nm);
-if (!ck || seen.has(ck)) return;
+const lbl = useFullName ? `${nm} (G)` : `${shortInitialName(nm)}(G)`;
+const lblKey = normStr(lbl);
+if (!ck || seen.has(ck) || (lblKey && seenLbl.has(lblKey))) return;
 seen.add(ck);
-out.push(useFullName ? `${nm} (G)` : `${shortInitialName(nm)}(G)`);
+if (lblKey) seenLbl.add(lblKey);
+out.push(lbl);
 };
 const fromTuners = tunersObj && tunersObj.outGoalies && tunersObj.outGoalies[side];
 if (Array.isArray(fromTuners)) fromTuners.forEach(addG);
@@ -280,6 +284,21 @@ hwOuts.forEach(o => {
 if (o && o.name && String(o.pos || '').toUpperCase() === 'G') addG(o.name);
 });
 }
+return out;
+}
+function mergeUniqueOutLabelsV11324(gOuts, sOuts) {
+const seen = new Set();
+const out = [];
+const pushItem = (raw) => {
+const s = String(raw || '').trim();
+if (!s) return;
+const baseKey = normStr(s.replace(/\(G\)/ig, ''));
+if (!baseKey || seen.has(baseKey)) return;
+seen.add(baseKey);
+out.push(s);
+};
+(gOuts || []).forEach(pushItem);
+(sOuts || []).forEach(pushItem);
 return out;
 }
 function initialsOf(full) {
@@ -2187,9 +2206,9 @@ const healthyPtsGrp = actives.filter(p => p.status !== 'GTD' && !p.isDeepReserve
 const useScaleGrp = healthyPtsGrp.length >= 4 ? healthyPtsGrp : actives.filter(p => p.status !== 'GTD' && !p.isDeepReserve);
 const lockedPtsSum = actives.filter(p => !useScaleGrp.includes(p)).reduce((s, p) => s + (p.pts || 0), 0);
 const healthyPtsSum = useScaleGrp.reduce((s, p) => s + (p.pts || 0), 0);
-// v11.3.19 Depleted-Team Conservation: targetPts already includes RV + 68% Market blend, so let remaining active rotation absorb vacated scoring cleanly without artificial -6/-8 pt total drops
-const baseMaxScaleUp = starOutCount >= 3 ? 1.34 : (starOutCount >= 2 ? 1.32 : 1.30);
-const maxPtsScaleUp = outs.length >= 4 ? Math.max(baseMaxScaleUp, 1.35) : baseMaxScaleUp;
+// v11.3.24 Depleted-Team Realism: cap scoring absorption when 4+ players are OUT so role-player TS% drop isn't masked
+const baseMaxScaleUp = starOutCount >= 3 ? 1.24 : (starOutCount >= 2 ? 1.26 : 1.28);
+const maxPtsScaleUp = outs.length >= 5 ? Math.min(baseMaxScaleUp, 1.18) : (outs.length >= 4 ? Math.min(baseMaxScaleUp, 1.22) : baseMaxScaleUp);
 if (useScaleGrp.length >= 4 && healthyPtsSum > 20) {
 const ptsScaleUp = clamp((rotPtsTarget - lockedPtsSum) / healthyPtsSum, 1.0, maxPtsScaleUp);
 useScaleGrp.forEach(p => { p.pts = +(p.pts * ptsScaleUp).toFixed(1); });
@@ -2912,9 +2931,15 @@ curSpH = clamp(0.60 * mktSpreadHomeVal + 0.40 * curSpH, mktSpreadHomeVal - 3.8, 
 } else {
 curSpH = clamp(curSpH, -13.5, 13.5);
 }
-rawAwayTgt = (curTot + curSpH) / 2;
-rawHomeTgt = (curTot - curSpH) / 2;
-simState.tuners.pace = clamp(+(curTot / lgAvg).toFixed(2), 0.90, 1.13);
+// v11.3.24 NBA Depleted-Roster Efficiency Drag: teams missing >=4 players suffer bench TS%/turnover drag (~2.0-3.0 pts)
+const nbaAwayOutCnt = (hw.awayOut || []).length;
+const nbaHomeOutCnt = (hw.homeOut || []).length;
+const nbaAwayDrag = nbaAwayOutCnt >= 5 ? 2.8 : (nbaAwayOutCnt >= 4 ? 1.8 : 0);
+const nbaHomeDrag = nbaHomeOutCnt >= 5 ? 2.8 : (nbaHomeOutCnt >= 4 ? 1.8 : 0);
+rawAwayTgt = (curTot + curSpH) / 2 - nbaAwayDrag;
+rawHomeTgt = (curTot - curSpH) / 2 - nbaHomeDrag;
+const effCurTotNba = rawAwayTgt + rawHomeTgt;
+simState.tuners.pace = clamp(+(effCurTotNba / lgAvg).toFixed(2), 0.88, 1.13);
 simState.tuners.basePace = simState.tuners.pace;
 } else if (sport === 'NHL') {
 let curTot = rawAwayTgt + rawHomeTgt;
@@ -2987,36 +3012,68 @@ simState.tuners.pace = clamp(+(simState.tuners.pace + pDelta).toFixed(2), 0.85, 
 simState.tuners.rvDeltaAway = 0;
 simState.tuners.rvDeltaHome = 0;
 simState.tuners.blowoutQ4 = true;
-const reconcileNhlGoalieSlot = (hwGoalie, p37SvPct, apiBundle) => {
-const slot = { name: (hwGoalie && hwGoalie.goalie) || '', svPct: p37SvPct || null, gaa: null };
+const buildOutGoalieCheckV11324 = (sideOutsArr, sideDbtArr) => {
+const blocked = new Set();
+const pushBlocked = (o) => {
+if (!o || !o.name) return;
+const n1 = normStr(o.name);
+const n2 = canonName(o.name);
+const n3 = normStr(shortInitialName(o.name));
+if (n1) blocked.add(n1);
+if (n2) blocked.add(n2);
+if (n3) blocked.add(n3);
+};
+(sideOutsArr || []).forEach(pushBlocked);
+(sideDbtArr || []).filter(o => o && String(o.pos || '').toUpperCase() === 'G').forEach(pushBlocked);
+return (nm) => {
+if (!nm) return false;
+return blocked.has(normStr(nm)) || blocked.has(canonName(nm)) || blocked.has(normStr(shortInitialName(nm)));
+};
+};
+const reconcileNhlGoalieSlot = (hwGoalie, p37SvPct, apiBundle, sideOutsArr, sideDbtArr) => {
+const isBlockedG = buildOutGoalieCheckV11324(sideOutsArr, sideDbtArr);
+const rawHwName = (hwGoalie && hwGoalie.goalie) || '';
+const hwGoalieIsOut = !!rawHwName && isBlockedG(rawHwName);
+const slot = {
+name: hwGoalieIsOut ? '' : rawHwName,
+svPct: hwGoalieIsOut ? null : (p37SvPct || null),
+gaa: null,
+isEmergencyBackup: false,
+replacedOutGoalie: hwGoalieIsOut ? rawHwName : ''
+};
 const apiG = (apiBundle && Array.isArray(apiBundle.goalies)) ? apiBundle.goalies : [];
-if (apiG.length) {
+const healthyApiG = apiG.filter(gx => gx && gx.name && !isBlockedG(gx.name));
+if (healthyApiG.length) {
 const matched = slot.name
-? apiG.find(gx => (canonName(gx.name) || normStr(gx.name)) === (canonName(slot.name) || normStr(slot.name)))
+? healthyApiG.find(gx => (canonName(gx.name) || normStr(gx.name)) === (canonName(slot.name) || normStr(slot.name)))
 : null;
-const picked = matched || ((apiBundle.verifiedActiveRoster && slot.name) ? apiG[0] : (slot.name ? null : apiG[0]));
+const picked = matched || ((apiBundle.verifiedActiveRoster && slot.name) ? healthyApiG[0] : (slot.name ? null : healthyApiG[0]));
 if (picked) {
 slot.name = picked.name;
 if (picked.svPct) slot.svPct = picked.svPct;
 if (picked.gaa) slot.gaa = picked.gaa;
 }
+} else if (hwGoalieIsOut || (apiG.length > 0 && healthyApiG.length === 0)) {
+slot.name = 'Backup/AHL (Starter OUT)';
+slot.svPct = 0.888;
+slot.isEmergencyBackup = true;
 }
 return slot;
 };
 simState.tuners.awayGoalie = sport === 'NHL'
-? reconcileNhlGoalieSlot(hw.awayGoalie, p37 && p37.awayGoalieSvPct, awayApiBundlePre)
+? reconcileNhlGoalieSlot(hw.awayGoalie, p37 && p37.awayGoalieSvPct, awayApiBundlePre, hw.awayOut, hw.awayDoubtful)
 : { name: '', svPct: null, gaa: null };
 simState.tuners.homeGoalie = sport === 'NHL'
-? reconcileNhlGoalieSlot(hw.homeGoalie, p37 && p37.homeGoalieSvPct, homeApiBundlePre)
+? reconcileNhlGoalieSlot(hw.homeGoalie, p37 && p37.homeGoalieSvPct, homeApiBundlePre, hw.homeOut, hw.homeDoubtful)
 : { name: '', svPct: null, gaa: null };
 simState.tuners.outGoalies = { away: [], home: [] };
-simState.tuners.awayGoalieInjury = roomAlerts.some(a => a.team === gameObj.awayAbbr && a.tag === 'NHL_GOALIE_INJURY');
-simState.tuners.homeGoalieInjury = roomAlerts.some(a => a.team === gameObj.homeAbbr && a.tag === 'NHL_GOALIE_INJURY');
+simState.tuners.awayGoalieInjury = roomAlerts.some(a => a.team === gameObj.awayAbbr && a.tag === 'NHL_GOALIE_INJURY') || !!(simState.tuners.awayGoalie && (simState.tuners.awayGoalie.isEmergencyBackup || simState.tuners.awayGoalie.replacedOutGoalie));
+simState.tuners.homeGoalieInjury = roomAlerts.some(a => a.team === gameObj.homeAbbr && a.tag === 'NHL_GOALIE_INJURY') || !!(simState.tuners.homeGoalie && (simState.tuners.homeGoalie.isEmergencyBackup || simState.tuners.homeGoalie.replacedOutGoalie));
 if (sport === 'NHL') {
-const aHasRealSv = !!(simState.tuners.awayGoalie && simState.tuners.awayGoalie.svPct);
-const hHasRealSv = !!(simState.tuners.homeGoalie && simState.tuners.homeGoalie.svPct);
-const aPen = (!aHasRealSv && simState.tuners.awayGoalieInjury) ? -0.03 : 0;
-const hPen = (!hHasRealSv && simState.tuners.homeGoalieInjury) ? -0.03 : 0;
+const aHasRealSv = !!(simState.tuners.awayGoalie && simState.tuners.awayGoalie.svPct && !simState.tuners.awayGoalie.isEmergencyBackup);
+const hHasRealSv = !!(simState.tuners.homeGoalie && simState.tuners.homeGoalie.svPct && !simState.tuners.homeGoalie.isEmergencyBackup);
+const aPen = (simState.tuners.awayGoalie && simState.tuners.awayGoalie.isEmergencyBackup) ? -0.035 : ((!aHasRealSv && simState.tuners.awayGoalieInjury) ? -0.03 : 0);
+const hPen = (simState.tuners.homeGoalie && simState.tuners.homeGoalie.isEmergencyBackup) ? -0.035 : ((!hHasRealSv && simState.tuners.homeGoalieInjury) ? -0.03 : 0);
 simState.tuners.awayDef = clamp(+(simState.tuners.awayDef + aPen).toFixed(2), 0.88, 1.12);
 simState.tuners.homeDef = clamp(+(simState.tuners.homeDef + hPen).toFixed(2), 0.88, 1.12);
 simState.tuners.baseAwayDef = simState.tuners.awayDef;
@@ -3248,13 +3305,26 @@ const apiPlayers = Array.isArray(apiBundle) ? apiBundle : (Array.isArray(apiBund
 const apiGoalies = Array.isArray(apiBundle.goalies) ? apiBundle.goalies : [];
 if (sport === 'NHL' && apiGoalies.length) {
 const gSlot = side === 'away' ? simState.tuners.awayGoalie : simState.tuners.homeGoalie;
-const matchedG = (gSlot && gSlot.name)
-? (apiGoalies.find(gx => (canonName(gx.name) || normStr(gx.name)) === (canonName(gSlot.name) || normStr(gSlot.name))) || apiGoalies[0])
-: apiGoalies[0];
+const isOutGoalieNow = (nm) => !nm || outSet.has(normStr(nm)) || outSet.has(canonName(nm));
+const healthyGoalies = apiGoalies.filter(gx => gx && gx.name && !isOutGoalieNow(gx.name));
+if (gSlot && gSlot.name && !gSlot.isEmergencyBackup && isOutGoalieNow(gSlot.name)) {
+gSlot.name = '';
+gSlot.svPct = null;
+}
+const matchedG = healthyGoalies.length
+? ((gSlot && gSlot.name && !gSlot.isEmergencyBackup)
+? (healthyGoalies.find(gx => (canonName(gx.name) || normStr(gx.name)) === (canonName(gSlot.name) || normStr(gSlot.name))) || healthyGoalies[0])
+: healthyGoalies[0])
+: null;
 if (matchedG && gSlot) {
-if (!gSlot.name) gSlot.name = matchedG.name;
+gSlot.name = matchedG.name;
+gSlot.isEmergencyBackup = false;
 if (matchedG.svPct && !gSlot.svPct) gSlot.svPct = matchedG.svPct;
 if (matchedG.gaa) gSlot.gaa = matchedG.gaa;
+} else if (gSlot && (!gSlot.name || isOutGoalieNow(gSlot.name))) {
+gSlot.name = 'Backup/AHL (Starter OUT)';
+gSlot.svPct = 0.888;
+gSlot.isEmergencyBackup = true;
 }
 }
 let nflApiDefCnt = 0;
@@ -13708,7 +13778,7 @@ return `${shortInitialName(r.name)}(${r.pos}${r.line ? '·' + r.line : ''}${r.pp
 const fmtOutShortV1055 = (sd, ab) => {
 const gOuts = getNhlOutGoalieLabelsV1085(sp, sd, simState.tuners, gObj, false);
 const sOuts = (simState.rosters[sd] || []).filter(p => p && p.status === 'OUT' && !isNhlGoalieObj(p, sp)).map(p => shortInitialName(p.name));
-const arr = [...gOuts, ...sOuts];
+const arr = mergeUniqueOutLabelsV11324(gOuts, sOuts);
 return arr.length ? `${ab}(${arr.length}): ${arr.slice(0, 6).join(', ')}${arr.length > 6 ? '…' : ''}` : '';
 };
 const outShortV1055 = [fmtOutShortV1055('away', gObj.awayAbbr), fmtOutShortV1055('home', gObj.homeAbbr)].filter(Boolean).join(' | ');
@@ -14011,7 +14081,7 @@ return `${shortInitialName(r.name)}(${r.pos}${r.line ? '·' + r.line : ''}${r.pp
 const fmtOutCU = (sd, ab) => {
 const gOuts = getNhlOutGoalieLabelsV1085(sp, sd, simState.tuners, gObj, false);
 const sOuts = (simState.rosters[sd] || []).filter(p => p && p.status === 'OUT' && !isNhlGoalieObj(p, sp)).map(p => shortInitialName(p.name));
-const arr = [...gOuts, ...sOuts];
+const arr = mergeUniqueOutLabelsV11324(gOuts, sOuts);
 return arr.length ? `${ab}(${arr.length}): ${arr.slice(0, 6).join(', ')}${arr.length > 6 ? '…' : ''}` : '';
 };
 const outShortCU = [fmtOutCU('away', gObj.awayAbbr), fmtOutCU('home', gObj.homeAbbr)].filter(Boolean).join(' | ');
@@ -14224,7 +14294,7 @@ const t = sn.tuners || {};
 const fmtOutSnap = (sd, ab) => {
 const gOuts = getNhlOutGoalieLabelsV1085(sp, sd, t, sn.game, false);
 const sOuts = ((sn.rosters && sn.rosters[sd]) || []).filter(p => p && p.status === 'OUT' && !isNhlGoalieObj(p, sp)).map(p => shortInitialName(p.name));
-const arr = [...gOuts, ...sOuts];
+const arr = mergeUniqueOutLabelsV11324(gOuts, sOuts);
 return arr.length ? `${ab}(${arr.length}): ${arr.slice(0, 6).join(', ')}${arr.length > 6 ? '…' : ''}` : '';
 };
 const outShort = [fmtOutSnap('away', sn.game.awayAbbr), fmtOutSnap('home', sn.game.homeAbbr)].filter(Boolean).join(' | ');
@@ -14307,7 +14377,7 @@ const tCur = simState.tuners || {};
 const fmtOutCur = (sd, ab) => {
 const gOuts = getNhlOutGoalieLabelsV1085(sp, sd, tCur, gCur, false);
 const sOuts = ((simState.rosters && simState.rosters[sd]) || []).filter(p => p && p.status === 'OUT' && !isNhlGoalieObj(p, sp)).map(p => shortInitialName(p.name));
-const arr = [...gOuts, ...sOuts];
+const arr = mergeUniqueOutLabelsV11324(gOuts, sOuts);
 return arr.length ? `${ab}(${arr.length}): ${arr.slice(0, 6).join(', ')}${arr.length > 6 ? '…' : ''}` : '';
 };
 const outShort = [fmtOutCur('away', gCur.awayAbbr), fmtOutCur('home', gCur.homeAbbr)].filter(Boolean).join(' | ');
@@ -14822,7 +14892,7 @@ return `${shortInitialName(r.name)}(${r.pos})${gtd}: ${s.sog?.mean || 0}SOG/${s.
 const fmtOutS = (sd, ab) => {
 const gOuts = getNhlOutGoalieLabelsV1085(sp, sd, simState.tuners, gObj, false);
 const sOuts = (simState.rosters[sd] || []).filter(p => p && p.status === 'OUT' && !isNhlGoalieObj(p, sp)).map(p => shortInitialName(p.name));
-const arr = [...gOuts, ...sOuts];
+const arr = mergeUniqueOutLabelsV11324(gOuts, sOuts);
 return arr.length ? `${ab}(${arr.length}): ${arr.slice(0, 4).join(', ')}${arr.length > 4 ? '…' : ''}` : '';
 };
 const outShort = [fmtOutS('away', gObj.awayAbbr), fmtOutS('home', gObj.homeAbbr)].filter(Boolean).join(' | ');
@@ -14969,7 +15039,8 @@ if (simSpreadHome !== null && mktSpreadHome !== null) {
 const edgeHome = +(mktSpreadHome - simSpreadHome).toFixed(1);
 deltaSpread = edgeHome;
 const absSp = Math.abs(edgeHome);
-atsEdgeStrong = (sp === 'NBA' || sp === 'NFL') && absSp >= 1.5;
+const atsThresh = sp === 'NBA' ? 2.8 : 1.5;
+atsEdgeStrong = (sp === 'NBA' || sp === 'NFL') && absSp >= atsThresh;
 if (edgeHome > 0.05) {
 atsLeanSide = 'home';
 atsLineUsed = mktSpreadHome;
@@ -22739,7 +22810,7 @@ seenSt.add(ck);
 return true;
 })
 .map(p => shortInitialName(p.name));
-const arr = [...gPrefix, ...sArr];
+const arr = mergeUniqueOutLabelsV11324(gPrefix, sArr);
 return arr.length ? `${abbr}: ${arr.join(', ')}` : '';
 };
 const outLine = [fmtStatusList('away', g.awayAbbr, 'OUT'), fmtStatusList('home', g.homeAbbr, 'OUT')].filter(Boolean).join(' | ');
