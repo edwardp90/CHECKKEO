@@ -18308,7 +18308,7 @@ p2Pct: +clamp(p2Pct, 0, 75).toFixed(1)
 };
 }
 
-function buildFullNflTdBoardV11325(games) {
+function buildFullNflTdBoardV11325(games, initialView = 'td1') {
 const list1 = [];
 const list2 = [];
 const byGame = [];
@@ -18373,7 +18373,7 @@ list2.sort((a, b) => b.p2Pct - a.p2Pct || b.p1Pct - a.p1Pct);
 return {
 gameCount: byGame.length,
 totalScanned: (games || []).length,
-activeView: 'td1', // 'td1' | 'td2' | 'bygame'
+activeView: (initialView === 'td2' || initialView === 'bygame') ? initialView : 'td1', // 'td1' | 'td2' | 'bygame'
 list1,
 list2,
 byGame
@@ -18386,8 +18386,26 @@ if (mode === 'gambly1') {
 const top1 = (board.list1 || []).filter(r => !r.isGtd).slice(0, 12);
 return `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${top1.map(r => `- ${r.player} Over 0.5 Anytime TD`).join('\n')}`;
 }
+if (mode === 'td2_only') {
+const l2 = board.list2 || [];
+const out = [`CHECK KÈO ${SIM_VERSION} · DANH SÁCH THUẦN 2+ TD (Over 1.5 Touchdowns) — ${l2.length} CẦU THỦ`, ''];
+l2.forEach((r, i) => {
+const gtdTxt = r.isGtd ? ` [${r.status}]` : '';
+out.push(`${i + 1}. 💥 ${r.player} (${r.teamAbbr}·${r.pos} · ${r.matchup})${gtdTxt} — 2+ TD: ${r.p2Pct}% (Fair ${r.fairOdd2}) | Proj ${r.meanTd} TD`);
+});
+return out.join('\n');
+}
+if (mode === 'td1_only') {
+const l1 = board.list1 || [];
+const out = [`CHECK KÈO ${SIM_VERSION} · DANH SÁCH THUẦN 1+ TD (Over 0.5 Anytime TD) — ${l1.length} CẦU THỦ`, ''];
+l1.forEach((r, i) => {
+const gtdTxt = r.isGtd ? ` [${r.status}]` : '';
+out.push(`${i + 1}. 🦅 ${r.player} (${r.teamAbbr}·${r.pos} · ${r.matchup})${gtdTxt} — 1+ TD: ${r.p1Pct}% (Fair ${r.fairOdd1}) | Proj ${r.meanTd} TD`);
+});
+return out.join('\n');
+}
 if (mode === 'gambly2') {
-const top2 = (board.list2 || []).filter(r => !r.isGtd).slice(0, 8);
+const top2 = (board.list2 || []).filter(r => !r.isGtd).slice(0, 12);
 return `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${top2.map(r => `- ${r.player} Over 1.5 Touchdowns`).join('\n')}`;
 }
 const lines = [];
@@ -19182,7 +19200,7 @@ const sumUse = combo.reduce((s, g) => s + (cumUse[g.gameKey] || 0), 0);
 const maxUse = combo.reduce((m, g) => Math.max(m, (cumUse[g.gameKey] || 0)), 0);
 const sig = combo.map(g => g.gameKey).sort().join('|');
 const recentPen = isFirstPick ? (sig === lastRecentSig ? 80 : (recentSigSet.has(sig) ? 30 : 0)) : 0;
-const cost = sumUse * 100 + maxUse * 40 + ov * 25 + recentPen + i * 0.1;
+const cost = sumUse * 165 + maxUse * 65 + ov * 45 + recentPen + i * 0.1;
 if (cost < bestCost) {
 bestCost = cost;
 bestIdx = i;
@@ -20271,8 +20289,10 @@ await new Promise(r => setTimeout(r, 80));
 
 try {
 const intent = parseAskSimIntentLocalV113(raw, sp, games, isQuickChip ? null : st.lastIntent, isQuickChip ? null : st.lastCard);
-if (sp === 'NFL' && /\b(danh sach|toan bo|full|tat ca|chia|bang)\b/.test(normStr(raw)) && /\b(td|touchdown|2td|2\+\s*td)\b/.test(normStr(raw))) {
-const tdBoard = buildFullNflTdBoardV11325(games);
+const rawNormTd = normStr(raw);
+const isPure2TdAsk = /\b(2\s*\+?\s*td|2td|multi\s*td|2\s*touchdown)\b/.test(rawNormTd) && !/\b(1\s*\+?\s*td|toan bo|full|ca hai)\b/.test(rawNormTd);
+if (sp === 'NFL' && (isPure2TdAsk || (/\b(danh sach|toan bo|full|tat ca|chia|bang)\b/.test(rawNormTd) && /\b(td|touchdown|2td|2\+\s*td)\b/.test(rawNormTd)))) {
+const tdBoard = buildFullNflTdBoardV11325(games, isPure2TdAsk ? 'td2' : 'td1');
 st.messages.push({
 role: 'bot',
 steps: [
@@ -20446,7 +20466,7 @@ const renderRow = (r, idx, isTwo) => {
 const mainPct = isTwo ? r.p2Pct : r.p1Pct;
 const mainFair = isTwo ? r.fairOdd2 : r.fairOdd1;
 const subTxt = isTwo
-? `1+ TD: ${r.p1Pct}% · Proj ${r.meanTd} TD`
+? `Thuần 2+ TD (Over 1.5) · Proj ${r.meanTd} TD`
 : `2+ TD: ${r.p2Pct}% (${r.fairOdd2}) · Proj ${r.meanTd} TD`;
 const borderCol = isTwo ? '#fb923c' : (r.tier === 'core' ? '#4ade80' : (r.tier === 'value' ? '#facc15' : '#38bdf8'));
 const badgeTxt = isTwo ? '💥 2+ TD' : (r.tier === 'core' ? '🟢 Trục Chính' : (r.tier === 'value' ? '🟡 Giá Trị' : '🦅 Vulture'));
@@ -20487,8 +20507,8 @@ ${g.rows.map((r, i) => renderRow(r, i, false)).join('')}
 return `<div class="sim-ask-card">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px;">
 <div>
-<div style="font-size:10.8px;font-weight:900;color:#fef08a;">🦅 TOÀN BỘ DANH SÁCH TD &amp; 2+ TD · NFL (${board.gameCount} TRẬN)</div>
-<div style="font-size:9.6px;color:#bbf7d0;">1+ TD: <strong>${board.list1.length}</strong> chân (≥12%) · 2+ TD: <strong>${board.list2.length}</strong> chân (≥6%)</div>
+<div style="font-size:10.8px;font-weight:900;color:#fef08a;">${view === 'td2' ? '💥 DANH SÁCH THUẦN 2+ TD (Over 1.5)' : (view === 'bygame' ? '🏟️ DANH SÁCH TD THEO TRẬN' : '🦅 DANH SÁCH ANYTIME TD (1+ TD)')} · NFL (${board.gameCount} TRẬN)</div>
+<div style="font-size:9.6px;color:#bbf7d0;">${view === 'td2' ? `Chỉ hiển thị <strong>${board.list2.length}</strong> chân 2+ TD (≥6%) · không trộn 1+ TD` : `1+ TD: <strong>${board.list1.length}</strong> chân (≥12%) · 2+ TD: <strong>${board.list2.length}</strong> chân (≥6%)`}</div>
 </div>
 </div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px;">
@@ -20498,9 +20518,9 @@ return `<div class="sim-ask-card">
 </div>
 ${bodyHtml}
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px;">
-<button type="button" class="sim-btn gold" style="grid-column:1 / -1;padding:8px;font-size:11.2px;" onclick="window.CheckKeoSimulator.copyNflTdBoardV11325(${mIdx}, 'full')">📋 Copy Full Danh Sách 1+ TD &amp; 2+ TD (%)</button>
-<button type="button" class="sim-btn" style="padding:6.5px;font-size:10.4px;" onclick="window.CheckKeoSimulator.copyNflTdBoardV11325(${mIdx}, 'gambly1')">⚡ Gambly Top 1+ TD</button>
-<button type="button" class="sim-btn" style="padding:6.5px;font-size:10.4px;border-color:#fb923c;color:#fed7aa;" onclick="window.CheckKeoSimulator.copyNflTdBoardV11325(${mIdx}, 'gambly2')">💥 Gambly Top 2+ TD</button>
+<button type="button" class="sim-btn gold" style="grid-column:1 / -1;padding:8px;font-size:11.2px;" onclick="window.CheckKeoSimulator.copyNflTdBoardV11325(${mIdx}, '${view === 'td2' ? 'td2_only' : (view === 'td1' ? 'td1_only' : 'full')}')">${view === 'td2' ? `📋 Copy Danh Sách Thuần 2+ TD (${board.list2.length})` : (view === 'td1' ? `📋 Copy Danh Sách Thuần 1+ TD (${board.list1.length})` : '📋 Copy Full 1+ TD & 2+ TD (%)')}</button>
+<button type="button" class="sim-btn" style="padding:6.5px;font-size:10.4px;" onclick="window.CheckKeoSimulator.copyNflTdBoardV11325(${mIdx}, 'gambly1')">⚡ Gambly 1+ TD</button>
+<button type="button" class="sim-btn" style="padding:6.5px;font-size:10.4px;border-color:#fb923c;color:#fed7aa;" onclick="window.CheckKeoSimulator.copyNflTdBoardV11325(${mIdx}, 'gambly2')">💥 Gambly 2+ TD</button>
 </div>
 </div>`;
 }
@@ -22382,7 +22402,7 @@ const st = getAskSimStateV113(simState.sport);
 const msg = st && st.messages && st.messages[mIdx];
 if (!msg || !msg.tdBoard) return;
 const txt = formatFullNflTdBoardCopyTextV11325(msg.tdBoard, mode);
-const lbl = mode === 'gambly1' ? '⚡ Đã copy Top Anytime TD (.5 Gambly)!' : (mode === 'gambly2' ? '💥 Đã copy Top 2+ TD (.5 Gambly)!' : '📋 Đã copy toàn bộ danh sách 1+ TD & 2+ TD kèm %!');
+const lbl = mode === 'td2_only' ? '💥 Đã copy danh sách thuần 2+ TD!' : (mode === 'td1_only' ? '🦅 Đã copy danh sách thuần 1+ TD!' : (mode === 'gambly1' ? '⚡ Đã copy Gambly 1+ TD!' : (mode === 'gambly2' ? '💥 Đã copy Gambly 2+ TD!' : '📋 Đã copy toàn bộ danh sách 1+ TD & 2+ TD kèm %!')));
 if (b && b.copyText) b.copyText(txt, lbl);
 },
 openGameFromAutoPilot(gk) {
