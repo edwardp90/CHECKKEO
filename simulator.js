@@ -1048,6 +1048,11 @@ style.id = 'ckSimStylesV88';
         cursor:pointer; transition:all 0.14s;
       }
       .sim-ask-chip:hover { background:rgba(251,191,36,0.26); color:#fff; border-color:#fef08a; }
+      .sim-ask-chip.sim-chip-gold {
+        background:var(--gold-grad) !important; color:var(--crimson-ink) !important;
+        border:1.3px solid #fef9c3 !important; box-shadow:0 3px 10px rgba(251,191,36,0.38);
+      }
+      .sim-ask-chip.sim-chip-gold:hover { filter:brightness(1.06); color:var(--crimson-ink) !important; }
       .sim-ask-feed {
         display:flex; flex-direction:column; gap:9px;
         max-height:72vh; overflow-y:auto; padding:2px 1px 4px;
@@ -3118,24 +3123,51 @@ return false;
 simState.tuners.newPlaycallerAway = detectNewPlaycallerV1059(gameObj.awayAbbr, gameObj.awayName, 'away');
 simState.tuners.newPlaycallerHome = detectNewPlaycallerV1059(gameObj.homeAbbr, gameObj.homeName, 'home');
 if (sport === 'NFL') {
-const schemeTxt = normStr((aiHw && aiHw.boxSchemeMatchup) || '');
-const calcSplitDef = (tmAbbr, baseDefVal) => {
+const rawSchemeTxt = String((aiHw && aiHw.boxSchemeMatchup) || '');
+const schemeClauses = rawSchemeTxt.split(/[.;|\n]+/).map(x => normStr(x)).filter(Boolean);
+const calcSplitDef = (tmAbbr, tmFullName, baseDefVal, seasonGa, schedObj) => {
 let rushD = baseDefVal;
 let passD = baseDefVal;
-if (roomAlerts.some(a => a.team === tmAbbr && a.tag === 'NFL_INTERIOR_RUN_FUNNEL')) rushD -= 0.07;
-if (roomAlerts.some(a => a.team === tmAbbr && a.tag === 'NFL_MIDDLE_CHECKDOWN_FUNNEL')) passD -= 0.05;
+const hasRunFunnel = roomAlerts.some(a => a.team === tmAbbr && a.tag === 'NFL_INTERIOR_RUN_FUNNEL');
+const hasCheckFunnel = roomAlerts.some(a => a.team === tmAbbr && a.tag === 'NFL_MIDDLE_CHECKDOWN_FUNNEL');
+if (hasRunFunnel) rushD -= 0.07;
+if (hasCheckFunnel) passD -= 0.05;
+// Real scoring-defense tightening (season + L5 points allowed) when no DL run-funnel injuries exist
+const l5GaVal = (schedObj && Number.isFinite(schedObj.l5Ga) && schedObj.l5Ga > 6) ? Number(schedObj.l5Ga) : null;
+const effGa = l5GaVal !== null ? (0.60 * (Number(seasonGa) || 22.4) + 0.40 * l5GaVal) : (Number(seasonGa) || 22.4);
+if (!hasRunFunnel && effGa <= 18.8) rushD += 0.035;
+else if (!hasRunFunnel && effGa <= 20.2 && baseDefVal >= 1.02) rushD += 0.02;
+if (!hasRunFunnel && effGa >= 26.5) rushD -= 0.025;
+// Team-scoped clause matching (prevents opponent's strong run-D keyword from penalizing both teams!)
+const tmParts = String(tmFullName || '').trim().split(/\s+/);
+const tmMascot = normStr(tmParts.length ? tmParts[tmParts.length - 1] : '');
 const tmLow = normStr(tmAbbr);
-if (schemeTxt && schemeTxt.includes(tmLow)) {
-if (/(?:top|elite|strong|#1|#2|#3|#4|#5|tough|stout|chặt|cứng)\s*(?:run|rushing|chạy)/i.test(schemeTxt)) rushD += 0.05;
-if (/(?:weak|soft|bottom|poor|depleted|hở|mỏng)\s*(?:secondary|cb|pass|passing|biên|ném)/i.test(schemeTxt)) passD -= 0.05;
+const teamClauses = schemeClauses.filter(cl => {
+const pad = ` ${cl} `;
+return (tmLow && pad.includes(` ${tmLow} `)) || (tmMascot && tmMascot.length >= 4 && pad.includes(` ${tmMascot} `));
+});
+const tmTxt = teamClauses.join(' | ');
+if (tmTxt) {
+if (/(?:top|elite|strong|#1|#2|#3|#4|#5|#6|#7|#8|tough|stout|wall|shut ?down|stop(?:ping)? the run|chat|cung|khoa chay|chan chay|bop chay|tuong chay)\s*(?:run|rushing|chay|front)?/i.test(tmTxt) && /(?:run|rushing|chay|front)/i.test(tmTxt)) {
+rushD += 0.05;
+}
+if (/(?:weak|soft|bottom|poor|porous|run funnel|ho chay|cho chay|thung chay)\s*(?:run|rushing|chay|front)?/i.test(tmTxt) && /(?:run|rushing|chay|funnel)/i.test(tmTxt)) {
+rushD -= 0.045;
+}
+if (/(?:weak|soft|bottom|poor|depleted|ho|mong)\s*(?:secondary|cb|pass|passing|bien|nem)/i.test(tmTxt)) {
+passD -= 0.05;
+}
+if (/(?:top|elite|strong|lockdown|tough|shut ?down|chat|cung|khoa)\s*(?:secondary|cb|pass|passing|bien|nem)/i.test(tmTxt)) {
+passD += 0.04;
+}
 }
 return {
 rushDef: clamp(+rushD.toFixed(2), 0.84, 1.12),
 passDef: clamp(+passD.toFixed(2), 0.84, 1.12)
 };
 };
-const aSplit = calcSplitDef(gameObj.awayAbbr, simState.tuners.awayDef);
-const hSplit = calcSplitDef(gameObj.homeAbbr, simState.tuners.homeDef);
+const aSplit = calcSplitDef(gameObj.awayAbbr, gameObj.awayName, simState.tuners.awayDef, aSeasonOppg, aSchedPre);
+const hSplit = calcSplitDef(gameObj.homeAbbr, gameObj.homeName, simState.tuners.homeDef, hSeasonOppg, hSchedPre);
 simState.tuners.awayRushDef = aSplit.rushDef;
 simState.tuners.awayPassDef = aSplit.passDef;
 simState.tuners.homeRushDef = hSplit.rushDef;
@@ -16778,6 +16810,7 @@ oppDef: +oppDef.toFixed(2),
 oppRushDef: +oppRushDef.toFixed(2),
 oppPassDef: +oppPassDef.toFixed(2),
 nflHabit: (r.nflHabit || (rosByCanon[ck] && rosByCanon[ck].nflHabit) || 'BALANCED'),
+baseRushAtt: Number(r.baseRushAtt ?? (rosByCanon[ck] && rosByCanon[ck].baseRushAtt) ?? stCompact.rushAtt?.mean ?? 0) || 0,
 ypr: Number(r.ypr || (rosByCanon[ck] && rosByCanon[ck].ypr) || (stCompact.rec?.mean >= 1 ? (stCompact.recYds?.mean || 0) / stCompact.rec.mean : 11.5)) || 11.5,
 pace: +pace.toFixed(2),
 blowoutPct: Number(mc.blowoutPct) || 18,
@@ -17655,12 +17688,29 @@ const plNames = [...new Set((card.legs || []).filter(l => l && !l.isGameTotal &&
 st.recentCeilingPlayers.push(plNames);
 if (st.recentCeilingPlayers.length > 3) st.recentCeilingPlayers.shift();
 }
+if (intent && intent.markets && intent.markets.length === 1 && intent.markets[0] === 'ANYTIME_TD') {
+if (!Array.isArray(st.recentTdPlayers)) st.recentTdPlayers = [];
+const tdNames = [...new Set((card.legs || []).filter(l => l && l.metric === 'ANYTIME_TD' && l.player).map(l => normStr(l.player)))];
+if (tdNames.length) {
+st.recentTdPlayers.push(tdNames);
+if (st.recentTdPlayers.length > 3) st.recentTdPlayers.shift();
+}
+}
 }
 
 function getRecentCeilingCooldownSetV1133(st) {
 const s = new Set();
 if (!st || !Array.isArray(st.recentCeilingPlayers)) return s;
 st.recentCeilingPlayers.slice(-2).forEach(arr => {
+(arr || []).forEach(pk => { if (pk) s.add(pk); });
+});
+return s;
+}
+
+function getRecentTdCooldownSetV11327(st) {
+const s = new Set();
+if (!st || !Array.isArray(st.recentTdPlayers)) return s;
+st.recentTdPlayers.slice(-2).forEach(arr => {
 (arr || []).forEach(pk => { if (pk) s.add(pk); });
 });
 return s;
@@ -17774,7 +17824,7 @@ const histRosMap = {};
 if (!r || !r.name) return;
 players.push({
 gameKey: sn.gameKey, matchup: `${sn.game.awayAbbr} @ ${sn.game.homeAbbr}`,
-side: sd, teamAbbr, oppAbbr, oppDef, oppRushDef, oppPassDef, nflHabit: (r.nflHabit || (histRosMap[canonName(r.name) || normStr(r.name)]?.nflHabit) || 'BALANCED'), ypr: Number(r.ypr || (histRosMap[canonName(r.name) || normStr(r.name)]?.ypr) || (r.stats?.rec?.mean >= 1 ? (r.stats?.recYds?.mean || 0) / r.stats.rec.mean : 11.5)) || 11.5, pace: Number(sn.tuners?.pace || 1.0),
+side: sd, teamAbbr, oppAbbr, oppDef, oppRushDef, oppPassDef, nflHabit: (r.nflHabit || (histRosMap[canonName(r.name) || normStr(r.name)]?.nflHabit) || 'BALANCED'), baseRushAtt: Number(r.baseRushAtt ?? (histRosMap[canonName(r.name) || normStr(r.name)]?.baseRushAtt) ?? r.stats?.rushAtt?.mean ?? 0) || 0, ypr: Number(r.ypr || (histRosMap[canonName(r.name) || normStr(r.name)]?.ypr) || (r.stats?.rec?.mean >= 1 ? (r.stats?.recYds?.mean || 0) / r.stats.rec.mean : 11.5)) || 11.5, pace: Number(sn.tuners?.pace || 1.0),
 blowoutPct: Number(sn.mcResults.blowoutPct || 20),
 name: r.name, canon: canonName(r.name) || normStr(r.name),
 pos: String(r.pos || '').toUpperCase(), posBucket: r.posBucket || '',
@@ -18173,13 +18223,23 @@ if (/\b(anytime\s*td|touchdowns?|td\s*scorer|td|tds)\b/.test(low)) addM('ANYTIME
 if (/\b(pass\w*\s*y\w*d\w*|passing|nem|qb)\b/.test(low)) addM('PASS_YDS');
 if (/\b(pass\w*\s*td|passing\s*td)\b/.test(low)) addM('PASS_TD');
 if (/\b(rush\w*\s*rec|scrimmage|tong yard)\b/.test(low) || /rush\w*\s*\+\s*rec/i.test(raw)) addM('RUSH_REC_YDS');
-if (/\b(rush\w*\s*y\w*d\w*|rushing|chay)\b/.test(low)) addM('RUSH_YDS');
+const askRushYdsExplicit = /\b(rush\w*\s*y\w*d\w*|rushing\s*yards?|chay\s*yard)\b/.test(low) && !/rush\w*\s*(?:\+|rec|att)/i.test(raw);
+if (askRushYdsExplicit) { addM('RUSH_YDS'); intent.explicitRushYds = true; }
+else if (/\b(rush\w*\s*att\w*|carries|carry|luot chay)\b/.test(low)) addM('RUSH_ATT');
+else if (/\b(rushing|chay)\b/.test(low) && !/rush\w*\s*rec/i.test(low)) { addM('RUSH_YDS'); intent.explicitRushYds = true; }
 if (/\b(rec\w*\s*y\w*d\w*|receiving|bat bong)\b/.test(low)) addM('REC_YDS');
 if (/\b(receptions?|catches|rec)\b/.test(low)) addM('REC');
 if (/\b(completions?|comp)\b/.test(low)) addM('PASS_COMP');
 if (/\b(tackles?|tck)\b/.test(low)) addM('TACKLES');
+// Clean optional text-mode keywords (zero button bloat!): "volume" or "yards"
+if (!mkts.length && /\b(volume|khoi luong|cham bong)\b/.test(low)) {
+['PASS_COMP', 'REC'].forEach(addM);
+if (/\b(att|carry|carries|chay)\b/.test(low)) addM('RUSH_ATT');
+} else if (!mkts.length && /\b(yards?|scrimmage|chi yard)\b/.test(low)) {
+['PASS_YDS', 'REC_YDS', 'RUSH_REC_YDS'].forEach(addM);
+}
 if (!mkts.length && !isFollowUp) {
-if (intent.altFloorMode) ['PASS_COMP', 'REC', 'PASS_YDS', 'REC_YDS', 'RUSH_REC_YDS', 'RUSH_YDS'].forEach(addM);
+if (intent.altFloorMode) ['PASS_COMP', 'REC', 'PASS_YDS', 'REC_YDS', 'RUSH_REC_YDS'].forEach(addM);
 else if (intent.targetOdd >= 3000) ['ANYTIME_TD', 'PASS_YDS', 'REC_YDS', 'RUSH_REC_YDS', 'REC'].forEach(addM);
 else ['PASS_YDS', 'RUSH_REC_YDS', 'REC_YDS', 'REC', 'ANYTIME_TD'].forEach(addM);
 }
@@ -18564,6 +18624,8 @@ gameKey: gm.gameKey, matchup: gm.matchup, timeStr: gm.timeStr || '',
 side: p.side, teamAbbr: pTeam, oppAbbr: p.oppAbbr, oppDef,
 player: p.name, pos: p.pos, starter: !!p.starter, projMin: p.projMin || 0,
 nhlLine: p.line || '', pp1: !!p.pp1, archetype,
+nflHabit: sp === 'NFL' ? String(p.nflHabit || 'BALANCED') : '',
+isBellcowRb: sp === 'NFL' && normNflPos(p.pos) === 'RB' && (String(p.nflHabit || '') === 'BELLCOW_RB' || (!!p.starter && Number(p.stats?.rushYds?.mean || 0) >= 62)),
 metric: mKey, dir, line,
 mean: st.mean, p20: st.p20, p25: (Array.isArray(st.q21) && st.q21.length === 21) ? Number(st.q21[5]) : +(Number(st.p20 || 0) + (Number(st.p50 || st.mean || 0) - Number(st.p20 || 0)) * 0.17).toFixed(1), p50: st.p50, p80: st.p80, p90: st.p90 ?? st.p80,
 hitPct, fairOdd, bookDec, bookOddStr, impliedBookPct, cushPct,
@@ -18660,12 +18722,16 @@ const nflHabitP = String(p.nflHabit || 'BALANCED');
 const yprP = Number(p.ypr) || (p.stats?.rec?.mean >= 1 ? ((p.stats?.recYds?.mean || 0) / p.stats.rec.mean) : 11.5);
 const isSlotOrCheckRec = (np === 'TE') || nflHabitP === 'SLOT_POSSESSION' || (np === 'WR' && yprP <= 11.2);
 const isBellcowRb = (np === 'RB') && (nflHabitP === 'BELLCOW_RB' || (p.starter && (p.stats?.rushYds?.mean || 0) >= 62));
-// v11.3.26 NFL RB Guardrails: block underdog RBs, backup/committee RBs, and RBs facing hard run-defense walls in Alt-Floor
-if (np === 'RB' && (mKey === 'RUSH_YDS' || mKey === 'RUSH_REC_YDS') && intent.dir !== 'UNDER') {
+const baseRushAttNfl = Number(p.baseRushAtt ?? p.stats?.rushAtt?.mean ?? 0);
+// v11.3.27 NFL RB Guardrails: block Pure RUSH_YDS in Alt-Floor unless explicitly requested (prefer RUSH_REC_YDS!),
+// plus block underdog/committee RBs and RBs facing hard run-defense walls.
+if (np === 'RB' && (mKey === 'RUSH_YDS' || mKey === 'RUSH_REC_YDS' || mKey === 'RUSH_ATT') && intent.dir !== 'UNDER') {
+if (isAltFloor && mKey === 'RUSH_YDS' && !intent.explicitRushYds) return;
+if (isAltFloor && mKey === 'RUSH_ATT' && (!isBellcowRb || baseRushAttNfl < 13.5)) return;
 if (teamExpMargin <= (isAltFloor ? -5.5 : -7.0)) return;
 if (isAltFloor && !isBellcowRb && teamExpMargin <= -3.5) return;
-if (isAltFloor && !p.starter && mu < 62) return;
-if (isAltFloor && oppRushDefNfl >= 1.05) return;
+if (isAltFloor && !p.starter && mu < (mKey === 'RUSH_ATT' ? 12 : 62)) return;
+if (isAltFloor && oppRushDefNfl >= 1.05 && mKey !== 'RUSH_ATT') return;
 }
 if (mKey === 'ANYTIME_TD') {
 const isTdFocused = reqMarkets.length === 1 && reqMarkets[0] === 'ANYTIME_TD';
@@ -18700,10 +18766,13 @@ if (hp && hp >= 42.0) pushRung('PASS_TD', 'OVER', 1.5, st, hp, 'stretch', `Proj 
 return;
 }
 const step = ['PASS_YDS', 'RUSH_YDS', 'REC_YDS', 'RUSH_REC_YDS'].includes(mKey) ? 5 : 1;
-const minM = mKey === 'PASS_YDS' ? 165 : (mKey === 'RUSH_REC_YDS' ? (isAltFloor ? 54 : 52) : (mKey === 'RUSH_YDS' ? (isAltFloor ? 42 : 38) : (mKey === 'REC_YDS' ? (isAltFloor ? 30 : 32) : (mKey === 'REC' ? 3.0 : (mKey === 'PASS_COMP' ? 16.5 : 5.5)))));
+const minM = mKey === 'PASS_YDS' ? 165 : (mKey === 'RUSH_REC_YDS' ? (isAltFloor ? 54 : 52) : (mKey === 'RUSH_YDS' ? (isAltFloor ? 42 : 38) : (mKey === 'RUSH_ATT' ? 13.5 : (mKey === 'REC_YDS' ? (isAltFloor ? 30 : 32) : (mKey === 'REC' ? 3.4 : (mKey === 'PASS_COMP' ? 16.5 : 5.5))))));
 if (mKey === 'PASS_YDS' && np !== 'QB') return;
 if (mKey === 'PASS_COMP' && np !== 'QB') return;
-if ((mKey === 'RUSH_YDS' || mKey === 'RUSH_REC_YDS') && np !== 'RB' && !(np === 'QB' && mKey === 'RUSH_YDS' && mu >= 26)) return;
+if (mKey === 'RUSH_ATT' && np !== 'RB') return;
+// v11.3.27 Strict QB Rush Gate: only true designed-run DUAL_THREAT_QB (rushAtt >= 5.0), blocks low-volume scrablers like Shedeur Sanders
+const isTrueDualThreatQbRush = (np === 'QB' && mKey === 'RUSH_YDS' && ((isAltFloor && nflHabitP === 'DUAL_THREAT_QB' && baseRushAttNfl >= 5.0 && mu >= 32) || (!isAltFloor && mu >= 30 && (nflHabitP === 'DUAL_THREAT_QB' || baseRushAttNfl >= 4.5))));
+if ((mKey === 'RUSH_YDS' || mKey === 'RUSH_REC_YDS') && np !== 'RB' && !isTrueDualThreatQbRush) return;
 if ((mKey === 'REC_YDS' || mKey === 'REC') && !['WR', 'TE', 'RB'].includes(np)) return;
 if (mKey === 'TACKLES' && !isNflDefTacklerPos(np)) return;
 if (mu < minM) return;
@@ -18714,22 +18783,32 @@ const ln = snapHalfLineV107(targetVal, step, dirTry);
 if (ln < 2.5) return;
 if (dirTry === 'OVER' && (tierKind === 'anchor' || tierKind === 'alt_floor') && ln > mu) return;
 if (dirTry === 'OVER' && tierKind === 'stretch' && ln > p80) return;
-// v11.3.10 Target Floor Guard for Receptions >= 3.5 (avoid 0.5-catch hook traps like McConkey 3 vs 3.5)
-if (mKey === 'REC' && dirTry === 'OVER' && ln >= 3.5 && mu < ln + 1.0) return;
+// v11.3.27 Smart REC Guard:
+// - Over 2.5 requires mu >= 3.4 (blocks thin 0.5-catch traps like Likely 2 vs 2.5)
+// - Over 3.5+ relaxes to mu >= ln + 0.75 (with p20 >= floor(ln)) for TE/Slot so possession TEs like LaPorta take Rec instead of fragile Rec Yds!
+if (mKey === 'REC' && dirTry === 'OVER') {
+if (ln <= 2.6 && mu < 3.4) return;
+if (ln >= 3.5) {
+const minRecCush = (isSlotOrCheckRec && p20 >= Math.floor(ln)) ? 0.75 : 1.0;
+if (mu < ln + minRecCush) return;
+}
+}
 const hp = evalHitPctFromStatV105(st, dirTry, ln, mKey);
 if (!hp || hp < minH || hp > maxH) return;
-const bonusRushRec = mKey === 'RUSH_REC_YDS' ? (isAltFloor ? (isBellcowRb ? 2.5 : 0.5) : 5.5) : 0;
-// v11.3.26 NFL Volume-First Scoring (Comp & Rec > volatile Yards for TE/Slot/Checkdown QB + Run-Defense Penalty)
+const bonusRushRec = mKey === 'RUSH_REC_YDS' ? (isAltFloor ? (isBellcowRb ? 6.0 : 3.5) : 6.0) : 0;
+// v11.3.27 NFL Volume-First Scoring (Comp & Rec > volatile Yards for TE/Slot/Checkdown QB + Run-Defense Penalty)
 const isFavTeBlockRisk = (np === 'TE' && teamExpMargin >= 7.0 && dirTry === 'OVER');
 let volPrefAdj = 0;
 if (isAltFloor && dirTry === 'OVER') {
 if (mKey === 'PASS_COMP') volPrefAdj += 6.5 + ((oppPassDefNfl >= 1.03 || nflHabitP === 'CHECKDOWN_QB') ? 3.0 : 0);
 else if (mKey === 'PASS_YDS') volPrefAdj -= (oppPassDefNfl >= 1.04 ? 4.5 : 2.0);
-else if (mKey === 'REC') volPrefAdj += (np === 'TE' ? 8.5 : (isSlotOrCheckRec ? 6.5 : 4.0));
-else if (mKey === 'REC_YDS') volPrefAdj -= (np === 'TE' ? (isFavTeBlockRisk ? 8.5 : 5.5) : (isSlotOrCheckRec ? 3.5 : 1.0));
+else if (mKey === 'REC') volPrefAdj += (np === 'TE' ? 9.5 : (isSlotOrCheckRec ? 7.0 : 4.0));
+else if (mKey === 'REC_YDS') volPrefAdj -= (np === 'TE' ? (isFavTeBlockRisk ? 9.0 : 6.5) : (isSlotOrCheckRec ? 4.0 : 1.0));
+else if (mKey === 'RUSH_ATT' && np === 'RB') volPrefAdj += (isBellcowRb ? 4.5 : -2.0);
 else if ((mKey === 'RUSH_YDS' || mKey === 'RUSH_REC_YDS') && np === 'RB') {
 if (oppRushDefNfl >= 1.02) volPrefAdj -= 7.5;
 else if (oppRushDefNfl <= 0.94) volPrefAdj += 3.5;
+if (mKey === 'RUSH_YDS') volPrefAdj -= 4.0;
 }
 } else {
 volPrefAdj = isFavTeBlockRisk ? (mKey === 'REC' ? 5.5 : (mKey === 'REC_YDS' ? -6.5 : 0)) : (mKey === 'REC' && (np === 'TE' || np === 'WR') ? 3.0 : 0);
@@ -19070,7 +19149,7 @@ const cleanOnly = scored.filter(x => x.isCleanCompetitive && x.depth >= Math.max
 if (cleanOnly.length >= maxGames) scored = cleanOnly;
 }
 
-const poolG = scored.slice(0, Math.min(scored.length, Math.max(maxGames + 4, 8))).map(x => x.gm);
+const poolG = scored.slice(0, Math.min(scored.length, Math.max(maxGames + 6, 10))).map(x => x.gm);
 const rawCombos = [];
 const bt = (start, acc) => {
 if (acc.length === maxGames) { rawCombos.push([...acc]); return; }
@@ -19078,7 +19157,7 @@ for (let i = start; i < poolG.length; i++) {
 acc.push(poolG[i]);
 bt(i + 1, acc);
 acc.pop();
-if (rawCombos.length >= 28) return;
+if (rawCombos.length >= 80) return;
 }
 };
 bt(0, []);
@@ -19127,6 +19206,7 @@ if (!workingGames.length || !cands.length) return null;
 const histGameUse = (historyCtx && historyCtx.gameUseCount) ? historyCtx.gameUseCount : null;
 const histRecentComboSigs = (historyCtx && Array.isArray(historyCtx.recentComboSigs)) ? historyCtx.recentComboSigs : null;
 const histCeilCooldown = (historyCtx && historyCtx.recentCeilingPlayers instanceof Set) ? historyCtx.recentCeilingPlayers : new Set();
+const histTdCooldown = (historyCtx && historyCtx.recentTdPlayers instanceof Set) ? historyCtx.recentTdPlayers : new Set();
 
 const targetOdd = Math.max(200, Number(intent.targetOdd) || 1500);
 const targetDec = 1 + targetOdd / 100;
@@ -19160,9 +19240,10 @@ let underTotalAutoBlocked = false;
 
 if (isNflTdOnly) {
 // =========================================================================
-// MODE TD: NFL ANYTIME TD / 2+ TD TARGET-ODD ASSEMBLER (v11.3.25)
-// Hits exact target odd (e.g. ~+5,000) across distinct games by balancing
-// core anchors + value WR/TE/RZ Vultures (and optional 2+ TD if low leg cap)
+// MODE TD: NFL ANCHOR-FIRST ANYTIME TD / 2+ TD BUILDER (v11.3.27)
+// Anchors 2–3 core Top-tier 1+ TD legs (>=49% Sim) FIRST instead of dodging
+// Top #1–#11, fills remaining odd with Value/RZ-Vulture or 1 optional 2+ TD,
+// and rotates out recentTdPlayers so consecutive clicks never clone Slip 1!
 // =========================================================================
 const want2TdOnly = /\b(2\s*\+?\s*td|multi\s*td|2\s*touchdown)/i.test(intent.rawPrompt || '');
 const tdPoolAll = scopedCands.filter(c => c.metric === 'ANYTIME_TD');
@@ -19170,96 +19251,107 @@ const td1Pool = tdPoolAll.filter(c => c.line < 1.0);
 const td2Pool = tdPoolAll.filter(c => c.line >= 1.4);
 const basePool = (want2TdOnly && td2Pool.length >= 2) ? td2Pool : td1Pool;
 const explicitLegCap = Number(intent.legCount) || 0;
-const estLegsNeeded = explicitLegCap > 0
-? explicitLegCap
-: clamp(Math.round(Math.log(Math.max(3, targetDec)) / Math.log(targetOdd >= 3500 ? 2.15 : 1.95)), 3, 10);
-const desiredPerLegDec = Math.pow(Math.max(2.0, targetDec), 1 / Math.max(2, estLegsNeeded));
+const maxLegsHard = explicitLegCap > 0 ? explicitLegCap : (targetOdd >= 8000 ? 10 : (targetOdd >= 3500 ? 8 : 6));
+const estLegsNeeded = explicitLegCap > 0 ? explicitLegCap : (targetOdd >= 8000 ? 7 : (targetOdd >= 3500 ? 6 : 4));
 
-const rankForTarget = (arr, targetSingleDec) => {
-const scoredArr = [...arr].map(c => {
-const decDist = Math.abs(Math.log(Math.max(1.15, c.bookDec)) - Math.log(Math.max(1.25, targetSingleDec)));
-const vultBonus = (intent.allowLongshotVulture && !c.starter) ? 5.5 : 0;
-const hitBonus = clamp(c.hitPct, 8, 65) * 0.24;
-const sc = hitBonus + vultBonus + (c.starter ? 4.0 : 0) - decDist * 22.0;
-return { c, sc };
-}).sort((a, b) => b.sc - a.sc || b.c.hitPct - a.c.hitPct).map(x => x.c);
-if (rerollOffset > 0 && scoredArr.length > 3) {
-const sh = (rerollOffset * 2) % Math.min(scoredArr.length, 14);
-return [...scoredArr.slice(sh), ...scoredArr.slice(0, sh)];
-}
-return scoredArr;
-};
+const tdCooldownPen = (c) => (!c.isUserPinned && histTdCooldown.has(normStr(c.player))) ? 32.0 : 0;
+const tdGameUsePen = (c) => (histGameUse && histGameUse[c.gameKey]) ? Math.min(10, histGameUse[c.gameKey] * 2.5) : 0;
 
 const pickedTd = [];
 const usedP = new Set();
 const gUsedCnt = {};
 let curTdDec = 1.0;
 
-const pickBestNextTd = (poolArr, maxPerG, targetSingleDec) => {
-const ordered = rankForTarget(poolArr, targetSingleDec);
-return ordered.find(c => !usedP.has(normStr(c.player)) && (gUsedCnt[c.gameKey] || 0) < maxPerG) || null;
+const addTdLeg = (leg) => {
+pickedTd.push(leg);
+usedP.add(normStr(leg.player));
+gUsedCnt[leg.gameKey] = (gUsedCnt[leg.gameKey] || 0) + 1;
+curTdDec = estimateBookSgpDecV11(pickedTd, 'ask');
 };
 
 // Always pin user-requested players first
 basePool.filter(c => c.isUserPinned).forEach(c => {
-if (!usedP.has(normStr(c.player))) {
-pickedTd.push(c);
-usedP.add(normStr(c.player));
-gUsedCnt[c.gameKey] = (gUsedCnt[c.gameKey] || 0) + 1;
-curTdDec = estimateBookSgpDecV11(pickedTd, 'ask');
-}
+if (!usedP.has(normStr(c.player))) addTdLeg(c);
 });
 
-const maxLegsHard = explicitLegCap > 0 ? explicitLegCap : (targetOdd >= 8000 ? 11 : (targetOdd >= 3500 ? 9 : 7));
-// Pass 1: 1 TD leg per distinct game for 0% SGP tax
-while (pickedTd.length < maxLegsHard) {
-if (explicitLegCap === 0 && pickedTd.length >= 3 && curTdDec >= targetDec * 0.85) break;
-const remSlots = Math.max(1, (explicitLegCap > 0 ? explicitLegCap : estLegsNeeded) - pickedTd.length);
-const dynSingleDec = clamp(Math.pow(Math.max(1.3, targetDec / Math.max(1.0, curTdDec)), 1 / remSlots), 1.45, 5.5);
-const nxt = pickBestNextTd(basePool, 1, dynSingleDec) || pickBestNextTd(basePool, 2, dynSingleDec);
-if (!nxt) break;
-pickedTd.push(nxt);
-usedP.add(normStr(nxt.player));
-gUsedCnt[nxt.gameKey] = (gUsedCnt[nxt.gameKey] || 0) + 1;
-curTdDec = estimateBookSgpDecV11(pickedTd, 'ask');
+if (want2TdOnly) {
+const ranked2 = [...basePool]
+.map(c => ({ c, sc: c.hitPct * 1.4 + (c.starter ? 5 : 0) - tdCooldownPen(c) - tdGameUsePen(c) }))
+.sort((a, b) => b.sc - a.sc || b.c.hitPct - a.c.hitPct)
+.map(x => x.c);
+const sh2 = rerollOffset > 0 && ranked2.length > 3 ? (rerollOffset * 2) % Math.min(ranked2.length, 10) : 0;
+const rot2 = sh2 > 0 ? [...ranked2.slice(sh2), ...ranked2.slice(0, sh2)] : ranked2;
+for (const c of rot2) {
+if (pickedTd.length >= maxLegsHard) break;
+if (explicitLegCap === 0 && pickedTd.length >= 2 && curTdDec >= targetDec * 0.85) break;
+if (usedP.has(normStr(c.player)) || (gUsedCnt[c.gameKey] || 0) >= 1) continue;
+addTdLeg(c);
+}
+} else {
+// Pass 1 (Core Anchors): strictly grab 2–3 legs from Top-tier 1+ TD (>=49%, fallback >=44%) — 1 per distinct game!
+const anchorTargetCnt = Math.min(maxLegsHard, explicitLegCap > 0 ? Math.min(3, Math.max(1, Math.floor(explicitLegCap * 0.55))) : (targetOdd >= 3500 ? 3 : 2));
+const coreCandidates = [...basePool]
+.filter(c => c.hitPct >= 49.0)
+.sort((a, b) => (b.hitPct - tdCooldownPen(b) - tdGameUsePen(b)) - (a.hitPct - tdCooldownPen(a) - tdGameUsePen(a)) || b.hitPct - a.hitPct);
+const corePool = coreCandidates.length >= anchorTargetCnt
+? coreCandidates
+: [...basePool].filter(c => c.hitPct >= 44.0).sort((a, b) => (b.hitPct - tdCooldownPen(b) - tdGameUsePen(b)) - (a.hitPct - tdCooldownPen(a) - tdGameUsePen(a)) || b.hitPct - a.hitPct);
+const coreShift = rerollOffset > 0 && corePool.length > anchorTargetCnt ? (rerollOffset * 2) % Math.min(corePool.length, 10) : 0;
+const rotCore = coreShift > 0 ? [...corePool.slice(coreShift), ...corePool.slice(0, coreShift)] : corePool;
+for (const c of rotCore) {
+if (pickedTd.length >= anchorTargetCnt) break;
+if (usedP.has(normStr(c.player)) || (gUsedCnt[c.gameKey] || 0) >= 1) continue;
+addTdLeg(c);
 }
 
-// Pass 2: If explicit leg count is small and odd is still < 72% of targetDec, upgrade 1–2 legs to higher-value Anytime TD or 2+ TD
-if (curTdDec < targetDec * 0.72) {
-// First try swapping lowest-odd chalk leg to higher-value Anytime TD in same/unused game
-for (let i = 0; i < pickedTd.length && curTdDec < targetDec * 0.78; i++) {
-if (pickedTd[i].isUserPinned) continue;
-const remRatio = targetDec / Math.max(1.0, curTdDec / Math.max(1.1, pickedTd[i].bookDec));
-const betterVal = basePool
-.filter(c => !usedP.has(normStr(c.player)) && c.bookDec > pickedTd[i].bookDec * 1.25 && c.hitPct >= 18.0 && ((gUsedCnt[c.gameKey] || 0) < 1 || c.gameKey === pickedTd[i].gameKey))
-.sort((a, b) => Math.abs(Math.log(a.bookDec) - Math.log(Math.min(4.8, remRatio))) - Math.abs(Math.log(b.bookDec) - Math.log(Math.min(4.8, remRatio))))[0];
-if (betterVal) {
-usedP.delete(normStr(pickedTd[i].player));
-gUsedCnt[pickedTd[i].gameKey] = Math.max(0, (gUsedCnt[pickedTd[i].gameKey] || 1) - 1);
-pickedTd[i] = betterVal;
-usedP.add(normStr(betterVal.player));
-gUsedCnt[betterVal.gameKey] = (gUsedCnt[betterVal.gameKey] || 0) + 1;
+// Pass 2 (Value / RZ-Vulture Filler across distinct games — gently steers odd to targetDec WITHOUT dropping Core Anchors!)
+const valuePool = basePool.filter(c => c.hitPct >= 26.0 && c.hitPct < 52.0);
+const pickBestFiller = (poolArr, maxPerG, targetSingleDec) => {
+const scoredArr = [...poolArr]
+.filter(c => !usedP.has(normStr(c.player)) && (gUsedCnt[c.gameKey] || 0) < maxPerG)
+.map(c => {
+const decDist = Math.abs(Math.log(Math.max(1.2, c.bookDec)) - Math.log(Math.max(1.35, targetSingleDec)));
+const vultBonus = (intent.allowLongshotVulture && !c.starter && c.hitPct >= 24.0) ? 4.5 : 0;
+const sc = c.hitPct * 0.42 + vultBonus + (c.starter ? 3.5 : 0) - decDist * 14.0 - tdCooldownPen(c) - tdGameUsePen(c);
+return { c, sc };
+})
+.sort((a, b) => b.sc - a.sc || b.c.hitPct - a.c.hitPct)
+.map(x => x.c);
+if (rerollOffset > 0 && scoredArr.length > 2) {
+const shV = rerollOffset % Math.min(scoredArr.length, 8);
+return scoredArr[shV] || scoredArr[0];
+}
+return scoredArr[0] || null;
+};
+
+while (pickedTd.length < maxLegsHard) {
+if (explicitLegCap === 0 && pickedTd.length >= Math.min(4, maxLegsHard) && curTdDec >= targetDec * 0.85) break;
+const remSlots = Math.max(1, Math.max(pickedTd.length + 1, estLegsNeeded) - pickedTd.length);
+const dynSingleDec = clamp(Math.pow(Math.max(1.4, targetDec / Math.max(1.0, curTdDec)), 1 / remSlots), 1.65, 4.2);
+const nxt = pickBestFiller(valuePool, 1, dynSingleDec) || pickBestFiller(basePool.filter(c => c.hitPct >= 24.0), 1, dynSingleDec) || pickBestFiller(basePool, 2, dynSingleDec);
+if (!nxt) break;
+addTdLeg(nxt);
+}
+
+// Pass 3 (Optional 2+ TD Bump): if still under 78% of targetDec, upgrade 1 top Core Bellcow (p2Pct >= 15%) to 2+ TD — keeps rest of Core Anchors intact!
+if (curTdDec < targetDec * 0.78 && td2Pool.length) {
+const upgradeCand = pickedTd
+.map((lg, idx) => {
+const up2 = td2Pool.find(x => normStr(x.player) === normStr(lg.player) && x.gameKey === lg.gameKey && x.hitPct >= 15.0);
+return up2 ? { idx, up2, baseHit: lg.hitPct } : null;
+})
+.filter(Boolean)
+.sort((a, b) => b.up2.hitPct - a.up2.hitPct)[0];
+if (upgradeCand && !pickedTd[upgradeCand.idx].isUserPinned) {
+pickedTd[upgradeCand.idx] = upgradeCand.up2;
 curTdDec = estimateBookSgpDecV11(pickedTd, 'ask');
 }
 }
-// If still short with small explicit leg cap, upgrade top bellcow leg to 2+ TD (Over 1.5 Touchdowns)
-if (curTdDec < targetDec * 0.68 && td2Pool.length) {
-for (let i = 0; i < pickedTd.length && curTdDec < targetDec * 0.78; i++) {
-const up2 = td2Pool.find(x => normStr(x.player) === normStr(pickedTd[i].player) && x.gameKey === pickedTd[i].gameKey && x.hitPct >= 12.0);
-if (up2) {
-pickedTd[i] = up2;
-curTdDec = estimateBookSgpDecV11(pickedTd, 'ask');
-}
-}
-}
-// If still short and dynamic leg count, add up to 2 more distinct-game legs
-while (explicitLegCap === 0 && pickedTd.length < 11 && curTdDec < targetDec * 0.80) {
-const nxtMore = pickBestNextTd(basePool, 2, 2.5);
-if (!nxtMore) break;
-pickedTd.push(nxtMore);
-usedP.add(normStr(nxtMore.player));
-gUsedCnt[nxtMore.gameKey] = (gUsedCnt[nxtMore.gameKey] || 0) + 1;
-curTdDec = estimateBookSgpDecV11(pickedTd, 'ask');
+// Pass 4: if dynamic leg count and still under 80% of targetDec, add 1–2 distinct-game value legs
+while (explicitLegCap === 0 && pickedTd.length < 10 && curTdDec < targetDec * 0.80) {
+const nxtExtra = pickBestFiller(basePool.filter(c => c.hitPct >= 24.0), 1, 2.8) || pickBestFiller(basePool, 2, 2.8);
+if (!nxtExtra) break;
+addTdLeg(nxtExtra);
 }
 }
 chosen = pickedTd;
@@ -19367,6 +19459,7 @@ const nflRbRushByTeamG = {};
 const nflRecByTeamG = {};
 const nflQbPassByTeamG = {};
 const nflQbPassYdsByTeamG = {};
+const nflRbPureRushByTeamG = {};
 const nflTeamLegsG = {};
 
 const selectSmartRungForEntry = (entry, requireMetricFilter = null) => {
@@ -19407,10 +19500,16 @@ if ((nflTeamLegsG[tm] || 0) >= 3 && !r.isUserPinned) continue;
 if (npR === 'TE' && isRecM && (nflTeRecByTeamG[tm] || 0) >= 1) continue;
 if (npR === 'RB' && isRushM && (nflRbRushByTeamG[tm] || 0) >= 1) continue;
 if (isRecM && (nflRecByTeamG[tm] || 0) >= 2) continue;
-// Block RB Rush Over when team already stacked with QB Passing + Receiver Over (prevents MIN Cousins+JJ+Hock+Mason script conflict!)
-if (npR === 'RB' && isRushM && (nflQbPassByTeamG[tm] || 0) >= 1 && (nflRecByTeamG[tm] || 0) >= 1) continue;
-// Conversely, if RB Rush Over is already locked for team, allow at most 1 Passing/Receiving leg on that team
-if ((isQbPassM || isRecM) && (nflRbRushByTeamG[tm] || 0) >= 1 && ((nflQbPassByTeamG[tm] || 0) + (nflRecByTeamG[tm] || 0)) >= 1) continue;
+// v11.3.27 Closed Pass vs Rush Loophole:
+// - Pure RUSH_YDS is blocked whenever ANY Pass/Rec leg already exists on the same team (closes DET@MIN Mason+Jefferson leak!)
+// - Non-bellcow RUSH_REC_YDS is blocked whenever ANY Pass/Rec leg exists; Bellcow RUSH_REC_YDS blocked if QB Pass + Rec or 2 Rec exist.
+const tmPassCnt = nflQbPassByTeamG[tm] || 0;
+const tmRecCnt = nflRecByTeamG[tm] || 0;
+if (npR === 'RB' && r.metric === 'RUSH_YDS' && (tmPassCnt >= 1 || tmRecCnt >= 1)) continue;
+if (npR === 'RB' && isRushM && r.metric !== 'RUSH_YDS' && ((!r.isBellcowRb && (tmPassCnt >= 1 || tmRecCnt >= 1)) || (tmPassCnt >= 1 && tmRecCnt >= 1) || tmRecCnt >= 2)) continue;
+// Conversely: block ANY Pass/Rec if Pure RUSH_YDS is locked; allow max 1 Pass/Rec if Bellcow RUSH_REC_YDS is locked
+if ((isQbPassM || isRecM) && (nflRbPureRushByTeamG[tm] || 0) >= 1) continue;
+if ((isQbPassM || isRecM) && (nflRbRushByTeamG[tm] || 0) >= 1 && (tmPassCnt + tmRecCnt) >= 1) continue;
 }
 
 let sc = r.projScore + (r.tierKind === 'alt_floor' ? 14 : 11) - Math.abs((r.hitPct || 68) - idealAltHitPct) * 0.55;
@@ -19460,6 +19559,7 @@ const isQbPassL = (lg.metric === 'PASS_YDS' || lg.metric === 'PASS_COMP' || lg.m
 nflTeamLegsG[lg.teamAbbr] = (nflTeamLegsG[lg.teamAbbr] || 0) + 1;
 if (npL === 'TE' && isRecL) nflTeRecByTeamG[lg.teamAbbr] = (nflTeRecByTeamG[lg.teamAbbr] || 0) + 1;
 if (npL === 'RB' && isRushL) nflRbRushByTeamG[lg.teamAbbr] = (nflRbRushByTeamG[lg.teamAbbr] || 0) + 1;
+if (npL === 'RB' && lg.metric === 'RUSH_YDS') nflRbPureRushByTeamG[lg.teamAbbr] = (nflRbPureRushByTeamG[lg.teamAbbr] || 0) + 1;
 if (isRecL) nflRecByTeamG[lg.teamAbbr] = (nflRecByTeamG[lg.teamAbbr] || 0) + 1;
 if (isQbPassL) nflQbPassByTeamG[lg.teamAbbr] = (nflQbPassByTeamG[lg.teamAbbr] || 0) + 1;
 if (lg.metric === 'PASS_YDS') nflQbPassYdsByTeamG[lg.teamAbbr] = (nflQbPassYdsByTeamG[lg.teamAbbr] || 0) + 1;
@@ -19972,7 +20072,7 @@ if (isAltFloorSgpMode && c.gameKey !== baseLg.gameKey) return false;
 if (!isAltFloorSgpMode && c.metric !== baseLg.metric) return false;
 if (isAltFloorSgpMode && c.tierKind === 'stretch' && baseLg.tierKind !== 'stretch') return false;
 if (isLottoUnderWin && (c.hitPct < 76.0 || c.hitPct > 90.5)) return false;
-if (isLongAltFloor && (c.hitPct < 62.0 || c.hitPct > 74.5)) return false;
+if (isLongAltFloor && ((sp === 'NFL' && (c.hitPct < 68.0 || c.hitPct > 83.5)) || (sp !== 'NFL' && (c.hitPct < 62.0 || c.hitPct > 74.5)))) return false;
 return !reservedP.has(normStr(c.player));
 })
 .sort((a, b) => b.projScore - a.projScore);
@@ -20034,7 +20134,9 @@ const oddShortfallPart = (intent.targetOddExplicit && estBookNum < targetOdd * 0
 : '';
 const shortfallNote = [underStripPart, legShortfallNote, oddShortfallPart].filter(Boolean).join(' ');
 const hasNegCorrSgp = gameBlocks.some(gb => gb.hasUnderTotal);
-const sgpTaxNote = uniqGames.size < finalLegs.length
+const sgpTaxNote = isNflTdOnly
+? `Cấu trúc NFL TD Anchor-First ${finalLegs.length} chân / ${uniqGames.size} trận (kẹp lõi Top 1+ TD ≥49% + Value/Vulture · chống lặp vé liên tiếp).`
+: (uniqGames.size < finalLegs.length
 ? (isLottoUnderWin
 ? `Nhánh riêng Lotto Under-Window SGP+ ${finalLegs.length} chân / ${gameBlocks.length} trận (Alt Under đệm +11..+15 · Sim <230 · Sàn siêu sâu 76%–90% · Star Double-Dip ≥31p · Over REB thuận Under).`
 : (hasNegCorrSgp
@@ -20044,7 +20146,7 @@ const sgpTaxNote = uniqGames.size < finalLegs.length
 ? `Cấu trúc NFL Volume-First Alt-Floor SGP+ ${finalLegs.length} chân / ${uniqGames.size} trận (Sàn sâu 68–83.5% · ưu tiên Comp/Rec · khóa Pass vs Rush · tối đa 3 chân/đội · chặn RB gặp tường thủ chạy).`
 : `Cấu trúc Long Alt-Floor SGP+ ${finalLegs.length} chân / ${uniqGames.size} trận (dải -180 đến -320 · Sim 62–74.5% · chia đều 2 đội · không kẹp Under Total).`)
 : `Cấu trúc SGP+ cân bằng ${finalLegs.length} chân / ${uniqGames.size} trận (Alt-Floor dưới Dự phóng · chống xung đột Under Total · xoay trận không lặp).`)))
-: `0% Thuế SGP (${finalLegs.length} trận độc lập).`;
+: `0% Thuế SGP (${finalLegs.length} trận độc lập).`);
 
 const gamblyLines = finalLegs.map(formatGamblyLegLineV109);
 const matchupsUniq = gameBlocks.map(gb => gb.matchup);
@@ -20087,7 +20189,8 @@ if (card.skippedStarted && card.skippedStarted.length) {
 introParts.push(`Đã tự bỏ qua ${card.skippedStarted.length} trận đã bắt đầu: **${card.skippedStarted.join(', ')}**.`);
 }
 if (card.shortfallNote) introParts.push(`⚠️ ${card.shortfallNote}`);
-introParts.push(`🔒 **Nguyên tắc Projection-First v11.3.16:** ${isLottoUnderWindowIntentV11316(intent) ? 'Nhánh riêng Lotto Under-Window SGP+ chọn 2 trận khung O/U 218–228 (Sim <230), kẹp Alt Under đệm +11..+15, giữ toàn bộ chân cầu thủ ở sàn siêu sâu 76%–90% (≥24.5p, chặn Foul-Risk), bật Star Double-Dip (tối đa 2 trụ cột ≥31p) và khớp cặp thuận Under Total + Over REB.' : (isLongAltFloorIntentV113(intent) ? 'Nhánh Long Alt-Floor SGP+ thuần Over ưu tiên trận đôi công cân kèo, trải đều 2 đội và khóa chặt dải -180 đến -320 (Sim 62.0%–74.5%).' : 'Giữ toàn bộ chân Alt-Floor dưới Dự phóng, không kẹp ngược Under Total với ≥3 Player Over, cân Odd mềm theo mục tiêu và xoay trận cân bằng.')} ${card.sgpTaxNote}`);
+const isTdCardIntro = sp === 'NFL' && intent && intent.markets && intent.markets.length === 1 && intent.markets[0] === 'ANYTIME_TD';
+introParts.push(`🔒 **Nguyên tắc Projection-First v11.3.27:** ${isTdCardIntro ? 'Nhánh NFL TD Anchor-First luôn giữ lõi 2–3 chân Top 1+ TD (≥49%) trước khi bù Value/Vulture hoặc 1 chân 2+ TD, không lặp cầu thủ vừa đánh ở vé trước.' : (isLottoUnderWindowIntentV11316(intent) ? 'Nhánh riêng Lotto Under-Window SGP+ chọn 2 trận khung O/U 218–228 (Sim <230), kẹp Alt Under đệm +11..+15, giữ toàn bộ chân cầu thủ ở sàn siêu sâu 76%–90% (≥24.5p, chặn Foul-Risk), bật Star Double-Dip (tối đa 2 trụ cột ≥31p) và khớp cặp thuận Under Total + Over REB.' : (isLongAltFloorIntentV113(intent) ? (sp === 'NFL' ? 'Nhánh NFL Volume-First Alt-Floor SGP+ (68%–83.5%) ưu tiên Comp/Rec/Rush+Rec, khóa QB Rush chỉ cho Dual-Threat thật, bịt kẽ Pass vs Rush và xoay trận giảm trùng.' : 'Nhánh Long Alt-Floor SGP+ thuần Over ưu tiên trận đôi công cân kèo, trải đều 2 đội và khóa chặt dải -180 đến -320 (Sim 62.0%–74.5%).') : 'Giữ toàn bộ chân Alt-Floor dưới Dự phóng, không kẹp ngược Under Total với ≥3 Player Over, cân Odd mềm theo mục tiêu và xoay trận cân bằng.'))} ${card.sgpTaxNote}`);
 
 const bullets = card.legs.map(lg => {
 const mLbl = formatGamblyMetricLabel(lg.metric, lg.line);
@@ -20228,7 +20331,8 @@ return;
 const gameUseSnap = { ...(st.gameUseCount || {}) };
 const comboSigsSnap = [...(st.recentComboSigs || [])];
 const ceilCooldownSetInit = getRecentCeilingCooldownSetV1133(st);
-const histCtxInit = { gameUseCount: gameUseSnap, recentComboSigs: comboSigsSnap, recentCeilingPlayers: ceilCooldownSetInit };
+const tdCooldownSetInit = getRecentTdCooldownSetV11327(st);
+const histCtxInit = { gameUseCount: gameUseSnap, recentComboSigs: comboSigsSnap, recentCeilingPlayers: ceilCooldownSetInit, recentTdPlayers: tdCooldownSetInit };
 const card = assembleProjectionFirstCardV113(poolObj, sp, intent, 0, {}, histCtxInit);
 if (!card) {
 st.messages.push({
@@ -20247,7 +20351,7 @@ return;
 const analysis = buildLocalAnalysisForCardV113(card, sp, intent);
 const doneSteps = [
 `✓ Đọc kho ${games.length} trận ${sp} → chọn cứng ${card.gameCount} trận (${card.matchupsStr})`,
-`✓ Tối ưu v11.3.16 (${isLottoUnderWindowIntentV11316(intent) ? 'Lotto Under-Window · Alt Under +11..+15 · Sàn sâu 76–90% · Star Double-Dip' : (isLongAltFloorIntentV113(intent) ? (sp === 'NFL' ? 'NFL Volume-First Alt-Floor 68–83.5% · Khóa Pass vs Rush · Chặn tường thủ chạy' : 'Long Alt-Floor -180..-320 · Chia đều 2 đội · Lọc trận đôi công') : 'Alt-Floor cân bằng · Anti-Under-Suicide · Vig chuẩn sàn')}): ${intent.legsPerGameMin ? `${intent.legsPerGameMin}–${intent.legsPerGameMax} chân/trận` : (isLongAltFloorIntentV113(intent) ? '7–10 chân/trận' : '3–4 chân/trận')} · lọc ${poolObj.cands.length} mốc sạch`,
+`✓ Tối ưu v11.3.27 (${(sp === 'NFL' && intent.markets && intent.markets.length === 1 && intent.markets[0] === 'ANYTIME_TD') ? 'NFL TD Anchor-First · Lõi Top ≥49% + Value/2+TD · Chống lặp' : (isLottoUnderWindowIntentV11316(intent) ? 'Lotto Under-Window · Alt Under +11..+15 · Sàn sâu 76–90% · Star Double-Dip' : (isLongAltFloorIntentV113(intent) ? (sp === 'NFL' ? 'NFL Volume-First Alt-Floor 68–83.5% · Rush+Rec · Bịt Pass vs Rush · Xoay trận' : 'Long Alt-Floor -180..-320 · Chia đều 2 đội · Lọc trận đôi công') : 'Alt-Floor cân bằng · Anti-Under-Suicide · Vig chuẩn sàn'))}): ${intent.legsPerGameMin ? `${intent.legsPerGameMin}–${intent.legsPerGameMax} chân/trận` : ((sp === 'NFL' && intent.markets && intent.markets.length === 1 && intent.markets[0] === 'ANYTIME_TD') ? '1 chân/trận' : (isLongAltFloorIntentV113(intent) ? (sp === 'NFL' ? '4–5 chân/trận' : '7–10 chân/trận') : '3–4 chân/trận'))} · lọc ${poolObj.cands.length} mốc sạch`,
 `✓ Cân Odd sàn SGP+ thực tế → ~${card.estBookOddStr} (Fair ${card.fairOddStr})`,
 `✓ Đã dựng thẻ vé ${card.legCount} chân chuẩn Gambly (.5)`
 ];
@@ -20423,7 +20527,6 @@ const quickPrompts = sp === 'NHL'
 ? [
 { lbl: '🦅 Full TD & 2+ TD (%)', action: 'td_board' },
 { lbl: '🦅 Anytime TD (~5k)', q: 'Lên vé NFL Anytime TD gồm cả Red-Zone Vulture, Odd tầm 5k' },
-{ lbl: '🛡️ Main SGP (~+650)', q: 'Lựa 1 trận NFL sạch nhất, lên vé Main SGP 6 chân ưu tiên Pass Yds, Rush+Rec và Receptions, Odd tầm 650' },
 { lbl: '🚀 Alt-Floor SGP+ (~10k)', q: 'Lựa 4 trận NFL cân kèo nhất, 16-20 chân (4-5 chân mỗi trận), build Alt-Floor SGP+ không kẹp Under Total, Odd tầm 10k' }
 ]
 : [
@@ -20529,7 +20632,7 @@ host.innerHTML = `
 
         <div class="sim-ask-chips">
           ${quickPrompts.map(qp => qp.action === 'td_board'
-? `<button type="button" class="sim-ask-chip" style="background:var(--gold-grad);color:var(--crimson-ink);border-color:#fef9c3;" onclick="window.CheckKeoSimulator.openNflFullTdBoardV11325()">${esc(qp.lbl)}</button>`
+? `<button type="button" class="sim-ask-chip sim-chip-gold" style="background:var(--gold-grad) !important;color:var(--crimson-ink) !important;border-color:#fef9c3 !important;" onclick="window.CheckKeoSimulator.openNflFullTdBoardV11325()">${esc(qp.lbl)}</button>`
 : `<button type="button" class="sim-ask-chip" onclick="window.CheckKeoSimulator.submitAskSimPrompt('${esc(qp.q).replace(/'/g, '&#39;')}', true)">${esc(qp.lbl)}</button>`).join('')}
         </div>
 
@@ -22169,8 +22272,9 @@ msg.swaps = {};
 if (!msg.gameUseSnap) msg.gameUseSnap = {};
 if (!Array.isArray(msg.comboSigsSnap)) msg.comboSigsSnap = [];
 const ceilCooldownRr = getRecentCeilingCooldownSetV1133(st);
+const tdCooldownRr = getRecentTdCooldownSetV11327(st);
 msg.ceilCooldownSnap = [...ceilCooldownRr];
-const histCtxRr = { gameUseCount: msg.gameUseSnap, recentComboSigs: msg.comboSigsSnap, recentCeilingPlayers: ceilCooldownRr };
+const histCtxRr = { gameUseCount: msg.gameUseSnap, recentComboSigs: msg.comboSigsSnap, recentCeilingPlayers: ceilCooldownRr, recentTdPlayers: tdCooldownRr };
 const nextCard = assembleProjectionFirstCardV113(poolObj, sp, msg.intentSnap, msg.reroll, {}, histCtxRr);
 if (nextCard) {
 msg.card = nextCard;
@@ -22235,7 +22339,14 @@ return;
 }
 simState.subTab = 'ask';
 const st = getAskSimStateV113('NFL');
+st.busy = false;
+st.steps = [];
 const tdBoard = buildFullNflTdBoardV11325(games);
+if (!tdBoard || (!tdBoard.list1.length && !tdBoard.list2.length)) {
+if (b && b.showToast) b.showToast('⚠️ Kho NFL hiện chưa có dữ liệu TD — thử bấm Quét Toàn Ngày lại!');
+renderAll();
+return;
+}
 st.messages.push({
 role: 'user',
 text: '🦅 Chia toàn bộ danh sách Anytime TD (1+ TD) & 2+ TD theo 100K Sims (%)',
