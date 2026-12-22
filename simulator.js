@@ -1,7 +1,7 @@
 // Check Kèo v11.3.22 PRO — 100,000 Sims Chuẩn Gambly (Typical Sim · 5 Scenario Buckets · + Your Take · Anytime TD/Goal +EV · NFL v3 Physics)
 (function () {
 'use strict';
-const SIM_VERSION = 'v11.3.30';
+const SIM_VERSION = 'v11.3.31';
 const SIM_DEFAULT_N = 100000;
 const SIM_DIST_CAP = 20000;
 const TEAM_COLORS = {
@@ -18432,21 +18432,33 @@ return intent;
 // v11.3.15: Strictly isolates Long Alt-Floor SGP+ (unlimited / >=12 legs / >=7 legs per game / Alt-Floor Odd >= +4,500)
 // Keeps 5-leg MODE B presets (Mainline, Bỏ Sao, Trần P80) and 6-8 leg (~2.5k) preset 100% untouched!
 function isLottoUnderWindowIntentV11316(intent) {
-return !!(intent && intent.lottoUnderWindowMode && !intent.ceilingMode);
+return !!(intent && (intent.lottoUnderWindowMode || intent.lottoUnderWindow) && !intent.ceilingMode);
+}
+
+function isCompactUnderWindowIntentV11331(intent) {
+if (!isLottoUnderWindowIntentV11316(intent)) return false;
+const expN = Number(intent.legCount) || 0;
+const nG = (Array.isArray(intent.gameKeys) && intent.gameKeys.length) ? intent.gameKeys.length : (Number(intent.maxGames) || 0);
+if (intent.singleGameOnly || nG === 1) return true;
+if (expN > 0 && expN <= 12) return true;
+if (nG >= 2 && expN > 0 && (expN / nG) <= 6.5) return true;
+return false;
 }
 
 function isLongAltFloorIntentV113(intent) {
-if (!intent || intent.ceilingMode || intent.lottoUnderWindowMode) return false;
+if (!intent || intent.ceilingMode || isLottoUnderWindowIntentV11316(intent)) return false;
 if (intent.singleGameOnly || Number(intent.maxGames) === 1 || (Array.isArray(intent.gameKeys) && intent.gameKeys.length === 1)) return false;
-const isAltCtx = !!(intent.altFloorMode || intent.unlimitedLegs || intent.wantAllLegs || (Number(intent.legCount) || 0) >= 12 || (Number(intent.legCountMax) || 0) >= 12);
+const expN = Number(intent.legCount) || 0;
+if (expN > 0 && expN < 14 && !intent.unlimitedLegs && !intent.wantAllLegs) return false;
+const isAltCtx = !!(intent.altFloorMode || intent.unlimitedLegs || intent.wantAllLegs || expN >= 14 || (Number(intent.legCountMax) || 0) >= 14);
 if (!isAltCtx) return false;
 return !!(
 intent.unlimitedLegs ||
 intent.wantAllLegs ||
-(Number(intent.legCount) || 0) >= 12 ||
-(Number(intent.legCountMax) || 0) >= 12 ||
+expN >= 14 ||
+(Number(intent.legCountMax) || 0) >= 14 ||
 (Number(intent.legsPerGameMax) || 0) >= 7 ||
-(intent.altFloorMode && (Number(intent.targetOdd) || 0) >= 4500)
+(intent.altFloorMode && expN === 0 && (Number(intent.targetOdd) || 0) >= 4500)
 );
 }
 
@@ -18623,6 +18635,8 @@ const excludeSet = new Set((intent.excludePlayers || []).map(normStr));
 const includeSet = new Set((intent.includePlayers || []).map(normStr));
 const isAltFloor = !!intent.altFloorMode;
 const isLottoUnderWin = isLottoUnderWindowIntentV11316(intent) && sp === 'NBA';
+const isCompactUnderWin = isCompactUnderWindowIntentV11331(intent) && sp === 'NBA';
+const isFullLottoUnderWin = isLottoUnderWin && !isCompactUnderWin;
 const isLongAltFloor = isLongAltFloorIntentV113(intent);
 const isCeilingMode = !!intent.ceilingMode;
 const userExplicit3pm = /\b(3pm|threes?|3\s*pointers?|ba diem|3 diem)\b/.test(normStr(intent.rawPrompt || ''));
@@ -18686,11 +18700,20 @@ projScore: +(hp * 0.9 + bonusQ).toFixed(2)
 const mainLn = mktTot > 20 ? mktTot : simTot;
 const topBase = Math.max(mainLn, simTot);
 if (isLottoUnderWin) {
-// v11.3.16 Lotto Under-Window: ban Under Total when Sim >= 230; otherwise require +11 to +15 cushion above max(Market, Sim)
-if (simTot < 230.0) {
+// v11.3.31 Under-Window: Classic 16-20 leg Lotto bans Sim >= 230 on Auto; Compact/User-Locked Under-Window always equips Alt Under (+17..+5)
+const userLockedThisGame = !!(intent.gameKeys && intent.gameKeys.length);
+if (simTot < 230.0 || isCompactUnderWin || userLockedThisGame) {
+if (simTot >= 230.0) pushTotalUnder(topBase + 17, 'total_uw_17', 17, 17);
 pushTotalUnder(topBase + 15, 'total_uw_15', 16, 15);
 pushTotalUnder(topBase + 13, 'total_uw_13', 14, 13);
 pushTotalUnder(topBase + 11, 'total_uw_11', 11, 11);
+if (isCompactUnderWin && (intent.targetOdd || 0) >= 2500) {
+pushTotalUnder(topBase + 9, 'total_uw_9', 9, 9);
+pushTotalUnder(topBase + 7, 'total_uw_7', 7, 7);
+if ((intent.targetOdd || 0) >= 4500 && simTot < 230.0) {
+pushTotalUnder(topBase + 5, 'total_uw_5', 5, 5);
+}
+}
 totalCandsByGame[gm.gameKey] = totList;
 }
 } else {
@@ -18823,6 +18846,7 @@ player: p.name, pos: p.pos, starter: !!p.starter, projMin: p.projMin || 0,
 nhlLine: p.line || '', pp1: !!p.pp1, archetype,
 nflHabit: sp === 'NFL' ? String(p.nflHabit || 'BALANCED') : '',
 isBellcowRb: sp === 'NFL' && normNflPos(p.pos) === 'RB' && (String(p.nflHabit || '') === 'BELLCOW_RB' || (!!p.starter && Number(p.stats?.rushYds?.mean || 0) >= 62)),
+isSevereWxGame: !!isSevereWx,
 metric: mKey, dir, line,
 mean: st.mean, p20: st.p20, p25: (Array.isArray(st.q21) && st.q21.length === 21) ? Number(st.q21[5]) : +(Number(st.p20 || 0) + (Number(st.p50 || st.mean || 0) - Number(st.p20 || 0)) * 0.17).toFixed(1), p50: st.p50, p80: st.p80, p90: st.p90 ?? st.p80,
 hitPct, fairOdd, bookDec, bookOddStr, impliedBookPct, cushPct,
@@ -19001,9 +19025,12 @@ const bonusRushRec = mKey === 'RUSH_REC_YDS' ? (isAltFloor ? (isBellcowRb ? 6.0 
 // v11.3.27 NFL Volume-First Scoring (Comp & Rec > volatile Yards for TE/Slot/Checkdown QB + Run-Defense Penalty)
 const isFavTeBlockRisk = (np === 'TE' && teamExpMargin >= 7.0 && dirTry === 'OVER');
 let volPrefAdj = 0;
-if (isSevereWx && isSingleGameScopeV28 && dirTry === 'OVER') {
-if (mKey === 'PASS_YDS' || mKey === 'REC_YDS') volPrefAdj -= 3.5;
-else if (mKey === 'REC' || mKey === 'PASS_COMP' || mKey === 'RUSH_REC_YDS') volPrefAdj += 2.5;
+if (isSevereWx && dirTry === 'OVER') {
+if (np === 'WR') volPrefAdj -= (mKey === 'REC_YDS' ? 6.5 : 3.5);
+else if (np === 'TE' && mKey === 'REC') volPrefAdj += 4.0;
+else if (np === 'RB' && (mKey === 'RUSH_ATT' || mKey === 'RUSH_REC_YDS' || mKey === 'RUSH_YDS')) volPrefAdj += 4.5;
+else if (mKey === 'PASS_YDS') volPrefAdj -= 3.5;
+else if (mKey === 'PASS_COMP') volPrefAdj += 2.0;
 }
 if (isAltFloor && dirTry === 'OVER') {
 if (mKey === 'PASS_COMP') volPrefAdj += 6.5 + ((oppPassDefNfl >= 1.03 || nflHabitP === 'CHECKDOWN_QB') ? 3.0 : 0);
@@ -19145,15 +19172,16 @@ if (ln >= 2.5 && ((Number(p.threePct || 0) > 0 && Number(p.threePct || 0) < 0.35
 }
 if (dirTry === 'OVER' && tierKind === 'alt_floor' && ln > mu - 0.75) return;
 if (dirTry === 'OVER' && tierKind === 'anchor' && ln > mu - 0.35) return;
-if (dirTry === 'OVER' && tierKind === 'stretch' && ln > p80 + 0.01) return;
+const stretchCeilNbaV31 = ((isSingleGameScopeV28 && (intent.targetOdd || 0) >= 4500) || (!isLongAltFloor && !isFullLottoUnderWin && (intent.targetOdd || 0) >= 8000 && (Number(intent.legCount) || 0) > 0 && (Number(intent.legCount) || 0) <= 12)) ? (Number(st.p90) || p80) : p80;
+if (dirTry === 'OVER' && tierKind === 'stretch' && ln > stretchCeilNbaV31 + 0.01) return;
 if (dirTry === 'UNDER' && ln < mu + 0.35) return;
 // v11.3.15 Half-Point Hook Guard for Star-Gravity Low-Usage Wings (25.0% standard; 14.5% in isolated Long Alt-Floor branch)
 const teamStarsChkV1137 = healthyHighUsgStarsByTeam[pTeam] || 0;
 const starGravStrictV1137 = (dirTry === 'OVER' && teamStarsChkV1137 >= 2 && (archetype === 'GLUE_WING' || pPtsMean <= 13.8) && ['PTS', 'PRA', 'PA', 'PR'].includes(mKey));
-if (isLottoUnderWin && mKey === 'REB' && ln > 7.5) return;
-if (isLottoUnderWin && mKey === 'PTS' && pPtsMean < 12.5 && ln > 9.5) return;
+if (isFullLottoUnderWin && mKey === 'REB' && ln > 7.5) return;
+if (isFullLottoUnderWin && mKey === 'PTS' && pPtsMean < 12.5 && ln > 9.5) return;
 const rawCushChkV1137 = mu > 0 ? ((mu - ln) / mu) * 100 : 0;
-const starGravMinCush = isLottoUnderWin ? 20.0 : (isLongAltFloor ? 14.5 : 25.0);
+const starGravMinCush = isFullLottoUnderWin ? 20.0 : (isLongAltFloor || isCompactUnderWin ? 14.5 : 25.0);
 if (starGravStrictV1137 && rawCushChkV1137 < starGravMinCush) return;
 const hp = evalHitPctFromStatV105(st, dirTry, ln, mKey);
 if (!hp || hp < minH || hp > maxH) return;
@@ -19199,7 +19227,7 @@ const tPctVal = Number(p.threePct || 0);
 if (mu >= 2.2 && (tpaVal === 0 || tpaVal >= 5.5) && (tPctVal === 0 || tPctVal >= 0.355)) roleBonus += 2.5;
 }
 const targetOddRef = Number(intent.targetOdd) || 1500;
-const idealAltHpNba = isLottoUnderWin ? 82.5 : (isLongAltFloor ? 68.0 : (targetOddRef <= 800 ? 75.0 : (targetOddRef <= 2000 ? 69.5 : 65.5)));
+const idealAltHpNba = isFullLottoUnderWin ? 82.5 : (isLongAltFloor ? 68.0 : (targetOddRef <= 800 ? 75.0 : (targetOddRef <= 2000 ? 69.5 : (targetOddRef >= 8000 ? 54.0 : 62.5))));
 const sweetAltBonus = tierKind === 'alt_floor' ? Math.max(0, 7.5 - Math.abs(hp - idealAltHpNba) * 0.55) : 0;
 if (isLottoUnderWin && mKey === 'REB' && dirTry === 'OVER') roleBonus += 6.5;
 
@@ -19227,9 +19255,10 @@ finalQuality);
 };
 
 if (intent.dir !== 'UNDER') {
+const isCompactHighOddCandV31 = !isLongAltFloor && !isFullLottoUnderWin && (intent.targetOdd || 0) >= 2500 && (isSingleGameScopeV28 || ((Number(intent.legCount) || 0) > 0 && (Number(intent.legCount) || 0) <= 12));
 if (isAltFloor) {
-if (isLottoUnderWin) {
-// v11.3.16 Lotto Under-Window Deep Floors (76.0%–90.5%, around P15–P25 / 0.62x–0.78x proj)
+if (isFullLottoUnderWin) {
+// v11.3.16 Classic Lotto Under-Window Deep Floors (16-20 legs: 76.0%–90.5%, around P15–P25)
 tryLineNba('OVER', mu * 0.62, 'alt_floor', 76.0, 90.5);
 tryLineNba('OVER', mu * 0.68, 'alt_floor', 76.0, 90.5);
 tryLineNba('OVER', mu * 0.73, 'alt_floor', 76.0, 90.5);
@@ -19242,28 +19271,32 @@ tryLineNba('OVER', mu * 0.79, 'alt_floor', 62.0, 74.5);
 tryLineNba('OVER', mu * 0.84, 'alt_floor', 62.0, 74.5);
 tryLineNba('OVER', mu * 0.88, 'alt_floor', 62.0, 74.5);
 } else {
-// v11.3.14 Balanced 3-rung Alt-Floor ladder (prevents -700/-1100 juice traps on +1.5k/+2.5k SGP+)
-const maxAltHitNba = (intent.targetOdd || 1500) <= 800 ? 84.0 : 78.0;
+// v11.3.31 Balanced Alt-Floor ladder (supports standard SGP+ & Compact Under-Window 4-12 legs)
+const maxAltHitNba = (intent.targetOdd || 1500) <= 800 ? 84.0 : (isCompactUnderWin ? 80.0 : 78.0);
 tryLineNba('OVER', mu * 0.74, 'alt_floor', 67.5, maxAltHitNba);
 tryLineNba('OVER', mu * 0.81, 'alt_floor', 62.0, 75.5);
-tryLineNba('OVER', mu * 0.86, 'alt_floor', 57.5, 70.5);
+tryLineNba('OVER', mu * 0.86, 'alt_floor', 56.5, 70.5);
 }
 }
-if (!isCeilingMode && !isLottoUnderWin) {
+if (!isCeilingMode && !isFullLottoUnderWin) {
 if (isLongAltFloor) {
 tryLineNba('OVER', mu * 0.90, 'anchor', 62.0, 74.5);
 } else {
-tryLineNba('OVER', mu * 0.90, 'anchor', 54.0, 69.0);
+tryLineNba('OVER', mu * 0.90, 'anchor', 50.0, 69.0);
+if (isCompactHighOddCandV31) {
+tryLineNba('OVER', mu * 0.95, 'anchor', 46.0, 62.0);
 }
 }
-if (wantHighOdd && !isLongAltFloor && !isLottoUnderWin) {
-// v11.3.12 Sweet-spot P65-P75 ceiling rungs (34–48% real hit rate -> ~+6.5k to +9.5k on 5 legs!)
-tryLineNba('OVER', (mu + p80) * 0.50, 'stretch', 35.0, 50.0);
+}
+if (wantHighOdd && !isLongAltFloor && !isFullLottoUnderWin) {
+// v11.3.31 Sweet-spot P65-P80 ceiling rungs for Ceiling & Compact High-Odd (+2.5k / +5k / +10k)
+tryLineNba('OVER', (mu + p80) * 0.45, 'stretch', 36.0, 52.0);
+tryLineNba('OVER', (mu + p80) * 0.55, 'stretch', 32.0, 48.0);
 if (isCeilingMode) {
 tryLineNba('OVER', mu + (p80 - mu) * 0.65, 'stretch', 32.0, 44.0);
-} else if ((isSingleGameScopeV28 && (intent.targetOdd || 0) >= 2500) || (!isAltFloor && (intent.targetOdd || 0) >= 6000 && ['PTS', '3PM', 'REB', 'AST'].includes(mKey))) {
+} else if (isCompactHighOddCandV31 || (!isAltFloor && (intent.targetOdd || 0) >= 6000 && ['PTS', '3PM', 'REB', 'AST'].includes(mKey))) {
 tryLineNba('OVER', p80 - 0.1, 'stretch', 24.0, 42.0);
-if (isSingleGameScopeV28 && (intent.targetOdd || 0) >= 4500 && ['PTS', '3PM', 'REB', 'AST', 'PR', 'PA', 'PRA'].includes(mKey)) {
+if ((isSingleGameScopeV28 && (intent.targetOdd || 0) >= 4500) || (isCompactHighOddCandV31 && (intent.targetOdd || 0) >= 8000 && ['PTS', '3PM', 'REB', 'AST', 'PR', 'PA', 'PRA'].includes(mKey))) {
 const p90Nba = Number(st.p90) || p80;
 if (p90Nba > p80) tryLineNba('OVER', (p80 + p90Nba) * 0.5, 'stretch', 18.0, 31.0);
 }
@@ -19463,6 +19496,8 @@ byPlayerAllRungs.get(pk).push(c);
 
 const isNflTdOnly = sp === 'NFL' && reqMkts.length === 1 && reqMkts[0] === 'ANYTIME_TD';
 const isLottoUnderWin = isLottoUnderWindowIntentV11316(intent) && sp === 'NBA';
+const isCompactUnderWin = isCompactUnderWindowIntentV11331(intent) && sp === 'NBA';
+const isFullLottoUnderWin = isLottoUnderWin && !isCompactUnderWin;
 const isLongAltFloor = isLongAltFloorIntentV113(intent);
 const isAltFloorSgpMode = !isNflTdOnly && !!(isLottoUnderWin || intent.altFloorMode || intent.unlimitedLegs || (Number(intent.legCount) || 0) >= 11 || (Number(intent.legCountMax) || 0) >= 12);
 let chosen = [];
@@ -19593,11 +19628,12 @@ chosen = pickedTd;
 //   strict -180..-320 (Sim 62.0%–74.5%) floor band, balanced two-team picker, runs to +10,000!
 // =========================================================================
 const isNflLongAlt = (sp === 'NFL' && isLongAltFloor);
-const isDeepMultiAlt = isLongAltFloor || isLottoUnderWin;
-const minPerGameReq = Number(intent.legsPerGameMin) || (isLottoUnderWin ? 9 : (nGames === 1 ? (targetOdd >= 4500 ? 6 : (targetOdd >= 2000 ? 5 : 4)) : (isNflLongAlt ? 4 : (isLongAltFloor ? 7 : 3))));
-const maxPerGameReq = Number(intent.legsPerGameMax) || (nGames === 1 ? (targetOdd >= 4500 ? 9 : (targetOdd >= 2000 ? 7 : 5)) : (isNflLongAlt ? 5 : (isDeepMultiAlt ? 10 : 4)));
+const isDeepMultiAlt = isLongAltFloor || isFullLottoUnderWin;
 const explicitN = (Number(intent.legCount) || 0) >= 4 ? Number(intent.legCount) : 0;
-const totalRangeMin = Number(intent.legCountMin) || (isLottoUnderWin ? Math.min(nGames * maxPerGameReq, Math.max(18, nGames * minPerGameReq)) : (isLongAltFloor ? Math.min(nGames * maxPerGameReq, Math.max(isNflLongAlt ? 14 : 15, nGames * minPerGameReq)) : (minPerGameReq * nGames)));
+const isCompactHighOddV31 = !isDeepMultiAlt && (targetOdd >= 2500) && (nGames === 1 || (explicitN > 0 && explicitN <= 12) || isCompactUnderWin);
+const minPerGameReq = Number(intent.legsPerGameMin) || (isFullLottoUnderWin ? 9 : (nGames === 1 ? (targetOdd >= 4500 ? 6 : (targetOdd >= 2000 ? 5 : 4)) : (isNflLongAlt ? 4 : (isLongAltFloor ? 7 : 3))));
+const maxPerGameReq = Number(intent.legsPerGameMax) || (nGames === 1 ? (targetOdd >= 4500 ? 9 : (targetOdd >= 2000 ? 7 : 5)) : (isNflLongAlt ? 5 : (isDeepMultiAlt ? 10 : (explicitN > 0 ? Math.ceil(explicitN / Math.max(1, nGames)) : 4))));
+const totalRangeMin = Number(intent.legCountMin) || (isFullLottoUnderWin ? Math.min(nGames * maxPerGameReq, Math.max(18, nGames * minPerGameReq)) : (isLongAltFloor ? Math.min(nGames * maxPerGameReq, Math.max(isNflLongAlt ? 14 : 15, nGames * minPerGameReq)) : (minPerGameReq * nGames)));
 const totalRangeMax = Number(intent.legCountMax) || 0;
 const maxTotalLegs = explicitN > 0
 ? Math.min(isDeepMultiAlt ? 24 : 18, explicitN)
@@ -19608,11 +19644,12 @@ const perGameTargetDec = Math.pow(targetDec, 1 / Math.max(1, nGames));
 const estTargetLegsTotal = explicitN || (isDeepMultiAlt
 ? Math.min(maxTotalLegs, Math.max(totalRangeMin, Math.round(((minPerGameReq + maxPerGameReq) / 2) * nGames)))
 : Math.max(minPerGameReq * nGames, Math.round(((minPerGameReq + maxPerGameReq) / 2) * nGames)));
-const rawLegDecNeed = Math.pow(Math.max(2.0, targetDec * (isNflLongAlt ? 1.55 : (isLongAltFloor ? 1.85 : 1.45))), 1 / Math.max(3, estTargetLegsTotal));
-const idealAltHitPct = isLottoUnderWin
+const sgpTaxBufferV31 = isCompactUnderWin ? 1.10 : (isNflLongAlt ? 1.55 : (isLongAltFloor ? 1.85 : 1.48));
+const rawLegDecNeed = Math.pow(Math.max(2.0, targetDec * sgpTaxBufferV31), 1 / Math.max(3, estTargetLegsTotal));
+const idealAltHitPct = isFullLottoUnderWin
 ? 82.5
-: (nGames === 1 && targetOdd >= 2500
-? clamp((1 / rawLegDecNeed) * 100 - 2.0, targetOdd >= 5000 ? 34.0 : 42.0, 64.0)
+: (isCompactHighOddV31
+? clamp((1 / rawLegDecNeed) * 100 - 2.0, (nGames === 1 && targetOdd >= 5000) ? 34.0 : (targetOdd >= 8000 ? 44.0 : 48.0), 66.0)
 : (isNflLongAlt
 ? clamp((1 / rawLegDecNeed) * 100 - 1.0, 69.5, 78.5)
 : (isLongAltFloor
@@ -19659,10 +19696,14 @@ const gTotals = totalCandsByGame[gk] || [];
 let totalLeg = null;
 // v11.3.16: Lotto Under-Window opens conditional Alt Under (+11..+15, Sim < 230); standard/Long Alt-Floor keeps Anti-Script-Suicide lock intact!
 if (isLottoUnderWin && gTotals.length) {
+const uw17 = gTotals.find(t => t.tierKind === 'total_uw_17');
 const uw15 = gTotals.find(t => t.tierKind === 'total_uw_15');
 const uw13 = gTotals.find(t => t.tierKind === 'total_uw_13');
 const uw11 = gTotals.find(t => t.tierKind === 'total_uw_11');
-totalLeg = uw15 || uw13 || uw11 || null;
+const uw9 = gTotals.find(t => t.tierKind === 'total_uw_9');
+totalLeg = (isCompactUnderWin && targetOdd >= 4500)
+? (uw11 || uw9 || uw13 || uw15 || uw17 || gTotals[0])
+: (uw15 || uw13 || uw11 || uw17 || gTotals[0]);
 } else if (intent.includeUnderTotal && gTotals.length) {
 if (intent.dir === 'UNDER') {
 const safeT = gTotals.find(t => t.tierKind === 'total_safe');
@@ -19680,13 +19721,15 @@ const gPlayerMetrics = {};
 let doubleDipStarsUsedG = 0;
 const sideCountG = { away: 0, home: 0 };
 const mktCountG = { '3PM': 0, REB: 0, AST: 0 };
+const mktCountAllG = {};
 const rebByTeamG = {};
 const astByTeamG = {};
 const ptsByTeamG = {};
 const dogOversByTeamG = {};
 const astTeamsG = new Set();
-// v11.3.26 NFL Script & Cannibalization trackers (blocks TE/TE, 2 RB rush, >2 rec Overs, Pass+Rush conflict, >3 legs/team)
+// v11.3.26 NFL Script & Cannibalization trackers (blocks TE/TE, 2 RB rush, >2 rec Overs, Pass+Rush conflict, >3 legs/team, +v11.3.31 Wind WR cap)
 const nflTeRecByTeamG = {};
+const nflWrRecByTeamG = {};
 const nflRbRushByTeamG = {};
 const nflRecByTeamG = {};
 const nflQbPassByTeamG = {};
@@ -19709,18 +19752,20 @@ const maxAstGame = isDeepMultiAlt ? 3 : 2;
 const maxPtsTeamUnder = totalLeg ? 3 : 5;
 
 const wantTdMixV30 = (sp === 'NFL' && !isNflTdOnly && reqMkts.includes('ANYTIME_TD'));
-const isSingleHighOddInitV30 = (nGames === 1 && targetOdd >= 2500 && !isLottoUnderWin);
+const isSingleHighOddInitV30 = (nGames === 1 && targetOdd >= 2500 && !isFullLottoUnderWin);
+const isCompactHighOddInitV31 = isCompactHighOddV31 && rawLegDecNeed >= 1.48;
 const tdLegsInGameNowV30 = gPicked.filter(x => x.metric === 'ANYTIME_TD').length;
 let bestCand = null;
 let bestEffScore = -1e9;
 for (const r of entry.rungs) {
 const isAllowedTdStretchV30 = (wantTdMixV30 && r.metric === 'ANYTIME_TD' && ((r.line <= 0.6 && r.hitPct >= 16.0) || (r.line >= 1.4 && targetOdd >= 4000 && r.hitPct >= 8.0)));
 const isAllowedSingleStretchV30 = (isSingleHighOddInitV30 && r.hitPct >= (targetOdd >= 5000 ? 22.0 : 30.0));
-if (r.tierKind === 'stretch' && !isAllowedTdStretchV30 && !isAllowedSingleStretchV30) continue;
+const isAllowedCompactStretchV31 = (isCompactHighOddInitV31 && r.hitPct >= (targetOdd >= 8000 ? 30.0 : 36.0));
+if (r.tierKind === 'stretch' && !isAllowedTdStretchV30 && !isAllowedSingleStretchV30 && !isAllowedCompactStretchV31) continue;
 if (requireMetricFilter && !requireMetricFilter(r.metric)) continue;
-// v11.3.28 Band Gates + Anti-Juice Guard (-450/-500 dead weight blocked outside Lotto Under-Window)
-if (isLottoUnderWin && (r.hitPct < 76.0 || r.hitPct > 90.5)) continue;
-if (!isLottoUnderWin && r.hitPct > 84.5 && !r.isUserPinned) continue;
+// v11.3.31 Band Gates + Anti-Juice Guard (76-90.5% strictly for Full 16-20 leg Lotto Under-Window; Compact Under-Window uses dynamic band!)
+if (isFullLottoUnderWin && (r.hitPct < 76.0 || r.hitPct > 90.5)) continue;
+if (!isFullLottoUnderWin && r.hitPct > 84.5 && !r.isUserPinned) continue;
 if (isNflLongAlt && nGames > 1 && (r.hitPct < 68.0 || r.hitPct > 83.5)) continue;
 if (isNflLongAlt && nGames === 1 && (r.hitPct < 56.0 || r.hitPct > 84.5)) continue;
 if (isLongAltFloor && !isNflLongAlt && (r.hitPct < 62.0 || r.hitPct > 74.5)) continue;
@@ -19739,6 +19784,7 @@ const isQbPassM = (r.metric === 'PASS_YDS' || r.metric === 'PASS_COMP' || r.metr
 const maxNflTeamLegs = nGames === 1 ? (targetOdd >= 4500 ? 5 : 4) : 3;
 if ((nflTeamLegsG[tm] || 0) >= maxNflTeamLegs && !r.isUserPinned) continue;
 if (npR === 'TE' && isRecM && (nflTeRecByTeamG[tm] || 0) >= 1) continue;
+if (r.isSevereWxGame && npR === 'WR' && isRecM && (nflWrRecByTeamG[tm] || 0) >= 1 && !r.isUserPinned) continue;
 if (npR === 'RB' && isRushM && (nflRbRushByTeamG[tm] || 0) >= 1) continue;
 if (isRecM && (nflRecByTeamG[tm] || 0) >= (nGames === 1 ? 3 : 2)) continue;
 const tmPassCnt = nflQbPassByTeamG[tm] || 0;
@@ -19763,8 +19809,13 @@ sc += (r.hitPct >= 22 && r.hitPct <= 60) ? 18.0 : 10.0;
 // Anti Yard-Cluster: if team already has QB Pass Yds, strongly prefer Receptions over Rec Yards to prevent Pick-Six wipeouts
 if (sp === 'NFL' && r.metric === 'REC_YDS' && (nflQbPassYdsByTeamG[tm] || 0) >= 1) sc -= 5.0;
 if (sp === 'NFL' && r.metric === 'REC' && (nflQbPassByTeamG[tm] || 0) >= 1) sc += 3.5;
-// Positive Playmaker AST -> Teammate PTS/PR synergy
+// Positive Playmaker AST -> Teammate PTS/PR synergy + NBA Market Diversity Guard (v11.3.31: avoid stacking 3x PA in one game!)
 if (sp === 'NBA' && hasTeamAst && ['PTS', 'PR', 'PRA', '3PM'].includes(r.metric)) sc += 4.5;
+if (sp === 'NBA') {
+const sameMktCntG = mktCountAllG[r.metric] || 0;
+if (['PA', 'PR', 'PRA'].includes(r.metric) && sameMktCntG >= 2) sc -= (sameMktCntG >= 3 ? 16.0 : 8.5);
+else if (sameMktCntG >= 3) sc -= 6.5;
+}
 // Under-Total + Over REB positive correlation synergy (missed shots = rebounds)
 if (sp === 'NBA' && totalLeg && r.metric === 'REB') sc += 6.5;
 // Under-Total balance: limit stacking PTS legs against Under Total and prefer REB/AST correlation
@@ -19786,6 +19837,7 @@ gPlayerMetrics[pkL] = [...prevM, lg.metric];
 gPicked.push(lg);
 gUsedPlayers.add(pkL);
 if (lg.side === 'away' || lg.side === 'home') sideCountG[lg.side] = (sideCountG[lg.side] || 0) + 1;
+mktCountAllG[lg.metric] = (mktCountAllG[lg.metric] || 0) + 1;
 if (lg.metric === '3PM') mktCountG['3PM'] = (mktCountG['3PM'] || 0) + 1;
 if (lg.metric === 'REB') {
 mktCountG.REB = (mktCountG.REB || 0) + 1;
@@ -19805,6 +19857,7 @@ const isRushL = (lg.metric === 'RUSH_YDS' || lg.metric === 'RUSH_REC_YDS' || lg.
 const isQbPassL = (lg.metric === 'PASS_YDS' || lg.metric === 'PASS_COMP' || lg.metric === 'PASS_TD');
 nflTeamLegsG[lg.teamAbbr] = (nflTeamLegsG[lg.teamAbbr] || 0) + 1;
 if (npL === 'TE' && isRecL) nflTeRecByTeamG[lg.teamAbbr] = (nflTeRecByTeamG[lg.teamAbbr] || 0) + 1;
+if (npL === 'WR' && isRecL) nflWrRecByTeamG[lg.teamAbbr] = (nflWrRecByTeamG[lg.teamAbbr] || 0) + 1;
 if (npL === 'RB' && isRushL) nflRbRushByTeamG[lg.teamAbbr] = (nflRbRushByTeamG[lg.teamAbbr] || 0) + 1;
 if (npL === 'RB' && lg.metric === 'RUSH_YDS') nflRbPureRushByTeamG[lg.teamAbbr] = (nflRbPureRushByTeamG[lg.teamAbbr] || 0) + 1;
 if (isRecL) nflRecByTeamG[lg.teamAbbr] = (nflRecByTeamG[lg.teamAbbr] || 0) + 1;
@@ -19956,16 +20009,24 @@ curDec = estimateBookSgpDecV11(curLegs, 'ask');
 // - Lotto Under-Window: ONLY tighten Alt Under Total (+15 -> +13 -> +11, NEVER < +11đ) — NEVER push player floors down to 62%!
 // - Long Alt-Floor: untouched (-180..-320 => 62.0%–74.5%)
 if (curDec < targetDec * 0.90) {
-const isSingleHighOddV29 = (nGames === 1 && targetOdd >= 2500 && !isLottoUnderWin);
-const allowStretchStep = isSingleHighOddV29 || (!isDeepMultiAlt && targetOdd >= 6000);
-const minStepHitPct = isLottoUnderWin ? 76.0 : (isSingleHighOddV29 ? (targetOdd >= 4500 ? 18.0 : 28.0) : ((sp === 'NFL' && nGames === 1) ? 48.0 : (isNflLongAlt ? 68.0 : (isLongAltFloor ? 62.0 : 55.0))));
-for (let stepIter = 0; stepIter < (isDeepMultiAlt || isSingleHighOddV29 ? 40 : 18) && curDec < targetDec * 0.94; stepIter++) {
+const isSingleHighOddV29 = (nGames === 1 && targetOdd >= 2500 && !isFullLottoUnderWin);
+const allowStretchStep = isSingleHighOddV29 || isCompactHighOddV31 || (!isDeepMultiAlt && targetOdd >= 4500);
+const minStepHitPct = isFullLottoUnderWin
+? 76.0
+: (isSingleHighOddV29
+? (targetOdd >= 4500 ? 18.0 : 28.0)
+: (isCompactHighOddV31
+? (targetOdd >= 8000 ? 24.0 : (targetOdd >= 4500 ? 32.0 : 40.0))
+: ((sp === 'NFL' && nGames === 1) ? 48.0 : (isNflLongAlt ? 68.0 : (isLongAltFloor ? 62.0 : 55.0)))));
+for (let stepIter = 0; stepIter < (isDeepMultiAlt || isSingleHighOddV29 || isCompactHighOddV31 ? 45 : 18) && curDec < targetDec * 0.94; stepIter++) {
 let bestMove = null;
 let bestEff = -1e9;
 const stretchCountNow = curLegs.filter(x => x.tierKind === 'stretch').length;
 const maxStretchAllowed = isSingleHighOddV29
 ? (targetOdd >= 4000 ? curLegs.length : Math.max(3, Math.ceil(curLegs.length * 0.70)))
-: (allowStretchStep ? Math.max(1, Math.floor(curLegs.length * 0.16)) : 0);
+: (isCompactHighOddV31
+? (targetOdd >= 8000 ? curLegs.length : Math.max(3, Math.ceil(curLegs.length * 0.65)))
+: (allowStretchStep ? Math.max(2, Math.floor(curLegs.length * 0.30)) : 0));
 
 selectedGames.forEach(g => {
 const pl = gamePlanMap.get(g.gameKey);
@@ -19973,27 +20034,28 @@ for (let i = 0; i < pl.legs.length; i++) {
 const lg = pl.legs[i];
 if (lg.isGameTotal) {
 const playerOverCntG = pl.legs.filter(x => !x.isGameTotal && x.dir === 'OVER').length;
+const minUwPad = isFullLottoUnderWin ? 11 : (targetOdd >= 4500 ? 5 : 9);
 const nextT = (pl.gTotals || [])
 .filter(t => t.bookDec > lg.bookDec * 1.02)
-.filter(t => isLottoUnderWin ? ((t.padPts || 0) >= 11) : !(t.tierKind === 'total_main' && (lg.isShootoutGame || playerOverCntG >= 3)))
+.filter(t => isLottoUnderWin ? ((t.padPts || 0) >= minUwPad) : !(t.tierKind === 'total_main' && (lg.isShootoutGame || playerOverCntG >= 3)))
 .sort((a, b) => a.bookDec - b.bookDec)[0];
 if (nextT) {
 const gain = Math.log(nextT.bookDec / lg.bookDec);
 const loss = Math.max(0.02, (lg.hitPct - nextT.hitPct) / 100);
-const eff = (gain / loss) * (isLottoUnderWin ? 1.20 : (nextT.tierKind === 'total_main' ? 0.65 : 0.92));
+const eff = (gain / loss) * (isLottoUnderWin ? 1.25 : (nextT.tierKind === 'total_main' ? 0.65 : 0.92));
 if (eff > bestEff) { bestEff = eff; bestMove = { pl, idx: i, nextLg: nextT }; }
 }
 continue;
 }
-if (isLottoUnderWin) continue; // HARD LOCK: Never push player floor legs upward toward 62% in Lotto Under-Window!
-if (!isLongAltFloor && lg.starGravityCap) continue;
+if (isFullLottoUnderWin) continue; // HARD LOCK: Only Full 16-20 leg Lotto Under-Window locks player legs at 76-90.5%!
+if (!isLongAltFloor && !isCompactHighOddV31 && lg.starGravityCap) continue;
 const pk = `${lg.gameKey}::${normStr(lg.player)}`;
 const allowTdUpgradeV30 = (isSingleHighOddV29 && sp === 'NFL' && reqMkts.includes('ANYTIME_TD') && lg.metric !== 'ANYTIME_TD' && curDec < targetDec * 0.65);
 const upRungs = (byPlayerAllRungs.get(pk) || [])
 .filter(x => (x.metric === lg.metric || (allowTdUpgradeV30 && x.metric === 'ANYTIME_TD')) && x.dir === lg.dir && x.bookDec > lg.bookDec * 1.03)
 .filter(x => {
 if (x.metric === 'ANYTIME_TD') return x.hitPct >= (x.line >= 1.4 ? 8.5 : 16.0);
-const maxLn = (isSingleHighOddV29 && targetOdd >= 4500) ? (x.p90 || x.p80) : x.p80;
+const maxLn = ((isSingleHighOddV29 && targetOdd >= 4500) || (isCompactHighOddV31 && targetOdd >= 8000)) ? (x.p90 || x.p80) : x.p80;
 const okLine = (x.tierKind === 'stretch' && allowStretchStep)
 ? (x.dir === 'OVER' && x.line <= maxLn)
 : (x.dir === 'UNDER' ? x.line >= x.mean + 0.4 : x.line <= x.mean - 0.5);
@@ -20021,7 +20083,7 @@ curDec = estimateBookSgpDecV11(curLegs, 'ask');
 
 // Calibration Pass 3: If overshot targetDec (> 1.35x) and dynamic, soften rungs or trim excess leg
 if (!explicitN && !intent.wantAllLegs && curDec > targetDec * 1.35) {
-const maxSoftHitPct = isLottoUnderWin ? 90.5 : (isNflLongAlt ? 83.5 : (isLongAltFloor ? 74.5 : 95.0));
+const maxSoftHitPct = isFullLottoUnderWin ? 90.5 : (isNflLongAlt ? 83.5 : (isLongAltFloor ? 74.5 : 84.5));
 for (const g of selectedGames) {
 if (curDec <= targetDec * 1.25) break;
 const pl = gamePlanMap.get(g.gameKey);
@@ -20329,7 +20391,7 @@ if (usedFinalPlayerMkts.has(`${normStr(c.player)}::${c.metric}`)) return false;
 if (isAltFloorSgpMode && c.gameKey !== baseLg.gameKey) return false;
 if (!isAltFloorSgpMode && c.metric !== baseLg.metric) return false;
 if (isAltFloorSgpMode && c.tierKind === 'stretch' && baseLg.tierKind !== 'stretch') return false;
-if (isLottoUnderWin && (c.hitPct < 76.0 || c.hitPct > 90.5)) return false;
+if (isFullLottoUnderWin && (c.hitPct < 76.0 || c.hitPct > 90.5)) return false;
 if (isLongAltFloor && ((sp === 'NFL' && (c.hitPct < 68.0 || c.hitPct > 83.5)) || (sp !== 'NFL' && (c.hitPct < 62.0 || c.hitPct > 74.5)))) return false;
 return !reservedP.has(normStr(c.player));
 })
@@ -20409,7 +20471,7 @@ const sgpTaxNote = isNflTdOnly
 const gamblyLines = finalLegs.map(formatGamblyLegLineV109);
 const matchupsUniq = gameBlocks.map(gb => gb.matchup);
 const cardTitle = isLottoUnderWin
-? `LOTTO UNDER-WINDOW SGP+ ${finalLegs.length} CHÂN · ${matchupsUniq.length <= 2 ? matchupsUniq.join(' + ') : `${sp} ${matchupsUniq.length} TRẬN`}`
+? `${isCompactUnderWin ? 'UNDER-WINDOW SGP+' : 'LOTTO UNDER-WINDOW SGP+'} ${finalLegs.length} CHÂN · ${matchupsUniq.length <= 2 ? matchupsUniq.join(' + ') : `${sp} ${matchupsUniq.length} TRẬN`}`
 : (isAltFloorSgpMode
 ? `SGP+ ${finalLegs.length} CHÂN · ${matchupsUniq.length <= 2 ? matchupsUniq.join(' + ') : `${sp} ${matchupsUniq.length} TRẬN`}`
 : `${matchupsUniq.length <= 2 ? matchupsUniq.join(' + ') : `${sp} ${matchupsUniq.length} TRẬN`} · ${[...new Set(finalLegs.map(x => SHORT_METRIC[x.metric] || x.metric))].join(', ')}`);
@@ -20448,7 +20510,7 @@ introParts.push(`Đã tự bỏ qua ${card.skippedStarted.length} trận đã b�
 }
 if (card.shortfallNote) introParts.push(`⚠️ ${card.shortfallNote}`);
 const isTdCardIntro = sp === 'NFL' && intent && intent.markets && intent.markets.length === 1 && intent.markets[0] === 'ANYTIME_TD';
-introParts.push(`🔒 **Nguyên tắc Projection-First v11.3.30:** ${isTdCardIntro ? 'Nhánh NFL TD Anchor-First luôn giữ lõi 2–3 chân Top 1+ TD (≥49%) trước khi bù Value/Vulture hoặc 1 chân 2+ TD, không lặp cầu thủ vừa đánh ở vé trước.' : (isLottoUnderWindowIntentV11316(intent) ? 'Nhánh riêng Lotto Under-Window SGP+ chọn 2 trận khung O/U 218–228 (Sim <230), kẹp Alt Under đệm +11..+15, giữ toàn bộ chân cầu thủ ở sàn siêu sâu 76%–90% (≥24.5p, chặn Foul-Risk), bật Star Double-Dip (tối đa 2 trụ cột ≥31p) và khớp cặp thuận Under Total + Over REB.' : (isLongAltFloorIntentV113(intent) ? (sp === 'NFL' ? 'Nhánh NFL Volume-First Alt-Floor SGP+ (68%–83.5%) ưu tiên Comp/Rec/Rush+Rec, khóa QB Rush chỉ cho Dual-Threat thật, bịt kẽ Pass vs Rush và xoay trận giảm trùng.' : 'Nhánh Long Alt-Floor SGP+ thuần Over ưu tiên trận đôi công cân kèo, trải đều 2 đội và khóa chặt dải -180 đến -320 (Sim 62.0%–74.5%).') : 'Giữ toàn bộ chân Alt-Floor dưới Dự phóng, không kẹp ngược Under Total với ≥3 Player Over, cân Odd mềm theo mục tiêu và xoay trận cân bằng.'))} ${card.sgpTaxNote}`);
+introParts.push(`🔒 **Nguyên tắc Projection-First v11.3.31:** ${isTdCardIntro ? 'Nhánh NFL TD Anchor-First luôn giữ lõi 2–3 chân Top 1+ TD (≥49%) trước khi bù Value/Vulture hoặc 1 chân 2+ TD, không lặp cầu thủ vừa đánh ở vé trước.' : (isCompactUnderWindowIntentV11331(intent) ? 'Nhánh Compact Under-Window SGP+ (4–12 chân) kẹp 1 chân Alt Under Total / trận kết hợp Player Over cân Odd động theo đúng mục tiêu (+2.5k/+5k/+10k), tránh dồn trùng kèo và tận dụng tương quan ngược giảm thuế SGP.' : (isLottoUnderWindowIntentV11316(intent) ? 'Nhánh riêng Lotto Under-Window SGP+ chọn 2 trận khung O/U 218–228 (Sim <230), kẹp Alt Under đệm +11..+15, giữ toàn bộ chân cầu thủ ở sàn siêu sâu 76%–90% (≥24.5p, chặn Foul-Risk), bật Star Double-Dip (tối đa 2 trụ cột ≥31p) và khớp cặp thuận Under Total + Over REB.' : (isLongAltFloorIntentV113(intent) ? (sp === 'NFL' ? 'Nhánh NFL Volume-First Alt-Floor SGP+ (68%–83.5%) ưu tiên Comp/Rec/Rush+Rec, khóa QB Rush chỉ cho Dual-Threat thật, bịt kẽ Pass vs Rush và xoay trận giảm trùng.' : 'Nhánh Long Alt-Floor SGP+ thuần Over ưu tiên trận đôi công cân kèo, trải đều 2 đội và khóa chặt dải -180 đến -320 (Sim 62.0%–74.5%).') : 'Giữ toàn bộ chân Alt-Floor dưới Dự phóng, không kẹp ngược Under Total với ≥3 Player Over, cân Odd mềm theo mục tiêu và xoay trận cân bằng.'))) } ${card.sgpTaxNote}`);
 
 const bullets = card.legs.map(lg => {
 const mLbl = formatGamblyMetricLabel(lg.metric, lg.line);
@@ -20842,10 +20904,12 @@ const autoLegs = explicitLegs > 0
 ? explicitLegs
 : (cb.style === 'td_only'
 ? clamp(Math.max(3, nSel * 2), 3, 6)
+: (lottoUnderWindow && nSel >= 2
+? clamp(nSel * 9, 10, 20)
 : (nSel === 1
 ? (targetOdd >= 8000 ? 8 : (targetOdd >= 4500 ? 7 : (targetOdd >= 2000 ? 6 : 4)))
-: clamp(nSel * (targetOdd >= 5000 ? 5 : 4), 4, 16)));
-const isMultiLong = (nSel > 1) && (cb.style !== 'td_only') && (autoLegs >= 8 || targetOdd >= 5000 || lottoUnderWindow);
+: clamp(nSel * (targetOdd >= 5000 ? 5 : 4), 4, 16))));
+const isMultiLong = (nSel > 1) && (cb.style !== 'td_only') && !lottoUnderWindow && (explicitLegs === 0 ? (autoLegs >= 14 || targetOdd >= 5000) : explicitLegs >= 14);
 const styleLblMap = { balanced: 'Cân bằng', volume: 'Thuần Volume', with_td: '+Kẹp TD', td_only: 'Chỉ TD', under_win: '+Under-Window' };
 const matchLbls = chosenGamesObj.map(g => g.matchup).join(', ');
 const userSummaryTxt = `🎯 Custom Build [${sp}]: ${nSel} trận (${matchLbls}) · ${explicitLegs ? explicitLegs + ' chân' : 'Auto (~' + autoLegs + ' chân)'} · Odd ~+${targetOdd.toLocaleString('en-US')} · ${styleLblMap[cb.style] || cb.style}${cb.evPasteRaw && cb.evPasteRaw.trim() ? ' · 💎 Quét +EV sàn' : ''}`;
@@ -20868,7 +20932,7 @@ dir: 'OVER',
 markets,
 altFloorMode,
 longAltFloorMode: isMultiLong,
-lottoUnderWindow,
+lottoUnderWindowMode: lottoUnderWindow,
 includeUnderTotal,
 allowLongshotVulture,
 explicitRushYds: sp === 'NFL' && (nSel === 1 || cb.style === 'balanced' || cb.style === 'with_td'),
@@ -20880,7 +20944,7 @@ st.messages.push({ role: 'user', text: userSummaryTxt, ts: Date.now() });
 st.busy = true;
 st.steps = [
 `✓ Khóa cứng ${nSel} trận đã chọn (${matchLbls})`,
-`• Đang ghép ${intent.legCount} chân khớp Homework + 100K Sims${intent.evPasteRaw ? ' + Săn 💎 +EV Price Lag' : ''}...`
+`• Đang ghép ${explicitLegs > 0 ? explicitLegs : ('~' + autoLegs)} chân khớp Homework + 100K Sims${intent.evPasteRaw ? ' + Săn 💎 +EV Price Lag' : ''}...`
 ];
 renderAskSimTabV113();
 await new Promise(r => setTimeout(r, 60));
@@ -20916,7 +20980,7 @@ const evGoldCnt = card.legs.filter(l => l.isPriceLagGold).length;
 const trapCnt = (poolObj.evTrapsBlocked || []).length;
 const doneSteps = [
 `✓ Khóa cứng ${card.gameCount} trận tự chọn (${card.matchupsStr}) · ${card.legCount} chân`,
-`✓ Lõi v11.3.30 (${nSel === 1 ? 'Single-Game SGP' : 'Multi-Game SGP+'} · Khóa tối đa 2 PTS/đội · Chống bẫy giá rác)${evGoldCnt ? ` · 💎 ${evGoldCnt} chân +EV Price Lag` : ''}${trapCnt ? ` · 🛡️ Chặn ${trapCnt} bẫy Vegas ≥22%` : ''}`
+`✓ Lõi v11.3.31 (${nSel === 1 ? 'Single-Game SGP' : 'Multi-Game SGP+'} · Khóa tối đa 2 PTS/đội · Chống bẫy giá rác)${evGoldCnt ? ` · 💎 ${evGoldCnt} chân +EV Price Lag` : ''}${trapCnt ? ` · 🛡️ Chặn ${trapCnt} bẫy Vegas ≥22%` : ''}`
 ];
 if (trapCnt > 0) {
 analysis.bullets.push(`🛡️ **Cầu chì Bẫy Vegas (đã tự chặn ${trapCnt} chân lệch ≥22% EV không rõ nguyên nhân):** ${poolObj.evTrapsBlocked.slice(0, 3).join(' | ')}`);
