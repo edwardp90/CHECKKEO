@@ -1,7 +1,7 @@
 {
   "version": "v8.8",
-  "updatedAtIso": "2026-12-22T04:41:06.407Z",
-  "updatedAtCst": "Dec 21, 10:41 PM CST",
+  "updatedAtIso": "2026-12-22T05:40:20.345Z",
+  "updatedAtCst": "Dec 21, 11:40 PM CST",
   "sourcesOk": [
     "ESPN_NFL",
     "Yahoo_NFL",
@@ -14,6 +14,8 @@
     "Yahoo_NBA",
     "CBS_NBA",
     "RotoWire_NBA",
+    "Breaking6h_NBA",
+    "CoachRole_NBA",
     "ESPN_NHL",
     "Yahoo_NHL",
     "CBS_NHL",
@@ -41,6 +43,1095 @@
   "count": 225,
   "items": [
     {
+      "id": "intel_nba_c1vnnm",
+      "sport": "NBA",
+      "title": "Atlantic Notes: Sixers, Murphy, Nets, Stevens, CMB",
+      "summary": "Joel Embiid’s ankle injury came at an unfortunate time, according to Adam Aaronson of PhillyVoice, who notes that the Sixers center had been looking more comfortable as of late after going through an offensive slump in late November and early December. Without Embiid, their top rebounder, in action on Monday in Charlotte, the 76ers&#8217;",
+      "source": "HoopsRumors",
+      "url": "https://www.hoopsrumors.com/2026/12/atlantic-notes-sixers-murphy-nets-stevens-cmb.html",
+      "ts": 1797917953000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Atlantic Notes"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_109rb8u",
+      "sport": "NBA",
+      "title": "Josh Hart warns 'trades will be made' if Knicks don't improve",
+      "summary": "Josh Hart warned that if the Knicks, now a game away from .500 after falling to Cleveland on Monday, don't turn it around, 'trades will be made.\"",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/nba/story/_/id/50855095/hart-warns-knicks-improve-trades-made",
+      "ts": 1797917847000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "New York Knicks",
+        "Josh Hart",
+        "Jalen Brunson"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_130ze18",
+      "sport": "NFL",
+      "title": "NFL Playoff Picture Week 16: Patriots re-enter postseason field with Monday miracle",
+      "summary": "The playoff race is heating up entering Week 16, especially after a Monday night shakeup.",
+      "source": "Yahoo Sports",
+      "url": "https://sports.yahoo.com/nfl/article/nfl-playoff-picture-week-16-patriots-re-enter-postseason-field-with-monday-miracle-053335883.html",
+      "ts": 1797917615000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1i4l5u9",
+      "sport": "NFL",
+      "title": "Tommy DeVito: Leads momentous comeback win",
+      "summary": "DeVito completed 23 of 36 passes for 255 yards with two touchdowns and no interceptions while rushing twice for two yards in the Patriots' 23-20 win over the Chiefs on Monday night. He also lost a fumble. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NFL",
+      "url": "https://www.rotowire.com//football/player/tommy-devito-16797",
+      "ts": 1797917460000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Tommy DeVito"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_cf9nno",
+      "sport": "NFL",
+      "title": "Patriots beat the Chiefs 23-20 on DeVito-to-Henry TD pass with 8 seconds left in wild comeback",
+      "summary": "— The Patriots were trailing the Chiefs by a touchdown with just over 2 minutes remaining Monday night when Mike Vrabel made the curious decision to kick a field goal, rather than go for it on fourth-and-long and try to reach the end zone.",
+      "source": "ESPN News",
+      "url": "http://www.espn.com/nfl/recap?gameId=401873139",
+      "ts": 1797917432000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Kansas City Chiefs",
+        "New England Patriots"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1yf5frt",
+      "sport": "NFL",
+      "title": "Patriots shock Chiefs with late TD, improve playoff chances",
+      "summary": "The Chiefs have lost 3 of their past 4 as Tommy DeVito rallied New England.",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/nfl/story/_/id/50853122/chiefs-mahomes-walker-lose-devito-patriots-mnf",
+      "ts": 1797917422000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Kansas City Chiefs",
+        "New England Patriots",
+        "Patrick Mahomes",
+        "Kenneth Walker III",
+        "Tommy DeVito",
+        "Travis Kelce",
+        "Rhamondre Stevenson"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_p7j858",
+      "sport": "NBA",
+      "title": "Giannis hilariously breaks down the math he'd need to catch Klay's 3-point record",
+      "summary": "",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/video/clip/_/id/50855237/giannis-hilariously-breaks-math-need-catch-klay-3-point-record",
+      "ts": 1797917269000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Giannis Antetokounmpo",
+        "Klay Thompson",
+        "Miami Heat",
+        "Washington State Cougars",
+        "Washington State University"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1744n9d",
+      "sport": "NBA",
+      "title": "Jordi Fernandez defends Nets’ Mikel Brown Jr. plan: ‘The right steps’",
+      "summary": "Mikel Brown Jr. has been worth the price of admission since becoming a starter one month ago.",
+      "source": "NY Post Sports",
+      "url": "https://sports.yahoo.com/nba/articles/jordi-fernandez-defends-nets-mikel-051402749.html",
+      "ts": 1797916442000,
+      "buckets": [
+        "APPOINTED_ROLE"
+      ],
+      "tags": [
+        "APPOINTED_ROLE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1fiv78s",
+      "sport": "NBA",
+      "title": "Knicks' Jalen Brunson misses first game of season with left wrist soreness",
+      "summary": "Jalen Brunson missed his first game of the season Monday night, sitting out with wrist soreness as the Knicks lost to the Cavaliers.",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/nba/story/_/id/50853171/knicks-jalen-brunson-sits-vs-cavaliers-due-sore-wrist",
+      "ts": 1797916403000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "New York Knicks",
+        "Jalen Brunson"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_17sqfww",
+      "sport": "NFL",
+      "title": "Rashee Rice: Minimal yardage on two catches",
+      "summary": "Rice secured two of four targets for seven yards in the Chiefs' 23-20 loss to the Patriots on Monday night. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NFL",
+      "url": "https://www.rotowire.com//football/player/rashee-rice-16963",
+      "ts": 1797916920000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Rashee Rice"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_po4r59",
+      "sport": "NHL",
+      "title": "Elias Pettersson: No timeline for return https://www.rotowire.com/hockey/player/elias-pettersson-5418",
+      "summary": "",
+      "source": "📱 Social · RotoWire NHL",
+      "url": "https://bsky.app/profile/rotowirenhl.bsky.social/post/3n5ac2udao72z",
+      "ts": 1797916287000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "isSocial": true,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_mxl293",
+      "sport": "NHL",
+      "title": "Elias Pettersson: No timeline for return",
+      "summary": "Head coach Manny Malhotra said Monday that Pettersson (upper body) has no timeline for a return to the lineup and is week-to-week, Farhan Lalji of TSN reports. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NHL",
+      "url": "https://www.rotowire.com//hockey/player/elias-pettersson-5418",
+      "ts": 1797916260000,
+      "buckets": [
+        "INJURY",
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "INJURY",
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Elias Pettersson"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_b505s4",
+      "sport": "NBA",
+      "title": "Kevin Durant addresses Nike breakup: ‘Shocked and saddened’",
+      "summary": "Nike must not have gotten the memo that Dec. 11 was “Breakup Day.”",
+      "source": "NY Post Sports",
+      "url": "https://sports.yahoo.com/sports-business/articles/kevin-durant-addresses-nike-breakup-051855800.html",
+      "ts": 1797916735000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_17zy0t",
+      "sport": "NFL",
+      "title": "Kansas City Chiefs Coach Andy Reid Falls Short Of Rare NFL Record Against New England Patriots - NDTV Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMizwFBVV95cUxQWU9DZFhjemJ6Q2ljSjA2OWVENmh3Q2xxZlFncUpneHZfS1lWMzZjNWI5Z09MYlVzTWlLVTFITGN0SUFfRXQxMm0wZVJsNVBkMTZpajhhVWJ2cXhkYmNnZDZhc3F5Rm9jNDZadVd0WlpCTmN6LWdsOGVyT2Y0R0xGOWNCQ2ZRM0RQOXBrSDhTSUxYYkt2d2UyX2pTYzBhV2VMajc1Mk9tNWlIT0ZybWdnMXNiaGljT2NZazVGM1pzQk1iVHBpdWJpY1FBUmRxOVE?oc=5\" targ",
+      "source": "NDTV Sports",
+      "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQWU9DZFhjemJ6Q2ljSjA2OWVENmh3Q2xxZlFncUpneHZfS1lWMzZjNWI5Z09MYlVzTWlLVTFITGN0SUFfRXQxMm0wZVJsNVBkMTZpajhhVWJ2cXhkYmNnZDZhc3F5Rm9jNDZadVd0WlpCTmN6LWdsOGVyT2Y0R0xGOWNCQ2ZRM0RQOXBrSDhTSUxYYkt2d2UyX2pTYzBhV2VMajc1Mk9tNWlIT0ZybWdnMXNiaGljT2NZazVGM1pzQk1iVHBpdWJpY1FBUmRxOVE?oc=5",
+      "ts": 1797916683000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1ku9wsp",
+      "sport": "NHL",
+      "title": "Canucks 5-1 Mammoth (22 Dec, 2026) Game Recap - ESPN",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiXkFVX3lxTFA2TWNuZVRvUzhaWnVjMldTNVhwdFljYkEwY3pqVXUwT2ZpclV1NW5JcXloZDRpZXhzRGRrZXF3ajF3ejVwcXg2UllZbWRLU0NZV2J5SzdPZ015UHFpdEE?oc=5\" target=\"_blank\">Canucks 5-1 Mammoth (22 Dec, 2026) Game Recap</a> <font color=\"#6f6f6f\">ESPN</font>",
+      "source": "ESPN",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFA2TWNuZVRvUzhaWnVjMldTNVhwdFljYkEwY3pqVXUwT2ZpclV1NW5JcXloZDRpZXhzRGRrZXF3ajF3ejVwcXg2UllZbWRLU0NZV2J5SzdPZ015UHFpdEE?oc=5",
+      "ts": 1797916672000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_167724h",
+      "sport": "NFL",
+      "title": "Here’s where the Broncos stand in the AFC playoff picture after Week 15",
+      "summary": "How did the Chiefs and Patriots change the AFC playoff picture on Monday night?",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/where-broncos-stand-afc-playoff-005354768.html",
+      "ts": 1797916565000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1dt0hw1",
+      "sport": "NFL",
+      "title": "Patrick Mahomes: Stymied by Patriots in loss",
+      "summary": "Mahomes completed 13 of 27 passes for 109 yards with no touchdowns or interceptions and rushed three times for 21 yards in the Chiefs' 23-20 loss to the Patriots on Monday night. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NFL",
+      "url": "https://www.rotowire.com//football/player/patrick-mahomes-11839",
+      "ts": 1797916560000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Patrick Mahomes"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_cbbuig",
+      "sport": "NFL",
+      "title": "Why John Harbaugh made ‘tough call’ to bench Von Miller for Giants",
+      "summary": "From one great to another, John Harbaugh said sorry to Von Miller.",
+      "source": "NY Post Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/why-john-harbaugh-made-tough-051532092.html",
+      "ts": 1797916532000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1owf87e",
+      "sport": "NFL",
+      "title": "Here’s the AFC playoff picture after Week 15",
+      "summary": "We explain how the Chiefs vs Patriots game changed the AFC standings",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/afc-playoff-picture-week-15-051500046.html",
+      "ts": 1797916500000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1m8ihb",
+      "sport": "NBA",
+      "title": "NBA Injury Report Today: Steph Curry Questionable, Cade Cunningham and Chet Holmgren Out in Tuesday's Top 5 - International Business Times Australia",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMihwFBVV95cUxOR0p1RExvWnhlZGVaN1ZNSnp5NnhqYmpWVTZzUGIxSzVHeU5CaEo0Y01oZ2dSRDk0SC1hS2duQXdPMW50MHBEXzVlWXJraC1OVmNlTkxaeTM0Z29GRDcyLTNGVm10WFF5N29XZ3V2YXd2VHNPYkhERXE4MDhZZEJPb0d0UFltSTQ?oc=5\" target=\"_blank\">NBA Injury Report Today: Steph Curry Questionable, Cade Cunningham and Chet Holmgren",
+      "source": "International Business Times Australia",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOR0p1RExvWnhlZGVaN1ZNSnp5NnhqYmpWVTZzUGIxSzVHeU5CaEo0Y01oZ2dSRDk0SC1hS2duQXdPMW50MHBEXzVlWXJraC1OVmNlTkxaeTM0Z29GRDcyLTNGVm10WFF5N29XZ3V2YXd2VHNPYkhERXE4MDhZZEJPb0d0UFltSTQ?oc=5",
+      "ts": 1797915784000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1ah14zt",
+      "sport": "NHL",
+      "title": "Elias Pettersson Injury: No timeline for return - RotoWire",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimwFBVV95cUxNbGpPUVZuTjZ5MGYwSmd3OWtKTkJTTXNDUlBNU29fUGVWT3ZjQXltUnFkRDNjb1Q2aDU2TGhTVVROemc5R0V2bWFCRFhEY0hRMGl3aU1JSzVQOXdmaUx1bmtIU0d3aXlZcV9CR205WXFHenZsempOckpSdnN3LTlmay1CWkNjVDFjR1hPZUx1WkZ3b1lnZWRaSVNaSQ?oc=5\" target=\"_blank\">Elias Pettersson Injury: No timeline for return</a> <font",
+      "source": "RotoWire",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNbGpPUVZuTjZ5MGYwSmd3OWtKTkJTTXNDUlBNU29fUGVWT3ZjQXltUnFkRDNjb1Q2aDU2TGhTVVROemc5R0V2bWFCRFhEY0hRMGl3aU1JSzVQOXdmaUx1bmtIU0d3aXlZcV9CR205WXFHenZsempOckpSdnN3LTlmay1CWkNjVDFjR1hPZUx1WkZ3b1lnZWRaSVNaSQ?oc=5",
+      "ts": 1797916286000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Elias Pettersson Injury"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1jjsqg3",
+      "sport": "NFL",
+      "title": "Steelers To Start Will Howard In Week 16; Mason Rudolph To Miss Rest Of Regular Season",
+      "summary": "The Steelers are turning to a third starting quarterback this season. After Mason Rudolph’s time replacing Aaron Rodgers, he will not be in the lineup against the Panthers in Week 16. Will Howard will start against Carolina, The Ringer&#8217;s Tom Pelissero reports. The 2025 sixth-round pick has not yet seen game action as a pro. [&#8230;",
+      "source": "ProFootballRumors",
+      "url": "https://www.profootballrumors.com/2026/12/steelers-to-start-will-howard-in-week-16",
+      "ts": 1797915683000,
+      "buckets": [
+        "APPOINTED_ROLE",
+        "QB_HABIT"
+      ],
+      "tags": [
+        "APPOINTED_ROLE",
+        "QB_HABIT"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_uss3ib",
+      "sport": "NFL",
+      "title": "Josh Downs: Mostly quiet in Week 15",
+      "summary": "Downs caught one of two targets for six yards during Monday's 23-20 loss to the Patriots. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NFL",
+      "url": "https://www.rotowire.com//football/player/josh-downs-16689",
+      "ts": 1797916260000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Josh Downs"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_ki6pof",
+      "sport": "NFL",
+      "title": "NFL Week 15 grades for every team: Patriots earn &#039;A&#039; for stunning win over Chiefs, Bengals fail badly",
+      "summary": "The Panthers clinched the NFC South with a stunning blowout of the Bengals, while the Jaguars and Bills also secured division titles in Week 15",
+      "source": "CBS Sports NFL",
+      "url": "https://www.cbssports.com/nfl/news/nfl-week-15-grades-2026-bengals-panthers-steelers/",
+      "ts": 1797915587000,
+      "buckets": [
+        "COACH_HABIT"
+      ],
+      "tags": [
+        "COACH_HABIT"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1edruyr",
+      "sport": "NFL",
+      "title": "The good, the bad, the s—t that gets you beat from Patriots vs. Chiefs",
+      "summary": "Let’s use Mike Vrabel’s categorizations to break down the Patriots’ win in Week 15.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/good-bad-t-gets-beat-050840427.html",
+      "ts": 1797916120000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_z47fhb",
+      "sport": "NHL",
+      "title": "Rossi has a goal and an assist as the Canucks beat the Mammoth 5-1",
+      "summary": "— Marco Rossi had a goal and an assist to lead the Vancouver Canucks to a 5-1 win over the Utah Mammoth on Monday night.",
+      "source": "ESPN News",
+      "url": "http://www.espn.com/nhl/recap?gameId=401892981",
+      "ts": 1797916112000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Vancouver Canucks",
+        "Utah Mammoth"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_j0i5xe",
+      "sport": "NBA",
+      "title": "Ex-Lakers guard takes ‘dumpster fire’ Nike to task after stunning Kevin Durant dismissal",
+      "summary": "Nike’s decision to end its 19-year relationship with Kevin Durant has caught the internet by storm on Monday, and that includes former Los Angeles Lakers guard Kyle Kuzma. On Monday...",
+      "source": "NY Post Sports",
+      "url": "https://sports.yahoo.com/sports-business/articles/ex-lakers-guard-takes-dumpster-050803761.html",
+      "ts": 1797916083000,
+      "buckets": [
+        "WEATHER"
+      ],
+      "tags": [
+        "WEATHER"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1d0dux7",
+      "sport": "NHL",
+      "title": "Game Preview: Islanders vs Bruins - NHL.com",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMihgFBVV95cUxOS0hJd0dzdXkzZjRGMFFZQ1JvV0ZLUTliaDg2RDJGSUdmUWsxTlF5aWEyQTUyZGF5Nk9ZRDRhb0ZoLUVycU00M195NllUd1E0a2NaenA4ajJYWlAwOWJvR2JfbG01QklJWjkzc2lPTHFKOWh6UXVOSEpSNjE1dk1FM0lUWERSZw?oc=5\" target=\"_blank\">Game Preview: Islanders vs Bruins</a> <font color=\"#6f6f6f\">NHL.com</font>",
+      "source": "NHL.com",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOS0hJd0dzdXkzZjRGMFFZQ1JvV0ZLUTliaDg2RDJGSUdmUWsxTlF5aWEyQTUyZGF5Nk9ZRDRhb0ZoLUVycU00M195NllUd1E0a2NaenA4ajJYWlAwOWJvR2JfbG01QklJWjkzc2lPTHFKOWh6UXVOSEpSNjE1dk1FM0lUWERSZw?oc=5",
+      "ts": 1797915887000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Game Preview"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_gez6bw",
+      "sport": "NBA",
+      "title": "Blazers Hit With Double Injury Blow Amid Damian Lillard’s Absence - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiiwFBVV95cUxOWnUyMnFfSFZwSE5HTEdkTXJWaTJmUUtBSktHbXFhZ2hOc1AtTG1JS214S1ptWDNfVV9nN21CWVFyZW9jem5iODcza043SUxtdXlJclBHdkJWWFlDQkRjU2ZrQ3ktdF9MaE5udlE1cDdrRlR3bUdFS1J1ZFFSM2g0OUk3M2NoLVRIRW53?oc=5\" target=\"_blank\">Blazers Hit With Double Injury Blow Amid Damian Lillard’s Absence</a> <font col",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOWnUyMnFfSFZwSE5HTEdkTXJWaTJmUUtBSktHbXFhZ2hOc1AtTG1JS214S1ptWDNfVV9nN21CWVFyZW9jem5iODcza043SUxtdXlJclBHdkJWWFlDQkRjU2ZrQ3ktdF9MaE5udlE1cDdrRlR3bUdFS1J1ZFFSM2g0OUk3M2NoLVRIRW53?oc=5",
+      "ts": 1797915840000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_too0ey",
+      "sport": "NFL",
+      "title": "Travis Kelce: Paces pass catchers in loss",
+      "summary": "Kelce secured five of eight targets for 62 yards in the Chiefs' 23-20 loss to the Patriots on Monday night. Visit RotoWire.com for more analysis on this update.",
+      "source": "RotoWire NFL",
+      "url": "https://www.rotowire.com//football/player/travis-kelce-8783",
+      "ts": 1797915840000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Travis Kelce"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_pjfbb4",
+      "sport": "NFL",
+      "title": "Instant analysis from Patriots’ win over Chiefs",
+      "summary": "Observations from Monday night at Arrowhead Stadium.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/instant-analysis-patriots-win-over-050238121.html",
+      "ts": 1797915758000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1ibhrif",
+      "sport": "NHL",
+      "title": "Utah Mammoth vs. Vancouver Canucks: Game Highlights",
+      "summary": "",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/video/clip/_/id/50855056/game-highlights",
+      "ts": 1797915726000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Linus Karlsson",
+        "Utah Mammoth",
+        "Sebastian Cossa",
+        "Vancouver Canucks",
+        "Jacob Quillan",
+        "Brock Boeser",
+        "Dylan Guenther",
+        "Marco Rossi"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_ldxz06",
+      "sport": "NFL",
+      "title": "DE Felix Anudike-Uzomah dislocated his elbow in Monday night loss",
+      "summary": "Kansas City’s most recent loss appears to extend beyond the score.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/felix-anudike-uzomah-dislocated-elbow-050003640.html",
+      "ts": 1797915603000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_ynu2ll",
+      "sport": "NFL",
+      "title": "Play calling questions as Commanders fall below .500 again – All aTwitter",
+      "summary": "We follow Twitter so you don’t have to",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/play-calling-questions-commanders-fall-050000624.html",
+      "ts": 1797915600000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1x3cze4",
+      "sport": "NFL",
+      "title": "Tommy DeVito out-duels Patrick Mahomes: Winners and losers from Patriots-Chiefs",
+      "summary": "Tommy DeVito outplayed Patrick Mahomes as a pair of 21st century NFL dynasties played a \"Monday Night Football\" thriller at Arrowhead Stadium.",
+      "source": "USA TODAY Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/tommy-devito-duels-patrick-mahomes-045746876.html",
+      "ts": 1797915466000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1dm2w9e",
+      "sport": "NFL",
+      "title": "Amon-Ra St. Brown gets massive rib injury update, could play on Lions-Giants MNF game - ClutchPoints",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMisgFBVV95cUxQbXBaZUxkMmxrcVNUQnRCeGwxR2poZ1dGUjZDTkJnLWNRNlAzTXd2WTdMek5XT2h1RVhoeXpXa001SmtkbjQ1eXpra013NDBPcFNTd1VHajluQWN4bUdTX3lrVk5SX0RnSG5zZ1B2NS02QTk2b2ItazZxR1dCTWt3TW5xLTJCVHB1ZmF5SGJDRzhoa1F0Tk9wRERoNGF1c1NmUDhtYkdTcExUakgyaWk0enln?oc=5\" target=\"_blank\">Amon-Ra St. Brown gets mass",
+      "source": "ClutchPoints",
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQbXBaZUxkMmxrcVNUQnRCeGwxR2poZ1dGUjZDTkJnLWNRNlAzTXd2WTdMek5XT2h1RVhoeXpXa001SmtkbjQ1eXpra013NDBPcFNTd1VHajluQWN4bUdTX3lrVk5SX0RnSG5zZ1B2NS02QTk2b2ItazZxR1dCTWt3TW5xLTJCVHB1ZmF5SGJDRzhoa1F0Tk9wRERoNGF1c1NmUDhtYkdTcExUakgyaWk0enln?oc=5",
+      "ts": 1797914823000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1ntk177",
+      "sport": "NBA",
+      "title": "Lakers Get Encouraging Injury News After Latest Setback - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilAFBVV95cUxNS1ZhUHlDSUIwaGIyV2RKZkp6MzVRY0NxX296SS05cUg0eFVOeUVHZFRqTEhhNExrcUVFY2VQbExNQ2k5SURhU1VrLVBweHlHS0lXRGpqeURUOEg5WWhsbFVNdFBPa3ZLVWYzenJKZnJ2blR2T3gzaV85bWJQcVNpMXBlbUtSb3huUXVRUzFhUVRtV3pR?oc=5\" target=\"_blank\">Lakers Get Encouraging Injury News After Latest Setback</a> <font c",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNS1ZhUHlDSUIwaGIyV2RKZkp6MzVRY0NxX296SS05cUg0eFVOeUVHZFRqTEhhNExrcUVFY2VQbExNQ2k5SURhU1VrLVBweHlHS0lXRGpqeURUOEg5WWhsbFVNdFBPa3ZLVWYzenJKZnJ2blR2T3gzaV85bWJQcVNpMXBlbUtSb3huUXVRUzFhUVRtV3pR?oc=5",
+      "ts": 1797915360000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_120s5ut",
+      "sport": "NFL",
+      "title": "2027 NFL Draft order after Week 15: Dolphins-Chargers game in Week 16 could decide No. 1 overall pick",
+      "summary": "The Dolphins and Chargers are locked in a battle for the No. 1 overall selection ahead of their Week 16 showdown",
+      "source": "CBS Sports NFL",
+      "url": "https://www.cbssports.com/nfl/news/2027-nfl-draft-week-15-order-dolphins-chargers-top-pick/",
+      "ts": 1797915328000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_5pye7f",
+      "sport": "NBA",
+      "title": "Grizzlies' Cameron Boozer provides 'spark' in return from injury - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilwFBVV95cUxPLXhFQVFQcksxMER0cURqSE5lWTI3YkN6ZGdmS2FaYmFyWlBJNlktWXNuRHFWRHZYREZBbVFNSUt5cVFFVUI1SG4xQnlRMUtaSkJ4WnVMS1k3dzFnWVdLRGJpQlFkUnRtY2FBb0JOMmxlR2VmckxPd2NDd1h1TE93V3lieThweGUyZ0M1WjZqV3B3UVpWM0Fj?oc=5\" target=\"_blank\">Grizzlies' Cameron Boozer provides 'spark' in return from injur",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPLXhFQVFQcksxMER0cURqSE5lWTI3YkN6ZGdmS2FaYmFyWlBJNlktWXNuRHFWRHZYREZBbVFNSUt5cVFFVUI1SG4xQnlRMUtaSkJ4WnVMS1k3dzFnWVdLRGJpQlFkUnRtY2FBb0JOMmxlR2VmckxPd2NDd1h1TE93V3lieThweGUyZ0M1WjZqV3B3UVpWM0Fj?oc=5",
+      "ts": 1797915300000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1e86gdx",
+      "sport": "NFL",
+      "title": "'Tommy Two Chains!' Manningcast reacts to Tommy DeVito's game-winning TD",
+      "summary": "",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/video/clip/_/id/50854755/tommy-two-chains-manningcast-reacts-tommy-devito-game-winning-td",
+      "ts": 1797915283000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Tommy DeVito",
+        "New England Patriots",
+        "Peyton Manning",
+        "Eli Manning",
+        "Jason McCourty"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_10xeic6",
+      "sport": "NFL",
+      "title": "Shane Steichen Expected To Generate HC Interest If Colts Move On",
+      "summary": "This past offseason&#8217;s head coaching carousel included two fired leaders landing top jobs soon after. The Giants and Falcons respectively made John Harbaugh and Kevin Stefanski this year&#8217;s first HC hires. Those two moves were the first such instances of quick second chances for coaches in a few years, however. The Panthers made",
+      "source": "ProFootballRumors",
+      "url": "https://www.profootballrumors.com/2026/12/shane-steichen-expected-to-generate-hc-interest-if-colts-move-on",
+      "ts": 1797915156000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1wlk2nj",
+      "sport": "NFL",
+      "title": "Tommy DeVito’s miracle Patriots pass sank the Chiefs — and the Jets",
+      "summary": "Tommy DeVito's touchdown pass with eight seconds left was a two-pronged strike.",
+      "source": "NY Post Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/tommy-devito-miracle-patriots-pass-045056236.html",
+      "ts": 1797915056000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1qybcx8",
+      "sport": "NFL",
+      "title": "WR George Pickens Benched For Opening Series Of Cowboys&#8217; Week 15 Game",
+      "summary": "George Pickens wound up delivering another productive outing during the Cowboys&#8217; Week 15 game. He was not on the field for the team&#8217;s opening possession, however. Pickens was benched to open the game. Head coach Brian Schottenheimer decided to issue the discipline, which was relayed on Saturday morning. Pickens did not speak t",
+      "source": "ProFootballRumors",
+      "url": "https://www.profootballrumors.com/2026/12/wr-george-pickens-benched-for-opening-series-of-cowboys-week-15-game",
+      "ts": 1797915011000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1jhzo6h",
+      "sport": "NBA",
+      "title": "Klay Thompson passes Ray Allen: The sharpshooter's journey to No. 3 all time",
+      "summary": "The most dangerous off-ball shooter in NBA history just passed Ray Allen for third on the all-time 3s list.",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/nba/story/_/id/50678964/klay-thompson-3-pointer-list-ray-allen",
+      "ts": 1797914967000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Klay Thompson",
+        "Stephen Curry",
+        "James Harden",
+        "Golden State Warriors",
+        "Miami Heat",
+        "Dallas Mavericks"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1yu7ag4",
+      "sport": "NFL",
+      "title": "Monday Night Football: Tommy DeVito, Patriots pull out dramatic 23-20 win over Chiefs",
+      "summary": "The quarterback threw a 9-yard touchdown pass to Hunter Henry with 8 seconds remaining for the game-winner.",
+      "source": "ProFootball Talk on NBC Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/monday-night-football-tommy-devito-043804324.html",
+      "ts": 1797914284000,
+      "buckets": [
+        "QB_HABIT"
+      ],
+      "tags": [
+        "QB_HABIT"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Monday Night Football"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_tchoa9",
+      "sport": "NHL",
+      "title": "Rangers hope return to health comes with fix for shooting woes - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMijgFBVV95cUxNMmxQTUZLVTZmczZNOHJwaEs5Z0hPbFpobTlsQ09ETUp2VjdOR05MRzVuN2E4dFdJdmNYUUpYTGRrUl9XQUJMbkl4a0ZmbXpmSnkzR2dIT2VXWHh6QmZNYThZR25iOW54R0VROE9ETXFrU1o4MmpUdG9TXzBzMExFZGtlT3YxY3Z6RTBCRlVB?oc=5\" target=\"_blank\">Rangers hope return to health comes with fix for shooting woes</a> <font co",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNMmxQTUZLVTZmczZNOHJwaEs5Z0hPbFpobTlsQ09ETUp2VjdOR05MRzVuN2E4dFdJdmNYUUpYTGRrUl9XQUJMbkl4a0ZmbXpmSnkzR2dIT2VXWHh6QmZNYThZR25iOW54R0VROE9ETXFrU1o4MmpUdG9TXzBzMExFZGtlT3YxY3Z6RTBCRlVB?oc=5",
+      "ts": 1797914760000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_6z282o",
+      "sport": "NFL",
+      "title": "Patriots catch late officiating break in win over Chiefs after egregious call hurt them in first half - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMi-wFBVV95cUxNb3F3SHkyb0RTUUpfOFhCakw0cElJcmVMNzZrQkRSOGU1cFUybVlxc01xaTduMzZTNE9kWHlLdUpIWnYzZ3I3X2UtUkhZcXBJWUdtazlnS0t6Vnd6YUx2VTV1T2lsTVZ6WkNvcGVZdGFna041b1Nwc3Y1dWg4bnFWSGdYQ0I5X2tvMjEtSnY3czNuTE84Nkg4b1AzZ254cVhPSUdIMDVXbVVKclJ3T0ZHUzQwcmpCR3dsdFp2TnpyMkJ5eVF1Y0lIM1VETmlYUTIxTXVjZE1UUG",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxNb3F3SHkyb0RTUUpfOFhCakw0cElJcmVMNzZrQkRSOGU1cFUybVlxc01xaTduMzZTNE9kWHlLdUpIWnYzZ3I3X2UtUkhZcXBJWUdtazlnS0t6Vnd6YUx2VTV1T2lsTVZ6WkNvcGVZdGFna041b1Nwc3Y1dWg4bnFWSGdYQ0I5X2tvMjEtSnY3czNuTE84Nkg4b1AzZ254cVhPSUdIMDVXbVVKclJ3T0ZHUzQwcmpCR3dsdFp2TnpyMkJ5eVF1Y0lIM1VETmlYUTIxTXVjZE1UUGNqSzVmVmZyREVYbjVKenJUMUxzaWpSV1p0RTdsdjVtektDVQ?oc=5",
+      "ts": 1797914640000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_92iy4e",
+      "sport": "NFL",
+      "title": "Jeremy Ruckert served up a Jets tight end reminder with massive catch",
+      "summary": "Jeremy Ruckert fits into this tight end room by binding everyone together.",
+      "source": "NY Post Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/jeremy-ruckert-served-jets-tight-044226755.html",
+      "ts": 1797914546000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_jixyev",
+      "sport": "NFL",
+      "title": "Jets' NFL-worst playoff drought extends to 16 seasons",
+      "summary": "The Jets' postseason drought extended to 16 seasons, and it was an old rival that officially knocked Gang Green from playoff contention.",
+      "source": "USA TODAY Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/jets-nfl-worst-playoff-drought-044147781.html",
+      "ts": 1797914507000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1sgnjpk",
+      "sport": "NFL",
+      "title": "Updated 2027 NFL Draft Order",
+      "summary": "Week 15 is nearly in the books. Over the course of the weekend, several clinching scenarios were met around the NFL. The Bills, Jaguars and Panthers have officially won their respective divisions. Like the 49ers, they are now assured of at least one home playoff game. Buffalo&#8217;s push for the No. 1 seed in the [&#8230;]",
+      "source": "ProFootballRumors",
+      "url": "https://www.profootballrumors.com/2026/12/updated-2027-nfl-draft-order-4",
+      "ts": 1797914447000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1vql125",
+      "sport": "NFL",
+      "title": "The Texans were eliminated from the AFC playoff standings Monday",
+      "summary": "The Texans’ playoff chances are gone.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/texans-were-eliminated-afc-playoff-043957467.html",
+      "ts": 1797914397000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1exf15c",
+      "sport": "NFL",
+      "title": "DeVito, Pats storm back to stun Chiefs and stay in AFC playoff race",
+      "summary": "",
+      "source": "ESPN News",
+      "url": "https://www.espn.com/video/clip/_/id/50854866/devito-pats-storm-back-stun-chiefs-stay-afc-playoff-race",
+      "ts": 1797914358000,
+      "buckets": [
+        "WEATHER"
+      ],
+      "tags": [
+        "WEATHER"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Kansas City Chiefs",
+        "New England Patriots",
+        "Kenneth Walker III",
+        "Tommy DeVito",
+        "Justin Tucker",
+        "Darius Muasau",
+        "Hunter Henry"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_yneq59",
+      "sport": "NFL",
+      "title": "Where are the Steelers in the AFC playoff picture after Week 15?",
+      "summary": "Two AFC playoff hopefuls squared off Monday night. How did it impact the Steelers in the standings?",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/where-steelers-afc-playoff-picture-043820680.html",
+      "ts": 1797914300000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_1duimv2",
       "sport": "NBA",
       "title": "Dylan Harper: Scores 30 points with seven dimes",
@@ -62,6 +1153,44 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_tfn54c",
+      "sport": "NFL",
+      "title": "NFL Fans React as Steelers Reportedly Stick With Mike McCarthy and His Hefty $60M Contract - Pro Football Network",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMinwFBVV95cUxPaE5EVTdyRTlrUm1xaGE1dUNoSkYtNDZNWFlhWExsQ2p0Y3VWVkRwSXZXcmJpQWttXzZDT2QwYXBmeVFqRmdUbWxCcFNNaXNjbHRHNUlDSmNVMkZMbmFraG85VlVLY2lIWHFSdFRXbkJ3WmpKZGlOLVFYaE1JcEhJT2IxU2wyT181QVRnaWYwRTdnX2paZzhnRDd4a3N0aDA?oc=5\" target=\"_blank\">NFL Fans React as Steelers Reportedly Stick With Mik",
+      "source": "Pro Football Network",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPaE5EVTdyRTlrUm1xaGE1dUNoSkYtNDZNWFlhWExsQ2p0Y3VWVkRwSXZXcmJpQWttXzZDT2QwYXBmeVFqRmdUbWxCcFNNaXNjbHRHNUlDSmNVMkZMbmFraG85VlVLY2lIWHFSdFRXbkJ3WmpKZGlOLVFYaE1JcEhJT2IxU2wyT181QVRnaWYwRTdnX2paZzhnRDd4a3N0aDA?oc=5",
+      "ts": 1797914227000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1xtxmlx",
+      "sport": "NFL",
+      "title": "Here’s where the Patriots sit in the AFC standings after Week 15",
+      "summary": "Where did the Patriots finish Week 15 in the AFC playoff standings?",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/where-patriots-sit-afc-standings-043614944.html",
+      "ts": 1797914174000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nhl_1wt4fqn",
       "sport": "NHL",
       "title": "Pavel Buchnevich: Three points against Panthers",
@@ -79,6 +1208,27 @@
       "priority": 1,
       "entities": [
         "Pavel Buchnevich"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1coku8f",
+      "sport": "NHL",
+      "title": "Pavel Buchnevich News: Three points against Panthers - RotoWire",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiogFBVV95cUxQRVZYcDFabmNFTHY4Wjd0OVdjaW5DR0RrcFEzcTNESXp4TzZST3MzdnhxV3g5dUxXaUplcWUxUDRQRkFPallsM3dUWXBvSC1yMXpTWUJhd0IzbWpWSjZtTnI4MGVoTDJuNUlGUzM2WTEyQTlTNkhQX3RSUkk2bmtXcXFXSC1fNzBTN3QwbUROUnk1TEg0UVQtUE41UGEyeDIzTkE?oc=5\" target=\"_blank\">Pavel Buchnevich News: Three points against Pant",
+      "source": "RotoWire",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQRVZYcDFabmNFTHY4Wjd0OVdjaW5DR0RrcFEzcTNESXp4TzZST3MzdnhxV3g5dUxXaUplcWUxUDRQRkFPallsM3dUWXBvSC1yMXpTWUJhd0IzbWpWSjZtTnI4MGVoTDJuNUlGUzM2WTEyQTlTNkhQX3RSUkk2bmtXcXFXSC1fNzBTN3QwbUROUnk1TEg0UVQtUE41UGEyeDIzTkE?oc=5",
+      "ts": 1797914139000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Pavel Buchnevich News"
       ],
       "pinned": false
     },
@@ -180,6 +1330,44 @@
       ],
       "signalQuality": "NEUTRAL",
       "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1is9a9t",
+      "sport": "NFL",
+      "title": "Chiefs-Patriots: 4 instant takeaways from another incredible collapse",
+      "summary": "Kansas City blew a fourth-quarter lead against another AFC playoff contender again.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/chiefs-patriots-4-instant-takeaways-043000750.html",
+      "ts": 1797913800000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_k83tzt",
+      "sport": "NBA",
+      "title": "Jakob Poeltl (oblique) questionable vs. Washington - NBC Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMitgFBVV95cUxOX0JPX3Jzei1TdWdHY3NuR1lORjV4ckJwSEVuczJpZ0tubW1oRDNmaV95UnE1MG5iMlhOS2tMQ20yc0dXV3k2S0JtYTRYSzk0YVdsS2tQZUpUTEVyTHBTZ09EZFNiMmZzcnVFTzVqaEpnMjFGRkpWRFlGZW1qaE5FcTZVcDlaaG0yNnNaenBOVHhac1lPb2F4VGZxYVNNMnY0NTNXUHgwQzR4anJDUFVhQ2JFR2phdw?oc=5\" target=\"_blank\">Jakob Poeltl (oblique",
+      "source": "NBC Sports",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOX0JPX3Jzei1TdWdHY3NuR1lORjV4ckJwSEVuczJpZ0tubW1oRDNmaV95UnE1MG5iMlhOS2tMQ20yc0dXV3k2S0JtYTRYSzk0YVdsS2tQZUpUTEVyTHBTZ09EZFNiMmZzcnVFTzVqaEpnMjFGRkpWRFlGZW1qaE5FcTZVcDlaaG0yNnNaenBOVHhac1lPb2F4VGZxYVNNMnY0NTNXUHgwQzR4anJDUFVhQ2JFR2phdw?oc=5",
+      "ts": 1797913109000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
       "entities": [],
       "pinned": false
     },
@@ -340,6 +1528,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_1ryx0vt",
+      "sport": "NBA",
+      "title": "Coach Woodson - 12/21/26 vs Magic - NBA.com",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirgFBVV95cUxOY2xIU09FWTBjc0RyWTRNUTlMeDdvUkFYN3NVbXg2TWQ5LTVlWEwzSmswb3FsbnRpSnJNLVlFbVU4X2g4ekwxMkRKc2dBQUJBNUszdHNLMHBvX2FzVkNqUTdHdGpScTEzUTVOQ1h5d1pXNHhiaDJBc1NtaHl1UTA0LTJJRjRNMXRMREQ2amY2d25xRDY5R0JJc05TS3FnVGM4Y2VLZDNMTTk1Zi13S2c?oc=5\" target=\"_blank\">Coach Woodson - 12/21/26 vs Magi",
+      "source": "NBA.com",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOY2xIU09FWTBjc0RyWTRNUTlMeDdvUkFYN3NVbXg2TWQ5LTVlWEwzSmswb3FsbnRpSnJNLVlFbVU4X2g4ekwxMkRKc2dBQUJBNUszdHNLMHBvX2FzVkNqUTdHdGpScTEzUTVOQ1h5d1pXNHhiaDJBc1NtaHl1UTA0LTJJRjRNMXRMREQ2amY2d25xRDY5R0JJc05TS3FnVGM4Y2VLZDNMTTk1Zi13S2c?oc=5",
+      "ts": 1797913252000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nfl_k65dlx",
       "sport": "NFL",
       "title": "George Pickens uses Boston tragedy to take shot at Cowboys coaches",
@@ -421,6 +1628,44 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_1068v2r",
+      "sport": "NBA",
+      "title": "Stephen Curry Headlines Today’s NBA Injury Report: Tuesday, 12/22/26 - DraftKings Network",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirwFBVV95cUxOLVBwdFFvSXlkVlVpNkhoWV9ZSTlBZWRjWHVxRnJIYzRwNVZqcnZSZzBseWJza1ZsYlVMeG9yc0YtQXdwM3h5elZUY2VaWE9IWTExNERZcW5iX2lxWmRPdVNZdVhHWlg1RE9va2NFU1VvQ2tjMEgyWVNyUDREZWhhNmVBU2RfTFlhc0IwbnNad1ZFYURORzJkSnQ0Q1ByamwxdHNFNjRxaXRueFNBOGk4?oc=5\" target=\"_blank\">Stephen Curry Headlines Today’s",
+      "source": "DraftKings Network",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOLVBwdFFvSXlkVlVpNkhoWV9ZSTlBZWRjWHVxRnJIYzRwNVZqcnZSZzBseWJza1ZsYlVMeG9yc0YtQXdwM3h5elZUY2VaWE9IWTExNERZcW5iX2lxWmRPdVNZdVhHWlg1RE9va2NFU1VvQ2tjMEgyWVNyUDREZWhhNmVBU2RfTFlhc0IwbnNad1ZFYURORzJkSnQ0Q1ByamwxdHNFNjRxaXRueFNBOGk4?oc=5",
+      "ts": 1797912900000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_18z9n5x",
+      "sport": "NBA",
+      "title": "Lakers’ Luka Doncic draws game-changing praise from his former coach Rick Carlisle - ClutchPoints",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMizwFBVV95cUxOTnByVHd0bnVieXkxRW93d3Q2YTJ2V3BpTEY0TmZzV0VoRzJaNUhDUXJFbmc5cW41aGlybEZPMEY2VEVwSXVVNjR1amotYm4wVXBIOWVhRXV6cWZ0al9MZUt3d0hNLVFkMXA5S1A1RUlIbllEbjlFbmRyRVJuQzNMZDhJdHl6X2Rpa0RmdUhSZ2pmOHRPVEoxRVd5WWJ6N3lYVWRBZG9MWkkxRHlVVllMSjcxdVFQQTlVLVZKWGgtOFlhb0l3cGt3ZzJiVzQ2emc?oc=5\" targ",
+      "source": "ClutchPoints",
+      "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOTnByVHd0bnVieXkxRW93d3Q2YTJ2V3BpTEY0TmZzV0VoRzJaNUhDUXJFbmc5cW41aGlybEZPMEY2VEVwSXVVNjR1amotYm4wVXBIOWVhRXV6cWZ0al9MZUt3d0hNLVFkMXA5S1A1RUlIbllEbjlFbmRyRVJuQzNMZDhJdHl6X2Rpa0RmdUhSZ2pmOHRPVEoxRVd5WWJ6N3lYVWRBZG9MWkkxRHlVVllMSjcxdVFQQTlVLVZKWGgtOFlhb0l3cGt3ZzJiVzQ2emc?oc=5",
+      "ts": 1797912840000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nfl_kifzn7",
       "sport": "NFL",
       "title": "Chiefs DE Felix Anudike-Uzomah leaves with elbow injury",
@@ -447,6 +1692,25 @@
       "source": "SB Nation",
       "url": "https://sports.yahoo.com/nba/articles/diving-deeper-cavs-107-100-041109206.html",
       "ts": 1797912669000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_oznwmg",
+      "sport": "NFL",
+      "title": "Todd Bowles is NOT Going to Be the Buccneers Coach in 2027 - TWSN",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMijwFBVV95cUxOWjZTSVlGcjJtWFMxWWdxUXcwYUZ4czhxYVdmellMSWVxOFM0MDhBLWJobEs2eWlzeVhUWU8zdXBhc1NpVkowSWRuR0NFUU5XTjRDcDA3OGdPQzdycjA1NG1DY3JKNndzOWI0NXVaQmQxOF9jU3FPdzlmUzJIZEJqQXRxT3FESG5GeldvcjM4bw?oc=5\" target=\"_blank\">Todd Bowles is NOT Going to Be the Buccneers Coach in 2027</a> <font colo",
+      "source": "TWSN",
+      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOWjZTSVlGcjJtWFMxWWdxUXcwYUZ4czhxYVdmellMSWVxOFM0MDhBLWJobEs2eWlzeVhUWU8zdXBhc1NpVkowSWRuR0NFUU5XTjRDcDA3OGdPQzdycjA1NG1DY3JKNndzOWI0NXVaQmQxOF9jU3FPdzlmUzJIZEJqQXRxT3FESG5GeldvcjM4bw?oc=5",
+      "ts": 1797912600000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -528,6 +1792,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_1mtkcma",
+      "sport": "NFL",
+      "title": "Chiefs DE Felix Anudike-Uzomah leaves with elbow injury - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikAFBVV95cUxNci1hTDFXZDNSUFlZaTZpZUM4Qnp6anRERFNpYV9Rci1uaWh0eW9Rb3Iyc08xM1NRdlBncVNRaWUtcjhJWnRvX04wWElUUllYMGE1ekZIcW1yRF9JdmJ2R1hRUTR0bVJWYVpUVUQ4bjBjOU1YWG55eXRxbmJHbVZwY3dlVDdGQW5FVmFfaVpZNzE?oc=5\" target=\"_blank\">Chiefs DE Felix Anudike-Uzomah leaves with elbow injury</a> <font color=",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNci1hTDFXZDNSUFlZaTZpZUM4Qnp6anRERFNpYV9Rci1uaWh0eW9Rb3Iyc08xM1NRdlBncVNRaWUtcjhJWnRvX04wWElUUllYMGE1ekZIcW1yRF9JdmJ2R1hRUTR0bVJWYVpUVUQ4bjBjOU1YWG55eXRxbmJHbVZwY3dlVDdGQW5FVmFfaVpZNzE?oc=5",
+      "ts": 1797912180000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_19ce4xs",
       "sport": "NBA",
       "title": "Devin Booker's 40-point game helps to rally Suns past Timberwolves 119-113",
@@ -566,6 +1849,27 @@
       "signalQuality": "NEUTRAL",
       "priority": 1,
       "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1uy2io4",
+      "sport": "NBA",
+      "title": "Fantasy Basketball Picks: Top DraftKings NBA DFS Targets, Values for Tuesday, 12/22/26 - DraftKings Network",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiygFBVV95cUxNQklFQ21LRXJaLVFZTGtFOWJhcTV0YUUwc1RTTWVNQTc0Y2MtanpjRHA3dnBvU1lKLU1wYjUwc2tRdzREVElCY21EeHBXY1JnbWp2Nzl4N1doNFdndnpMT2tfY3o0c3JoYmc4R21tb0RlcVc2MHluY3pXR3FPbFZBYnE4am02S0NtM2JGWUR1OXZidl9Xd2VqSG5nNWtjWGlsdkc5S1JOVGMtb1J3RVlhOHhfNFdHaFpfV2NoV0daZzFRaU9LTlpmZk9R?oc=5\" target=\"_bl",
+      "source": "DraftKings Network",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNQklFQ21LRXJaLVFZTGtFOWJhcTV0YUUwc1RTTWVNQTc0Y2MtanpjRHA3dnBvU1lKLU1wYjUwc2tRdzREVElCY21EeHBXY1JnbWp2Nzl4N1doNFdndnpMT2tfY3o0c3JoYmc4R21tb0RlcVc2MHluY3pXR3FPbFZBYnE4am02S0NtM2JGWUR1OXZidl9Xd2VqSG5nNWtjWGlsdkc5S1JOVGMtb1J3RVlhOHhfNFdHaFpfV2NoV0daZzFRaU9LTlpmZk9R?oc=5",
+      "ts": 1797912000000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Fantasy Basketball Picks"
+      ],
       "pinned": false
     },
     {
@@ -626,6 +1930,44 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_3imuz5",
+      "sport": "NBA",
+      "title": "Blazers’ Ja Morant, Robert Williams ruled out for rest of Nets game due to injuries - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMijwFBVV95cUxPa2V5ZFhlbjNFXzdVUHFsazg2cjJKZVgxUVpsS3dsbmpBUUp2YlJoLU5ZQUpPX0dYdGU5QlotbWdhdlh2a0YwZU82TEhFaTdQX3F1QThSS1hJUl9zdjhLTzdXaW02eEVHNGVJZF80ZFozYWYzTU1wQVRuYWx2djY5NnRFcFpBd19mU0RuSUlhaw?oc=5\" target=\"_blank\">Blazers’ Ja Morant, Robert Williams ruled out for rest of Nets game due t",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPa2V5ZFhlbjNFXzdVUHFsazg2cjJKZVgxUVpsS3dsbmpBUUp2YlJoLU5ZQUpPX0dYdGU5QlotbWdhdlh2a0YwZU82TEhFaTdQX3F1QThSS1hJUl9zdjhLTzdXaW02eEVHNGVJZF80ZFozYWYzTU1wQVRuYWx2djY5NnRFcFpBd19mU0RuSUlhaw?oc=5",
+      "ts": 1797911280000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1ntchqi",
+      "sport": "NFL",
+      "title": "Travis Kelce Suffers Ankle Injury In First Quarter vs. Chargers - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiigFBVV95cUxNYlF0RTNWUDFPd1NTOVdLT244ME9FUV9fWGhuUkl5MUlNUzJ5VFJHbENRdFRTQnVjcHlDMHJTTk5FY1pwbzF0MndpbEhlbU5XX0FnY1RNUGxWUUtWZEN4NnI2V09jZlFxZXZ5WXYtVkt5T2FlVkMtSGppVVY5end3T2l2NE0xQUpRd3c?oc=5\" target=\"_blank\">Travis Kelce Suffers Ankle Injury In First Quarter vs. Chargers</a> <font color=",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNYlF0RTNWUDFPd1NTOVdLT244ME9FUV9fWGhuUkl5MUlNUzJ5VFJHbENRdFRTQnVjcHlDMHJTTk5FY1pwbzF0MndpbEhlbU5XX0FnY1RNUGxWUUtWZEN4NnI2V09jZlFxZXZ5WXYtVkt5T2FlVkMtSGppVVY5end3T2l2NE0xQUpRd3c?oc=5",
+      "ts": 1797911132000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_gar6k4",
       "sport": "NBA",
       "title": "Lakers assistant coach gives Austin Reaves new nickname",
@@ -633,6 +1975,25 @@
       "source": "NY Post Sports",
       "url": "https://sports.yahoo.com/nba/articles/lakers-assistant-coach-gives-austin-035511492.html",
       "ts": 1797911711000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_u00fpr",
+      "sport": "NBA",
+      "title": "Lakers assistant coach gives Austin Reaves new nickname - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikgFBVV95cUxNZlFyTEdHblB6ZmxEcGhYQlI3TnZkYzdkVlA2NjBjZExqeTRaUkpRb2RmeXlEaFBBMm9nTmxDSV9OSlBkWEpWV1Z5RjNVZ1AwYkZ5cU9TZ0pCSVBBSWN2S1dWLUw1aThobUFmWGpzcVBOMjdqTDJQQVNJR210WWZsZmxxV2YtTVEtSTMyRjYwRWNGQQ?oc=5\" target=\"_blank\">Lakers assistant coach gives Austin Reaves new nickname</a> <font col",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNZlFyTEdHblB6ZmxEcGhYQlI3TnZkYzdkVlA2NjBjZExqeTRaUkpRb2RmeXlEaFBBMm9nTmxDSV9OSlBkWEpWV1Z5RjNVZ1AwYkZ5cU9TZ0pCSVBBSWN2S1dWLUw1aThobUFmWGpzcVBOMjdqTDJQQVNJR210WWZsZmxxV2YtTVEtSTMyRjYwRWNGQQ?oc=5",
+      "ts": 1797911700000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -739,6 +2100,25 @@
       "sport": "NFL",
       "title": "Patriots coach Mike Vrabel furious about penalties in Kansas City - The New York Times",
       "summary": "<a href=\"https://news.google.com/rss/articles/CBMilAFBVV95cUxOTjNOX0ZtZWtuRzdlVS02cldKdVBSX3FQQ1RjTUxZbTktZXNTN1FkcDQtTXlpNEE0NmplSHRmcF80MDFGMTRNck5sdHpOLTVkSkJDTjBrakNuZ0tNZ3JtMlh4WnZieEpKSlI1SFJUNTh6ZldoOFZCZUhpQnNyLThJUWo5enMtX1dLXzRqSmpQWjVWRUhZ?oc=5\" target=\"_blank\">Patriots coach Mike Vrabel furious about penalties in Kansas City</",
+      "source": "The New York Times",
+      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOTjNOX0ZtZWtuRzdlVS02cldKdVBSX3FQQ1RjTUxZbTktZXNTN1FkcDQtTXlpNEE0NmplSHRmcF80MDFGMTRNck5sdHpOLTVkSkJDTjBrakNuZ0tNZ3JtMlh4WnZieEpKSlI1SFJUNTh6ZldoOFZCZUhpQnNyLThJUWo5enMtX1dLXzRqSmpQWjVWRUhZ?oc=5",
+      "ts": 1797911086000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_kk0i27",
+      "sport": "NFL",
+      "title": "Patriots coach Mike Vrabel furious about penalties in Kansas City - The Athletic - The New York Times",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilAFBVV95cUxOTjNOX0ZtZWtuRzdlVS02cldKdVBSX3FQQ1RjTUxZbTktZXNTN1FkcDQtTXlpNEE0NmplSHRmcF80MDFGMTRNck5sdHpOLTVkSkJDTjBrakNuZ0tNZ3JtMlh4WnZieEpKSlI1SFJUNTh6ZldoOFZCZUhpQnNyLThJUWo5enMtX1dLXzRqSmpQWjVWRUhZ?oc=5\" target=\"_blank\">Patriots coach Mike Vrabel furious about penalties in Kansas City -",
       "source": "The New York Times",
       "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOTjNOX0ZtZWtuRzdlVS02cldKdVBSX3FQQ1RjTUxZbTktZXNTN1FkcDQtTXlpNEE0NmplSHRmcF80MDFGMTRNck5sdHpOLTVkSkJDTjBrakNuZ0tNZ3JtMlh4WnZieEpKSlI1SFJUNTh6ZldoOFZCZUhpQnNyLThJUWo5enMtX1dLXzRqSmpQWjVWRUhZ?oc=5",
       "ts": 1797911086000,
@@ -970,6 +2350,44 @@
       "pinned": false
     },
     {
+      "id": "intel_nhl_n0tdrj",
+      "sport": "NHL",
+      "title": "New Jersey Devils vs New York Rangers Box Score - December 22, 2026 - The Athletic - The New York Times",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMingFBVV95cUxPY1U2Y2JNZmhZaFYwR0dIMEd0enBocE9CSWhyeXpqQnIyeDQzZGpqNVI3MnIzbkRINWpOQ0NpanNGbzVFVWZLTUhCOHhidXplLS1kRmcxYV9HeDloOTMzRGQ1UGdtZV9LZjZJNzFaRUROckU1U2xMRGs5X0F5dWVoTHJDNGJ1THRhZzBvVVJ4ajlzb0NnX00yXzBDZXpyZw?oc=5\" target=\"_blank\">New Jersey Devils vs New York Rangers Box Score - Dec",
+      "source": "The New York Times",
+      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPY1U2Y2JNZmhZaFYwR0dIMEd0enBocE9CSWhyeXpqQnIyeDQzZGpqNVI3MnIzbkRINWpOQ0NpanNGbzVFVWZLTUhCOHhidXplLS1kRmcxYV9HeDloOTMzRGQ1UGdtZV9LZjZJNzFaRUROckU1U2xMRGs5X0F5dWVoTHJDNGJ1THRhZzBvVVJ4ajlzb0NnX00yXzBDZXpyZw?oc=5",
+      "ts": 1797910245000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_37jagq",
+      "sport": "NBA",
+      "title": "Spurs 118, Bucks 103: “Make some 3s and this is a W”",
+      "summary": "The Bucks can’t get it done in a stream-of-consciousness special.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nba/articles/spurs-118-bucks-103-3s-033020171.html",
+      "ts": 1797910220000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_1nf1nlz",
       "sport": "NBA",
       "title": "Heat's Klay Thompson reaches 3,000 career 3-pointers",
@@ -993,6 +2411,46 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_6df554",
+      "sport": "NBA",
+      "title": "San Antonio vs. Milwaukee, Final Score: Spurs finish off Bucks with late burst, 118-103",
+      "summary": "The Slash Brothers - Castle and Harper - picked up where Carter Bryant left off to help the Spurs finish off the Bucks",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nba/articles/san-antonio-vs-milwaukee-final-033004346.html",
+      "ts": 1797910204000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1dor1ii",
+      "sport": "NBA",
+      "title": "Sixers Bell Ringer: Another uneven Sixers effort punished with another loss",
+      "summary": "The Sixers put up yet another uneven effort and were punished for it with their 10th loss of the season.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nba/articles/sixers-bell-ringer-another-uneven-033000363.html",
+      "ts": 1797910200000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "TRAP_WATCH",
+      "priority": 1,
+      "entities": [
+        "Sixers Bell Ringer"
+      ],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_3y6hgi",
       "sport": "NBA",
       "title": "Nets not slowed by load management in upset win over Blazers",
@@ -1007,6 +2465,25 @@
         "COACH_QUOTE"
       ],
       "signalQuality": "TRAP_WATCH",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1wazyw9",
+      "sport": "NFL",
+      "title": "Chiefs Lose Creed Humphrey to Apparent Leg Injury - cwibc.co.id",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiXkFVX3lxTE12ZDBmN09nWnJlM2czR2IzNUtQbGF5M2lOYUNaU1JfYlVHLW40LTczbGFjVXRnVzBiYzkyeGY5ZTFIN0RudHF3M0FXQkJoeTMzOVFuanVSb2xiX3VjaUE?oc=5\" target=\"_blank\">Chiefs Lose Creed Humphrey to Apparent Leg Injury</a> <font color=\"#6f6f6f\">cwibc.co.id</font>",
+      "source": "cwibc.co.id",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE12ZDBmN09nWnJlM2czR2IzNUtQbGF5M2lOYUNaU1JfYlVHLW40LTczbGFjVXRnVzBiYzkyeGY5ZTFIN0RudHF3M0FXQkJoeTMzOVFuanVSb2xiX3VjaUE?oc=5",
+      "ts": 1797910023000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
       "priority": 1,
       "entities": [],
       "pinned": false
@@ -1200,27 +2677,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_1mg7c5f",
-      "sport": "NFL",
-      "title": "Cardinals&#8217; Carson Beck To Start Week 16",
-      "summary": "Carson Beck will get another start for the Cardinals in 2026. Mike LaFleur announced that the rookie third-round pick will start this Sunday against the Saints (per NFL Network&#8217;s Ian Rapoport). He&#8217;ll be replacing Kedon Slovis, who is day-to-day as he nurses an abdominal injury. &#8220;We want obviously the guy that&#8217;s goi",
-      "source": "ProFootballRumors",
-      "url": "https://www.profootballrumors.com/2026/12/cardinals-qb-carson-beck-to-start-week-16",
-      "ts": 1797908805000,
-      "buckets": [
-        "INJURY",
-        "APPOINTED_ROLE"
-      ],
-      "tags": [
-        "INJURY",
-        "APPOINTED_ROLE"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_opfmki",
       "sport": "NBA",
       "title": "Pistons Notes: Duren, Reed, Green, Shooting, Okorie",
@@ -1239,6 +2695,25 @@
       "entities": [
         "Pistons Notes"
       ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_achzct",
+      "sport": "NBA",
+      "title": "3 things to consider before the Mavericks take on the Warriors",
+      "summary": "The Mavericks kick off a short road trip against the Warriors.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nba/articles/3-things-consider-mavericks-warriors-031725200.html",
+      "ts": 1797909445000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
       "pinned": false
     },
     {
@@ -1263,6 +2738,27 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_1mg7c5f",
+      "sport": "NFL",
+      "title": "Cardinals&#8217; Carson Beck To Start Week 16",
+      "summary": "Carson Beck will get another start for the Cardinals in 2026. Mike LaFleur announced that the rookie third-round pick will start this Sunday against the Saints (per NFL Network&#8217;s Ian Rapoport). He&#8217;ll be replacing Kedon Slovis, who is day-to-day as he nurses an abdominal injury. &#8220;We want obviously the guy that&#8217;s goi",
+      "source": "ProFootballRumors",
+      "url": "https://www.profootballrumors.com/2026/12/cardinals-qb-carson-beck-to-start-week-16",
+      "ts": 1797908805000,
+      "buckets": [
+        "INJURY",
+        "APPOINTED_ROLE"
+      ],
+      "tags": [
+        "INJURY",
+        "APPOINTED_ROLE"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nhl_8u9bwr",
       "sport": "NHL",
       "title": "Bruins make emergency recall for Tuesday vs. Islanders - 98.5 The Sports Hub",
@@ -1270,25 +2766,6 @@
       "source": "98.5 The Sports Hub",
       "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPRDluSEZDbU1ydURPbHAwMzJ6bk41Q3lzeUhiUnlDcXUyMEtfeFVPdEpKYjNwNDJ0X1ltUlUtUmRNVldEUzltdDhTOVpEOUVYbFpNVlYtWmxnd1NSUFFCQzVuckotMWFQdWJUc0dBQjBia1hYSUkzblFoOUpBNFNYYW9RVVVDTnRVRVlOM25FZGF1bmhqdzk0?oc=5",
       "ts": 1797909360000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1kr9icj",
-      "sport": "NBA",
-      "title": "Klay Thompson hits 3,000th-career 3-pointer while powering Heat past Bulls, joining only Stephen Curry and James Harden",
-      "summary": "Klay Thompson was already third on the NBA's all-time 3-pointers list after he passed Ray Allen earlier this season.",
-      "source": "Yahoo Sports",
-      "url": "https://sports.yahoo.com/nba/breaking-news/article/klay-thompson-hits-3000th-career-3-pointer-while-powering-heat-past-bulls-joining-only-stephen-curry-and-james-harden-031500340.html",
-      "ts": 1797909300000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -1339,6 +2816,25 @@
       ],
       "signalQuality": "NEUTRAL",
       "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1kr9icj",
+      "sport": "NBA",
+      "title": "Klay Thompson hits 3,000th-career 3-pointer while powering Heat past Bulls, joining only Stephen Curry and James Harden",
+      "summary": "Klay Thompson was already third on the NBA's all-time 3-pointers list after he passed Ray Allen earlier this season.",
+      "source": "Yahoo Sports",
+      "url": "https://sports.yahoo.com/nba/breaking-news/article/klay-thompson-hits-3000th-career-3-pointer-while-powering-heat-past-bulls-joining-only-stephen-curry-and-james-harden-031500340.html",
+      "ts": 1797909300000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
       "entities": [],
       "pinned": false
     },
@@ -1595,6 +3091,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_1uzj9pz",
+      "sport": "NBA",
+      "title": "Ja Morant Faces Injury Concern During Blazers Game in Brooklyn - Peradaban.id",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMia0FVX3lxTE9pUmRTdE13MDU2bXBDWlFIdnFlMHlxa2Z4Ynk5cFlTOGEwWC1JbUxvbEtlVTR1TU5rd1huVEhfSU0zS3hDc3llWTZMUExNQzlhUmJPN0Y5Wkg5X0tDbEhxdnJKc3JmSlNCR1Vj?oc=5\" target=\"_blank\">Ja Morant Faces Injury Concern During Blazers Game in Brooklyn</a> <font color=\"#6f6f6f\">Peradaban.id</font>",
+      "source": "Peradaban.id",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9pUmRTdE13MDU2bXBDWlFIdnFlMHlxa2Z4Ynk5cFlTOGEwWC1JbUxvbEtlVTR1TU5rd1huVEhfSU0zS3hDc3llWTZMUExNQzlhUmJPN0Y5Wkg5X0tDbEhxdnJKc3JmSlNCR1Vj?oc=5",
+      "ts": 1797908088000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_gjru41",
       "sport": "NBA",
       "title": "Grayson Allen scores 22, Coby White comes up big late as Hornets hold off 76ers 107-96",
@@ -1768,6 +3283,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_168ntki",
+      "sport": "NFL",
+      "title": "Andy Reid Targets Historic NFL Milestone Against Patriots - Peradaban.id",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMibEFVX3lxTE9UY08wSjU3b0xKS0pTYW1qcEdNcmprVkpkdkV4R0RuMlZRVWNWU1JtRnR1MGZkYzd2ajVXSHZXaS1BMGQ5WWZwZkFPc3gxNUFkME9WNU93QlhxZmVuWDlHMXljajE0QVNnNWlfeQ?oc=5\" target=\"_blank\">Andy Reid Targets Historic NFL Milestone Against Patriots</a> <font color=\"#6f6f6f\">Peradaban.id</font>",
+      "source": "Peradaban.id",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9UY08wSjU3b0xKS0pTYW1qcEdNcmprVkpkdkV4R0RuMlZRVWNWU1JtRnR1MGZkYzd2ajVXSHZXaS1BMGQ5WWZwZkFPc3gxNUFkME9WNU93QlhxZmVuWDlHMXljajE0QVNnNWlfeQ?oc=5",
+      "ts": 1797907483000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_15bzbjj",
       "sport": "NBA",
       "title": "Jalen Brunson injury update: Knicks captain ruled out vs. Cavaliers with left wrist soreness - VAVEL.com",
@@ -1783,6 +3317,25 @@
       ],
       "signalQuality": "REAL_SHIFT",
       "priority": 3,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1kmtjjo",
+      "sport": "NBA",
+      "title": "Cavaliers 107, Knicks 100: Scenes from the end of the road in Cleveland",
+      "summary": "No Brunson, no offensive rhythm, and no lead for the Knicks in Cleveland.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nba/articles/cavaliers-107-knicks-100-scenes-024354987.html",
+      "ts": 1797907434000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
       "entities": [],
       "pinned": false
     },
@@ -1849,6 +3402,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nfl_1lx80mr",
+      "sport": "NFL",
+      "title": "Andy Reid Targets Historic NFL Milestone Against Patriots - BeritaJejaring.co.id",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiekFVX3lxTFBuakItLVFGckF5MTJPbzVjemlhc2pxZk9WbHZidjQ4MTI0aVJFVURHWTJEblhzRGlRZGpmcHo0UVBURVFKSFZaODdWQ0xxWHpVeEpFbHFLdVFIU2REdnd2cXlYQ3BnLTNLSW9JLVIzVUpDNFpQYmd5OWd3?oc=5\" target=\"_blank\">Andy Reid Targets Historic NFL Milestone Against Patriots</a> <font color=\"#6f6f6f\">BeritaJejaring.co.i",
+      "source": "BeritaJejaring.co.id",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBuakItLVFGckF5MTJPbzVjemlhc2pxZk9WbHZidjQ4MTI0aVJFVURHWTJEblhzRGlRZGpmcHo0UVBURVFKSFZaODdWQ0xxWHpVeEpFbHFLdVFIU2REdnd2cXlYQ3BnLTNLSW9JLVIzVUpDNFpQYmd5OWd3?oc=5",
+      "ts": 1797907351000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nba_fwvw1e",
       "sport": "NBA",
       "title": "New York Knicks vs. Cleveland Cavaliers: Game Highlights",
@@ -1871,6 +3443,25 @@
         "Sam Merrill",
         "James Harden"
       ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_12cwzwc",
+      "sport": "NBA",
+      "title": "Pistons vs. Thunder Injury Report: 9 Players Ruled Out - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMijgFBVV95cUxPa2lfcWM1cnJoQ09pbHFIczBKNEtKVkNtUHAwZS1zVTBISlp1cHBlZGtUZU9fQy1XWTByYkFfZnBEX0pQVDlDVi1ueUtYLVNYUW5ndGVkUTkxQmNzdEkzN0FUaHVLcDZFLURnV0ZMVjIwdUZkTzdXV2M0LVJxYnI3M2NiUjVhcnluYWxCallR?oc=5\" target=\"_blank\">Pistons vs. Thunder Injury Report: 9 Players Ruled Out</a> <font color=\"#6f",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPa2lfcWM1cnJoQ09pbHFIczBKNEtKVkNtUHAwZS1zVTBISlp1cHBlZGtUZU9fQy1XWTByYkFfZnBEX0pQVDlDVi1ueUtYLVNYUW5ndGVkUTkxQmNzdEkzN0FUaHVLcDZFLURnV0ZMVjIwdUZkTzdXV2M0LVJxYnI3M2NiUjVhcnluYWxCallR?oc=5",
+      "ts": 1797906539000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [],
       "pinned": false
     },
     {
@@ -1958,6 +3549,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nba_1oj9qlh",
+      "sport": "NBA",
+      "title": "Gary Payton II (ankle) questionable vs. Dallas - NBC Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMisAFBVV95cUxQcUR2LVZWdFcwZUotYlFRb21WaEJyMnFUTmR3OGhQb2t1SXVoQkJRdE5LTllFNVQxdk9TUjFiQllEQ3VlN2RvSzBJdVNnX05pdFRMVDNsNnR6R2hpZEc2c01kS2V1MmZGSGhtWE9EU2M1UUdmaEd4UWY2eUMtaFVzb0xxeGl2a1ZyeVk5aTdFYmNaeEI5OVVBb1ZlU1BZRF9qdDNoR0ZOcVFTRkJkTHRMWQ?oc=5\" target=\"_blank\">Gary Payton II (ankle) questi",
+      "source": "NBC Sports",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQcUR2LVZWdFcwZUotYlFRb21WaEJyMnFUTmR3OGhQb2t1SXVoQkJRdE5LTllFNVQxdk9TUjFiQllEQ3VlN2RvSzBJdVNnX05pdFRMVDNsNnR6R2hpZEc2c01kS2V1MmZGSGhtWE9EU2M1UUdmaEd4UWY2eUMtaFVzb0xxeGl2a1ZyeVk5aTdFYmNaeEI5OVVBb1ZlU1BZRF9qdDNoR0ZOcVFTRkJkTHRMWQ?oc=5",
+      "ts": 1797906416000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nfl_t0ko63",
       "sport": "NFL",
       "title": "Andy Reid Targets Historic NFL Milestone Against Patriots - Limapagi",
@@ -2011,6 +3621,27 @@
       ],
       "signalQuality": "NEUTRAL",
       "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_14b5t44",
+      "sport": "NFL",
+      "title": "Jaguars expect QB Trevor Lawrence to clear concussion protocol and play at the Cowboys - Laredo Morning Times",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMinAFBVV95cUxOUGJmMVhxd2lJZUJNYzVtZ2hySFA5Y0I3NmpoSHdDeWRlbkVtdUtmMHMzaDBNWEozbk81R2xNeHhzZnRhc3dkUkE1NmNRd0swZF9DUTNQV2VYZk9tU0RvNXFRZXk3MnBsNkRHb2ZERUhuQWRlTE95SHgwazhUNzVlcEdhUTlKbWlQS244TXphR084bDlXWE4xU09FMVU?oc=5\" target=\"_blank\">Jaguars expect QB Trevor Lawrence to clear concussion pr",
+      "source": "Laredo Morning Times",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUGJmMVhxd2lJZUJNYzVtZ2hySFA5Y0I3NmpoSHdDeWRlbkVtdUtmMHMzaDBNWEozbk81R2xNeHhzZnRhc3dkUkE1NmNRd0swZF9DUTNQV2VYZk9tU0RvNXFRZXk3MnBsNkRHb2ZERUhuQWRlTE95SHgwazhUNzVlcEdhUTlKbWlQS244TXphR084bDlXWE4xU09FMVU?oc=5",
+      "ts": 1797906331000,
+      "buckets": [
+        "INJURY",
+        "QB_HABIT"
+      ],
+      "tags": [
+        "INJURY",
+        "QB_HABIT"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
       "entities": [],
       "pinned": false
     },
@@ -2094,46 +3725,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nba_h3umto",
-      "sport": "NBA",
-      "title": "Robert Williams Injury: Won't return Monday - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimgFBVV95cUxNUHdfWjM5S2ZHeVZkcFBONzk3eGZrMERDSHRiYXdkdnBiQ08zU0NjMnBpRlhEMUtHb3FGSUVERmhqZ3JiRXRKckV6eWhJSmNZbHNFaVNlZmoyLW1HaklNNnZGX1UzcWVlODhrNFMyTlZTb0p4U19sZl9leU1EU01PY20xLW5CazJ2QTFWYU1xQ0ZqUy14N3M3eUFn?oc=5\" target=\"_blank\">Robert Williams Injury: Won't return Monday</a> <font color",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNUHdfWjM5S2ZHeVZkcFBONzk3eGZrMERDSHRiYXdkdnBiQ08zU0NjMnBpRlhEMUtHb3FGSUVERmhqZ3JiRXRKckV6eWhJSmNZbHNFaVNlZmoyLW1HaklNNnZGX1UzcWVlODhrNFMyTlZTb0p4U19sZl9leU1EU01PY20xLW5CazJ2QTFWYU1xQ0ZqUy14N3M3eUFn?oc=5",
-      "ts": 1797906577000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Robert Williams Injury"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_mlgryh",
-      "sport": "NBA",
-      "title": "Sam Merrill shoots the lights out in 107-100 win over Knicks",
-      "summary": "The Cavs have won back to back games for the first time all month.",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nba/articles/sam-merrill-shoots-lights-107-022918758.html",
-      "ts": 1797906558000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nfl_1rgtj94",
       "sport": "NFL",
       "title": "Kenneth Walker III becomes Chiefs' first 1,000-yard rusher since Patrick Mahomes took over as starting quarterback",
@@ -2155,152 +3746,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nba_zgm2yp",
-      "sport": "NBA",
-      "title": "T.J. McConnell Injury: Won't play Monday - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikwFBVV95cUxNblFobE1OWVdrc2VNNnNnODJDVWV1eDdxR2pCSktRQkF3a0JxejZqSkFkcTdNMl9sSG54cE5lcmkyWVhRS1VESDhJN0VaTkozZGtmN1hFaE83Y1YwM05BWURPekM2RlpibTJISXFSU3N0VkI3bDNaelRLUFBaS1N2el81NzMwNkdJdGVDQUFBczVseHc?oc=5\" target=\"_blank\">T.J. McConnell Injury: Won't play Monday</a> <font color=\"#6f6f6f\">R",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNblFobE1OWVdrc2VNNnNnODJDVWV1eDdxR2pCSktRQkF3a0JxejZqSkFkcTdNMl9sSG54cE5lcmkyWVhRS1VESDhJN0VaTkozZGtmN1hFaE83Y1YwM05BWURPekM2RlpibTJISXFSU3N0VkI3bDNaelRLUFBaS1N2el81NzMwNkdJdGVDQUFBczVseHc?oc=5",
-      "ts": 1797905905000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "T.J. McConnell Injury"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_l18x6c",
-      "sport": "NBA",
-      "title": "Ja Morant: Won't return Monday",
-      "summary": "Morant (nose) won't return to Monday's game versus the Nets. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NBA",
-      "url": "https://www.rotowire.com//basketball/player/ja-morant-4761",
-      "ts": 1797906480000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Ja Morant"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1v9ges2",
-      "sport": "NBA",
-      "title": "Ja Morant Injury: Won't return Monday - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikgFBVV95cUxPanZld2FhRE1faE5qMWJGSEs2bGY1X0dIUnJLbEFDbzdXa1BadkJ5OTZFdWJXUlAyZG05TDBjMmJZQm83OWctZHZ4bGQzdXU2RENZWXVRYnBUNkxNcW0tbE1aeWN1STJoaGVyUkFNYTF2TU15X0NBVWJIbWd3UGVWdUVPdFEtSU9jNTNpV2lhLWhrZw?oc=5\" target=\"_blank\">Ja Morant Injury: Won't return Monday</a> <font color=\"#6f6f6f\">RotoW",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPanZld2FhRE1faE5qMWJGSEs2bGY1X0dIUnJLbEFDbzdXa1BadkJ5OTZFdWJXUlAyZG05TDBjMmJZQm83OWctZHZ4bGQzdXU2RENZWXVRYnBUNkxNcW0tbE1aeWN1STJoaGVyUkFNYTF2TU15X0NBVWJIbWd3UGVWdUVPdFEtSU9jNTNpV2lhLWhrZw?oc=5",
-      "ts": 1797906450000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Ja Morant Injury"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1avdn5c",
-      "sport": "NBA",
-      "title": "Jaylen Wells Injury: Helped to locker room Monday - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiowFBVV95cUxQWHBmc01jRXhQMmw3NU5STXFJbkpPLW5GNGtNaks1YlJDSFVSMUtSQktVX2dMN1VBS1NfVVFSLWZ0THB4MFY4UXc2czI2OHAyTUJMYTBlOWg1bTZSMk9FYVNhV3d1MXVxN2RkeUhBcjgxYWtNSGRSYVBMMllJUk5vbDJFSEhBcmNxc3QtQVNsSlF3OUx0d2lqSXlHTWdGSnQwOGxv?oc=5\" target=\"_blank\">Jaylen Wells Injury: Helped to locker room Mond",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQWHBmc01jRXhQMmw3NU5STXFJbkpPLW5GNGtNaks1YlJDSFVSMUtSQktVX2dMN1VBS1NfVVFSLWZ0THB4MFY4UXc2czI2OHAyTUJMYTBlOWg1bTZSMk9FYVNhV3d1MXVxN2RkeUhBcjgxYWtNSGRSYVBMMllJUk5vbDJFSEhBcmNxc3QtQVNsSlF3OUx0d2lqSXlHTWdGSnQwOGxv?oc=5",
-      "ts": 1797906435000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Jaylen Wells Injury"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_11lsc4x",
-      "sport": "NBA",
-      "title": "Ja Morant: Questionable to return https://www.rotowire.com/basketball/player/ja-morant-4761",
-      "summary": "",
-      "source": "📱 Social · RotoWire NBA",
-      "url": "https://bsky.app/profile/rotowirenba.bsky.social/post/3n57y5e3hxu2f",
-      "ts": 1797905633000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 3,
-      "isSocial": true,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1d9oe7z",
-      "sport": "NBA",
-      "title": "Ja Morant: Questionable to return",
-      "summary": "Morant is questionable to return to Monday's game in Brooklyn due to a nose contusion. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NBA",
-      "url": "https://www.rotowire.com//basketball/player/ja-morant-4761",
-      "ts": 1797905640000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Ja Morant"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1fo8925",
-      "sport": "NBA",
-      "title": "Ja Morant Injury: Questionable to return - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilwFBVV95cUxOR01VcjU2YWNiczBLcXZ1ZHRHdkg4N1ltb21mUFp2OFExbFFsVV9KUjVXa2FoejJWS0Z1RnBETGVIaGVQUlRSNlY3cENPbV9JdmVBUXdLWnoyc1JQcGFxWEQtdEsxNmVmeHNxMUZyNWVkZVRqZElhemt4ZmdMRGlBSmJGd3pUUUVkaTdhbnQtNmZjOEtRcjdr?oc=5\" target=\"_blank\">Ja Morant Injury: Questionable to return</a> <font color=\"#6f6f",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOR01VcjU2YWNiczBLcXZ1ZHRHdkg4N1ltb21mUFp2OFExbFFsVV9KUjVXa2FoejJWS0Z1RnBETGVIaGVQUlRSNlY3cENPbV9JdmVBUXdLWnoyc1JQcGFxWEQtdEsxNmVmeHNxMUZyNWVkZVRqZElhemt4ZmdMRGlBSmJGd3pUUUVkaTdhbnQtNmZjOEtRcjdr?oc=5",
-      "ts": 1797905633000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Ja Morant Injury"
-      ],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_12h5ah0",
       "sport": "NHL",
       "title": "Flyers Adjust Lineup After Tippett and Michkov Injuries - cwibc.co.id",
@@ -2308,25 +3753,6 @@
       "source": "cwibc.co.id",
       "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1NTVlDNW5WQVZlQ3NlN3dUMm9UajlPV3F4ODhZRlUzelg2N0dERVcxQ1ZkWkZjb0dWLU9QR1MxZWxQM196UmliMEhEYml5QXVSQ1NNanBycDl2Xy0ycHUzcDZNR3lZZw?oc=5",
       "ts": 1797905875000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_cui1yx",
-      "sport": "NBA",
-      "title": "The touching reason why Aaron Gordon will wear Blake Griffin's number with Clippers",
-      "summary": "Aaron Gordon took the court at Intuit Dome for his Clippers debut with Blake Griffin's iconic No. 32 on his back. Here's why the Clippers allowed it.",
-      "source": "USA TODAY Sports",
-      "url": "https://sports.yahoo.com/nba/articles/touching-reason-why-aaron-gordon-021400736.html",
-      "ts": 1797905640000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -2354,6 +3780,25 @@
       ],
       "signalQuality": "NEUTRAL",
       "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_l3vcou",
+      "sport": "NFL",
+      "title": "Jaguars Get Brutal Injury News After Clinching AFC South Title - Heavy.com",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikgFBVV95cUxNYTZvY1k5VGdxM2wtZU1OOF8zdkNqUjlUUGZXOWNYNmRXQWFOQlV6MUhVa0M2RkVtQmxhY3VQWWE4MGtUS0FoZ3Y4MG9BZHlRV3ZRTmFDZ2NvZXBiOE5Tdzg2YXo4NlVhS0ZLOWYxRTRrMEFFZXc0OUFJM015enJqNkZaa0ljRWtwS1lSZURQcElOUQ?oc=5\" target=\"_blank\">Jaguars Get Brutal Injury News After Clinching AFC South Title</a> <f",
+      "source": "Heavy.com",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNYTZvY1k5VGdxM2wtZU1OOF8zdkNqUjlUUGZXOWNYNmRXQWFOQlV6MUhVa0M2RkVtQmxhY3VQWWE4MGtUS0FoZ3Y4MG9BZHlRV3ZRTmFDZ2NvZXBiOE5Tdzg2YXo4NlVhS0ZLOWYxRTRrMEFFZXc0OUFJM015enJqNkZaa0ljRWtwS1lSZURQcElOUQ?oc=5",
+      "ts": 1797905460000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
       "entities": [],
       "pinned": false
     },
@@ -2400,25 +3845,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nba_1req41f",
-      "sport": "NBA",
-      "title": "Blazers Hit With Double Injury Blow Amid Damian Lillard’s Absence - Heavy.com",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiogFBVV95cUxNTUtwcGdQdC1NYzh3anBUU1htNzlTR3hGNHphd2xheE1tZEhhNGJiRE1haTJuN2FBTW05U3VtQzZzSmhocWJPZjFIZlpkUlllb3JqV0lFdmFQeEEtTE8xOUI5YW9wUGRvVHpZNm5jeTNBQjRqY05mQzNiZmtuaGhZeTBMN0JCSk1ORGlTSTI1X0V2SlcyN280WU1fdnpHaHV4dHc?oc=5\" target=\"_blank\">Blazers Hit With Double Injury Blow Amid Damian ",
-      "source": "Heavy.com",
-      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNTUtwcGdQdC1NYzh3anBUU1htNzlTR3hGNHphd2xheE1tZEhhNGJiRE1haTJuN2FBTW05U3VtQzZzSmhocWJPZjFIZlpkUlllb3JqV0lFdmFQeEEtTE8xOUI5YW9wUGRvVHpZNm5jeTNBQjRqY05mQzNiZmtuaGhZeTBMN0JCSk1ORGlTSTI1X0V2SlcyN280WU1fdnpHaHV4dHc?oc=5",
-      "ts": 1797905100000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_11s7abt",
       "sport": "NHL",
       "title": "FOLLOW LIVE: Utah vs Vancouver - NHL.com",
@@ -2437,207 +3863,6 @@
       "entities": [
         "FOLLOW LIVE"
       ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_18p1olx",
-      "sport": "NBA",
-      "title": "Aaron Gordon: Starting in Clippers debut",
-      "summary": "Gordon is in the starting lineup for Monday's game against the Nuggets, NBA writer Justin Russo reports. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NBA",
-      "url": "https://www.rotowire.com//basketball/player/aaron-gordon-3577",
-      "ts": 1797904380000,
-      "buckets": [
-        "APPOINTED_ROLE"
-      ],
-      "tags": [
-        "APPOINTED_ROLE"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [
-        "Aaron Gordon"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_103m220",
-      "sport": "NBA",
-      "title": "Aaron Gordon: Starting in Clippers debut https://www.rotowire.com/basketball/player/aaron-gordon-3577",
-      "summary": "",
-      "source": "📱 Social · RotoWire NBA",
-      "url": "https://bsky.app/profile/rotowirenba.bsky.social/post/3n57wxk4z6v26",
-      "ts": 1797904364000,
-      "buckets": [
-        "APPOINTED_ROLE"
-      ],
-      "tags": [
-        "APPOINTED_ROLE"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "isSocial": true,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_qjm2ir",
-      "sport": "NBA",
-      "title": "Southwest Notes: Harris, Wemby, Mavs, Boozer, Pelicans",
-      "summary": "It took longer than anticipated for Tobias Harris to make his Spurs debut, but now that the veteran forward has recovered from the calf injury that sidelined him for the first 25 games of the season, star big man Victor Wembanyama is enjoying playing with his new teammate, as Tom Orsborn of The San Antonio [&#8230;]",
-      "source": "HoopsRumors",
-      "url": "https://www.hoopsrumors.com/2026/12/southwest-notes-harris-wemby-mavs-boozer-pelicans.html",
-      "ts": 1797904934000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Southwest Notes"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1mvbsgt",
-      "sport": "NBA",
-      "title": "Matisse Thybulle: Will play Monday",
-      "summary": "Thybulle (knee) will play Monday against the Pacers, Dan Woike of The Athletic reports. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NBA",
-      "url": "https://www.rotowire.com//basketball/player/matisse-thybulle-4802",
-      "ts": 1797904500000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Matisse Thybulle"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_rnk2ir",
-      "sport": "NBA",
-      "title": "Robert Williams Injury: Questionable to return Monday - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiqAFBVV95cUxObEtZUmlBelhET0NOZXJoeU83ZGo3eTdIOWZua3hEdzRnSEllNGlLaEFpaUVZaFRYamhMcFR0cGxTWXhhLTBlZzl5Zng1MzFOdFA3cndkeHNjam0zY245WHoxckc1RGVPcFA3ZVBKazEweTdKUjJNaU16NXYzaUx4ak4wWDNZWEtmSHhsdU14YU1IMklEMFVZZDBQUHpKaDNISFN1dzI5Z1g?oc=5\" target=\"_blank\">Robert Williams Injury: Questionable to ",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxObEtZUmlBelhET0NOZXJoeU83ZGo3eTdIOWZua3hEdzRnSEllNGlLaEFpaUVZaFRYamhMcFR0cGxTWXhhLTBlZzl5Zng1MzFOdFA3cndkeHNjam0zY245WHoxckc1RGVPcFA3ZVBKazEweTdKUjJNaU16NXYzaUx4ak4wWDNZWEtmSHhsdU14YU1IMklEMFVZZDBQUHpKaDNISFN1dzI5Z1g?oc=5",
-      "ts": 1797904479000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Robert Williams Injury"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1a85rrq",
-      "sport": "NBA",
-      "title": "Lakers Get Encouraging Injury News After Latest Setback - Heavy.com",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimAFBVV95cUxNeWM1ZlNQbmYzVnk1N0VpRG5rRlN4Znl6cVA3QlM2MTJCNTdmUFNVUVdZbFJrQ0pTQ1ViQUh3WE9MUmJwSjVaWWh6cU5Bd0hjNk9OVzdZMXRqX3Q3aEdESHZzRENFalhRRGUzT1VhaXk0NUkzRU5WRTd1OEN2dmlyQm9wR0pxcFhQNVgtOW9xSUdYeEU3Q1RtMQ?oc=5\" target=\"_blank\">Lakers Get Encouraging Injury News After Latest Setback</a> <",
-      "source": "Heavy.com",
-      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNeWM1ZlNQbmYzVnk1N0VpRG5rRlN4Znl6cVA3QlM2MTJCNTdmUFNVUVdZbFJrQ0pTQ1ViQUh3WE9MUmJwSjVaWWh6cU5Bd0hjNk9OVzdZMXRqX3Q3aEdESHZzRENFalhRRGUzT1VhaXk0NUkzRU5WRTd1OEN2dmlyQm9wR0pxcFhQNVgtOW9xSUdYeEU3Q1RtMQ?oc=5",
-      "ts": 1797904620000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_102bqs9",
-      "sport": "NFL",
-      "title": "NFL News, Football Rumors - RealGM - RealGM",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiSEFVX3lxTE9PbS1CUzVHd1RISFBOelAwdlhjbmYxb1lGTDJFcHdWcWstYkMycGF5a21aMk1uMzdWVFFPaVdpTnNxNUs5TmR0WA?oc=5\" target=\"_blank\">NFL News, Football Rumors - RealGM</a> <font color=\"#6f6f6f\">RealGM</font>",
-      "source": "RealGM",
-      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9PbS1CUzVHd1RISFBOelAwdlhjbmYxb1lGTDJFcHdWcWstYkMycGF5a21aMk1uMzdWVFFPaVdpTnNxNUs5TmR0WA?oc=5",
-      "ts": 1797904483000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_17sbjp",
-      "sport": "NFL",
-      "title": "Cardinals name Carson Beck starting QB for Week 16 vs. Saints - National Football Post",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirAFBVV95cUxNU2lsV0prSVhOTUt4c0RYbUxRcDA1Mzg0Z2RfTXpCN1FIX2R2ZXFZZE10bGFSa01FNnpsSDNFcWdhSGh0VVp5TFA0dkdYZndEbWxseVI2UE10YzgwQ3ZaLXVHZVJWc2x6UjJWR2hIOXV0MXJ4UnE0dE9XR0NTb2xZM0d3aE1zeGxmNmprNlJOaXBkNUlsM3dOVklXUTZVVEozWW82ZkoyVmp5NmpN?oc=5\" target=\"_blank\">Cardinals name Carson Beck starting",
-      "source": "National Football Post",
-      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNU2lsV0prSVhOTUt4c0RYbUxRcDA1Mzg0Z2RfTXpCN1FIX2R2ZXFZZE10bGFSa01FNnpsSDNFcWdhSGh0VVp5TFA0dkdYZndEbWxseVI2UE10YzgwQ3ZaLXVHZVJWc2x6UjJWR2hIOXV0MXJ4UnE0dE9XR0NTb2xZM0d3aE1zeGxmNmprNlJOaXBkNUlsM3dOVklXUTZVVEozWW82ZkoyVmp5NmpN?oc=5",
-      "ts": 1797903879000,
-      "buckets": [
-        "APPOINTED_ROLE",
-        "QB_HABIT"
-      ],
-      "tags": [
-        "APPOINTED_ROLE",
-        "QB_HABIT"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_2bypu8",
-      "sport": "NFL",
-      "title": "Commanders Place K Drew Stevens On IR, Claim K Riley Patterson",
-      "summary": "The Commanders will have to navigate the rest of the regular season without their kicker. The team announced that Drew Stevens has been placed on injured reserve. According to Nicki Jhabvala of The Athletic, Stevens suffered a hamstring strain that will sideline him for the rest of the regular season. The team has already found [&#8230;]",
-      "source": "ProFootballRumors",
-      "url": "https://www.profootballrumors.com/2026/12/commanders-place-k-drew-stevens-on-ir-claim-k-riley-patterson",
-      "ts": 1797904341000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_19mho1o",
-      "sport": "NFL",
-      "title": "Kenneth Walker tops 1,000 yards, scores tying TD",
-      "summary": "Walker is the team's first 1,000-yard rusher since Kareem Hunt in 2017, the year before Patrick Mahomes became the full-time starter.",
-      "source": "ProFootball Talk on NBC Sports",
-      "url": "https://sports.yahoo.com/nfl/articles/kenneth-walker-tops-1-000-015034403.html",
-      "ts": 1797904234000,
-      "buckets": [
-        "APPOINTED_ROLE"
-      ],
-      "tags": [
-        "APPOINTED_ROLE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
       "pinned": false
     },
     {
@@ -2660,32 +3885,13 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_2r7s89",
+      "id": "intel_nfl_102bqs9",
       "sport": "NFL",
-      "title": "Eagles issue estimated injury report ahead of Texans game",
-      "summary": "The latest news and updates ahead of Week 16.",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/eagles-issue-estimated-injury-report-015227867.html",
-      "ts": 1797904347000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_w6plms",
-      "sport": "NFL",
-      "title": "Eagles issue estimated injury report ahead of Texans game - Yahoo Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikwFBVV95cUxQLXBuMzZpS3dZSmVCRC0zbm1jVnpkMlE1eTNlWG9ZYWM5R3dwdzl4QnBCSHYybXdSWlFzSnpRQ0R1T21JUVFuZVA3bkF1V0hzWE14UjExVFhhUjU3VENwenNzYkVEcmdSSXJlYkhNTGFCNDlfR1hGMWdfSnZyQ3V2ZjdqVUxJcUhUbXBkNDNrWEMzbk0?oc=5\" target=\"_blank\">Eagles issue estimated injury report ahead of Texans game</a> <font ",
-      "source": "Yahoo Sports",
-      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQLXBuMzZpS3dZSmVCRC0zbm1jVnpkMlE1eTNlWG9ZYWM5R3dwdzl4QnBCSHYybXdSWlFzSnpRQ0R1T21JUVFuZVA3bkF1V0hzWE14UjExVFhhUjU3VENwenNzYkVEcmdSSXJlYkhNTGFCNDlfR1hGMWdfSnZyQ3V2ZjdqVUxJcUhUbXBkNDNrWEMzbk0?oc=5",
-      "ts": 1797904320000,
+      "title": "NFL News, Football Rumors - RealGM - RealGM",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiSEFVX3lxTE9PbS1CUzVHd1RISFBOelAwdlhjbmYxb1lGTDJFcHdWcWstYkMycGF5a21aMk1uMzdWVFFPaVdpTnNxNUs5TmR0WA?oc=5\" target=\"_blank\">NFL News, Football Rumors - RealGM</a> <font color=\"#6f6f6f\">RealGM</font>",
+      "source": "RealGM",
+      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9PbS1CUzVHd1RISFBOelAwdlhjbmYxb1lGTDJFcHdWcWstYkMycGF5a21aMk1uMzdWVFFPaVdpTnNxNUs5TmR0WA?oc=5",
+      "ts": 1797904483000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -2781,90 +3987,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_9i8ow2",
-      "sport": "NFL",
-      "title": "Cardinals name Carson Beck starting QB for Week 16 vs. Saints - Reuters",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMipwFBVV95cUxQMF9yYjJlNzlxbVhTOFNqdGgxbVp5cl9qWGlIbnJDRllQNlBxSlVmcUR1aVRMeWVieU1aY21XTHVPbDdWVWV1ZXlLVzNRcldqYzZjeXUyX2ozMGVoYmItSGIxbHdKR2hrYVBNQjFUdDJBdEJ5OF81VHRKNl9YOGZyZkdZVG9MdVYteDRaNWdyTnFuSThCcTVvenVpSmg2QTBYQklBRTRNVQ?oc=5\" target=\"_blank\">Cardinals name Carson Beck starting QB fo",
-      "source": "Reuters",
-      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQMF9yYjJlNzlxbVhTOFNqdGgxbVp5cl9qWGlIbnJDRllQNlBxSlVmcUR1aVRMeWVieU1aY21XTHVPbDdWVWV1ZXlLVzNRcldqYzZjeXUyX2ozMGVoYmItSGIxbHdKR2hrYVBNQjFUdDJBdEJ5OF81VHRKNl9YOGZyZkdZVG9MdVYteDRaNWdyTnFuSThCcTVvenVpSmg2QTBYQklBRTRNVQ?oc=5",
-      "ts": 1797903489000,
-      "buckets": [
-        "APPOINTED_ROLE",
-        "QB_HABIT"
-      ],
-      "tags": [
-        "APPOINTED_ROLE",
-        "QB_HABIT"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1t7tpnl",
-      "sport": "NFL",
-      "title": "Cardinals name Carson Beck starting QB for Week 16 vs. Saints - Miami Herald",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMibEFVX3lxTE14Tm1wSTZLdnRuMVBBNl9wZ1hVcHJncFRsUGVYLURkb1NZckFmQ280TEVyYWJaUTRadzNhS21fMFFwRXk4N1hqaVZPWm9jX3g3ZTg4VUFwMVloUVQ3MXhHRExoTU9sY1NrV2pSVw?oc=5\" target=\"_blank\">Cardinals name Carson Beck starting QB for Week 16 vs. Saints</a> <font color=\"#6f6f6f\">Miami Herald</font>",
-      "source": "Miami Herald",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE14Tm1wSTZLdnRuMVBBNl9wZ1hVcHJncFRsUGVYLURkb1NZckFmQ280TEVyYWJaUTRadzNhS21fMFFwRXk4N1hqaVZPWm9jX3g3ZTg4VUFwMVloUVQ3MXhHRExoTU9sY1NrV2pSVw?oc=5",
-      "ts": 1797903060000,
-      "buckets": [
-        "APPOINTED_ROLE",
-        "QB_HABIT"
-      ],
-      "tags": [
-        "APPOINTED_ROLE",
-        "QB_HABIT"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_qd2ckk",
-      "sport": "NFL",
-      "title": "Monken Enters Coach of the Year Race as Patriots Face QB Concerns - Peradaban.id",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiY0FVX3lxTE56OUZlS2Z3SVByc2V6dXc5Nkx1UHN3UG9lVW1XMEFLMGdPS0JaYUl2N1VNOERaNUJhWVByR24xeTA0c0Z5NXlKWnAyank0NzJkQVJIV09FQUxqLTRYNnJPNlBUNA?oc=5\" target=\"_blank\">Monken Enters Coach of the Year Race as Patriots Face QB Concerns</a> <font color=\"#6f6f6f\">Peradaban.id</font>",
-      "source": "Peradaban.id",
-      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE56OUZlS2Z3SVByc2V6dXc5Nkx1UHN3UG9lVW1XMEFLMGdPS0JaYUl2N1VNOERaNUJhWVByR24xeTA0c0Z5NXlKWnAyank0NzJkQVJIV09FQUxqLTRYNnJPNlBUNA?oc=5",
-      "ts": 1797903598000,
-      "buckets": [
-        "COACH_QUOTE",
-        "QB_HABIT"
-      ],
-      "tags": [
-        "COACH_QUOTE",
-        "QB_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1whnqpx",
-      "sport": "NFL",
-      "title": "Report: Mason Rudolph has \"extensive\" hamstring injury, could miss rest of regular season",
-      "summary": "The Steelers may be without quarterback Mason Rudolph for a while.",
-      "source": "ProFootball Talk on NBC Sports",
-      "url": "https://sports.yahoo.com/nfl/articles/report-mason-rudolph-extensive-hamstring-013925446.html",
-      "ts": 1797903565000,
-      "buckets": [
-        "INJURY",
-        "QB_HABIT"
-      ],
-      "tags": [
-        "INJURY",
-        "QB_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_lgl8yi",
       "sport": "NHL",
       "title": "Leevi Merilainen News: Tending twine Monday - RotoWire",
@@ -2904,44 +4026,6 @@
       "entities": [
         "Leevi Merilainen"
       ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_15ol503",
-      "sport": "NBA",
-      "title": "Knicks' Jalen Brunson reportedly received cortisone shot in injured left wrist, misses first game of season",
-      "summary": "Brunson underwent surgery on his left wrist in July, but had three months to recover and get ready for the 2026-27 season.",
-      "source": "Yahoo Sports",
-      "url": "https://sports.yahoo.com/nba/article/knicks-jalen-brunson-reportedly-received-cortisone-shot-in-injured-left-wrist-misses-first-game-of-season-013745112.html",
-      "ts": 1797903465000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1tj43jg",
-      "sport": "NBA",
-      "title": "Knicks star Jalen Brunson misses loss to Cavaliers after reportedly receiving cortisone shot in injured left wrist",
-      "summary": "Brunson underwent surgery on his left wrist in July but had three months to recover and was ready for the 2026-27 season.",
-      "source": "Yahoo Sports",
-      "url": "https://sports.yahoo.com/nba/article/knicks-star-jalen-brunson-misses-loss-to-cavaliers-after-reportedly-receiving-cortisone-shot-in-injured-left-wrist-022934968.html",
-      "ts": 1797903465000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
       "pinned": false
     },
     {
@@ -3029,65 +4113,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_1dfdpkz",
-      "sport": "NFL",
-      "title": "Cardinals name Carson Beck starting QB for Week 16 vs. Saints - Sacramento Bee",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiZkFVX3lxTE10NEhlSVhpbUFZUHByamd1a3NYMS16QU5vLUt1bUdKVkdvNVVRd2l0aGFleHFUcnBMbnAtNFJvTWFKQXRHb1RLWGVqNHgyNGtHVFh5QWZKalM5TG12WVRTdXFycVNrUQ?oc=5\" target=\"_blank\">Cardinals name Carson Beck starting QB for Week 16 vs. Saints</a> <font color=\"#6f6f6f\">Sacramento Bee</font>",
-      "source": "Sacramento Bee",
-      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE10NEhlSVhpbUFZUHByamd1a3NYMS16QU5vLUt1bUdKVkdvNVVRd2l0aGFleHFUcnBMbnAtNFJvTWFKQXRHb1RLWGVqNHgyNGtHVFh5QWZKalM5TG12WVRTdXFycVNrUQ?oc=5",
-      "ts": 1797903060000,
-      "buckets": [
-        "APPOINTED_ROLE",
-        "QB_HABIT"
-      ],
-      "tags": [
-        "APPOINTED_ROLE",
-        "QB_HABIT"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_twqc89",
-      "sport": "NFL",
-      "title": "Drake London lands in concussion protocol - NBC Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiqwFBVV95cUxPS0VsU0ZIWnNBN3A1V2x6V0lOSVhmSWFDbUlabHBwLS1LUDU0WHFDUV9leGFnekcwbnBxSUFJSXp2R3c2VW1xTkdVSXV0QjJ2RjNqYnZ2TUwyc25OenJpTmVTTDZVU2hJWnpaOTV4ZlkxOXBvLTBMY0RVRlNrbWo3TVdENGZ6ZE9aWV9nd1dLaHV5UXB0QnZnME8tcDZXRzlyM2dRbEkyODBFbnc?oc=5\" target=\"_blank\">Drake London lands in concussion pro",
-      "source": "NBC Sports",
-      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPS0VsU0ZIWnNBN3A1V2x6V0lOSVhmSWFDbUlabHBwLS1LUDU0WHFDUV9leGFnekcwbnBxSUFJSXp2R3c2VW1xTkdVSXV0QjJ2RjNqYnZ2TUwyc25OenJpTmVTTDZVU2hJWnpaOTV4ZlkxOXBvLTBMY0RVRlNrbWo3TVdENGZ6ZE9aWV9nd1dLaHV5UXB0QnZnME8tcDZXRzlyM2dRbEkyODBFbnc?oc=5",
-      "ts": 1797903204000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_11e48gv",
-      "sport": "NFL",
-      "title": "Patriots take early 7-0 lead on Chiefs",
-      "summary": "The game got off on the wrong foot for the Patriots as kicker Andy Borregales booted the opening kickoff out of bounds.",
-      "source": "ProFootball Talk on NBC Sports",
-      "url": "https://sports.yahoo.com/nfl/articles/patriots-early-7-0-lead-013221256.html",
-      "ts": 1797903141000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_3lhoz1",
       "sport": "NHL",
       "title": "NHL Status Report: Sorokin day to day for Islanders with injury - NHL.com",
@@ -3109,308 +4134,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_1ksv4un",
-      "sport": "NFL",
-      "title": "Saquon Barkley Logs DNP on Estimated Report on Monday - NFL News | Fantasy Football - RotoBaller",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMingFBVV95cUxNR2tTSEp1cTltZGI4UVJwWWVRNm5EYWdiQ0xvOWFKTUVFV0JGcUJPdUJ2NWN5QllHODZ1bGxzT0JVNkFNVWhPY2tDdXIyWEhLY290UG9kOHBZRUNfY2E1OXJIb2ZfRTUwSkZNRTlyOGYwdjAxRDBmdEdpNWJVN25rRVpid0NQLVNueVoxMjg0cVdBQUR4RG1VUllORldvQQ?oc=5\" target=\"_blank\">Saquon Barkley Logs DNP on Estimated Report on Monday",
-      "source": "RotoBaller",
-      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNR2tTSEp1cTltZGI4UVJwWWVRNm5EYWdiQ0xvOWFKTUVFV0JGcUJPdUJ2NWN5QllHODZ1bGxzT0JVNkFNVWhPY2tDdXIyWEhLY290UG9kOHBZRUNfY2E1OXJIb2ZfRTUwSkZNRTlyOGYwdjAxRDBmdEdpNWJVN25rRVpid0NQLVNueVoxMjg0cVdBQUR4RG1VUllORldvQQ?oc=5",
-      "ts": 1797902520000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_s3e8bz",
-      "sport": "NBA",
-      "title": "Stephen Curry: Questionable for Tuesday https://www.rotowire.com/basketball/player/stephen-curry-3014",
-      "summary": "",
-      "source": "📱 Social · RotoWire NBA",
-      "url": "https://bsky.app/profile/rotowirenba.bsky.social/post/3n57v6niaxc2t",
-      "ts": 1797902455000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 3,
-      "isSocial": true,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1ab5x9u",
-      "sport": "NFL",
-      "title": "2027 NFL Draft QB Rankings: Breaking Down the Quarterback Class, From Drew Mestemaker to Day 3 Sleepers - Pro Football Network",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiggFBVV95cUxPbTRYUWZrZGw0RW0zWGpIS0c2bndfejA4OGNUZkZjTVdqYTZtcXI4aUdrbmFfa0RMUVBRN1Bhb3VhUmdvVDdzczRiR2hZNGxOQkVQVk5DZHZ4ZHZ6el9lVDNJaG53S3BLOThBZmQ4bmYtOFRyTXd5ZUE0TG1TX05KT19n?oc=5\" target=\"_blank\">2027 NFL Draft QB Rankings: Breaking Down the Quarterback Class, From Drew Mestemaker to Da",
-      "source": "Pro Football Network",
-      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPbTRYUWZrZGw0RW0zWGpIS0c2bndfejA4OGNUZkZjTVdqYTZtcXI4aUdrbmFfa0RMUVBRN1Bhb3VhUmdvVDdzczRiR2hZNGxOQkVQVk5DZHZ4ZHZ6el9lVDNJaG53S3BLOThBZmQ4bmYtOFRyTXd5ZUE0TG1TX05KT19n?oc=5",
-      "ts": 1797903011000,
-      "buckets": [
-        "QB_HABIT"
-      ],
-      "tags": [
-        "QB_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_153caw8",
-      "sport": "NBA",
-      "title": "Gary Payton Injury: Dealing with ankle injury - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMingFBVV95cUxPYzBzOGZIYkFhcGFyX1lITzN4eWpIMkV1eVFNSllPY0RCeHV1Z1lYcllXUkhWWU1meEU0WDRZLVM2NE5xLXlJZjNkbTZTQzByOXJpSUt4NGhiMmh2YURIRVpLbFFlSGZSaUJYaXB2NlhNc3hqUHJPelZYUWEyNThiRU5EWjZFaDFyMnpUMmFWalJJOUFLZDUzQjBuQnp3Zw?oc=5\" target=\"_blank\">Gary Payton Injury: Dealing with ankle injury</a> <fo",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPYzBzOGZIYkFhcGFyX1lITzN4eWpIMkV1eVFNSllPY0RCeHV1Z1lYcllXUkhWWU1meEU0WDRZLVM2NE5xLXlJZjNkbTZTQzByOXJpSUt4NGhiMmh2YURIRVpLbFFlSGZSaUJYaXB2NlhNc3hqUHJPelZYUWEyNThiRU5EWjZFaDFyMnpUMmFWalJJOUFLZDUzQjBuQnp3Zw?oc=5",
-      "ts": 1797902917000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Gary Payton Injury"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_15phs7s",
-      "sport": "NBA",
-      "title": "De'Anthony Melton (knee) listed questionable Tuesday - FantasyPros",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMingFBVV95cUxQZmwwcTF4UUtBbS1DMzB4bDAwSUpiSWRnNC1za3FJcncwai1lcDNEbG1ncUFxNUpIdDJkZTlWOW8yM2lfUmZKWmlUZDBGeWFCUnZFUW1vaDlzVHk0SGo1U2hpajdPdDZXdEFoVUI4UW1EMzVxMXpBRnRydENYTk84S2c5cVI4aWlzNHd6S2VDTWZrQnY0blFhM1dydGVwQdIBowFBVV95cUxQNHJGeENHLWhvVFVNaWVtYXNnUHptREkwdE1aV1EtUjlnaGZpanNqX3VUZ1cyRl",
-      "source": "FantasyPros",
-      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQZmwwcTF4UUtBbS1DMzB4bDAwSUpiSWRnNC1za3FJcncwai1lcDNEbG1ncUFxNUpIdDJkZTlWOW8yM2lfUmZKWmlUZDBGeWFCUnZFUW1vaDlzVHk0SGo1U2hpajdPdDZXdEFoVUI4UW1EMzVxMXpBRnRydENYTk84S2c5cVI4aWlzNHd6S2VDTWZrQnY0blFhM1dydGVwQdIBowFBVV95cUxQNHJGeENHLWhvVFVNaWVtYXNnUHptREkwdE1aV1EtUjlnaGZpanNqX3VUZ1cyRlY5ZW1IYU5GVTBvLUlVYnk0Vi13RkcyamZnandXUDF4TWJaWVM1OWgyT1dGVFE4cXRHMGxVc3lTRWJsWFJURzNoMXM5SHZic3VUY3B5bmc1WFVLd0FMdFczaEE4VlhIZm5aTEJzV2FGOVJHRXE4?oc=5",
-      "ts": 1797902880000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_vsww7n",
-      "sport": "NBA",
-      "title": "De'Anthony Melton Injury: Questionable to play Tuesday - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiqAFBVV95cUxNRUZDVmlUZEVnUzNtdUlDcGFReENoTU1nUVBCNHNtTjIwRjNmMndfWGpfLUJNSzI4eGpDOW5BVXppVndGV1hLT0c0eTVEaVpyLTZ0clRZNDBiUVZkRkFEU0UybnloN1ktYkVUMUZnNGUzUmNaNnpnU1liZU9BRVBDS0hMYzNQejZmZ25KcjRTMlg2VUVSWFpKUHM4ODlYRUZUN3hfVVFENFI?oc=5\" target=\"_blank\">De'Anthony Melton Injury: Questionable t",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNRUZDVmlUZEVnUzNtdUlDcGFReENoTU1nUVBCNHNtTjIwRjNmMndfWGpfLUJNSzI4eGpDOW5BVXppVndGV1hLT0c0eTVEaVpyLTZ0clRZNDBiUVZkRkFEU0UybnloN1ktYkVUMUZnNGUzUmNaNnpnU1liZU9BRVBDS0hMYzNQejZmZ25KcjRTMlg2VUVSWFpKUHM4ODlYRUZUN3hfVVFENFI?oc=5",
-      "ts": 1797902746000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "De'Anthony Melton Injury"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1r21eup",
-      "sport": "NBA",
-      "title": "Al Horford Injury: Questionable for Tuesday - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimwFBVV95cUxNVHZYQ2ZSS0R4Y1RFaFc3dmJLUks3SUQyelROeUR3X2toWW15TUp0QUFfMG1ZdFNPbkVQUnl5eEF5Ri1vYVlUZ09XTWRHUllnaXFTM1FIS1JoLThUaWdtOFJRZ2Y4STBobi1ab3lCTldsQkZDaVI4dUh1Rk9fNkZtUGpXcEZjR2EzQTJFRC1YNHRRaW1fdVdtNTduMA?oc=5\" target=\"_blank\">Al Horford Injury: Questionable for Tuesday</a> <font col",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNVHZYQ2ZSS0R4Y1RFaFc3dmJLUks3SUQyelROeUR3X2toWW15TUp0QUFfMG1ZdFNPbkVQUnl5eEF5Ri1vYVlUZ09XTWRHUllnaXFTM1FIS1JoLThUaWdtOFJRZ2Y4STBobi1ab3lCTldsQkZDaVI4dUh1Rk9fNkZtUGpXcEZjR2EzQTJFRC1YNHRRaW1fdVdtNTduMA?oc=5",
-      "ts": 1797902601000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Al Horford Injury"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_ehp8to",
-      "sport": "NBA",
-      "title": "Draymond Green Injury: Carrying questionable tag - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiogFBVV95cUxPcmEtNmRINHd4THpqTnZ6U2pXUXRNd1dPUWg3dlhadmpFZS1DeEhfb2hacmFLb29weEhxUFRBNWVhdVNHRk9pRTNnWlJ4LThtYWpscFlQU3A3STk4a3dQd3loZnhBRlBaY0pkLTNCRVUzbnhub3JrSFB0bm5SZkstR0gtekloTENRSWh2RkltMnFGWl90YVBwWTRMMXJWbGh3aWc?oc=5\" target=\"_blank\">Draymond Green Injury: Carrying questionable tag",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPcmEtNmRINHd4THpqTnZ6U2pXUXRNd1dPUWg3dlhadmpFZS1DeEhfb2hacmFLb29weEhxUFRBNWVhdVNHRk9pRTNnWlJ4LThtYWpscFlQU3A3STk4a3dQd3loZnhBRlBaY0pkLTNCRVUzbnhub3JrSFB0bm5SZkstR0gtekloTENRSWh2RkltMnFGWl90YVBwWTRMMXJWbGh3aWc?oc=5",
-      "ts": 1797902582000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Draymond Green Injury"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_514cn4",
-      "sport": "NBA",
-      "title": "Stephen Curry: Questionable for Tuesday",
-      "summary": "Curry (elbow) is questionable to face the Mavs on Tuesday. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NBA",
-      "url": "https://www.rotowire.com//basketball/player/stephen-curry-3014",
-      "ts": 1797902460000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Stephen Curry"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_qxhd9k",
-      "sport": "NBA",
-      "title": "Stephen Curry News: Questionable for Tuesday - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMinAFBVV95cUxQRmlJWTd0X2g0Z3NNME1kUFJKWVFEQlZQbjBhQ0VZSU91cXRQeWNvWUR4OGdObjRQYmFzbzc3UWRVSWFFMzFTdm5vMS0xX0tGSjJlc3Vwek4xQVBhQ1p4ai1fTjhYc2hJUzFxV1JxSDQ4dUFoRlRQYVFTTEtsenlOZzQwNnNjOE5Vdmk0ZXhMUXhtd2d6RTFTX3ZoS0Y?oc=5\" target=\"_blank\">Stephen Curry News: Questionable for Tuesday</a> <font c",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQRmlJWTd0X2g0Z3NNME1kUFJKWVFEQlZQbjBhQ0VZSU91cXRQeWNvWUR4OGdObjRQYmFzbzc3UWRVSWFFMzFTdm5vMS0xX0tGSjJlc3Vwek4xQVBhQ1p4ai1fTjhYc2hJUzFxV1JxSDQ4dUFoRlRQYVFTTEtsenlOZzQwNnNjOE5Vdmk0ZXhMUXhtd2d6RTFTX3ZoS0Y?oc=5",
-      "ts": 1797902455000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Stephen Curry News"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_kr2ujz",
-      "sport": "NFL",
-      "title": "Steelers Name Will Howard Starting QB Against Panthers - BeritaJejaring.co.id",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMijwFBVV95cUxNVEJUUUlpVzlvSGVFOUIzMnFBY3VROUNaREJpSmNiYmRDNThieGxZQUFkeUt2dlYxeXRIVmkxNDdHQU5mb0VmVlRERi1MdVdTb1IwZWcwZlJYcnNQaGIyUXlvV0tRZF85V0c1RzdXanZlMXU5eWNwQVl2QVJvcVE1QnNDS2tHUktkUHZ5b29hYw?oc=5\" target=\"_blank\">Steelers Name Will Howard Starting QB Against Panthers</a> <font color=\"#",
-      "source": "BeritaJejaring.co.id",
-      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNVEJUUUlpVzlvSGVFOUIzMnFBY3VROUNaREJpSmNiYmRDNThieGxZQUFkeUt2dlYxeXRIVmkxNDdHQU5mb0VmVlRERi1MdVdTb1IwZWcwZlJYcnNQaGIyUXlvV0tRZF85V0c1RzdXanZlMXU5eWNwQVl2QVJvcVE1QnNDS2tHUktkUHZ5b29hYw?oc=5",
-      "ts": 1797901787000,
-      "buckets": [
-        "APPOINTED_ROLE",
-        "QB_HABIT"
-      ],
-      "tags": [
-        "APPOINTED_ROLE",
-        "QB_HABIT"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_w29jbo",
-      "sport": "NFL",
-      "title": "Texans estimate CB Derek Stingley, DE Will Anderson Jr. as limited practice participants",
-      "summary": "The Texans lost several players during Sunday's loss to the Jaguars, including linebacker Henry To'oTo'o and cornerback Derek Stingley Jr.",
-      "source": "ProFootball Talk on NBC Sports",
-      "url": "https://sports.yahoo.com/nfl/articles/texans-estimate-cb-derek-stingley-011752421.html",
-      "ts": 1797902272000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1ie9dov",
-      "sport": "NFL",
-      "title": "Patriots versus Chiefs live discussion: Tommy DeVito takes on Patrick Mahomes",
-      "summary": "Our game thread for Monday Night Football",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/patriots-versus-chiefs-live-discussion-011557455.html",
-      "ts": 1797902157000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_kka7or",
-      "sport": "NFL",
-      "title": "Minor NFL Transactions: 12/21/26",
-      "summary": "Today&#8217;s minor moves: Buffalo Bills Practice window opened: DL Zane Durant Carolina Panthers Waived: LB Ja’Markis Weston Houston Texans Placed on IR: DE Dominique Robinson Seattle Seahawks Designated for return: CB Julian Neal Dominique Robinson was carted off the field during the Texans&#8217; loss to the Jaguars yesterday. While th",
-      "source": "ProFootballRumors",
-      "url": "https://www.profootballrumors.com/2026/12/minor-nfl-transactions-12-21-26",
-      "ts": 1797901137000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [
-        "Minor NFL Transactions"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_11vlvke",
-      "sport": "NFL",
-      "title": "NFL Practice Squad Updates: 12/21/26",
-      "summary": "Today&#8217;s practice squad moves: Indianapolis Colts Signed: DE Robert Beal Jr. Philadelphia Eagles Activated from IR: DL Uar Bernard Tennessee Titans Signed: WR Cameron Dorner",
-      "source": "ProFootballRumors",
-      "url": "https://www.profootballrumors.com/2026/12/nfl-practice-squad-updates-12-21-26",
-      "ts": 1797901641000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_y1du8o",
       "sport": "NHL",
       "title": "FLA vs. STL: Matthew Tkachuk puts in rebound - NHL.com",
@@ -3418,55 +4141,6 @@
       "source": "NHL.com",
       "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQQnA2cFBNYWpQRldKMjNpd2dTNF91NkhyUk9DT0RUaVA4X2hxM3ZNZVdtSHhJaktnZWZCWTFaWnBCUldzZFlSZjdFQzN6UmN1YmVyRUkySUcwNDBRNVdtZFZDLU1pY3hHX0NORXVlVm9FOW9Ibk1tN1NXZi14bmNURHNJY0tZMGdNS3RCS3pRVHQzMnREQnc?oc=5",
       "ts": 1797902052000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1m78rmz",
-      "sport": "NFL",
-      "title": "Steelers turn to Will Howard as QB1 with Mason Rudolph out with hamstring injury",
-      "summary": "The Steelers will start Will Howard at quarterback on Sunday against the Panthers, coach Mike McCarthy announced Monday.",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/nfl/story/_/id/50850741/steelers-start-howard-qb-rudolph-hamstring-injured",
-      "ts": 1797900857000,
-      "buckets": [
-        "INJURY",
-        "COACH_QUOTE",
-        "APPOINTED_ROLE",
-        "QB_HABIT"
-      ],
-      "tags": [
-        "INJURY",
-        "COACH_QUOTE",
-        "APPOINTED_ROLE",
-        "QB_HABIT"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [
-        "Pittsburgh Steelers",
-        "Will Howard",
-        "Mason Rudolph",
-        "Carolina Panthers"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_7yqggz",
-      "sport": "NFL",
-      "title": "Seahawks fan chat: Chiefs host Patriots on ‘Monday Night Football’",
-      "summary": "It’s Kenneth Walker and the Chiefs looking for an important win against the Tommy DeVito-led Patriots! Chat about it, Seahawks fans!",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/seahawks-fan-chat-chiefs-host-010146390.html",
-      "ts": 1797901306000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -3498,12 +4172,12 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_1lx46lx",
-      "sport": "NFL",
-      "title": "BTSC Monday Night Football thread: Patriots at Chiefs",
-      "summary": "Enjoy the NFL’s Week 15 finale here at Behind the Steel Curtain.",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/btsc-monday-night-football-thread-010000133.html",
+      "id": "intel_nhl_ybz448",
+      "sport": "NHL",
+      "title": "Avalanche Special Teams Finally Deliver Much-Needed Breakthrough - Yahoo Sports",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilwFBVV95cUxOaXVLV2pkeHJaMEt5R2hGM1M4ZEljMzJIbEgxRUtfZ0x3N1dmMGdhOUVUSW11ZDZBbmlldk5UX3hwYkNyU253c3k2eUFlRTNjWEl2Y0pHZ2VKaHRCYU00ZVJscXVKNm5sLVF6ZnBSaDNPT3ZWZ2pSNXNhSWYzR2FxNXJGVjBlSDZBOWJRZ1A3YnJobUMzUDFF?oc=5\" target=\"_blank\">Avalanche Special Teams Finally Deliver Much-Needed Breakthroug",
+      "source": "Yahoo Sports",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOaXVLV2pkeHJaMEt5R2hGM1M4ZEljMzJIbEgxRUtfZ0x3N1dmMGdhOUVUSW11ZDZBbmlldk5UX3hwYkNyU253c3k2eUFlRTNjWEl2Y0pHZ2VKaHRCYU00ZVJscXVKNm5sLVF6ZnBSaDNPT3ZWZ2pSNXNhSWYzR2FxNXJGVjBlSDZBOWJRZ1A3YnJobUMzUDFF?oc=5",
       "ts": 1797901200000,
       "buckets": [
         "COACH_QUOTE"
@@ -3513,65 +4187,6 @@
       ],
       "signalQuality": "NEUTRAL",
       "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_cm7be7",
-      "sport": "NFL",
-      "title": "Tyler Shough (shoulder) ruled out for Week 16 - NBC Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirgFBVV95cUxOOTdncVM5M01fTnNCeXBpZnkwcXlRd291LUlSbzFBQlp1WmRqd3ZtMG4tbXp3VWlCMTgybjI5U1g0Zl9sYzVoRF9LZjNLV2huZldXemhKNVNWM0g0bV9lRW1tNlJFNHhFQ0poYkRiR2QxOFptcFlLajlFTlRCQ2tUbDltWFo5Y1ZXOVBrLWN5WGl1dlltbUpsRC1nLVFEZHhaSmJ4cW9YVm9Db3hvcUE?oc=5\" target=\"_blank\">Tyler Shough (shoulder) ruled ou",
-      "source": "NBC Sports",
-      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOOTdncVM5M01fTnNCeXBpZnkwcXlRd291LUlSbzFBQlp1WmRqd3ZtMG4tbXp3VWlCMTgybjI5U1g0Zl9sYzVoRF9LZjNLV2huZldXemhKNVNWM0g0bV9lRW1tNlJFNHhFQ0poYkRiR2QxOFptcFlLajlFTlRCQ2tUbDltWFo5Y1ZXOVBrLWN5WGl1dlltbUpsRC1nLVFEZHhaSmJ4cW9YVm9Db3hvcUE?oc=5",
-      "ts": 1797900575000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1clb3bn",
-      "sport": "NFL",
-      "title": "Monday Night Football: Patriots vs. Chiefs discussion",
-      "summary": "Watch MNF live with us!",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/monday-night-football-patriots-vs-005500684.html",
-      "ts": 1797900900000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Monday Night Football"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_7ysg7v",
-      "sport": "NFL",
-      "title": "Darius Cooper ‘DNP’ Monday after missing Week 15 - NBC Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMisgFBVV95cUxOZnJPWGxxbjNPWVR6UlpsTmx4ZFQ5aVNvbFNEaXpCdzB1UmhDbmxKeU9RYmdOcG9vVjBKVzlOcmVGMkFSemd6TldNX3hOT3N4RmhmNjNEVlFmNC1qd294UDJtZjBQa01rU3BqUnZsRlQ2ZU45N2FGSVdZNVNTdk43SW1wU1pEbVhRb0dkU3Z3VHNqVUx3OVFpd29hc05uRmNVcG9hUE9QeGJFUW85NExOeHhn?oc=5\" target=\"_blank\">Darius Cooper ‘DNP’ Monday ",
-      "source": "NBC Sports",
-      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOZnJPWGxxbjNPWVR6UlpsTmx4ZFQ5aVNvbFNEaXpCdzB1UmhDbmxKeU9RYmdOcG9vVjBKVzlOcmVGMkFSemd6TldNX3hOT3N4RmhmNjNEVlFmNC1qd294UDJtZjBQa01rU3BqUnZsRlQ2ZU45N2FGSVdZNVNTdk43SW1wU1pEbVhRb0dkU3Z3VHNqVUx3OVFpd29hc05uRmNVcG9hUE9QeGJFUW85NExOeHhn?oc=5",
-      "ts": 1797900250000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
       "entities": [],
       "pinned": false
     },
@@ -3595,25 +4210,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_kiw4gk",
-      "sport": "NFL",
-      "title": "Bills designate rookie defensive lineman on IR to return to practice",
-      "summary": "This rookie who’s spent all season on IR will now return to practice",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/bills-designate-rookie-defensive-lineman-005309882.html",
-      "ts": 1797900789000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_q00uw0",
       "sport": "NHL",
       "title": "NHL: Blues beat Panthers 7-5 for third straight win - Digg",
@@ -3621,25 +4217,6 @@
       "source": "Digg",
       "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTFAtZDE5eUg4WUdEeHQzdHJ5SnlwWmhJc004Y0ZqX0ZZMFc4REZ6LW90aVF0QXV6WXFWUzhsM1NUdFRQWXdDc0tV?oc=5",
       "ts": 1797900662000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_golz8f",
-      "sport": "NFL",
-      "title": "Patriots game day roster: Kyle Williams returns vs. Chiefs",
-      "summary": "A look at the Patriots’ game day roster for Monday.",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/patriots-game-day-roster-kyle-004955999.html",
-      "ts": 1797900595000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -3671,65 +4248,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_4lr41g",
-      "sport": "NFL",
-      "title": "Steelers Name Will Howard Starting QB After Rudolph Injury - Limapagi",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMijgFBVV95cUxQZDBHZ0hDZ1VacGNnOTFsUnB0YzJHQkVzYk1JR2Z0dHpRc0dsUmc1VzhkVERUYTUwY3VJRzhTZUR6dnFXZFV4T3J0eW5yR0QtV0xXS2ptejFOV1JjaEptdVRGckY2M3Y4N3pLaUJXQUx3WV9lZTQwbEQ0TzVDMnZYMHhoTV9SNEZIOXJwSUFn?oc=5\" target=\"_blank\">Steelers Name Will Howard Starting QB After Rudolph Injury</a> <font color=",
-      "source": "Limapagi",
-      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQZDBHZ0hDZ1VacGNnOTFsUnB0YzJHQkVzYk1JR2Z0dHpRc0dsUmc1VzhkVERUYTUwY3VJRzhTZUR6dnFXZFV4T3J0eW5yR0QtV0xXS2ptejFOV1JjaEptdVRGckY2M3Y4N3pLaUJXQUx3WV9lZTQwbEQ0TzVDMnZYMHhoTV9SNEZIOXJwSUFn?oc=5",
-      "ts": 1797899916000,
-      "buckets": [
-        "APPOINTED_ROLE",
-        "QB_HABIT"
-      ],
-      "tags": [
-        "APPOINTED_ROLE",
-        "QB_HABIT"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_mnv8uy",
-      "sport": "NFL",
-      "title": "Kansas City Chiefs vs. New England Patriots, Week 15 ‘MNF’ game chat",
-      "summary": "Bills Mafia would prefer it if both the Chiefs and Patriots lost tonight’s game in primetime — but Buffalo has a preferred winner",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/kansas-city-chiefs-vs-england-004500392.html",
-      "ts": 1797900300000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_ccoo0z",
-      "sport": "NFL",
-      "title": "Enemy Reaction 2026: Philadelphia Eagles fans react to loss to Seahawks!",
-      "summary": "Eagles fans are normally feisty when their team loses, but what happens when they’re more competitive than expected? It’s another Seahawks Enemy Reaction!",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/enemy-reaction-2026-philadelphia-eagles-004447261.html",
-      "ts": 1797900287000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_168ynlm",
       "sport": "NHL",
       "title": "Blues Activate Tyler Tucker, Assign Calle Rosen To AHL - Pro Hockey Rumors",
@@ -3737,25 +4255,6 @@
       "source": "Pro Hockey Rumors",
       "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNZXBjUUtuTWJYdlBKcnVkRHRrRGtOUkxmWHdKY2xxdUs0UzR5aEtIcS1KNmFtcWNRWW1qb3A3NUN6NHFHbmwxcEdSZXZUNF8weHJsSWdKVDY4LUZyNWZVajlDRXlEWVE4OF85X2ExdFlkXzN1Zkw1UGlCMFlwOFpMNnA0U0s5aUhTNk5IOUdRRmdmUjZCdGNyQkhJZmtVMFU?oc=5",
       "ts": 1797900266000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1jicjvg",
-      "sport": "NFL",
-      "title": "NFL Fans Support Dolphins HC Jeff Hafley’s Message to Media Regarding Draft Position - Pro Football Network",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMie0FVX3lxTE5ReE9UeUFIcXI5Vld1MEVRaG5jMld1Q29vQjY3NGtYYS1kSTJ0cERxanNGSG84NW1QMnVPRjdBS1hxbmVoN24xb3hqRU8zd1ExZmVXS0VfUEN0TEZxSDFzb09PX1M4WXNpeHdMbjlCU19IWEhoZ3pQSFZBVQ?oc=5\" target=\"_blank\">NFL Fans Support Dolphins HC Jeff Hafley’s Message to Media Regarding Draft Position</a> <font color=",
-      "source": "Pro Football Network",
-      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5ReE9UeUFIcXI5Vld1MEVRaG5jMld1Q29vQjY3NGtYYS1kSTJ0cERxanNGSG84NW1QMnVPRjdBS1hxbmVoN24xb3hqRU8zd1ExZmVXS0VfUEN0TEZxSDFzb09PX1M4WXNpeHdMbjlCU19IWEhoZ3pQSFZBVQ?oc=5",
-      "ts": 1797900111000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -3806,25 +4305,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_t7947n",
-      "sport": "NFL",
-      "title": "Week 15 news from around the league 'The NFL Report' - Yahoo Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiiAFBVV95cUxPMFlNSzNubkx4Mm81ZFRXY2h1RGZDVGs1NFFaLVE1b2l5aUh3NkdGcXotZlZPUHZkbk00aUsyVTlDYzI1NFpNWFJ0Q3JmNDk2RlJCeHNTYTdkb1daSUJVUy1CZTJsZ0MzT1BCOVF5Q29KcmFaSHZMSFdzVWVIQjRuWVFMYmE4bm10?oc=5\" target=\"_blank\">Week 15 news from around the league 'The NFL Report'</a> <font color=\"#6f6f6f\">Yaho",
-      "source": "Yahoo Sports",
-      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPMFlNSzNubkx4Mm81ZFRXY2h1RGZDVGs1NFFaLVE1b2l5aUh3NkdGcXotZlZPUHZkbk00aUsyVTlDYzI1NFpNWFJ0Q3JmNDk2RlJCeHNTYTdkb1daSUJVUy1CZTJsZ0MzT1BCOVF5Q29KcmFaSHZMSFdzVWVIQjRuWVFMYmE4bm10?oc=5",
-      "ts": 1797899816000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_1cpecvx",
       "sport": "NHL",
       "title": "Flyers Forced Into Interesting Lineup Changes as Injuries Strike Again - The Hockey News",
@@ -3844,28 +4324,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_117nuxs",
-      "sport": "NFL",
-      "title": "Ravens' Rashod Bateman indicted by Georgia grand jury in domestic violence case",
-      "summary": "Ravens wide receiver Rashod Bateman was indicted Friday by a Georgia grand jury in a domestic violence case involving the mother of his child.",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/nfl/story/_/id/50851930/ravens-rashod-bateman-indicted-domestic-violence-case",
-      "ts": 1797899619000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Baltimore Ravens",
-        "Rashod Bateman"
-      ],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_1bysthl",
       "sport": "NHL",
       "title": "Fantasy hockey top 10 waiver wire pickups - NHL.com",
@@ -3882,254 +4340,6 @@
       "signalQuality": "NEUTRAL",
       "priority": 1,
       "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_l62aqm",
-      "sport": "NFL",
-      "title": "Football brought these Chiefs fans happiness during hardships",
-      "summary": "",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/video/clip/_/id/50849204/football-brought-chiefs-fans-happiness-hardships",
-      "ts": 1797899572000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Kansas City Chiefs"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1rlfcv1",
-      "sport": "NFL",
-      "title": "DeVonta Smith: Listed as limited Monday https://www.rotowire.com/football/player/devonta-smith-15406",
-      "summary": "",
-      "source": "📱 Social · RotoWire NFL",
-      "url": "https://bsky.app/profile/rotowirenfl.bsky.social/post/3n57rspu2i62l",
-      "ts": 1797898834000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "isSocial": true,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_ikwn3t",
-      "sport": "NFL",
-      "title": "Deion Sanders Doesn't Hold Back on His Son's NFL Performance - Sports Illustrated",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiqwFBVV95cUxQNWNXdFVOZ0VuRWluTV9IZXpaRmNOdGRlc3hLMWlKMFpITThiV0NOdUUyWGYyUTI2dEFjN2RMeHpMeUE4R1VyR0kyZjN4RVZWVUJYdl9fWFlndjAwVF9wVzY5NmZFMDhVbXJSWVM4d01NTG1IdHFDaFJQeVhZSUV5V1V5SFVKbndTVl9oQlQ5SG5WczFqYVBfMGRsX2ZRZlg2bi1FTWRmcDRkTFU?oc=5\" target=\"_blank\">Deion Sanders Doesn't Hold Back on H",
-      "source": "Sports Illustrated",
-      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQNWNXdFVOZ0VuRWluTV9IZXpaRmNOdGRlc3hLMWlKMFpITThiV0NOdUUyWGYyUTI2dEFjN2RMeHpMeUE4R1VyR0kyZjN4RVZWVUJYdl9fWFlndjAwVF9wVzY5NmZFMDhVbXJSWVM4d01NTG1IdHFDaFJQeVhZSUV5V1V5SFVKbndTVl9oQlQ5SG5WczFqYVBfMGRsX2ZRZlg2bi1FTWRmcDRkTFU?oc=5",
-      "ts": 1797899400000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_108ox5d",
-      "sport": "NFL",
-      "title": "Denim and Santa suits: Kelce brothers headline NFL Week 15 arrivals",
-      "summary": "NFL players set the tone in Week 15 by arriving in style.",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/nfl/story/_/id/50813336/nfl-fashion-arrivals-week-15",
-      "ts": 1797899351000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "San Francisco 49ers",
-        "Los Angeles Chargers",
-        "Seattle Seahawks",
-        "Philadelphia Eagles",
-        "Arizona Cardinals",
-        "Atlanta Falcons",
-        "Baltimore Ravens",
-        "Buffalo Bills"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_t4mkrd",
-      "sport": "NFL",
-      "title": "NFL Fans Urge Lions to Rest Amon-Ra St. Brown Despite ‘Good News’ on Injury - Pro Football Network",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMifEFVX3lxTFA4MkcxVDlUekVUVjMyajFBYXdNY08wcUV2WFF0ZkxEc3daNW15dS1Zb3FFQi1Ya1daUzdXNWJKQ0xnWU9veFdLTFpjdGg4MF9fNEZGU05LR1dyYUZPS0RfV1E0ZkpoVndxMFp1bkgzVFcwR3l2dHBkYXBUQlM?oc=5\" target=\"_blank\">NFL Fans Urge Lions to Rest Amon-Ra St. Brown Despite ‘Good News’ on Injury</a> <font color=\"#6f6f6f",
-      "source": "Pro Football Network",
-      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTFA4MkcxVDlUekVUVjMyajFBYXdNY08wcUV2WFF0ZkxEc3daNW15dS1Zb3FFQi1Ya1daUzdXNWJKQ0xnWU9veFdLTFpjdGg4MF9fNEZGU05LR1dyYUZPS0RfV1E0ZkpoVndxMFp1bkgzVFcwR3l2dHBkYXBUQlM?oc=5",
-      "ts": 1797899286000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_8gnq5r",
-      "sport": "NFL",
-      "title": "Saquon Barkley: DNP on Monday https://www.rotowire.com/football/player/saquon-barkley-12507",
-      "summary": "",
-      "source": "📱 Social · RotoWire NFL",
-      "url": "https://bsky.app/profile/rotowirenfl.bsky.social/post/3n57rmp2c3s2i",
-      "ts": 1797898632000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "isSocial": true,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_167p709",
-      "sport": "NFL",
-      "title": "Saquon Barkley: DNP on Monday",
-      "summary": "Barkley (neck) was listed as a non-participant for Monday's walkthrough. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NFL",
-      "url": "https://www.rotowire.com//football/player/saquon-barkley-12507",
-      "ts": 1797898620000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [
-        "Saquon Barkley"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_u96ajj",
-      "sport": "NFL",
-      "title": "Dallas Goedert: Limited in Monday's practice",
-      "summary": "Goedert (shoulder) was estimated as a limited participant on Monday's practice. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NFL",
-      "url": "https://www.rotowire.com//football/player/dallas-goedert-12860",
-      "ts": 1797898560000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Dallas Goedert"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1i4pjkw",
-      "sport": "NFL",
-      "title": "Dallas Goedert: Limited in Monday's practice https://www.rotowire.com/football/player/dallas-goedert-12860",
-      "summary": "",
-      "source": "📱 Social · RotoWire NFL",
-      "url": "https://bsky.app/profile/rotowirenfl.bsky.social/post/3n57rk3vibe2v",
-      "ts": 1797898544000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "isSocial": true,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1qapkd5",
-      "sport": "NFL",
-      "title": "Atlanta Falcons injury updates | 'The NFL Report' - NFL.com",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMifEFVX3lxTE56N1JkVHJncFlVeFBXUDZJSU9uM2hRQWRjQUFKWV9iWjlweDQ4S3JQUDNFSS01OHFJQzhxSzNXY01DMnZHbDhZcVRua2tjWlhwRnlRdzV5Snp3MXJUcFV1WXl3c2xiOF9OV1dHZWlhTVZ3bExwOUt2c2NPSkM?oc=5\" target=\"_blank\">Atlanta Falcons injury updates | 'The NFL Report'</a> <font color=\"#6f6f6f\">NFL.com</font>",
-      "source": "NFL.com",
-      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE56N1JkVHJncFlVeFBXUDZJSU9uM2hRQWRjQUFKWV9iWjlweDQ4S3JQUDNFSS01OHFJQzhxSzNXY01DMnZHbDhZcVRua2tjWlhwRnlRdzV5Snp3MXJUcFV1WXl3c2xiOF9OV1dHZWlhTVZ3bExwOUt2c2NPSkM?oc=5",
-      "ts": 1797899119000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_17ulb67",
-      "sport": "NFL",
-      "title": "Eagles RB Saquon Barkley, DT Jalen Carter estimated as non-participants Monday",
-      "summary": "Eagles running back Saquon Barkley left Saturday's loss to the Seahawks with a stinger.",
-      "source": "ProFootball Talk on NBC Sports",
-      "url": "https://sports.yahoo.com/nfl/articles/eagles-rb-saquon-barkley-dt-002455744.html",
-      "ts": 1797899095000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_wp7xsm",
-      "sport": "NFL",
-      "title": "DeVonta Smith: Listed as limited Monday",
-      "summary": "Smith was limited at Monday's walkthrough due to a glute injury. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NFL",
-      "url": "https://www.rotowire.com//football/player/devonta-smith-15406",
-      "ts": 1797898860000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "DeVonta Smith"
-      ],
       "pinned": false
     },
     {
@@ -4404,220 +4614,6 @@
       "entities": [
         "NHL Status Report"
       ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_18k36vm",
-      "sport": "NHL",
-      "title": "Jim Hiller puts struggling Maple Leafs, William Nylander on notice",
-      "summary": "Toronto coach Jim Hiller criticized the floundering Maple Leafs -- and star William Nylander -- after their latest loss Monday.",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/nhl/story/_/id/50852332/maple-leafs-jim-hiller-benches-william-nylander-error",
-      "ts": 1797895385000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Toronto Maple Leafs",
-        "William Nylander"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_xfwhd0",
-      "sport": "NHL",
-      "title": "Pistons' Jalen Duren: Ruled out for Tuesday - CBS Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMilwFBVV95cUxQTTh1T3daaEhWMHZ0LTFLTjNaQ1Z0dlNRS2FmZko0QnZXN2ZFTHlHeFRkeUo1Tms5ZFdjNnZIQ2JvT1o2X2Q0YkM1c0NDMmtyaG5ucjg1RGhsSTA4cDEyNUs0c1Z5d09zZTRKdDVVTlA1aFVTVzJieFFOZUZSQkdUUWtZX3p4VVU1dHpUZHdnX1lrREZuSGp3?oc=5\" target=\"_blank\">Pistons' Jalen Duren: Ruled out for Tuesday</a> <font color=\"#6",
-      "source": "CBS Sports",
-      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQTTh1T3daaEhWMHZ0LTFLTjNaQ1Z0dlNRS2FmZko0QnZXN2ZFTHlHeFRkeUo1Tms5ZFdjNnZIQ2JvT1o2X2Q0YkM1c0NDMmtyaG5ucjg1RGhsSTA4cDEyNUs0c1Z5d09zZTRKdDVVTlA1aFVTVzJieFFOZUZSQkdUUWtZX3p4VVU1dHpUZHdnX1lrREZuSGp3?oc=5",
-      "ts": 1797894547000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [
-        "Pistons' Jalen Duren"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1dr39tv",
-      "sport": "NHL",
-      "title": "Flyers' Michkov, Tippett out with injuries vs. Blue Jackets, considered day-to-day - Sportsnet.ca",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMitwFBVV95cUxNaDVaV3pWZlB3cVRlZXZpb1pjWmpHb0dZNkpfV3JReExVU2hONUtoU2M5bE5hVXVFVHpqZXJmNXF3cFpxVlBkV0NxTktwLUNhU1VYYnVSWnB2SkR5ZTI0Tk5HSDI4cExCZzBtSE0zQnU1cnAyc2QyOVNnYkdXQThxcXN5dlVOWmJCNFlmRTJpWE96bWlpUXZQdmZMZ3habFJGT3dVZzYyZzQtQmRTM0JtU3JDaXFyelU?oc=5\" target=\"_blank\">Flyers' Michkov, Tip",
-      "source": "Sportsnet.ca",
-      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNaDVaV3pWZlB3cVRlZXZpb1pjWmpHb0dZNkpfV3JReExVU2hONUtoU2M5bE5hVXVFVHpqZXJmNXF3cFpxVlBkV0NxTktwLUNhU1VYYnVSWnB2SkR5ZTI0Tk5HSDI4cExCZzBtSE0zQnU1cnAyc2QyOVNnYkdXQThxcXN5dlVOWmJCNFlmRTJpWE96bWlpUXZQdmZMZ3habFJGT3dVZzYyZzQtQmRTM0JtU3JDaXFyelU?oc=5",
-      "ts": 1797894660000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1ojk569",
-      "sport": "NHL",
-      "title": "The NHL Matchup Report: DFS & Player Prop Analysis (December 19) - Daily Faceoff",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimAFBVV95cUxOLWZpT1ZFYnBlSGhqWVFHdDhtTjdNS0NNN0ZxZjNsekFvVVExR0RPSkxMWVM3M3U1S2VnY3lweEpqalB4b28yakVjb1VUZlp1TmZZWUVMLUd3ZngxQm1qS1JSTTA0TmZtN3ljM3NEdWJ3b283eWYzNjJkc2pnSW9DNEdpOE9kY3MtMXlZQmgxdkdIdkd2czV0Xw?oc=5\" target=\"_blank\">The NHL Matchup Report: DFS & Player Prop Analysis (December ",
-      "source": "Daily Faceoff",
-      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOLWZpT1ZFYnBlSGhqWVFHdDhtTjdNS0NNN0ZxZjNsekFvVVExR0RPSkxMWVM3M3U1S2VnY3lweEpqalB4b28yakVjb1VUZlp1TmZZWUVMLUd3ZngxQm1qS1JSTTA0TmZtN3ljM3NEdWJ3b283eWYzNjJkc2pnSW9DNEdpOE9kY3MtMXlZQmgxdkdIdkd2czV0Xw?oc=5",
-      "ts": 1797895020000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_p09w33",
-      "sport": "NHL",
-      "title": "Mattias Janmark Activated From Long-Term Injured Reserve - NHL News | Fantasy Hockey - RotoBaller",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMipgFBVV95cUxOZWg1RUc2NnkwV2xyVi1ZRjFnRW1lcUlKdFl2TzRiWTVaa2N6ZC02Y1ZvaGRUZUc0dTFHVFU2MnJaV09pdlpuX2xiZ3h3LUYteEZKdWJsdG1ic2w3N3Z2SmRNaTNYczBycmpNLXFxVWtzWTVHemdNeE9wdXVyQS12SjRFM1pWNE1pNzlIaWxQQmFranZYbGZTNUs4UFJqb0kxVS1GOENR?oc=5\" target=\"_blank\">Mattias Janmark Activated From Long-Term In",
-      "source": "RotoBaller",
-      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOZWg1RUc2NnkwV2xyVi1ZRjFnRW1lcUlKdFl2TzRiWTVaa2N6ZC02Y1ZvaGRUZUc0dTFHVFU2MnJaV09pdlpuX2xiZ3h3LUYteEZKdWJsdG1ic2w3N3Z2SmRNaTNYczBycmpNLXFxVWtzWTVHemdNeE9wdXVyQS12SjRFM1pWNE1pNzlIaWxQQmFranZYbGZTNUs4UFJqb0kxVS1GOENR?oc=5",
-      "ts": 1797893863000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_b2gmmm",
-      "sport": "NHL",
-      "title": "NHL insider connects Edmonton Oilers to potential Erik Karlsson trade - Daily Hive",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiiwFBVV95cUxOS011NDc4Y0E3ZUU4LVhzM0RheEVuZmxXMmJOY0d3eUxxUkRDOFhjdWU5MUV4U0c4R3BJcG4tNkxHLUtHR2RRaTduUzMxYjNPZkEzRW91NHg4bUR4blpuTUh5R0hpeWJPamZTRWpOT0s5TzdFYU5ZX2x1V1hzMGZma0hBNXZiNFc2WGxr?oc=5\" target=\"_blank\">NHL insider connects Edmonton Oilers to potential Erik Karlsson trade</a> <font",
-      "source": "Daily Hive",
-      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOS011NDc4Y0E3ZUU4LVhzM0RheEVuZmxXMmJOY0d3eUxxUkRDOFhjdWU5MUV4U0c4R3BJcG4tNkxHLUtHR2RRaTduUzMxYjNPZkEzRW91NHg4bUR4blpuTUh5R0hpeWJPamZTRWpOT0s5TzdFYU5ZX2x1V1hzMGZma0hBNXZiNFc2WGxr?oc=5",
-      "ts": 1797893340000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_nh0c1j",
-      "sport": "NHL",
-      "title": "Blues activate Tyler Tucker after four games with Springfield - Hockey.com",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMinAFBVV95cUxQdUxzdDlPbzhqODBzU0EzbV9ySzZFR0VZYmRPWDQ3WWY2LWh2VVo2NXdfdG9TVk1RODhVRzJpYzdpcmo0WjdnWjA1S1BBY18tbUdoUHJvMHAyZWxpd0czOHZJUDRJYXEzbnQ0RlQ4U3ZHbUdXTU5vcU13ZW5yM2pwa1dSRHJob3ExNFJjSU5ZWnlKOVItLXQzcEZoaXU?oc=5\" target=\"_blank\">Blues activate Tyler Tucker after four games with Spring",
-      "source": "Hockey.com",
-      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQdUxzdDlPbzhqODBzU0EzbV9ySzZFR0VZYmRPWDQ3WWY2LWh2VVo2NXdfdG9TVk1RODhVRzJpYzdpcmo0WjdnWjA1S1BBY18tbUdoUHJvMHAyZWxpd0czOHZJUDRJYXEzbnQ0RlQ4U3ZHbUdXTU5vcU13ZW5yM2pwa1dSRHJob3ExNFJjSU5ZWnlKOVItLXQzcEZoaXU?oc=5",
-      "ts": 1797893011000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1rvznrv",
-      "sport": "NHL",
-      "title": "Matvei Michkov ruled out against Columbus with a lower-body injury - Markerzone.com",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiYEFVX3lxTE02dXBWaVpsZ05EQXJxT2xzS3FoVklvRUhyd0FIbG4wd3J2Ulo5MUxvLVA0cW1hVDJhQU0wcG50VmRwZVVya3dIcFo2TGp1Q2xqREJ5VkVTX2VCMGtrNzR5Yg?oc=5\" target=\"_blank\">Matvei Michkov ruled out against Columbus with a lower-body injury</a> <font color=\"#6f6f6f\">Markerzone.com</font>",
-      "source": "Markerzone.com",
-      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE02dXBWaVpsZ05EQXJxT2xzS3FoVklvRUhyd0FIbG4wd3J2Ulo5MUxvLVA0cW1hVDJhQU0wcG50VmRwZVVya3dIcFo2TGp1Q2xqREJ5VkVTX2VCMGtrNzR5Yg?oc=5",
-      "ts": 1797892245000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "REAL_SHIFT",
-      "priority": 3,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1e3qrfs",
-      "sport": "NHL",
-      "title": "'This Time There Was No More Talking': William Nylander Benched Entire Third Period By Jim Hiller In Maple Leafs Loss To Capitals",
-      "summary": "After logging a career-low 8:19 in games not marred by injury and sitting the entire third period, William Nylander said the double frustration of losing and not producing has him in “new territory,” while Jim Hiller declared there was “no more talking.”",
-      "source": "The Hockey News - Toronto Maple Leafs",
-      "url": "https://sports.yahoo.com/nhl/articles/time-no-more-talking-william-223942724.html",
-      "ts": 1797892782000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1jbj83s",
-      "sport": "NHL",
-      "title": "Florida Panthers NHL Line Combinations - Daily Faceoff",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiekFVX3lxTE56ck80UzVIeHllMjZpQjJZbC1oR2Q3MWR3MDcxYUx1elYwdm1CXzRXYU80akJwa1o0eThHekhJRHc2T2s3QTBVWDRiSG8yUmE5Z2dNaHhuYldlcEVmYS1sVGo4eFNfeTZwcEtIdmtxRzF0VEhGbFByNU1n?oc=5\" target=\"_blank\">Florida Panthers NHL Line Combinations</a> <font color=\"#6f6f6f\">Daily Faceoff</font>",
-      "source": "Daily Faceoff",
-      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE56ck80UzVIeHllMjZpQjJZbC1oR2Q3MWR3MDcxYUx1elYwdm1CXzRXYU80akJwa1o0eThHekhJRHc2T2s3QTBVWDRiSG8yUmE5Z2dNaHhuYldlcEVmYS1sVGo4eFNfeTZwcEtIdmtxRzF0VEhGbFByNU1n?oc=5",
-      "ts": 1797892020000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_tfcphb",
-      "sport": "NHL",
-      "title": "Thompson stops 24 shots in 3rd shutout of the season as Capitals top Maple Leafs 3-0",
-      "summary": "TORONTO (AP) — Logan Thompson made 24 saves for his third shutout of the season as the Washington Capitals defeated the Toronto Maple Leafs 3-0 on Monday.Ryan Leonard, Justin Sourdif and Ilya Protas scored for Washington (19-15-0).",
-      "source": "Associated Press",
-      "url": "https://sports.yahoo.com/nhl/articles/thompson-stops-24-shots-3rd-222448131.html",
-      "ts": 1797891888000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
       "pinned": false
     }
   ]
