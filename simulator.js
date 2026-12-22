@@ -1,7 +1,7 @@
 // Check Kèo v11.3.22 PRO — 100,000 Sims Chuẩn Gambly (Typical Sim · 5 Scenario Buckets · + Your Take · Anytime TD/Goal +EV · NFL v3 Physics)
 (function () {
 'use strict';
-const SIM_VERSION = 'v11.3.22';
+const SIM_VERSION = 'v11.3.28';
 const SIM_DEFAULT_N = 100000;
 const SIM_DIST_CAP = 20000;
 const TEAM_COLORS = {
@@ -1097,6 +1097,35 @@ style.id = 'ckSimStylesV88';
       }
       .sim-ask-edge-tag.strong { background:rgba(34,197,94,0.26); color:#bbf7d0; border-color:#4ade80; }
       .sim-ask-edge-tag.warn { background:rgba(251,146,60,0.26); color:#fed7aa; border-color:#fb923c; }
+      .sim-cb-panel {
+        padding:9px 10px; border-radius:13px;
+        background:linear-gradient(165deg, rgba(10, 46, 26, 0.90), rgba(5, 24, 14, 0.96));
+        border:1.3px solid rgba(254,240,138,0.52);
+        display:flex; flex-direction:column; gap:7px;
+      }
+      .sim-cb-row-lbl {
+        font-size:9.8px; font-weight:900; color:#fde68a; text-transform:uppercase;
+        letter-spacing:0.35px; display:flex; justify-content:space-between; align-items:center; gap:6px;
+      }
+      .sim-cb-chips { display:flex; gap:4.5px; flex-wrap:wrap; }
+      .sim-cb-pill {
+        padding:4.5px 8.5px; border-radius:999px; font-size:10.2px; font-weight:800;
+        background:rgba(4, 22, 12, 0.85); color:#fef3c7; border:1px solid rgba(254,240,138,0.34);
+        cursor:pointer; transition:all 0.12s;
+      }
+      .sim-cb-pill.active {
+        background:var(--gold-grad) !important; color:var(--crimson-ink) !important;
+        border-color:#fef9c3 !important; box-shadow:0 2px 8px rgba(251,191,36,0.36);
+      }
+      .sim-cb-pill.started { opacity:0.55; border-style:dashed; }
+      .sim-cb-ev-tag {
+        display:inline-block; padding:1px 6px; border-radius:5px; font-size:9.3px; font-weight:900;
+        background:rgba(16,185,129,0.28); color:#6ee7b7; border:1px solid #34d399;
+      }
+      .sim-cb-trap-tag {
+        display:inline-block; padding:1px 6px; border-radius:5px; font-size:9.3px; font-weight:900;
+        background:rgba(239,68,68,0.26); color:#fecaca; border:1px solid #f87171;
+      }
       .sim-ask-composer {
         display:flex; gap:6px; align-items:center; padding:6px; border-radius:14px;
         background:rgba(5, 26, 15, 0.92); border:1.4px solid rgba(254,240,138,0.72);
@@ -2942,7 +2971,11 @@ curTot = clamp(0.68 * mktTotRaw + 0.32 * curTot, mktTotRaw - 4.0, mktTotRaw + 4.
 curTot = clamp(curTot, 208, 250);
 }
 if (mktSpreadHomeVal !== null && Math.abs(mktSpreadHomeVal) <= 24) {
-curSpH = clamp(0.60 * mktSpreadHomeVal + 0.40 * curSpH, mktSpreadHomeVal - 3.8, mktSpreadHomeVal + 3.8);
+// v11.3.28 Market-Anchor Guard: respect Vegas heavy favorite (>=10.5) vs Road B2B to prevent virtual dog edges (e.g. SAC +11.5)
+const isHeavyRoadB2bSpreadV28 = (Math.abs(mktSpreadHomeVal) >= 10.5 && ((gameObj.awayB2B && mktSpreadHomeVal <= -10.5) || (gameObj.homeB2B && mktSpreadHomeVal >= 10.5)));
+const mktSpW = isHeavyRoadB2bSpreadV28 ? 0.80 : 0.66;
+const maxSpDev = isHeavyRoadB2bSpreadV28 ? 2.2 : 3.2;
+curSpH = clamp(mktSpW * mktSpreadHomeVal + (1 - mktSpW) * curSpH, mktSpreadHomeVal - maxSpDev, mktSpreadHomeVal + maxSpDev);
 } else {
 curSpH = clamp(curSpH, -13.5, 13.5);
 }
@@ -10740,6 +10773,14 @@ const pMap = { Q1: '1st Quarter ', Q2: '2nd Quarter ', Q3: '3rd Quarter ', Q4: '
 const pTxt = sLeg.periodScope ? (pMap[sLeg.periodScope] || `${sLeg.periodScope} `) : '';
 return `${sLeg.player} ${dirW} ${sLeg.line} ${pTxt}${mLbl}`;
 }
+function cleanPlayerNameV11328(raw) {
+return String(raw || '')
+.replace(/\(\s*\d+(?:\.\d{1,2})?\s*x\s*\)/ig, ' ')
+.replace(/\b\d+\.\d{1,2}x\b/ig, ' ')
+.replace(/\(\s*(?:team\s*a\s*@\s*team\s*b|away\s*@\s*home)\s*\)/ig, ' ')
+.replace(/\s+/g, ' ')
+.trim();
+}
 function convertCheckKeoLegToSimLeg(l, allGames, sp) {
 const matchGameByPairV11322 = (ab1, ab2) => {
 const c1 = canonTeam(sp, ab1);
@@ -10807,6 +10848,10 @@ return g;
 }
 }
 }
+}
+// v11.3.28 Single-Game Slate Auto-Match: if the sport has exactly 1 game on the slate (e.g. MNF/TNF), bind cleanly instead of 0-game unmapped!
+if (Array.isArray(allGames) && allGames.length === 1 && allGames[0] && !allGames[0]._isDemo) {
+return allGames[0];
 }
 return null;
 };
@@ -10916,7 +10961,7 @@ origDir: 'OVER'
 };
 }
 if ((l.dir === 'OVER' || l.dir === 'UNDER') && l.lineVal !== null && l.subject) {
-const pName = (l.playersBrief && l.playersBrief[0] ? l.playersBrief[0].split(' (')[0] : l.subject);
+const pName = cleanPlayerNameV11328(l.playersBrief && l.playersBrief[0] ? l.playersBrief[0].split(' (')[0] : l.subject);
 return {
 ...base,
 player: pName,
@@ -17063,24 +17108,34 @@ let ln = lines[i].replace(/^[-•*\d.)\]]+\s*/, '').trim();
 if (!ln || skipNoise.test(ln)) continue;
 let oddVal = null;
 let hasExplicitOdd = false;
-const oddMatch = ln.match(/(?:\(|\s|@|,|\|)\s*([+-]\d{3,5})\s*\)?\s*(?:[a-zA-Z\s]*)$/);
 let work = ln;
+// v11.3.28 Support DFS/Novig multiplier odds like "(1.73x)" or "2.40x"
+const multM = work.match(/\(\s*(\d+(?:\.\d{1,2})?)\s*x\s*\)/i) || work.match(/(?:^|\s|@\s*)(\d+\.\d{1,2})x(?=\s|$)/i);
+if (multM) {
+const decM = parseFloat(multM[1]);
+if (Number.isFinite(decM) && decM > 1.01 && decM <= 50.0) {
+oddVal = decM >= 2.0 ? Math.round((decM - 1.0) * 100) : -Math.round(100 / (decM - 1.0));
+hasExplicitOdd = true;
+}
+work = work.replace(multM[0], ' ').replace(/\s+/g, ' ').trim();
+}
+const oddMatch = !hasExplicitOdd ? work.match(/(?:\(|\s|@|,|\|)\s*([+-]\d{3,5})\s*\)?\s*(?:[a-zA-Z\s]*)$/) : null;
 if (oddMatch) {
 const candOdd = parseInt(oddMatch[1], 10);
 if (Math.abs(candOdd) >= 100 && Math.abs(candOdd) <= 50000) {
 oddVal = candOdd;
 hasExplicitOdd = true;
-work = ln.slice(0, oddMatch.index).trim();
+work = work.slice(0, oddMatch.index).trim();
 }
 }
 let player = '', dir = 'OVER', lineNum = null, metric = '';
 work = work.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
-const mOU = work.match(/^(.+?)\s+\b(over|under|o|u)\s*(\d+(?:\.\d+)?)\s+(.+)$/i);
+const mOU = work.match(/^(.+?)\s+\b(over|under|higher|more|lower|less|o|u)\s*(\d+(?:\.\d+)?)\s+(.+)$/i);
 const mPlus = !mOU ? work.match(/^(.+?)\s+(\d+)\+\s+(.+)$/i) : null;
 const mAtd = (!mOU && !mPlus) ? work.match(/^(.+?)\s+(anytime\s*(?:td|touchdown|goal)|td\s*scorer)$/i) : null;
 if (mOU) {
 player = mOU[1].replace(/[-–—:|,]+$/, '').trim();
-dir = /^u/i.test(mOU[2]) ? 'UNDER' : 'OVER';
+dir = /^(?:u|low|less)/i.test(mOU[2]) ? 'UNDER' : 'OVER';
 lineNum = parseFloat(mOU[3]);
 metric = normalizeMarketAliasV105(mOU[4], sp);
 } else if (mPlus) {
@@ -17707,11 +17762,71 @@ host.innerHTML = topBarHtml + bodyHtml;
 // Strictly builds tickets FROM 3,000-Sim projections -> derives honest book odds.
 // NEVER chases plus-money odds by inserting low-projection / trash players!
 // ============================================================================
-const askSimStateBySportV113 = {
-NBA: { messages: [], busy: false, steps: [], lastCard: null, lastIntent: null, draftText: '', gameUseCount: {}, recentComboSigs: [], recentCeilingPlayers: [] },
-NHL: { messages: [], busy: false, steps: [], lastCard: null, lastIntent: null, draftText: '', gameUseCount: {}, recentComboSigs: [], recentCeilingPlayers: [] },
-NFL: { messages: [], busy: false, steps: [], lastCard: null, lastIntent: null, draftText: '', gameUseCount: {}, recentComboSigs: [], recentCeilingPlayers: [] }
+function makeDefaultCustomBuilderV11328(sp) {
+return {
+open: true,
+selectedGameKeys: [], // empty = auto-select open games on first render
+legs: 0,              // 0 = Auto | 4 | 6 | 8 | 10 | 12 | 16
+odd: sp === 'NHL' ? 1000 : 2500, // 300 | 1000 | 2500 | 5000 | 10000
+style: 'balanced',    // 'balanced' | 'volume' | 'with_td' | 'td_only' | 'under_win'
+evOpen: false,
+evHuntEnabled: true,
+evPasteRaw: ''
 };
+}
+const askSimStateBySportV113 = {
+NBA: { messages: [], busy: false, steps: [], lastCard: null, lastIntent: null, draftText: '', gameUseCount: {}, recentComboSigs: [], recentCeilingPlayers: [], cb: makeDefaultCustomBuilderV11328('NBA') },
+NHL: { messages: [], busy: false, steps: [], lastCard: null, lastIntent: null, draftText: '', gameUseCount: {}, recentComboSigs: [], recentCeilingPlayers: [], cb: makeDefaultCustomBuilderV11328('NHL') },
+NFL: { messages: [], busy: false, steps: [], lastCard: null, lastIntent: null, draftText: '', gameUseCount: {}, recentComboSigs: [], recentCeilingPlayers: [], cb: makeDefaultCustomBuilderV11328('NFL') }
+};
+
+function buildMarketEvLookupV11328(rawPaste, sp) {
+const map = new Map();
+if (!rawPaste || !String(rawPaste).trim()) return map;
+const parsed = parseSingleBookPasteV105(rawPaste, sp);
+parsed.forEach(item => {
+if (!item || !item.rawPlayer || !item.metric || item.line === null || item.line === undefined) return;
+if (!item.hasExplicitOdd) return;
+const odd = Number(item.odd);
+if (!Number.isFinite(odd) || Math.abs(odd) < 100) return;
+const dec = americanToDecV105(odd);
+if (!Number.isFinite(dec) || dec <= 1.05) return;
+const ck = canonName(item.rawPlayer) || normStr(item.rawPlayer);
+const k = `${ck}::${item.metric}::${item.dir}::${Number(item.line).toFixed(1)}`;
+map.set(k, {
+odd,
+oddStr: formatAmericanOddV91(odd),
+dec,
+impliedPct: +((1 / dec) * 100).toFixed(1),
+rawPlayer: item.rawPlayer
+});
+});
+return map;
+}
+
+function evalCandAgainstMarketEvV11328(c, mktMap, gm) {
+if (!c || !mktMap || !mktMap.size) return null;
+const ck = canonName(c.player) || normStr(c.player);
+const k = `${ck}::${c.metric}::${c.dir}::${Number(c.line).toFixed(1)}`;
+const hit = mktMap.get(k);
+if (!hit) return null;
+const simProb = clamp((Number(c.hitPct) || 50) / 100, 0.02, 0.98);
+const evPct = Math.round(((simProb * hit.dec) - 1) * 100);
+const hasCatalyst = !!(c.isPriceLag || (gm && ((c.side === 'away' ? (gm.outCountAway || 0) : (gm.outCountHome || 0)) >= 2)));
+// Vegas Trap Fuse: EV >= 22% on mainline without injury/role catalyst = likely hidden market info (minute limit/injury), block auto-pick!
+const isVegasTrap = (evPct >= 22 && !hasCatalyst && hit.odd >= -185 && hit.odd <= 185);
+const isPriceLagGold = (evPct >= 5 && evPct <= 21) || (evPct >= 5 && hasCatalyst && evPct <= 28);
+return {
+marketOdd: hit.odd,
+marketOddStr: hit.oddStr,
+marketDec: hit.dec,
+marketImpliedPct: hit.impliedPct,
+evPct,
+isPriceLagGold,
+isVegasTrap,
+hasCatalyst
+};
+}
 
 function recordAskSimHistoryV1133(st, card, intent) {
 if (!st || !card) return;
@@ -18516,6 +18631,9 @@ const wantHighOdd = isCeilingMode || (intent.targetOdd || 1500) >= 2500 || !!int
 const cands = [];
 const totalCandsByGame = {};
 const rejectedNotes = [];
+const isSingleGameScopeV28 = (workingGames.length === 1 || !!intent.singleGameOnly || Number(intent.maxGames) === 1);
+const mktEvMapV28 = (intent.evHuntEnabled && intent.evPasteRaw) ? buildMarketEvLookupV11328(intent.evPasteRaw, sp) : null;
+const evTrapsBlockedV28 = [];
 
 workingGames.forEach(gm => {
 const validTeams = new Set([String(gm.awayAbbr || '').toUpperCase(), String(gm.homeAbbr || '').toUpperCase()].filter(Boolean));
@@ -18673,13 +18791,23 @@ if (seenRungIds.has(rid)) return;
 seenRungIds.add(rid);
 const prob = clamp(hitPct / 100, 0.04, 0.92);
 const fairOdd = probToFairOddStr(prob);
-const bookDec = estSingleLegBookDecV113(hitPct);
-const bookOddStr = decToBookOddStrV11(bookDec);
+const evEvalV28 = mktEvMapV28 ? evalCandAgainstMarketEvV11328({ player: p.name, side: p.side, metric: mKey, dir, line, hitPct, isPriceLag: !!p.isPriceLag }, mktEvMapV28, gm) : null;
+if (evEvalV28 && evEvalV28.isVegasTrap) {
+evTrapsBlockedV28.push(`${p.name} ${dir} ${line} ${SHORT_METRIC[mKey] || mKey} (${evEvalV28.marketOddStr} · Sim ${hitPct}% · +${evEvalV28.evPct}% EV nghi bẫy sàn)`);
+return;
+}
+const bookDec = (evEvalV28 && evEvalV28.marketDec) ? evEvalV28.marketDec : estSingleLegBookDecV113(hitPct);
+const bookOddStr = (evEvalV28 && evEvalV28.marketOddStr) ? evEvalV28.marketOddStr : decToBookOddStrV11(bookDec);
 const impliedBookPct = +((1 / bookDec) * 100).toFixed(1);
+const evScoreBoostV28 = evEvalV28 ? (evEvalV28.isPriceLagGold ? (10 + Math.min(12, evEvalV28.evPct * 0.75)) : (evEvalV28.evPct < -5 ? -10 : 0)) : 0;
 const cushPct = dir === 'UNDER'
 ? (line > 0 ? Math.round(((line - st.mean) / line) * 100) : 0)
 : (st.mean > 0 ? Math.round(((st.mean - line) / st.mean) * 100) : 0);
 cands.push({
+marketEvPct: evEvalV28 ? evEvalV28.evPct : null,
+isPriceLagGold: !!(evEvalV28 && evEvalV28.isPriceLagGold),
+marketOddStr: evEvalV28 ? evEvalV28.marketOddStr : '',
+hasRealMarketOdd: !!evEvalV28,
 id: rid,
 gameKey: gm.gameKey, matchup: gm.matchup, timeStr: gm.timeStr || '',
 side: p.side, teamAbbr: pTeam, oppAbbr: p.oppAbbr, oppDef,
@@ -18696,7 +18824,7 @@ isDoubleDipStar: !!(sp === 'NBA' && p.starter && (p.projMin || 0) >= 31.0 && Num
 isDeepUnderdog: !!(sp === 'NBA' && ((p.side === 'away' ? (Number(gm.avgAway || 0) - Number(gm.avgHome || 0)) : (Number(gm.avgHome || 0) - Number(gm.avgAway || 0))) <= -7.5)),
 starGravityCap: !!(sp === 'NBA' && (healthyHighUsgStarsByTeam[pTeam] || 0) >= 2 && (archetype === 'GLUE_WING' || Number(p.stats.pts?.mean || 0) <= 13.8) && ['PTS', 'PRA', 'PA', 'PR'].includes(mKey)),
 riskNote: riskNote || (boPct >= 34 && sp === 'NBA' && p.starter ? `Rủi ro Blowout ${boPct}% có thể rút Q4` : (oppDef >= 1.04 ? `Đối thủ ${p.oppAbbr} thủ chặt (${Math.round(oppDef * 100)}%)` : '')),
-projScore: +(baseQuality + (isUserPinned ? 45 : 0) + (p.starter ? 6 : 0) + (p.isPriceLag ? 4 : 0) + (oppDef <= 0.97 ? 5 : 0) - (oppDef >= 1.04 ? 4 : 0) - (isSoftRiskAlt ? 9 : 0) - (sp === 'NBA' && boPct >= 34 && p.starter && dir === 'OVER' ? 7 : 0)).toFixed(2)
+projScore: +(baseQuality + evScoreBoostV28 + (isUserPinned ? 45 : 0) + (p.starter ? 6 : 0) + (p.isPriceLag ? 4 : 0) + (oppDef <= 0.97 ? 5 : 0) - (oppDef >= 1.04 ? 4 : 0) - (isSoftRiskAlt ? 9 : 0) - (sp === 'NBA' && boPct >= 34 && p.starter && dir === 'OVER' ? 7 : 0)).toFixed(2)
 });
 };
 
@@ -18787,12 +18915,12 @@ const baseRushAttNfl = Number(p.baseRushAtt ?? p.stats?.rushAtt?.mean ?? 0);
 // v11.3.27 NFL RB Guardrails: block Pure RUSH_YDS in Alt-Floor unless explicitly requested (prefer RUSH_REC_YDS!),
 // plus block underdog/committee RBs and RBs facing hard run-defense walls.
 if (np === 'RB' && (mKey === 'RUSH_YDS' || mKey === 'RUSH_REC_YDS' || mKey === 'RUSH_ATT') && intent.dir !== 'UNDER') {
-if (isAltFloor && mKey === 'RUSH_YDS' && !intent.explicitRushYds) return;
-if (isAltFloor && mKey === 'RUSH_ATT' && (!isBellcowRb || baseRushAttNfl < 13.5)) return;
-if (teamExpMargin <= (isAltFloor ? -5.5 : -7.0)) return;
-if (isAltFloor && !isBellcowRb && teamExpMargin <= -3.5) return;
+if (isAltFloor && mKey === 'RUSH_YDS' && !intent.explicitRushYds && !isSingleGameScopeV28) return;
+if (isAltFloor && mKey === 'RUSH_ATT' && (!isBellcowRb || baseRushAttNfl < (isSingleGameScopeV28 ? 11.5 : 13.5))) return;
+if (teamExpMargin <= (isAltFloor ? (isSingleGameScopeV28 ? -8.5 : -5.5) : -7.0)) return;
+if (isAltFloor && !isBellcowRb && teamExpMargin <= (isSingleGameScopeV28 ? -6.5 : -3.5)) return;
 if (isAltFloor && !p.starter && mu < (mKey === 'RUSH_ATT' ? 12 : 62)) return;
-if (isAltFloor && oppRushDefNfl >= 1.05 && mKey !== 'RUSH_ATT') return;
+if (isAltFloor && !isSingleGameScopeV28 && oppRushDefNfl >= 1.05 && mKey !== 'RUSH_ATT') return;
 }
 if (mKey === 'ANYTIME_TD') {
 const isTdFocused = reqMarkets.length === 1 && reqMarkets[0] === 'ANYTIME_TD';
@@ -18883,6 +19011,16 @@ pushRung(mKey, dirTry, ln, st, hp, tierKind,
 `Proj ${mu} (P20–P80: ${p20}–${p80})${extraNflNote}`, hp * 0.65 + (p.starter ? 8 : 0) + bonusRushRec + volPrefAdj + zCush + floorSafeBonus);
 };
 if (intent.dir !== 'UNDER') {
+if (isSingleGameScopeV28) {
+// v11.3.28 Single-Game NFL Smooth Ladder: scan every 5yd / 1-catch step so 1-game slates (MNF/TNF) never stall at 2 legs!
+const loStep = snapHalfLineV107(mu * 0.56, step, 'OVER');
+const hiStep = snapHalfLineV107(mu * 0.94, step, 'OVER');
+for (let lnS = loStep; lnS <= hiStep + 0.01; lnS = +(lnS + step).toFixed(1)) {
+const tKindS = lnS <= mu * 0.82 ? 'alt_floor' : 'anchor';
+tryLineNfl('OVER', lnS, tKindS, 54.0, 84.5);
+}
+if (wantHighOdd) tryLineNfl('OVER', (mu + p80) * 0.48, 'stretch', 36.0, 53.5);
+} else {
 if (isAltFloor) {
 if (isLongAltFloor) {
 // v11.3.26 NFL Deep Alt-Floor Band (68%–83.5%) so NFL yard variance has real cushion across 3-4 games!
@@ -18896,6 +19034,7 @@ tryLineNfl('OVER', mu * 0.82, 'alt_floor', 62.0, 78.0);
 }
 tryLineNfl('OVER', mu * 0.89, 'anchor', isLongAltFloor ? 68.0 : 54.0, isLongAltFloor ? 78.5 : 72.0);
 if (wantHighOdd && !isLongAltFloor) tryLineNfl('OVER', (mu + p80) * 0.48, 'stretch', 36.0, 53.5);
+}
 }
 if (intent.dir === 'UNDER' || intent.dir === 'MIX') {
 tryLineNfl('UNDER', mu * 1.12, 'anchor', 56.0, 74.0);
@@ -19108,7 +19247,7 @@ tryLineNba('UNDER', mu * 1.12, 'anchor', 56.0, 74.0);
 });
 });
 
-return { workingGames, skippedStarted, cands, totalCandsByGame, rejectedNotes };
+return { workingGames, skippedStarted, cands, totalCandsByGame, rejectedNotes, evTrapsBlocked: evTrapsBlockedV28 };
 }
 
 // Helper: choose exact K cleanest games when user asks "lựa 2 trận bất kì" / maxGames
@@ -19542,35 +19681,41 @@ let bestEffScore = -1e9;
 for (const r of entry.rungs) {
 if (r.tierKind === 'stretch') continue;
 if (requireMetricFilter && !requireMetricFilter(r.metric)) continue;
-// v11.3.26: NBA Lotto Under-Window (76%–90.5%) vs NFL Deep Alt-Floor (68%–83.5%) vs NBA Long Alt-Floor (62%–74.5%)
+// v11.3.28 Band Gates + Anti-Juice Guard (-450/-500 dead weight blocked outside Lotto Under-Window)
 if (isLottoUnderWin && (r.hitPct < 76.0 || r.hitPct > 90.5)) continue;
-if (isNflLongAlt && (r.hitPct < 68.0 || r.hitPct > 83.5)) continue;
+if (!isLottoUnderWin && r.hitPct > 84.5 && !r.isUserPinned) continue;
+if (isNflLongAlt && nGames > 1 && (r.hitPct < 68.0 || r.hitPct > 83.5)) continue;
+if (isNflLongAlt && nGames === 1 && (r.hitPct < 56.0 || r.hitPct > 84.5)) continue;
 if (isLongAltFloor && !isNflLongAlt && (r.hitPct < 62.0 || r.hitPct > 74.5)) continue;
-// Hard Smart Caps inside game (NBA: Deep-Underdog <=1 standard, up to 5 in Long/Under-Window for two-team balance!)
+// Hard Smart Caps inside game (NBA v11.3.28: hard max 2 pure PTS/team prevents single-team blowout wipeouts like CHI@MIA/POR@BKN!)
 if (sp === 'NBA' && r.dir === 'OVER' && r.isDeepUnderdog && (dogOversByTeamG[tm] || 0) >= maxDogOversTeam && !r.isUserPinned) continue;
+if (sp === 'NBA' && r.metric === 'PTS' && teamPtsUsed >= 2 && !r.isUserPinned) continue;
 if (sp === 'NBA' && r.metric === '3PM' && mktCountG['3PM'] >= max3pmGame) continue;
 if (sp === 'NBA' && r.metric === 'REB' && (teamRebUsed >= maxRebTeam || mktCountG.REB >= maxRebGame)) continue;
 if (sp === 'NBA' && r.metric === 'AST' && (teamAstUsed >= maxAstTeam || mktCountG.AST >= maxAstGame)) continue;
-// Hard Script & Cannibalization Caps inside game (NFL v11.3.26)
+// Hard Script & Cannibalization Caps inside game (NFL v11.3.28: single-game aware)
 if (sp === 'NFL' && r.dir === 'OVER') {
 const npR = normNflPos(r.pos);
 const isRecM = (r.metric === 'REC_YDS' || r.metric === 'REC');
 const isRushM = (r.metric === 'RUSH_YDS' || r.metric === 'RUSH_REC_YDS' || r.metric === 'RUSH_ATT');
 const isQbPassM = (r.metric === 'PASS_YDS' || r.metric === 'PASS_COMP' || r.metric === 'PASS_TD');
-if ((nflTeamLegsG[tm] || 0) >= 3 && !r.isUserPinned) continue;
+const maxNflTeamLegs = nGames === 1 ? 4 : 3;
+if ((nflTeamLegsG[tm] || 0) >= maxNflTeamLegs && !r.isUserPinned) continue;
 if (npR === 'TE' && isRecM && (nflTeRecByTeamG[tm] || 0) >= 1) continue;
 if (npR === 'RB' && isRushM && (nflRbRushByTeamG[tm] || 0) >= 1) continue;
 if (isRecM && (nflRecByTeamG[tm] || 0) >= 2) continue;
-// v11.3.27 Closed Pass vs Rush Loophole:
-// - Pure RUSH_YDS is blocked whenever ANY Pass/Rec leg already exists on the same team (closes DET@MIN Mason+Jefferson leak!)
-// - Non-bellcow RUSH_REC_YDS is blocked whenever ANY Pass/Rec leg exists; Bellcow RUSH_REC_YDS blocked if QB Pass + Rec or 2 Rec exist.
 const tmPassCnt = nflQbPassByTeamG[tm] || 0;
 const tmRecCnt = nflRecByTeamG[tm] || 0;
 if (npR === 'RB' && r.metric === 'RUSH_YDS' && (tmPassCnt >= 1 || tmRecCnt >= 1)) continue;
+if (nGames > 1) {
 if (npR === 'RB' && isRushM && r.metric !== 'RUSH_YDS' && ((!r.isBellcowRb && (tmPassCnt >= 1 || tmRecCnt >= 1)) || (tmPassCnt >= 1 && tmRecCnt >= 1) || tmRecCnt >= 2)) continue;
-// Conversely: block ANY Pass/Rec if Pure RUSH_YDS is locked; allow max 1 Pass/Rec if Bellcow RUSH_REC_YDS is locked
 if ((isQbPassM || isRecM) && (nflRbPureRushByTeamG[tm] || 0) >= 1) continue;
 if ((isQbPassM || isRecM) && (nflRbRushByTeamG[tm] || 0) >= 1 && (tmPassCnt + tmRecCnt) >= 1) continue;
+} else {
+// Single-game NFL SGP: Pure RUSH_YDS still exclusive with Pass/Rec, but Bellcow RUSH_REC_YDS may pair with up to 2 Pass/Rec legs
+if ((isQbPassM || isRecM) && (nflRbPureRushByTeamG[tm] || 0) >= 1) continue;
+if ((isQbPassM || isRecM) && (nflRbRushByTeamG[tm] || 0) >= 1 && (tmPassCnt + tmRecCnt) >= 2) continue;
+}
 }
 
 let sc = r.projScore + (r.tierKind === 'alt_floor' ? 14 : 11) - Math.abs((r.hitPct || 68) - idealAltHitPct) * 0.55;
@@ -19771,7 +19916,7 @@ curDec = estimateBookSgpDecV11(curLegs, 'ask');
 // - Long Alt-Floor: untouched (-180..-320 => 62.0%–74.5%)
 if (curDec < targetDec * 0.90) {
 const allowStretchStep = !isDeepMultiAlt && targetOdd >= 6000;
-const minStepHitPct = isLottoUnderWin ? 76.0 : (isNflLongAlt ? 68.0 : (isLongAltFloor ? 62.0 : 55.0));
+const minStepHitPct = isLottoUnderWin ? 76.0 : ((sp === 'NFL' && nGames === 1) ? 52.0 : (isNflLongAlt ? 68.0 : (isLongAltFloor ? 62.0 : 55.0)));
 for (let stepIter = 0; stepIter < (isDeepMultiAlt ? 24 : 18) && curDec < targetDec * 0.94; stepIter++) {
 let bestMove = null;
 let bestEff = -1e9;
@@ -20568,6 +20713,183 @@ ${bodyHtml}
 </div>`;
 }
 
+
+async function runCustomBuilderV11328() {
+const sp = simState.sport;
+const st = getAskSimStateV113(sp);
+if (st.busy) return;
+if (!st.cb) st.cb = makeDefaultCustomBuilderV11328(sp);
+const cb = st.cb;
+const games = collectSimWarehouseGamesV113(sp);
+if (!games.length) {
+st.messages.push({
+role: 'bot',
+intro: `⚠️ Kho dự phóng **${sp}** đang trống. Hãy bấm **⚡ Quét Đủ Trận** trước rồi Build Vé nhé!`,
+bullets: [], card: null, steps: ['✗ Chưa có dữ liệu 100,000 Sims trong kho']
+});
+renderAskSimTabV113();
+return;
+}
+const validGks = new Set(games.map(g => g.gameKey));
+let chosenGks = (cb.selectedGameKeys || []).filter(gk => validGks.has(gk));
+if (!chosenGks.length) {
+const openGks = games.filter(g => !g.isStarted).map(g => g.gameKey);
+chosenGks = openGks.length ? openGks : games.map(g => g.gameKey);
+}
+const chosenGamesObj = games.filter(g => chosenGks.includes(g.gameKey));
+const hasStartedInSelection = chosenGamesObj.some(g => g.isStarted);
+const nSel = chosenGks.length;
+const targetOdd = Math.max(200, Number(cb.odd) || 2500);
+const explicitLegs = Number(cb.legs) || 0;
+
+let markets = [];
+let includeUnderTotal = false;
+let lottoUnderWindow = false;
+let altFloorMode = true;
+let allowLongshotVulture = false;
+if (sp === 'NFL') {
+if (cb.style === 'td_only') {
+markets = ['ANYTIME_TD'];
+altFloorMode = false;
+allowLongshotVulture = targetOdd >= 2500;
+} else if (cb.style === 'with_td') {
+markets = ['PASS_COMP', 'PASS_YDS', 'RUSH_REC_YDS', 'RUSH_YDS', 'REC', 'REC_YDS', 'RUSH_ATT', 'ANYTIME_TD'];
+allowLongshotVulture = targetOdd >= 2500;
+} else if (cb.style === 'volume') {
+markets = ['PASS_COMP', 'REC', 'RUSH_ATT', 'RUSH_REC_YDS'];
+} else {
+markets = ['PASS_COMP', 'PASS_YDS', 'RUSH_REC_YDS', 'RUSH_YDS', 'REC', 'REC_YDS', 'RUSH_ATT'];
+}
+} else if (sp === 'NBA') {
+if (cb.style === 'under_win') {
+markets = ['PTS', 'REB', 'AST', 'PR', 'PA', 'PRA'];
+includeUnderTotal = true;
+lottoUnderWindow = true;
+} else if (cb.style === 'volume') {
+markets = ['AST', 'REB', 'PRA', 'PR', 'PA'];
+} else {
+markets = ['PTS', 'PR', 'PA', 'PRA', 'AST', 'REB'];
+}
+} else {
+markets = cb.style === 'volume' ? ['SOG', 'PTS', 'GOALS', 'AST'] : ['SOG'];
+}
+
+const autoLegs = explicitLegs > 0
+? explicitLegs
+: (cb.style === 'td_only'
+? clamp(Math.max(3, nSel * 2), 3, 6)
+: (nSel === 1
+? (targetOdd >= 5000 ? 7 : (targetOdd >= 2000 ? 6 : 4))
+: clamp(nSel * (targetOdd >= 5000 ? 5 : 4), 4, 16)));
+const isMultiLong = (cb.style !== 'td_only') && (autoLegs >= 8 || targetOdd >= 5000 || lottoUnderWindow);
+const styleLblMap = { balanced: 'Cân bằng', volume: 'Thuần Volume', with_td: '+Kẹp TD', td_only: 'Chỉ TD', under_win: '+Under-Window' };
+const matchLbls = chosenGamesObj.map(g => g.matchup).join(', ');
+const userSummaryTxt = `🎯 Custom Build [${sp}]: ${nSel} trận (${matchLbls}) · ${explicitLegs ? explicitLegs + ' chân' : 'Auto (' + autoLegs + ' chân)'} · Odd ~+${targetOdd.toLocaleString('en-US')} · ${styleLblMap[cb.style] || cb.style}${cb.evPasteRaw && cb.evPasteRaw.trim() ? ' · 💎 Quét +EV sàn' : ''}`;
+
+const intent = {
+action: 'build',
+rawPrompt: userSummaryTxt,
+gameKeys: chosenGks,
+maxGames: nSel,
+singleGameOnly: nSel === 1,
+includeStarted: hasStartedInSelection,
+legCount: explicitLegs > 0 ? explicitLegs : autoLegs,
+legCountMin: explicitLegs > 0 ? Math.max(2, explicitLegs - 1) : Math.max(3, autoLegs - 2),
+legCountMax: explicitLegs > 0 ? explicitLegs : autoLegs + 2,
+unlimitedLegs: false,
+targetOdd,
+dir: 'OVER',
+markets,
+altFloorMode,
+longAltFloorMode: isMultiLong,
+lottoUnderWindow,
+includeUnderTotal,
+allowLongshotVulture,
+explicitRushYds: sp === 'NFL' && (nSel === 1 || cb.style === 'balanced' || cb.style === 'with_td'),
+evHuntEnabled: !!cb.evHuntEnabled,
+evPasteRaw: String(cb.evPasteRaw || '')
+};
+
+st.messages.push({ role: 'user', text: userSummaryTxt, ts: Date.now() });
+st.busy = true;
+st.steps = [
+`✓ Khóa cứng ${nSel} trận đã chọn (${matchLbls})`,
+`• Đang ghép ${intent.legCount} chân khớp Homework + 100K Sims${intent.evPasteRaw ? ' + Săn 💎 +EV Price Lag' : ''}...`
+];
+renderAskSimTabV113();
+await new Promise(r => setTimeout(r, 60));
+
+try {
+const poolObj = buildProjectionFirstCandidatesV113(games, sp, intent);
+if (!poolObj.workingGames.length || !poolObj.cands.length) {
+st.messages.push({
+role: 'bot',
+steps: [`✓ Quét ${nSel} trận đã chọn`, `✗ Chưa đủ chân sạch khớp bộ lọc`],
+intro: `⚠️ Không tìm đủ chân sạch trong ${nSel} trận đã chọn (đã khóa OUT/GTD/Foul Risk). Hãy chọn thêm trận hoặc chuyển sang phong cách **Cân bằng**!`,
+bullets: [], card: null
+});
+return;
+}
+const gameUseSnap = { ...(st.gameUseCount || {}) };
+const comboSigsSnap = [...(st.recentComboSigs || [])];
+const ceilCooldownSetInit = getRecentCeilingCooldownSetV1133(st);
+const tdCooldownSetInit = getRecentTdCooldownSetV11327(st);
+const histCtxInit = { gameUseCount: gameUseSnap, recentComboSigs: comboSigsSnap, recentCeilingPlayers: ceilCooldownSetInit, recentTdPlayers: tdCooldownSetInit };
+const card = assembleProjectionFirstCardV113(poolObj, sp, intent, 0, {}, histCtxInit);
+if (!card) {
+st.messages.push({
+role: 'bot',
+steps: [`✓ Quét ${nSel} trận đã chọn`, `✗ Không dựng được vé sạch ở mức Odd này`],
+intro: `⚠️ Không đủ chân hợp lệ để ghép vé sạch cho ${nSel} trận đã chọn ở mức Odd **+${targetOdd.toLocaleString('en-US')}**. Hãy thử giảm mức Odd hoặc chọn thêm trận!`,
+bullets: [], card: null
+});
+return;
+}
+const analysis = buildLocalAnalysisForCardV113(card, sp, intent);
+const evGoldCnt = card.legs.filter(l => l.isPriceLagGold).length;
+const trapCnt = (poolObj.evTrapsBlocked || []).length;
+const doneSteps = [
+`✓ Khóa cứng ${card.gameCount} trận tự chọn (${card.matchupsStr}) · ${card.legCount} chân`,
+`✓ Lõi v11.3.28 (${nSel === 1 ? 'Single-Game SGP' : 'Multi-Game SGP+'} · Khóa tối đa 2 PTS/đội · Chống bẫy giá rác)${evGoldCnt ? ` · 💎 ${evGoldCnt} chân +EV Price Lag` : ''}${trapCnt ? ` · 🛡️ Chặn ${trapCnt} bẫy Vegas ≥22%` : ''}`
+];
+if (trapCnt > 0) {
+analysis.bullets.push(`🛡️ **Cầu chì Bẫy Vegas (đã tự chặn ${trapCnt} chân lệch ≥22% EV không rõ nguyên nhân):** ${poolObj.evTrapsBlocked.slice(0, 3).join(' | ')}`);
+}
+st.lastCard = card;
+st.lastIntent = intent;
+recordAskSimHistoryV1133(st, card, intent);
+st.messages.push({
+role: 'bot',
+steps: doneSteps,
+intro: analysis.intro,
+bullets: analysis.bullets,
+card,
+reroll: 0,
+swaps: {},
+gameUseSnap,
+comboSigsSnap,
+ceilCooldownSnap: [...ceilCooldownSetInit],
+intentSnap: intent
+});
+} catch (err) {
+const errMsg = (err && err.message) ? err.message : String(err || 'Lỗi không xác định');
+st.messages.push({
+role: 'bot',
+steps: [`✗ Lỗi Custom Builder: ${errMsg}`],
+intro: `⚠️ Lỗi khi dựng vé tự chọn (**${errMsg}**). Thử chọn lại trận hoặc làm mới kho Sim nhé!`,
+bullets: [], card: null
+});
+} finally {
+st.busy = false;
+st.steps = [];
+renderAskSimTabV113();
+setTimeout(() => {
+const feed = document.getElementById('ckAskSimFeedV113');
+if (feed) feed.scrollTop = feed.scrollHeight;
+}, 50);
+}
+}
+
 function renderAskSimTabV113() {
 const host = document.getElementById('ckSimAskPane');
 if (!host) return;
@@ -20581,22 +20903,35 @@ const slateTotalAsk = slateEligAsk.totalSlate || 0;
 const missingGamesCount = Math.max(0, slateTotalAsk - games.length);
 const hasGrades = ap && ap.gradeResults && Object.keys(ap.gradeResults).length > 0;
 
-const quickPrompts = sp === 'NHL'
+if (!st.cb) st.cb = makeDefaultCustomBuilderV11328(sp);
+const cb = st.cb;
+const validGksSet = new Set(games.map(g => g.gameKey));
+cb.selectedGameKeys = (cb.selectedGameKeys || []).filter(gk => validGksSet.has(gk));
+if (!cb._userTouchedGames && !cb.selectedGameKeys.length && games.length) {
+const openGks = games.filter(g => !g.isStarted).map(g => g.gameKey);
+cb.selectedGameKeys = (openGks.length ? openGks : games.map(g => g.gameKey)).slice(0, sp === 'NFL' ? 4 : 3);
+}
+const legChoices = sp === 'NHL' ? [0, 3, 4, 6, 8] : [0, 4, 6, 8, 10, 12, 16];
+const oddChoices = [300, 1000, 2500, 5000, 10000];
+const styleChoices = sp === 'NFL'
 ? [
-{ lbl: '🎯 2+ SOG + PTS (~1k)', q: 'Lên vé 4 chân NHL SOG và Points sạch nhất, Odd tầm 1k' },
-{ lbl: '🚨 Goal Scorer (~5k)', q: 'Lên vé 2 trận NHL cuối gồm Goal scorer, SOG, Points và Assists, Odd tầm 5k' }
+{ k: 'balanced', lbl: '⚖️ Cân bằng' },
+{ k: 'volume', lbl: '🛡️ Thuần Volume (Comp/Rec/Car)' },
+{ k: 'with_td', lbl: '🦅 + Kẹp Anytime TD' },
+{ k: 'td_only', lbl: '🔥 Chỉ Anytime TD' }
 ]
-: (sp === 'NFL'
+: (sp === 'NBA'
 ? [
-{ lbl: '🦅 Full TD & 2+ TD (%)', action: 'td_board' },
-{ lbl: '🦅 Anytime TD (~5k)', q: 'Lên vé NFL Anytime TD gồm cả Red-Zone Vulture, Odd tầm 5k' },
-{ lbl: '🚀 Alt-Floor SGP+ (~10k)', q: 'Lựa 4 trận NFL cân kèo nhất, 16-20 chân (4-5 chân mỗi trận), build Alt-Floor SGP+ không kẹp Under Total, Odd tầm 10k' }
+{ k: 'balanced', lbl: '⚖️ Cân bằng' },
+{ k: 'volume', lbl: '🛡️ Thuần Volume (AST/REB/PRA)' },
+{ k: 'under_win', lbl: '🎯 + Under-Window' }
 ]
 : [
-{ lbl: '🎯 Under-Window (~10k)', q: 'Lotto Under-Window SGP+ 2 trận NBA khung O/U 218-228, 18-20 chân (9-10 chân mỗi trận), kẹp Alt Under Total đệm +11 đến +15 và sàn siêu sâu 76-90%, Odd tầm 10k' },
-{ lbl: '🚀 Alt-Floor SGP+ (~10k)', q: 'Lựa 2 trận đôi công cân kèo nhất, 15-20 chân (7-10 chân mỗi trận), build Alt-Floor SGP+ không kẹp Under Total, Odd tầm 10k' },
-{ lbl: '🏀 5 chân Mainline (~1.5k)', q: 'Lên vé 5 chân NBA PTS, PRA, AST, REB sạch nhất, không nhồi rác, Odd tầm 1.5k' }
+{ k: 'balanced', lbl: '🏒 2+ SOG Chuẩn' },
+{ k: 'volume', lbl: '⚡ SOG + PTS + Goal' }
 ]);
+if (!styleChoices.some(x => x.k === cb.style)) cb.style = styleChoices[0].k;
+const pastedMktCountV28 = cb.evPasteRaw ? buildMarketEvLookupV11328(cb.evPasteRaw, sp).size : 0;
 
 const renderSingleLegRow = (lg, mIdx, lIdx) => {
 const gr = hasGrades ? evaluateLegAgainstRealBoxV95(lg, ap.gradeResults, sp) : null;
@@ -20606,13 +20941,18 @@ const lineTxt = lg.metric === 'DD'
 : (lg.metric === 'GAME_TOTAL'
 ? `${lg.dir === 'UNDER' ? 'Under' : 'Over'} ${lg.line} ${lg.tierKind === 'total_alt' ? 'Alt Total Points' : 'Total Points'}`
 : `${lg.dir === 'UNDER' ? 'Under' : 'Over'} ${lg.line} ${formatGamblyMetricLabel(lg.metric, lg.line)}`);
+const evBadgeHtmlV28 = (lg.hasRealMarketOdd && typeof lg.marketEvPct === 'number')
+? (lg.isPriceLagGold
+? `<span class="sim-cb-ev-tag">💎 +${lg.marketEvPct}% EV · Price Lag</span>`
+: `<span class="sim-ask-edge-tag">${lg.marketEvPct >= 0 ? '+' : ''}${lg.marketEvPct}% EV (Sàn)</span>`)
+: '';
 const edgeTag = lg.isGameTotal
 ? `<span class="sim-ask-edge-tag strong">Sim Tổng ${lg.mean} · Giảm Thuế SGP</span>`
 : (lg.dir === 'OVER' && lg.mean >= lg.line
-? `<span class="sim-ask-edge-tag strong">${lg.tierKind === 'alt_floor' ? 'Sàn Alt · ' : ''}Proj ${lg.mean} ≥ Line</span>`
+? `<span class="sim-ask-edge-tag strong">${lg.tierKind === 'alt_floor' ? 'Sàn Alt · ' : ''}Proj ${lg.mean} ≥ Line</span>${evBadgeHtmlV28}`
 : (lg.dir === 'UNDER' && lg.mean <= lg.line
-? `<span class="sim-ask-edge-tag strong">Proj ${lg.mean} ≤ Line</span>`
-: `<span class="sim-ask-edge-tag warn">Trần ≤ P80 (${lg.p80})</span>`));
+? `<span class="sim-ask-edge-tag strong">Proj ${lg.mean} ≤ Line</span>${evBadgeHtmlV28}`
+: `<span class="sim-ask-edge-tag warn">Trần ≤ P80 (${lg.p80})</span>${evBadgeHtmlV28}`));
 const legCls = lg.isGameTotal ? 'total' : (lg.tierKind === 'stretch' ? 'stretch' : (lg.tierKind === 'alt_floor' ? 'altfloor' : ''));
 return `
           <div class="sim-ask-leg ${legCls}">
@@ -20693,10 +21033,68 @@ host.innerHTML = `
           </div>
         ` : ''}
 
-        <div class="sim-ask-chips">
-          ${quickPrompts.map(qp => qp.action === 'td_board'
-? `<button type="button" class="sim-ask-chip sim-chip-gold" style="background:var(--gold-grad) !important;color:var(--crimson-ink) !important;border-color:#fef9c3 !important;" onclick="window.CheckKeoSimulator.openNflFullTdBoardV11325()">${esc(qp.lbl)}</button>`
-: `<button type="button" class="sim-ask-chip" onclick="window.CheckKeoSimulator.submitAskSimPrompt('${esc(qp.q).replace(/'/g, '&#39;')}', true)">${esc(qp.lbl)}</button>`).join('')}
+        <div class="sim-cb-panel">
+          <div class="sim-cb-row-lbl">
+            <span>🎯 BỘ DỰNG VÉ TỰ CHỌN · ${esc(sp)} (${cb.selectedGameKeys.length}/${games.length} trận)</span>
+            <div style="display:flex;gap:4px;align-items:center;">
+              ${sp === 'NFL' ? `<button type="button" class="sim-mini-pick-btn" style="padding:2.5px 7px;font-size:9.8px;" onclick="window.CheckKeoSimulator.openNflFullTdBoardV11325()">🦅 Full TD &amp; 2+ TD (%)</button>` : ''}
+              <button type="button" class="sim-step-btn" style="padding:2px 7px;font-size:9.6px;" onclick="window.CheckKeoSimulator.toggleCustomBuilderV28()">${cb.open ? 'Thu gọn ▴' : 'Mở ▾'}</button>
+            </div>
+          </div>
+          ${cb.open ? `
+            <div>
+              <div class="sim-cb-row-lbl" style="margin-bottom:4px;">
+                <span>1. Chọn trận (${cb.selectedGameKeys.length === 1 ? 'Single-Game SGP 1 Trận' : (cb.selectedGameKeys.length > 1 ? 'SGP+ ' + cb.selectedGameKeys.length + ' Trận' : 'Chưa chọn trận')})</span>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="sim-step-btn" style="padding:1.5px 6px;font-size:9.2px;" onclick="window.CheckKeoSimulator.selectAllCbGamesV28(true)">Tất cả</button>
+                  <button type="button" class="sim-step-btn" style="padding:1.5px 6px;font-size:9.2px;" onclick="window.CheckKeoSimulator.selectAllCbGamesV28(false)">Bỏ chọn</button>
+                </div>
+              </div>
+              <div class="sim-cb-chips">
+                ${games.length ? games.map(g => {
+                  const isOn = cb.selectedGameKeys.includes(g.gameKey);
+                  return `<button type="button" class="sim-cb-pill ${isOn ? 'active' : ''} ${g.isStarted ? 'started' : ''}" onclick="window.CheckKeoSimulator.toggleCbGameV28('${esc(g.gameKey)}')">${isOn ? '✓ ' : ''}${esc(g.awayAbbr)}@${esc(g.homeAbbr)}${g.isStarted ? ' (Đá)' : ''}</button>`;
+                }).join('') : `<span style="font-size:10.3px;color:#fde68a;">Chưa có trận nào trong kho Sim — bấm ⚡ Quét Đủ Trận ở trên.</span>`}
+              </div>
+            </div>
+
+            <div>
+              <div class="sim-cb-row-lbl" style="margin-bottom:4px;"><span>2. Số chân</span><span style="color:#bbf7d0;">${cb.legs ? cb.legs + ' chân' : 'Auto khớp trận & Odd'}</span></div>
+              <div class="sim-cb-chips">
+                ${legChoices.map(n => `<button type="button" class="sim-cb-pill ${cb.legs === n ? 'active' : ''}" onclick="window.CheckKeoSimulator.setCbFieldV28('legs', ${n})">${n === 0 ? 'Auto' : n + ' chân'}</button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="sim-cb-row-lbl" style="margin-bottom:4px;"><span>3. Mức Odd mục tiêu</span><span style="color:#fde047;">~+${Number(cb.odd).toLocaleString('en-US')}</span></div>
+              <div class="sim-cb-chips">
+                ${oddChoices.map(od => `<button type="button" class="sim-cb-pill ${cb.odd === od ? 'active' : ''}" onclick="window.CheckKeoSimulator.setCbFieldV28('odd', ${od})">${od >= 1000 ? '+' + (od / 1000) + 'k' : '+' + od}</button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="sim-cb-row-lbl" style="margin-bottom:4px;"><span>4. Phong cách kèo</span></div>
+              <div class="sim-cb-chips">
+                ${styleChoices.map(sc => `<button type="button" class="sim-cb-pill ${cb.style === sc.k ? 'active' : ''}" onclick="window.CheckKeoSimulator.setCbFieldV28('style', '${sc.k}')">${esc(sc.lbl)}</button>`).join('')}
+              </div>
+            </div>
+
+            <div style="border-top:1px dashed rgba(254,240,138,0.24);padding-top:6px;">
+              <div class="sim-cb-row-lbl">
+                <span style="cursor:pointer;" onclick="window.CheckKeoSimulator.toggleCbEvBoxV28()">💎 Săn +EV Market Price Lag ${pastedMktCountV28 > 0 ? '(' + pastedMktCountV28 + ' kèo sàn đã khớp)' : '(Tùy chọn · Dán giá sàn)'} ${cb.evOpen ? '▴' : '▾'}</span>
+                <label style="display:flex;align-items:center;gap:4px;font-size:9.6px;color:#bbf7d0;cursor:pointer;text-transform:none;">
+                  <input type="checkbox" ${cb.evHuntEnabled ? 'checked' : ''} onchange="window.CheckKeoSimulator.setCbFieldV28('evHuntEnabled', this.checked)" />
+                  Chặn Bẫy ≥22%
+                </label>
+              </div>
+              ${cb.evOpen ? `
+                <textarea id="ckCbEvPasteV28" rows="3" style="width:100%;margin-top:5px;border-radius:9px;padding:7px 8px;background:#fffdf5;color:#072415;border:1px solid rgba(254,240,138,0.75);font-size:11px;font-family:ui-monospace,Menlo,monospace;" placeholder="Dán kèo + giá sàn (DK/FD/Novig/1.73x), VD:&#10;Kenneth Walker III Over 69.5 Rushing Yards (-115)&#10;Travis Kelce Over 4.5 Receptions (1.85x)" oninput="window.CheckKeoSimulator.setCbEvPasteV28(this.value)">${esc(cb.evPasteRaw || '')}</textarea>
+                <div style="font-size:9.6px;color:#fde68a;margin-top:3px;">• 💎 Vùng vàng <strong>+5% → +20% EV</strong>: tự đẩy ưu tiên lên đầu. · ⚠️ Lệch <strong>≥22% EV</strong> không rõ lý do chấn thương/Role: khóa chặn bẫy Vegas.</div>
+              ` : ''}
+            </div>
+
+            <button type="button" class="sim-btn gold" style="width:100%;padding:9.5px 10px;font-size:12px;font-weight:900;" onclick="window.CheckKeoSimulator.buildFromCustomBuilderV28()">⚡ BUILD VÉ (${cb.selectedGameKeys.length || 'Auto'} TRẬN · ${cb.legs ? cb.legs + ' CHÂN' : 'AUTO'} · ~+${cb.odd >= 1000 ? (cb.odd / 1000) + 'K' : cb.odd})</button>
+          ` : ''}
         </div>
 
         <div class="sim-ask-feed" id="ckAskSimFeedV113">
@@ -22323,6 +22721,56 @@ const st = getAskSimStateV113();
 const msg = st && st.messages && st.messages[mIdx];
 if (!msg || !msg.card || !msg.card.gamblyText) return;
 if (b && b.copyText) b.copyText(msg.card.gamblyText, `⚡ Đã copy Vé ${msg.card.legCount} chân (${msg.card.estBookOddStr} · .5 chuẩn Gambly)!`);
+},
+toggleCustomBuilderV28() {
+const st = getAskSimStateV113(simState.sport);
+if (!st.cb) st.cb = makeDefaultCustomBuilderV11328(simState.sport);
+st.cb.open = !st.cb.open;
+rerenderKeepScrollV1081(renderAskSimTabV113);
+},
+toggleCbGameV28(gk) {
+const st = getAskSimStateV113(simState.sport);
+if (!st.cb) st.cb = makeDefaultCustomBuilderV11328(simState.sport);
+st.cb._userTouchedGames = true;
+const arr = st.cb.selectedGameKeys || [];
+const idx = arr.indexOf(gk);
+if (idx >= 0) arr.splice(idx, 1);
+else arr.push(gk);
+st.cb.selectedGameKeys = arr;
+rerenderKeepScrollV1081(renderAskSimTabV113);
+},
+selectAllCbGamesV28(selectAll) {
+const st = getAskSimStateV113(simState.sport);
+if (!st.cb) st.cb = makeDefaultCustomBuilderV11328(simState.sport);
+st.cb._userTouchedGames = true;
+if (selectAll) {
+const games = collectSimWarehouseGamesV113(simState.sport);
+const openGks = games.filter(g => !g.isStarted).map(g => g.gameKey);
+st.cb.selectedGameKeys = openGks.length ? openGks : games.map(g => g.gameKey);
+} else {
+st.cb.selectedGameKeys = [];
+}
+rerenderKeepScrollV1081(renderAskSimTabV113);
+},
+setCbFieldV28(field, val) {
+const st = getAskSimStateV113(simState.sport);
+if (!st.cb) st.cb = makeDefaultCustomBuilderV11328(simState.sport);
+st.cb[field] = val;
+rerenderKeepScrollV1081(renderAskSimTabV113);
+},
+toggleCbEvBoxV28() {
+const st = getAskSimStateV113(simState.sport);
+if (!st.cb) st.cb = makeDefaultCustomBuilderV11328(simState.sport);
+st.cb.evOpen = !st.cb.evOpen;
+rerenderKeepScrollV1081(renderAskSimTabV113);
+},
+setCbEvPasteV28(val) {
+const st = getAskSimStateV113(simState.sport);
+if (!st.cb) st.cb = makeDefaultCustomBuilderV11328(simState.sport);
+st.cb.evPasteRaw = String(val || '');
+},
+buildFromCustomBuilderV28() {
+runCustomBuilderV11328();
 },
 rerollAskSimCard(mIdx) {
 try {

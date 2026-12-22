@@ -5059,7 +5059,8 @@ text: [
 '- Game total: "Away Team vs Home Team Over/Under X.5 Total Points/Goals (Odds)"',
 '- Team total: "Team Name Team Total Over/Under X.5 Points/Goals (Odds)"',
 '- Dual-player or Game/Quarter/TD/Goal prop: "Player A or Player B — Exact Prop Market: Yes/No (Odds)"',
-'STRICTLY IGNORE: SGP headers ("10 Leg Same Game Parlay+", "Includes: 2 Same Game Parlay bets", "Same Game Parlay"), Reuse selections, Share, Cash Out, My Bets, matchup lines (Team A @ Team B), game dates/times (5:10PM CT), wager, payout, profit boost banners.'
+'- DFS / Multiplier apps (Underdog, PrizePicks, Sleeper, Dabble, Betr, Chalkboard, Novig): Convert Higher/More -> Over and Lower/Less -> Under. NEVER place multiplier badges like (1.73x) or 2.40x next to the player name; omit them or place ONLY at the very end of the line. NEVER output placeholder text like (TEAM A @ TEAM B) or AWAY @ HOME.',
+'STRICTLY IGNORE: SGP headers ("10 Leg Same Game Parlay+", "Includes: 2 Same Game Parlay bets", "Same Game Parlay"), Reuse selections, Share, Cash Out, My Bets, matchup lines (like NE @ KC or away @ home), game dates/times (5:10PM CT), wager, payout, profit boost banners.'
 ].join('\n')
 },
 ...compressedUrls.map(u => {
@@ -5433,7 +5434,7 @@ function parseStandaloneOddsTokenV72(rawToken) {
 const s = String(rawToken || '').trim();
 const am = s.match(/^\(?([+-]\d{3,4})\)?$/);
 if (am) return parseInt(am[1], 10);
-const dm = s.match(/^\(?([1-9]\d?\.\d{2})\)?$/);
+const dm = s.match(/^\(?([1-9]\d?\.\d{1,2})x?\)?$/i);
 if (dm) return decimalToAmericanOddsV72(parseFloat(dm[1]));
 return null;
 }
@@ -5442,11 +5443,27 @@ let clean = String(rawLine || '').trim();
 const voidRe = /(?:\s*\(\s*(?:void|voided|dnp|scratched|cancelled|canceled|refunded)\s*\)|\s+\b(?:void|voided)\b)\s*$/i;
 const inlineVoidParenRe = /\s*\(\s*(?:void|voided|dnp|scratched|cancelled|canceled|refunded)\s*\)/ig;
 const isVoided = voidRe.test(clean) || inlineVoidParenRe.test(clean);
-const work = clean
+let work = clean
 .replace(inlineVoidParenRe, ' ')
+.replace(/\s*\(\s*(?:team\s*a\s*@\s*team\s*b|away\s*@\s*home)\s*\)/ig, ' ')
 .replace(/\s+\b(?:void|voided)\b\s*$/i, '')
 .replace(/\s+/g, ' ')
 .trim();
+// v11.3.28: Support DFS/multiplier odds anywhere in line e.g. "(1.73x)", "(2.4x)", "1.73x"
+const multParen = work.match(/\(\s*(\d+(?:\.\d{1,2})?)\s*x\s*\)/i);
+if (multParen) {
+const us = decimalToAmericanOddsV72(parseFloat(multParen[1]));
+const body = work.replace(multParen[0], ' ').replace(/\s+/g, ' ').trim();
+const normOut = us !== null ? `${body} (${formatAmericanOddsV72(us)})${isVoided ? ' (Void)' : ''}` : `${body}${isVoided ? ' (Void)' : ''}`;
+return { odds: us, isVoided, body, normalizedRaw: normOut };
+}
+const multBare = work.match(/(?:^|\s|@\s*)(\d+\.\d{1,2})x(?=\s|$)/i);
+if (multBare) {
+const us = decimalToAmericanOddsV72(parseFloat(multBare[1]));
+const body = work.replace(multBare[0], ' ').replace(/\s+/g, ' ').trim();
+const normOut = us !== null ? `${body} (${formatAmericanOddsV72(us)})${isVoided ? ' (Void)' : ''}` : `${body}${isVoided ? ' (Void)' : ''}`;
+return { odds: us, isVoided, body, normalizedRaw: normOut };
+}
 const amMatch = work.match(/\(?([+-]\d{3,4})\)?(?!.*\d)/);
 if (amMatch) {
 const odds = parseInt(amMatch[1], 10);
@@ -5544,7 +5561,7 @@ cleaned.push(cur);
 const merged = [];
 const pureThresholdRe = /^(over|under|o|u)\s*\d+(\.\d+)?$|^\d+\+$/i;
 const pureMarketLineRe = /^(money\s*line|moneyline|alternate\s*spread|alt\s*spread|spread|puck\s*line|1st\s*quarter\s*winner|1st\s*half\s*winner|to\s*win\s*either\s*half|double\s*chance|(?:alternate\s+|alt\s+)?total\s*goals|(?:alternate\s+|alt\s+)?total\s*points|game\s*total)$/i;
-const pureOddsRe = /^\(?(?:[+-]\d{3,4}|[1-9]\d?\.\d{2})\)?$/;
+const pureOddsRe = /^\(?(?:[+-]\d{3,4}|[1-9]\d?\.\d{1,2}x?)\)?$/i;
 const fmtOddsTokenV72 = (tok) => {
 const us = parseStandaloneOddsTokenV72(tok);
 return us !== null ? formatAmericanOddsV72(us) : String(tok || '').replace(/[()]/g, '');
@@ -5719,7 +5736,7 @@ const isFirstTd = /\b(?:score\s+the\s+)?(?:1st|first)\s+(?:touchdown|td)(?:\s+sc
 const isFirstGoal = /\b(?:either\s+to\s+|to\s+)?score\s+first\b|\b(?:1st|first)\s+goal(?:scorer)?\b/i.test(body);
 const isAnytimeTd = !isFirstTd && /\b(anytime\s+touchdown(?:\s+scorer)?|anytime\s+td(?:\s+scorer)?|to\s+score\s+a\s+touchdown)\b/i.test(body);
 const isAnytimeGoal = !isFirstGoal && /\b(anytime\s+goal(?:scorer)?|to\s+score\s+a\s+goal)\b/i.test(body);
-const ouMatch = body.match(/\b(over|under)\s+(\d+(?:\.\d+)?)/i) || body.match(/\b(o|u)\s*(\d+\.\d+)\b/i);
+const ouMatch = body.match(/\b(over|under|higher|more|lower|less)\s+(\d+(?:\.\d+)?)/i) || body.match(/\b(o|u)\s*(\d+\.\d+)\b/i);
 const plusPropMatch = body.match(/(?:^|\s|—|-)(\d+)\+(?=\s|$)/);
 const hasTeamTotalWord = /\bteam\s+total\b/i.test(body);
 const hasGameTotalWord = !hasTeamTotalWord && /\b(?:(?:alt|alternate)\s+)?(?:total\s+(?:goals|points|runs|score)|game\s*total)\b/i.test(body);
@@ -5813,7 +5830,7 @@ dir = 'DD';
 lineVal = 0.5;
 } else if (ouMatch) {
 const dRaw = ouMatch[1].toUpperCase();
-dir = (dRaw === 'O' || dRaw === 'OVER') ? 'OVER' : 'UNDER';
+dir = (dRaw === 'O' || dRaw === 'OVER' || dRaw === 'HIGHER' || dRaw === 'MORE') ? 'OVER' : 'UNDER';
 lineVal = parseFloat(ouMatch[2]);
 } else if (plusPropMatch && !/spread|puck/i.test(body)) {
 dir = 'OVER';
@@ -5874,14 +5891,16 @@ let subject = body
 .replace(/\bto\s+score\s+the\s+(?:1st|first)\s+(?:touchdown|td)\b|\bscore\s+the\s+(?:1st|first)\s+(?:touchdown|td)\b/ig, '')
 .replace(/\b(?:1st|first)\s+(?:touchdown|td)(?:\s+scorer)?\b|\b(?:1st|first)\s+goal(?:scorer)?\b/ig, '')
 .replace(/\bto\s+record\s+(?:a\s+)?|\bto\s+score\s+(?:a\s+)?|\bto\s+throw\b|\bcombine\s+for\b|\bcombined\b/ig, '')
-.replace(/\b(over|under)\s+\d+(?:\.\d+)?/ig, '')
+.replace(/\b(over|under|higher|more|lower|less)\s+\d+(?:\.\d+)?/ig, '')
 .replace(/\b(o|u)\s*\d+\.\d+\b/ig, '')
 .replace(/(?:^|\s)\d+\+(?=\s|$)/g, ' ')
 .replace(/\b(alt|alternate|player)\b/ig, '')
 .replace(/(?:rushing|rush)\s*\+\s*(?:receiving|rec)\s*(?:yards|yds)|scrimmage\s*(?:yards|yds)|tackles\s*\+\s*assists/ig, '')
 .replace(/(?:points|pts)\s*\+\s*(?:rebounds|rebs?)\s*\+\s*(?:assists|asts?)|(?:points|pts)\s*\+\s*(?:rebounds|rebs?)|(?:points|pts)\s*\+\s*(?:assists|asts?)|(?:rebounds|rebs?)\s*\+\s*(?:assists|asts?)|\bpra\b|\bp\+r\b|\bp\+a\b|\br\+a\b/ig, '')
 .replace(/\b(anytime\s*touchdown\s*scorer|anytime\s*td\s*scorer|anytime\s*touchdown|anytime\s*td|anytime\s*goalscorer|anytime\s*goal|shots\s*on\s*target|sot|passing\s*touchdowns|passing\s*tds|pass\s*tds|touchdown\s*passes|td\s*passes|rushing\s*touchdowns|receiving\s*touchdowns|touchdowns|touchdown|three\s*pointers\s*made|three\s*pointers|3-pointers\s*made|3-pointers|made\s*threes|threes\s*made|threes|3-pt|3ptm|3pt|3pm|shots\s*on\s*goal|sog|double[\s-]*double|receiving\s*yards|receiving\s*yds|rec\s*yards|rec\s*yds|rushing\s*yards|rushing\s*yds|rush\s*yards|rush\s*yds|passing\s*yards|passing\s*yds|pass\s*yards|pass\s*yds|rushing\s*attempts|rush\s*attempts|passing\s*attempts|pass\s*attempts|pass\s*completions|completions|carries|receptions|total\s*tackles|combined\s*tackles|tackles|sacks|sack|yards|yds|points|pts|rebounds|rebs|reb|assists|asts|ast|o\/u|ou|money\s*line|moneyline|spread|puck\s*line|1st\s*quarter\s*winner|ml|yes|no)\b/ig, '')
-.replace(/\([+-]?\d+(?:\.\d+)?\)/g, '')
+.replace(/\([+-]?\d+(?:\.\d+)?\s*x?\)/ig, '')
+.replace(/\b\d+\.\d{1,2}x\b/ig, '')
+.replace(/\(\s*(?:team\s*a\s*@\s*team\s*b|away\s*@\s*home|[a-z]{2,4}\s*(?:@|vs\.?)\s*[a-z]{2,4})\s*\)/ig, '')
 .replace(/\(\s*(?:void|voided|dnp|scratched|cancelled|canceled|refunded)\s*\)/ig, '')
 .replace(/\b(?:void|voided|refunded)\b/ig, '')
 .replace(/[-–—+:]+$/g, '')
@@ -12192,7 +12211,7 @@ const leg = findMatchedLegV504(r);
 if (!leg) return;
 usedLegIdsV504.add(leg.id);
 const parentHw = (leg.gameKey && hwByGameKey[leg.gameKey]) ? hwByGameKey[leg.gameKey] : null;
-if (r.matchupLabel) leg.matchupLabel = sanitizeIndependentText(r.matchupLabel);
+if (r.matchupLabel && !/team\s*a\s*@\s*team\s*b|away\s*@\s*home|@\s*opp\b/i.test(String(r.matchupLabel))) leg.matchupLabel = sanitizeIndependentText(r.matchupLabel);
 if (parentHw && parentHw.predScore) leg.predScore = sanitizeIndependentText(parentHw.predScore);
 else if (r.predScore) leg.predScore = sanitizeIndependentText(r.predScore);
 if (r.predScript) {
@@ -12260,7 +12279,7 @@ candidateLight = 'yellow';
 } else if (candidateLight === 'red' && !leg.hardRedLock && r.liveScratchFound !== true) {
 candidateLight = 'yellow';
 }
-if (!leg.gameKey && /@\s*OPP\b|\b(UCLA|RU|RUTGERS|DUKE|UNC)\b/i.test(String(leg.matchupLabel || ''))) {
+if (!leg.gameKey && /team\s*a\s*@\s*team\s*b|away\s*@\s*home|@\s*OPP\b|\b(UCLA|RU|RUTGERS|DUKE|UNC)\b/i.test(String(leg.matchupLabel || ''))) {
 leg.matchupLabel = 'Chưa khớp lịch trận (UNMAPPED)';
 }
 if (!leg.statSummary) {
@@ -14042,7 +14061,7 @@ eliteGoalieSvCap: 0.912
 }
 };
 </script>
-<script src="./simulator.js?v=11322k"></script>
+<script src="./simulator.js?v=11328a"></script>
 </body>
 </html>
 <!-- Check Keo v11.3.22 -->
