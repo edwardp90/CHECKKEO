@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v11 PRO" />
   <meta name="theme-color" id="metaThemeColorV11322" content="#3b0510" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v11.3.42 PRO — 100K Sims Chuẩn Gambly · Hoàng Kim Tài Lộc · TD +EV · + Your Take</title>
+  <title>Check Kèo v11.4.0 PRO — 20K Siêu Tốc · Bộ Vé Blowout · 13 BOX Search Live · Chuẩn Gambly</title>
   <style>:root {
 --bg: #0d3b22;
 --bg-deep: #062415;
@@ -1574,7 +1574,7 @@ body[data-theme="obsidian-quant"] .copy-modal-card {
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge" id="appVerBadge">👑 v11.3.42 PRO</span>
+          <span class="ver-badge" id="appVerBadge">👑 v11.4.0 PRO</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1913,7 +1913,7 @@ body[data-theme="obsidian-quant"] .copy-modal-card {
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.3.42 PRO (100,000 Sims)...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.4.0 PRO (20,000 Sims Siêu Tốc)...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -4311,7 +4311,7 @@ if (window.CheckKeoSimulator && activeSubViewV8 === 'sim') {
 window.CheckKeoSimulator.syncFromCheckKeo({ background: !opts.manual, manual: !!opts.manual });
 }
 syncLiveIntelRadar({ fresh: !!opts.manual, manual: false });
-if (opts.manual) showToast(`✅ Injury Sync: ${hubDB.injurySyncStr || 'OK'} · Ưu tiên Official/RotoWire/5 Hộc > ESPN · 3 Tầng OUT/D/Q (${(window.CheckKeoSimulator && window.CheckKeoSimulator.version) || 'v11.3.42'} · 100K Sims)!`);
+if (opts.manual) showToast(`✅ Injury Sync: ${hubDB.injurySyncStr || 'OK'} · Ưu tiên Official/RotoWire/5 Hộc > ESPN · 3 Tầng OUT/D/Q (${(window.CheckKeoSimulator && window.CheckKeoSimulator.version) || 'v11.4.0'} · 100K Sims)!`);
 return true;
 }
 } catch (e) {
@@ -13858,7 +13858,7 @@ extAbortCtrl.signal.addEventListener('abort', onExtCancel, { once: true });
 }
 let gameTimedOut = false;
 let hitRateLimitThisGame = false;
-const gameHardTimer = setTimeout(() => { gameTimedOut = true; try { gameCtrl.abort(); } catch (e) {} }, batchGames.length > 1 ? 85000 : 75000);
+const gameHardTimer = setTimeout(() => { gameTimedOut = true; try { gameCtrl.abort(); } catch (e) {} }, batchGames.length > 1 ? 38000 : 32000);
 try {
 await Promise.all(batchGames.map(async (g) => {
 const gk = `${g.league || sp}:${g.awayAbbr}@${g.homeAbbr}`;
@@ -13915,7 +13915,7 @@ liveIntelMemory: gameIntel,
 liveGoogleSearchIntel: reconText || 'Dùng dữ liệu thực tế 7 cổng & Bộ Nhớ 5 Hộc bên dưới.',
 games: gamePayload
 },
-batchGames.length > 1 ? 34000 : 26000,
+batchGames.length > 1 ? 26000 : 22000,
 gameCtrl,
 6
 );
@@ -13951,7 +13951,7 @@ opts.onProgress(`🧠 Bước 1/2 · 13 BOX + ${sportPlanLabel} (${Math.min(pass
 }
 }
 if (queueIdx < batchesV36.length && !isAbortedNow()) {
-const paceDelay = hitRateLimitThisGame ? 3200 : (isBulkSlateScan ? 1600 : 450);
+const paceDelay = hitRateLimitThisGame ? 2400 : (isBulkSlateScan ? 1100 : 300);
 await new Promise(r => setTimeout(r, paceDelay));
 }
 }
@@ -13962,9 +13962,9 @@ const stillMissing = missing.filter(g => !resolvedMap.has(`${g.league || sp}:${g
 const retryErrors = new Map();
 if (stillMissing.length > 0 && !isAbortedNow()) {
 if (opts.onProgress) {
-opts.onProgress(`⏳ Nghỉ 4.5s hồi hạn mức API trước khi kéo bù ${stillMissing.length} trận thiếu 13 BOX...`);
+opts.onProgress(`⏳ Nghỉ 2.2s hồi hạn mức API trước khi kéo bù ${stillMissing.length} trận thiếu 13 BOX...`);
 }
-await new Promise(r => setTimeout(r, 4500));
+await new Promise(r => setTimeout(r, 2200));
 for (let rIdx = 0; rIdx < stillMissing.length; rIdx++) {
 if (isAbortedNow()) break;
 const gR = stillMissing[rIdx];
@@ -13979,7 +13979,7 @@ if (extAbortCtrl && extAbortCtrl.signal) {
 extAbortCtrl.signal.addEventListener('abort', onExtCancelR, { once: true });
 }
 let retryTimedOut = false;
-const retryTimer = setTimeout(() => { retryTimedOut = true; try { retryCtrl.abort(); } catch (e) {} }, 78000);
+const retryTimer = setTimeout(() => { retryTimedOut = true; try { retryCtrl.abort(); } catch (e) {} }, 34000);
 try {
 if (opts.getRosterSig) {
 rosterSigMap[gkR] = opts.getRosterSig(gR, sp) || rosterSigMap[gkR] || '';
@@ -13997,7 +13997,7 @@ liveIntelMemory: rIntel,
 liveGoogleSearchIntel: 'Lượt kéo bù 1-1 rút gọn: dùng trực tiếp dữ liệu 7 cổng & Bộ Nhớ 5 Hộc.',
 games: rPayload
 },
-30000,
+22000,
 retryCtrl,
 6
 );
@@ -14011,7 +14011,7 @@ retryErrors.set(gkR, 'AI kéo bù trả JSON rỗng');
 }
 } catch (err) {
 if (!isAbortedNow()) {
-const rReason = retryTimedOut ? 'Hết thời gian chờ kéo bù (78s)' : String(err && err.message || err).slice(0, 75);
+const rReason = retryTimedOut ? 'Hết thời gian chờ kéo bù (34s)' : String(err && err.message || err).slice(0, 75);
 retryErrors.set(gkR, rReason);
 }
 } finally {
@@ -14088,7 +14088,7 @@ auditNFLGuardrailsV89: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditNBAGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 auditAllGuardrailsV90: (legs) => auditCrossLegCorrelations(legs || currentLegs),
 nflGuardrailsConfigV89: {
-version: '11.3.42',
+version: '11.4.0',
 blockUnderdogRbRushRecMargin: 7.0,
 healthyWrRoomWr3Compression: 0.84,
 recOver35MinProjEdge: 1.0,
@@ -14105,7 +14105,7 @@ extremeJuiceMinCushion: 25,
 maxRushingLegsPerRB: 1
 },
 nbaGuardrailsConfigV90: {
-version: '11.3.42',
+version: '11.4.0',
 canonicalAltFloorLock: true,
 forbidUnderTotalWithOverCount: 3,
 maxAltFloorLegsPerGame: 4,
@@ -14136,14 +14136,14 @@ h2hShutdownRatioCap: 0.72,
 recentUsageDropPctCap: 0.20
 },
 nhlGuardrailsConfigV1137: {
-version: '11.3.42',
+version: '11.4.0',
 maxSameTeamGoalsLowTotal: 1,
 lowTotalThreshold: 6.0,
 eliteGoalieSvCap: 0.912
 }
 };
 </script>
-<script src="./simulator.js?v=11342"></script>
+<script src="./simulator.js?v=11400"></script>
 <script>
 (function syncCheckKeoVersionWithSim() {
   var simVer = (window.CheckKeoSimulator && window.CheckKeoSimulator.version) ? String(window.CheckKeoSimulator.version).trim() : '';
@@ -14165,4 +14165,4 @@ eliteGoalieSvCap: 0.912
 </script>
 </body>
 </html>
-<!-- Check Keo v11.3.42 -->
+<!-- Check Keo v11.4.0 -->
