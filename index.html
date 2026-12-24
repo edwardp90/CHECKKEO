@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Check Kèo v11 PRO" />
   <meta name="theme-color" id="metaThemeColorV11322" content="#3b0510" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23070b14'/%3E%3Ccircle cx='50' cy='90' r='20' fill='%2322c55e'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23eab308'/%3E%3Ccircle cx='130' cy='90' r='20' fill='%23ef4444'/%3E%3C/svg%3E" />
-  <title>Check Kèo v11.4.0 PRO — 20K Siêu Tốc · Bộ Vé Blowout · 13 BOX Search Live · Chuẩn Gambly</title>
+  <title>Check Kèo v11.4.1 PRO — 20K Siêu Tốc · Underdog Unlock · Blowout 2 Chiều · 13 BOX Search Live</title>
   <style>:root {
 --bg: #0d3b22;
 --bg-deep: #062415;
@@ -1574,7 +1574,7 @@ body[data-theme="obsidian-quant"] .copy-modal-card {
       <div class="v8-brand-text">
         <div class="v8-brand-row">
           <h1>Check Kèo</h1>
-          <span class="ver-badge" id="appVerBadge">👑 v11.4.0 PRO</span>
+          <span class="ver-badge" id="appVerBadge">👑 v11.4.1 PRO</span>
         </div>
         <div class="v8-live-sub">
           <span class="dot wait" id="liveDot"></span>
@@ -1913,7 +1913,7 @@ body[data-theme="obsidian-quant"] .copy-modal-card {
   <div class="v8-view" id="viewSimV8">
     <div id="ckSimMountV88">
       <div class="box" style="text-align:center;padding:24px 14px;">
-        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.4.0 PRO (20,000 Sims Siêu Tốc)...</div>
+        <div style="font-size:14px;font-weight:900;color:#fef08a;">🎮 Đang khởi tạo Trợ Lý Hỏi Sim & Giả Lập v11.4.1 PRO (20,000 Sims Siêu Tốc)...</div>
         <button type="button" class="btn-scan" style="margin-top:12px;" onclick="window.CheckKeoSimulator && window.CheckKeoSimulator.onTabOpen()">⚡ Tải Giả Lập Ngay</button>
       </div>
     </div>
@@ -4311,7 +4311,7 @@ if (window.CheckKeoSimulator && activeSubViewV8 === 'sim') {
 window.CheckKeoSimulator.syncFromCheckKeo({ background: !opts.manual, manual: !!opts.manual });
 }
 syncLiveIntelRadar({ fresh: !!opts.manual, manual: false });
-if (opts.manual) showToast(`✅ Injury Sync: ${hubDB.injurySyncStr || 'OK'} · Ưu tiên Official/RotoWire/5 Hộc > ESPN · 3 Tầng OUT/D/Q (${(window.CheckKeoSimulator && window.CheckKeoSimulator.version) || 'v11.4.0'} · 100K Sims)!`);
+if (opts.manual) showToast(`✅ Injury Sync: ${hubDB.injurySyncStr || 'OK'} · Ưu tiên Official/RotoWire/5 Hộc > ESPN · 3 Tầng OUT/D/Q (${(window.CheckKeoSimulator && window.CheckKeoSimulator.version) || 'v11.4.1'} · 100K Sims)!`);
 return true;
 }
 } catch (e) {
@@ -7331,12 +7331,26 @@ const homeDefLoss = extra ? extra.homeDefLoss : 0;
 let baseAway = 0, baseHome = 0, adjAway = 0, adjHome = 0, awayInt = 0, homeInt = 0;
 if (lg === 'NBA') {
 const lgAvg = 113.8;
-const aPpg = standings[g.awayAbbr]?.ppg || sbMap[g.awayAbbr]?.avgPoints || g.awayMetrics?.scoring || (lgAvg + (awayW - 0.5) * 18);
-const aOppg = standings[g.awayAbbr]?.oppg || g.awayMetrics?.allowed || g.awayMetrics?.defense || (lgAvg - (awayW - 0.5) * 16);
-const hPpg = standings[g.homeAbbr]?.ppg || sbMap[g.homeAbbr]?.avgPoints || g.homeMetrics?.scoring || (lgAvg + (homeW - 0.5) * 18);
-const hOppg = standings[g.homeAbbr]?.oppg || g.homeMetrics?.allowed || g.homeMetrics?.defense || (lgAvg - (homeW - 0.5) * 16);
-baseAway = (aPpg + hOppg - lgAvg) - 1.1 - (g.awayB2B ? 1.4 : 0);
-baseHome = (hPpg + aOppg - lgAvg) + 1.1 - (g.homeB2B ? 1.2 : 0);
+const aSeasonPpg = standings[g.awayAbbr]?.ppg || sbMap[g.awayAbbr]?.avgPoints || g.awayMetrics?.scoring || (lgAvg + (awayW - 0.5) * 18);
+const aSeasonOppg = standings[g.awayAbbr]?.oppg || g.awayMetrics?.allowed || g.awayMetrics?.defense || (lgAvg - (awayW - 0.5) * 16);
+const hSeasonPpg = standings[g.homeAbbr]?.ppg || sbMap[g.homeAbbr]?.avgPoints || g.homeMetrics?.scoring || (lgAvg + (homeW - 0.5) * 18);
+const hSeasonOppg = standings[g.homeAbbr]?.oppg || g.homeMetrics?.allowed || g.homeMetrics?.defense || (lgAvg - (homeW - 0.5) * 16);
+// v11.4.1 NBA L5 Form + Streak Blending & Dynamic Road-B2B Depleted Penalty
+const aSchedNba = extra?.teamSchedules?.[g.awayAbbr] || null;
+const hSchedNba = extra?.teamSchedules?.[g.homeAbbr] || null;
+const clampNbaForm = (v, fb) => (v !== null && v !== undefined && v >= 82 && v <= 148) ? Math.max(fb - 14, Math.min(fb + 14, v)) : fb;
+const aPpg = aSchedNba?.l5Gf != null ? (0.72 * aSeasonPpg + 0.28 * clampNbaForm(aSchedNba.l5Gf, aSeasonPpg)) : aSeasonPpg;
+const aOppg = aSchedNba?.l5Ga != null ? (0.72 * aSeasonOppg + 0.28 * clampNbaForm(aSchedNba.l5Ga, aSeasonOppg)) : aSeasonOppg;
+const hPpg = hSchedNba?.l5Gf != null ? (0.72 * hSeasonPpg + 0.28 * clampNbaForm(hSchedNba.l5Gf, hSeasonPpg)) : hSeasonPpg;
+const hOppg = hSchedNba?.l5Ga != null ? (0.72 * hSeasonOppg + 0.28 * clampNbaForm(hSchedNba.l5Ga, hSeasonOppg)) : hSeasonOppg;
+const aStreakNba = aSchedNba?.streak ? Math.max(-1.4, Math.min(1.4, aSchedNba.streak * 0.28)) : 0;
+const hStreakNba = hSchedNba?.streak ? Math.max(-1.4, Math.min(1.4, hSchedNba.streak * 0.28)) : 0;
+const aOutCntNba = (g.homework?.awayOut || []).length;
+const hOutCntNba = (g.homework?.homeOut || []).length;
+const awayB2bPen = g.awayB2B ? Math.min(2.5, 1.4 + ((aOutCntNba >= 3 || awayOffLoss >= 3.5) ? 0.85 : 0)) : 0;
+const homeB2bPen = g.homeB2B ? Math.min(1.9, 1.1 + ((hOutCntNba >= 3 || homeOffLoss >= 3.5) ? 0.55 : 0)) : 0;
+baseAway = (aPpg + hOppg - lgAvg) - 1.1 + aStreakNba - awayB2bPen;
+baseHome = (hPpg + aOppg - lgAvg) + 1.1 + hStreakNba - homeB2bPen;
 adjAway = baseAway - (awayOffLoss * 0.42) + homeDefLoss + (homeOffLoss * 0.30);
 adjHome = baseHome - (homeOffLoss * 0.42) + awayDefLoss + (awayOffLoss * 0.30);
 awayInt = Math.round(adjAway);
@@ -14143,7 +14157,7 @@ eliteGoalieSvCap: 0.912
 }
 };
 </script>
-<script src="./simulator.js?v=11400"></script>
+<script src="./simulator.js?v=11410"></script>
 <script>
 (function syncCheckKeoVersionWithSim() {
   var simVer = (window.CheckKeoSimulator && window.CheckKeoSimulator.version) ? String(window.CheckKeoSimulator.version).trim() : '';
@@ -14165,4 +14179,4 @@ eliteGoalieSvCap: 0.912
 </script>
 </body>
 </html>
-<!-- Check Keo v11.4.0 -->
+<!-- Check Keo v11.4.1 -->

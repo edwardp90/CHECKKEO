@@ -1,7 +1,7 @@
-// Check Kèo v11.3.22 PRO — 20,000 Sims Chuẩn Gambly (Typical Sim · 5 Scenario Buckets · + Your Take · Anytime TD/Goal +EV · NFL v3 Physics)
+// Check Kèo v11.4.1 PRO — 20,000 Sims Chuẩn Gambly (Underdog Unlock · Blowout 2 Chiều Fav/Dog · Fat-Tail 3PT · Khóa Bẫy Under/2-Way Stack)
 (function () {
 'use strict';
-const SIM_VERSION = 'v11.4.0';
+const SIM_VERSION = 'v11.4.1';
 const SIM_DEFAULT_N = 20000;
 const SIM_DIST_CAP = 20000;
 const TEAM_COLORS = {
@@ -88,8 +88,8 @@ if (b && b.norm) return b.norm(s);
 return String(s || '').replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-const SIM_ENGINE_TAG = 'v11.3.22-pro';
-const SIM_COMPAT_ENGINE_TAGS = new Set([SIM_ENGINE_TAG, 'v11.3.21-pro', 'v11.3.20-pro', 'v11.3.19-pro', 'v11.3.18-pro', 'v11.3.17-pro', 'v11.3.16-pro', 'v11.3.15-pro', 'v11.3.14-pro', 'v11.3.13-pro', 'v11.3.11-pro', 'v11.3.10-pro']);
+const SIM_ENGINE_TAG = 'v11.4.1-pro';
+const SIM_COMPAT_ENGINE_TAGS = new Set([SIM_ENGINE_TAG, 'v11.4.0-pro', 'v11.3.22-pro', 'v11.3.21-pro', 'v11.3.20-pro', 'v11.3.19-pro', 'v11.3.18-pro', 'v11.3.17-pro', 'v11.3.16-pro', 'v11.3.15-pro', 'v11.3.14-pro', 'v11.3.13-pro', 'v11.3.11-pro', 'v11.3.10-pro']);
 function sportHwPlanLabelV11318(sp) { return sp === 'NFL' ? 'Coach/QB' : (sp === 'NHL' ? 'Line/Goalie' : 'Coach/Rotation'); }
 function clipWordSafeV1057(txt, maxLen = 900) {
 const s = String(txt || '').replace(/\s+/g, ' ').trim();
@@ -725,6 +725,8 @@ avgHome: mc.avgHome,
 avgSpreadHome: mc.avgSpreadHome,
 avgTotal: mc.avgTotal,
 blowoutPct: mc.blowoutPct,
+blowoutFavPct: mc.blowoutFavPct ?? null,
+blowoutDogPct: mc.blowoutDogPct ?? null,
 scenarios: mc.scenarios || null,
 representativeRun: mc.representativeRun || null,
 closeGameAdvisory: mc.closeGameAdvisory || null,
@@ -3057,22 +3059,38 @@ curTot = clamp(0.68 * mktTotRaw + 0.32 * curTot, mktTotRaw - 4.0, mktTotRaw + 4.
 } else {
 curTot = clamp(curTot, 208, 250);
 }
+const nbaAwayOutCnt = (hw.awayOut || []).length;
+const nbaHomeOutCnt = (hw.homeOut || []).length;
+const aThinV40 = roomAlerts.some(a => a.team === gameObj.awayAbbr && (a.tag === 'NBA_GUARD_THIN' || a.tag === 'NBA_BIG_WIPEOUT' || a.tag === 'NBA_WING_THIN'));
+const hThinV40 = roomAlerts.some(a => a.team === gameObj.homeAbbr && (a.tag === 'NBA_GUARD_THIN' || a.tag === 'NBA_BIG_WIPEOUT' || a.tag === 'NBA_WING_THIN'));
 if (mktSpreadHomeVal !== null && Math.abs(mktSpreadHomeVal) <= 24) {
-// v11.3.28 Market-Anchor Guard: respect Vegas heavy favorite (>=10.5) vs Road B2B to prevent virtual dog edges (e.g. SAC +11.5)
+// v11.4.1 Dynamic Market-Anchor & Underdog Unlock: lower Vegas pull (40–46%) when Favorite has Road B2B, OUT>=4, or Model disagrees >=2.5 pts toward Dog
 const isHeavyRoadB2bSpreadV28 = (Math.abs(mktSpreadHomeVal) >= 10.5 && ((gameObj.awayB2B && mktSpreadHomeVal <= -10.5) || (gameObj.homeB2B && mktSpreadHomeVal >= 10.5)));
-const mktSpW = isHeavyRoadB2bSpreadV28 ? 0.80 : 0.66;
-const maxSpDev = isHeavyRoadB2bSpreadV28 ? 2.2 : 3.2;
+const mktFavIsHomeV41 = mktSpreadHomeVal < -0.1;
+const mktFavIsAwayV41 = mktSpreadHomeVal > 0.1;
+const favRoadB2bV41 = (mktFavIsAwayV41 && !!gameObj.awayB2B);
+const favAnyB2bV41 = (mktFavIsAwayV41 && !!gameObj.awayB2B) || (mktFavIsHomeV41 && !!gameObj.homeB2B);
+const favOutsCntV41 = mktFavIsHomeV41 ? nbaHomeOutCnt : (mktFavIsAwayV41 ? nbaAwayOutCnt : 0);
+const favThinV41 = mktFavIsHomeV41 ? hThinV40 : (mktFavIsAwayV41 ? aThinV40 : false);
+const modelDogDisagreeV41 = mktFavIsHomeV41 ? (curSpH - mktSpreadHomeVal) : (mktFavIsAwayV41 ? (mktSpreadHomeVal - curSpH) : 0);
+const unlockDogAnchorV41 = !isHeavyRoadB2bSpreadV28 && (favRoadB2bV41 || favOutsCntV41 >= 4 || (favAnyB2bV41 && favThinV41) || modelDogDisagreeV41 >= 2.5);
+const mktSpW = isHeavyRoadB2bSpreadV28
+? 0.76
+: (unlockDogAnchorV41
+? (((favRoadB2bV41 && favOutsCntV41 >= 3) || modelDogDisagreeV41 >= 4.0) ? 0.40 : 0.46)
+: 0.58);
+const maxSpDev = isHeavyRoadB2bSpreadV28 ? 2.6 : (unlockDogAnchorV41 ? 4.8 : 3.8);
 curSpH = clamp(mktSpW * mktSpreadHomeVal + (1 - mktSpW) * curSpH, mktSpreadHomeVal - maxSpDev, mktSpreadHomeVal + maxSpDev);
 } else {
 curSpH = clamp(curSpH, -13.5, 13.5);
 }
+simState.tuners.awayThin = aThinV40;
+simState.tuners.homeThin = hThinV40;
+simState.tuners.mktSpreadHome = mktSpreadHomeVal;
+simState.tuners.modelSpreadHome = (p37 && typeof p37.modelSpreadHome === 'number') ? p37.modelSpreadHome : null;
 // v11.3.40 Zero Double-Count + Capped Def-Leak NBA Target: never stack dual-side leak on chaotic B2B/10-OUT games
-const nbaAwayOutCnt = (hw.awayOut || []).length;
-const nbaHomeOutCnt = (hw.homeOut || []).length;
 const baseAwaySideNba = (curTot + curSpH) / 2;
 const baseHomeSideNba = (curTot - curSpH) / 2;
-const aThinV40 = roomAlerts.some(a => a.team === gameObj.awayAbbr && (a.tag === 'NBA_GUARD_THIN' || a.tag === 'NBA_BIG_WIPEOUT' || a.tag === 'NBA_WING_THIN'));
-const hThinV40 = roomAlerts.some(a => a.team === gameObj.homeAbbr && (a.tag === 'NBA_GUARD_THIN' || a.tag === 'NBA_BIG_WIPEOUT' || a.tag === 'NBA_WING_THIN'));
 const aB2bDeplV40 = !!(gameObj.awayB2B && (nbaAwayOutCnt >= 4 || aThinV40));
 const hB2bDeplV40 = !!(gameObj.homeB2B && (nbaHomeOutCnt >= 4 || hThinV40));
 const mktAlreadyLowV40 = mktTotRaw >= 180 && (mktTotRaw <= (modTot - 1.5));
@@ -4238,29 +4256,35 @@ const maxOutSideNba = Math.max(awayOutCntNba, homeOutCntNba);
 const awayRoadB2bDeplV42 = !!(actGameSrcV40?.awayB2B && (awayCoreOutV42 >= 2 || awayOutCntNba >= 3));
 const homeB2bDeplV42 = !!(actGameSrcV40?.homeB2B && (homeCoreOutV42 >= 2 || homeOutCntNba >= 3));
 const dualDeplChaosV42 = (awayOutCntNba + homeOutCntNba) >= 8;
-// v11.3.42 Road-B2B + Depleted-Star Blowout Variance & Collapse Tail (fixes DET@ATL 15.9% BO under-estimation!)
+// v11.4.1 Fat-Tail 3PT Shooting Variance + Road-B2B/Depleted Blowout Tail (symmetric zero-mean, realistic Fav/Dog blowouts!)
+const anyThinDefV41 = !!(t.awayThin || t.homeThin);
 const b2bSdAddV42 = awayRoadB2bDeplV42 ? 2.35 : (homeB2bDeplV42 ? 1.50 : (dualDeplChaosV42 ? 1.15 : 0));
 const b2bCollapseDriftV42 = (awayRoadB2bDeplV42 && !homeB2bDeplV42) ? -2.4 : ((homeB2bDeplV42 && !awayRoadB2bDeplV42) ? 1.6 : 0);
-const nbaMarginSd = 9.7 + (maxOutSideNba >= 5 ? 0.55 : (maxOutSideNba >= 3 ? 0.25 : 0)) + (Math.abs(rawModelMargin) >= 8.5 ? 0.35 : 0) + b2bSdAddV42;
-const tailSpikeProbV42 = (awayRoadB2bDeplV42 || dualDeplChaosV42) ? 0.12 : 0.05;
-const tailSpikeMult = activeRng() < tailSpikeProbV42 ? ((awayRoadB2bDeplV42 || dualDeplChaosV42) ? 1.18 : 1.10) : 1.0;
+const nbaMarginSd = 10.1 + (anyThinDefV41 ? 0.65 : 0) + (maxOutSideNba >= 5 ? 0.55 : (maxOutSideNba >= 3 ? 0.25 : 0)) + (Math.abs(rawModelMargin) >= 8.5 ? 0.35 : 0) + b2bSdAddV42;
+const tailSpikeProbV42 = (awayRoadB2bDeplV42 || dualDeplChaosV42) ? 0.16 : (anyThinDefV41 ? 0.13 : 0.10);
+const tailSpikeMult = activeRng() < tailSpikeProbV42 ? ((awayRoadB2bDeplV42 || dualDeplChaosV42) ? 1.36 : 1.28) : 1.0;
 const gameSwing = randNorm(0, nbaMarginSd * tailSpikeMult);
-const gamePaceSwing = clamp(randNorm(1.0, 0.042), 0.86, 1.14);
+const gamePaceSwing = clamp(randNorm(1.0, 0.044), 0.85, 1.15);
 const estMargin = rawModelMargin + b2bCollapseDriftV42 + gameSwing;
 const absEstMargin = Math.abs(estMargin);
 const flowBlowout = absEstMargin >= 18.0;
 const normTailProb = (z) => 0.5 * (1 - Math.tanh(0.79788456 * (z + 0.044715 * z * z * z)));
-const effBoSd = nbaMarginSd * 1.24;
-const pBoEst = clamp(normTailProb((18.0 - rawModelMargin) / effBoSd) + normTailProb((18.0 + rawModelMargin) / effBoSd), 0.04, 0.45);
+const effBoSd = nbaMarginSd * 1.28;
+const pBoEst = clamp(normTailProb((18.0 - rawModelMargin) / effBoSd) + normTailProb((18.0 + rawModelMargin) / effBoSd), 0.05, 0.48);
 const starterCloseMult = t.blowoutQ4 ? clamp((1 - pBoEst * 0.82) / Math.max(0.50, 1 - pBoEst), 1.0, 1.055) : 1.0;
 const benchCloseMult = t.blowoutQ4 ? clamp((1 - pBoEst * 1.14) / Math.max(0.50, 1 - pBoEst), 0.93, 1.0) : 1.0;
 const teamPerfMap = {
-away: clamp(randNorm(gamePaceSwing + gameSwing / 236, 0.022), 0.79, 1.23),
-home: clamp(randNorm(gamePaceSwing - gameSwing / 236, 0.022), 0.79, 1.23)
+away: clamp(randNorm(gamePaceSwing + gameSwing / 232, 0.024), 0.77, 1.25),
+home: clamp(randNorm(gamePaceSwing - gameSwing / 232, 0.024), 0.77, 1.25)
+};
+const drawFatTailShootV41 = () => {
+const r = activeRng();
+const burst = r < 0.07 ? 0.055 : (r > 0.93 ? -0.055 : 0);
+return clamp(randNorm(1.0 + burst, 0.030), 0.84, 1.18);
 };
 const teamShootMap = {
-away: clamp(randNorm(1.0, 0.025), 0.89, 1.12),
-home: clamp(randNorm(1.0, 0.025), 0.89, 1.12)
+away: drawFatTailShootV41(),
+home: drawFatTailShootV41()
 };
 ['away', 'home'].forEach(sd => {
 const oppSd = sd === 'away' ? 'home' : 'away';
@@ -7559,7 +7583,7 @@ home: (simState.rosters.home || []).slice()
 return {
 mcSnapV40,
 effSims, distLen, distStride, distCursor: 0,
-awayWins: 0, homeWins: 0, sumA: 0, sumH: 0, blowouts: 0, jointSlipHits: 0,
+awayWins: 0, homeWins: 0, sumA: 0, sumH: 0, blowouts: 0, blowoutsFav: 0, blowoutsDog: 0, jointSlipHits: 0,
 dogIsAway,
 scenSlug: 0, scenShoot: 0, scenBlow: 0, scenNail: 0, scenUpset: 0,
 statKeys,
@@ -7586,7 +7610,11 @@ const diff = Math.abs(aSc - hSc);
 ctx.sumA += aSc;
 ctx.sumH += hSc;
 if (aSc > hSc) ctx.awayWins++; else ctx.homeWins++;
-if (res.isBlowout) ctx.blowouts++;
+if (res.isBlowout) {
+ctx.blowouts++;
+const dogWonBo = (ctx.dogIsAway && aSc > hSc) || (!ctx.dogIsAway && hSc > aSc);
+if (dogWonBo) ctx.blowoutsDog++; else ctx.blowoutsFav++;
+}
 if (sp === 'NFL') {
 if (tot <= 42 && diff <= 7) ctx.scenSlug++;
 if (tot >= 52) ctx.scenShoot++;
@@ -8938,7 +8966,7 @@ ap.tickets.m2 = null;
 }
 function finalizeMonteCarloV97(ctx, sp, effSims, seedNum, seedSalt, silent, skipSave) {
 const {
-awayWins, homeWins, sumA, sumH, blowouts, jointSlipHits,
+awayWins, homeWins, sumA, sumH, blowouts, blowoutsFav, blowoutsDog, jointSlipHits,
 statKeys, distLen, playerExact,
 playerDist, propBuckets, propHits100k, propSums100k, totScoresArr, simAwayScores, simHomeScores, repCandidates
 } = ctx;
@@ -9826,6 +9854,8 @@ avgHome,
 avgSpreadHome: +(avgAway - avgHome).toFixed(1),
 avgTotal: +(avgAway + avgHome).toFixed(1),
 blowoutPct: +(blowouts / effSims * 100).toFixed(1),
+blowoutFavPct: +((blowoutsFav || 0) / effSims * 100).toFixed(1),
+blowoutDogPct: +((blowoutsDog || 0) / effSims * 100).toFixed(1),
 closeGameAdvisory,
 modeLabel: cProf.label,
 injurySyncStr: (b && b.getInjurySyncMeta) ? (b.getInjurySyncMeta().str || '') : '',
@@ -14090,6 +14120,8 @@ avgTotal: mc.avgTotal,
 awayWinPct: mc.awayWinPct,
 homeWinPct: mc.homeWinPct,
 blowoutPct: mc.blowoutPct,
+blowoutFavPct: mc.blowoutFavPct ?? null,
+blowoutDogPct: mc.blowoutDogPct ?? null,
 has13Box: !!mc.has13Box,
 marketSpread: gObj.spreadDetails || '',
 marketTotal: Number(gObj.totalNum) || 0,
@@ -14396,6 +14428,8 @@ avgTotal: mc.avgTotal,
 awayWinPct: mc.awayWinPct,
 homeWinPct: mc.homeWinPct,
 blowoutPct: mc.blowoutPct,
+blowoutFavPct: mc.blowoutFavPct ?? null,
+blowoutDogPct: mc.blowoutDogPct ?? null,
 has13Box: !!mc.has13Box,
 marketSpread: gObj.spreadDetails || '',
 marketTotal: Number(gObj.totalNum) || 0,
@@ -14568,6 +14602,8 @@ avgAway: sg.avgAway, avgHome: sg.avgHome,
 avgTotal: sg.avgTotal ?? +(Number(sg.avgAway || 0) + Number(sg.avgHome || 0)).toFixed(1),
 awayWinPct: sg.awayWinPct, homeWinPct: sg.homeWinPct,
 blowoutPct: sg.blowoutPct,
+blowoutFavPct: sg.blowoutFavPct ?? (l2G && l2G.blowoutFavPct) ?? null,
+blowoutDogPct: sg.blowoutDogPct ?? (l2G && l2G.blowoutDogPct) ?? null,
 has13Box: !!(sg.has13Box || cachedHw || (l2G && l2G.has13Box)),
 marketSpread: sg.marketSpread || '',
 marketTotal: Number(sg.marketTotal) || 0,
@@ -14612,6 +14648,8 @@ avgTotal: mc.avgTotal ?? +(Number(mc.avgAway || 0) + Number(mc.avgHome || 0)).to
 awayWinPct: mc.awayWinPct,
 homeWinPct: mc.homeWinPct,
 blowoutPct: mc.blowoutPct,
+blowoutFavPct: mc.blowoutFavPct ?? null,
+blowoutDogPct: mc.blowoutDogPct ?? null,
 has13Box: !!(mc.has13Box || validCachedHw),
 marketSpread: sn.game.spreadDetails || '',
 marketTotal: Number(sn.game.totalNum) || 0,
@@ -14646,6 +14684,8 @@ avgAway: lg.avgAway,
 avgHome: lg.avgHome,
 avgTotal: lg.avgTotal,
 blowoutPct: lg.blowoutPct,
+blowoutFavPct: lg.blowoutFavPct ?? null,
+blowoutDogPct: lg.blowoutDogPct ?? null,
 has13Box: !!(lg.has13Box || (b && b.getCachedGameHomework && b.getCachedGameHomework(lg.gameKey, l2.slateDate || curDate))),
 weatherLabel: '',
 outShort: '',
@@ -14693,6 +14733,8 @@ avgTotal: mcCur.avgTotal ?? +(Number(mcCur.avgAway || 0) + Number(mcCur.avgHome 
 awayWinPct: mcCur.awayWinPct,
 homeWinPct: mcCur.homeWinPct,
 blowoutPct: mcCur.blowoutPct,
+blowoutFavPct: mcCur.blowoutFavPct ?? null,
+blowoutDogPct: mcCur.blowoutDogPct ?? null,
 has13Box: !!(mcCur.has13Box || sanCur.activeAiHw),
 marketSpread: gCur.spreadDetails || '',
 marketTotal: Number(gCur.totalNum) || 0,
@@ -14915,7 +14957,8 @@ const mktPart = mktBits.length ? ` | Mkt: ${mktBits.join(' · ')}` : '';
 const closeTagV1059 = (sp === 'NFL' && Math.abs(Number(gm.avgAway || 0) - Number(gm.avgHome || 0)) <= 3.5) ? ' · 🛡️ Bọc +3.5' : '';
 const sigV11317 = computeGameSignalFlagsV11317(gm, sp);
 const sigPartV11317 = sigV11317.copyTag ? ` | ${sigV11317.copyTag}` : '';
-lines.push(`=== ${idx + 1}. ${gm.matchup}${gm.timeStr ? ` · ${gm.timeStr}` : ''} | Sim: **${gm.awayAbbr} ${gm.avgAway} - ${gm.avgHome} ${gm.homeAbbr}** (Tot ${gm.avgTotal}${winPart} · Blowout ${gm.blowoutPct}%${closeTagV1059})${mktPart}${sigPartV11317} ===`);
+const boSplitPartV41 = (gm.blowoutFavPct != null && gm.blowoutDogPct != null) ? ` (Fav ${gm.blowoutFavPct}% / Dog ${gm.blowoutDogPct}%)` : '';
+lines.push(`=== ${idx + 1}. ${gm.matchup}${gm.timeStr ? ` · ${gm.timeStr}` : ''} | Sim: **${gm.awayAbbr} ${gm.avgAway} - ${gm.avgHome} ${gm.homeAbbr}** (Tot ${gm.avgTotal}${winPart} · Blowout ${gm.blowoutPct}%${boSplitPartV41}${closeTagV1059})${mktPart}${sigPartV11317} ===`);
 if (sp === 'NFL' && gm.weatherLabel) lines.push(`🌦️ ${gm.weatherLabel}`);
 if (gm.outShort) lines.push(`🏥 OUT: ${gm.outShort}`);
 if (gm.factorsShort) lines.push(`📌 ${gm.factorsShort}`);
@@ -15206,6 +15249,8 @@ avgTotal: mc.avgTotal,
 awayWinPct: mc.awayWinPct,
 homeWinPct: mc.homeWinPct,
 blowoutPct: mc.blowoutPct,
+blowoutFavPct: mc.blowoutFavPct ?? null,
+blowoutDogPct: mc.blowoutDogPct ?? null,
 has13Box: !!mc.has13Box,
 marketSpread: gObj.spreadDetails || '',
 marketTotal: Number(gObj.totalNum) || 0,
@@ -15436,17 +15481,50 @@ const lockAtsEdge = isCorruptSimTotV40 || hasWinnerConflict || missing13BoxFlag 
 const lockTotEdge = isCorruptSimTotV40 || hasTotConflictV11323 || missing13BoxFlag || hasB2bNoReportV11320;
 if (lockAtsEdge) atsEdgeStrong = false;
 if (lockTotEdge) totEdgeStrong = false;
+// v11.4.1 ATS Lean (>=1.5đ NBA) & 🐶 UPSET WATCH (Dog Win% >= 38% hoặc Model lệch Dog >= 2.5đ)
+const atsLeanMid = (sp === 'NBA' && !isCorruptSimTotV40 && !hasWinnerConflict && !hasB2bNoReportV11320 && !atsEdgeStrong && deltaSpread !== null && Math.abs(deltaSpread) >= 1.5);
+let upsetWatch = false, upsetWatchStr = '', dogAbbrUpset = '', dogWinPctUpset = null, modelDogEdgeV41 = null;
+if ((sp === 'NBA' || sp === 'NFL') && !isCorruptSimTotV40) {
+const aWinN = gm.awayWinPct != null ? Number(gm.awayWinPct) : null;
+const hWinN = gm.homeWinPct != null ? Number(gm.homeWinPct) : null;
+const hasMktDog = (mktSpreadHome !== null && Math.abs(mktSpreadHome) >= 1.5);
+const dogIsAwayU = hasMktDog ? (mktSpreadHome < 0) : ((hWinN !== null && aWinN !== null) ? (hWinN >= aWinN) : ((Number(gm.avgHome) || 0) >= (Number(gm.avgAway) || 0)));
+dogAbbrUpset = dogIsAwayU ? gm.awayAbbr : gm.homeAbbr;
+dogWinPctUpset = dogIsAwayU ? aWinN : hWinN;
+if (modM && hasMktDog) {
+const mA2 = canonTeam(sp, modM[1]);
+const sA2 = parseFloat(modM[2]);
+const sH2 = parseFloat(modM[3]);
+const aCan2 = canonTeam(sp, gm.awayAbbr);
+const modSpHome2 = (mA2 === aCan2) ? (sA2 - sH2) : (sH2 - sA2); // <0 home fav, >0 away fav
+modelDogEdgeV41 = +(dogIsAwayU ? (modSpHome2 - mktSpreadHome) : (mktSpreadHome - modSpHome2)).toFixed(1);
+}
+const dogWinTrig = (dogWinPctUpset !== null && dogWinPctUpset >= 38.0 && (hasMktDog || dogWinPctUpset >= 40.0));
+const modDogTrig = (modelDogEdgeV41 !== null && modelDogEdgeV41 >= 2.5);
+if (dogWinTrig || modDogTrig) {
+upsetWatch = true;
+const bitsU = [];
+if (dogWinPctUpset !== null) bitsU.push(`Win ${dogWinPctUpset}%`);
+if (modelDogEdgeV41 !== null && modelDogEdgeV41 >= 2.5) bitsU.push(`Mod +${modelDogEdgeV41.toFixed(1)}đ`);
+upsetWatchStr = `🐶 UPSET WATCH: ${dogAbbrUpset}${bitsU.length ? ` (${bitsU.join(' · ')})` : ''}`;
+}
+}
 const badgeList = [];
+if (upsetWatch) badgeList.push(`<span class="sim-badge-mini warn" style="margin-left:0;background:rgba(245,158,11,0.32);color:#fef08a;border-color:#fbbf24;">${esc(upsetWatchStr)}</span>`);
 if (atsEdgeStrong) badgeList.push(`<span class="sim-badge-mini" style="margin-left:0;">🔥 ATS ${esc(atsLeanStr)} (Δ${Math.abs(deltaSpread).toFixed(1)})</span>`);
+else if (atsLeanMid) badgeList.push(`<span class="sim-badge-mini" style="margin-left:0;background:rgba(16,185,129,0.22);color:#a7f3d0;border-color:#34d399;">⚡ ATS Lean ${esc(atsLeanStr)} (Δ${Math.abs(deltaSpread).toFixed(1)})</span>`);
 if (totEdgeStrong) badgeList.push(`<span class="sim-badge-mini" style="margin-left:0;background:rgba(56,189,248,0.24);color:#bae6fd;border-color:#38bdf8;">🔥 ${esc(totLeanStr)} (Δ${deltaTotal >= 0 ? '+' : ''}${deltaTotal})</span>`);
 if (hasB2bNoReportV11320) badgeList.push(`<span class="sim-badge-mini warn" style="margin-left:0;background:rgba(220,38,38,0.78);color:#fff;border-color:#fca5a5;">🚨 CHƯA CÓ BÁO CÁO B2B · Khóa Edge</span>`);
 if (hasConflict) badgeList.push(`<span class="sim-badge-mini warn" style="margin-left:0;background:rgba(239,68,68,0.28);color:#fecaca;border-color:#f87171;">⚠️ ${esc(conflicts[0])} · Khóa Edge</span>`);
 const copyBits = [];
+if (upsetWatch) copyBits.push(upsetWatchStr);
 if (atsEdgeStrong) copyBits.push(`🔥 ATS Edge: ${atsLeanStr} (ΔSp ${Math.abs(deltaSpread).toFixed(1)})`);
+else if (atsLeanMid) copyBits.push(`⚡ ATS Lean: ${atsLeanStr} (ΔSp ${Math.abs(deltaSpread).toFixed(1)})`);
 if (totEdgeStrong) copyBits.push(`🔥 O/U Edge: ${totLeanStr} (ΔTot ${deltaTotal >= 0 ? '+' : ''}${deltaTotal})`);
 if (hasConflict) copyBits.push(`⚠️ ${conflicts.join(' · ')} (${lockAtsEdge && lockTotEdge ? 'Khóa ATS & O/U Edge' : (lockTotEdge ? 'Khóa O/U Edge' : 'Khóa ATS Edge')})`);
 return {
-atsEdgeStrong, totEdgeStrong, deltaSpread, deltaTotal,
+atsEdgeStrong, atsLeanMid, totEdgeStrong, deltaSpread, deltaTotal,
+upsetWatch, upsetWatchStr, dogAbbrUpset, dogWinPctUpset, modelDogEdgeV41,
 atsLeanStr, atsLeanSide, atsLineUsed, mktSpreadHome,
 totLeanStr, totLeanDir, mktTot,
 conflicts,
@@ -15832,7 +15910,7 @@ const hwBadgeHtml = gm.has13Box
                 <span style="font-size:9.8px;color:#fde68a;">${esc(gm.timeStr || '')}</span>
               </div>
               <div style="font-size:10px;color:#fef3c7;">
-                Tot <strong>${gm.avgTotal}</strong> · BO <strong style="color:${boCol};">${gm.blowoutPct ?? '—'}%</strong>${gm.awayWinPct != null ? ` · ${esc(gm.awayAbbr)} ${gm.awayWinPct}%` : ''}${realSc}
+                Tot <strong>${gm.avgTotal}</strong> · BO <strong style="color:${boCol};">${gm.blowoutPct ?? '—'}%</strong>${(gm.blowoutFavPct != null && gm.blowoutDogPct != null) ? ` <span style="color:#fde68a;">(${gm.blowoutFavPct}/${gm.blowoutDogPct}%)</span>` : ''}${gm.awayWinPct != null ? ` · ${esc(gm.awayAbbr)} ${gm.awayWinPct}%` : ''}${realSc}
               </div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${hwBadgeHtml}</div>
               ${sigCard.badgesHtml}
@@ -16736,7 +16814,7 @@ const tagsHtml = (r.tags || []).slice(0, 1).map(tg => `<span class="sim-badge-mi
         <div class="sim-sb-center">
           <div class="sim-sb-clock">🔒 DỰ BÁO CHUẨN ${(mc.nSims || SIM_DEFAULT_N).toLocaleString()} SIMS</div>
           <div class="sim-sb-sub">${esc(spHomeTxt)} · Tổng ${mc.avgTotal}</div>
-          <div class="sim-sb-sub" style="color:#fca5a5;">${sp === 'NHL' ? 'Blowout 3+ bàn (P1–P3)' : 'Blowout Q4'}: ${mc.blowoutPct}%</div>
+          <div class="sim-sb-sub" style="color:#fca5a5;">${sp === 'NHL' ? 'Blowout 3+ bàn (P1–P3)' : 'Blowout Q4'}: ${mc.blowoutPct}%${(mc.blowoutFavPct != null && mc.blowoutDogPct != null) ? ` (Fav ${mc.blowoutFavPct}% / Dog ${mc.blowoutDogPct}%)` : ''}</div>
         </div>
         <div class="sim-sb-team home">
           <div>
@@ -16751,6 +16829,8 @@ ${renderGamblyPackV11322(mc, g, sp)}
 const curSigMc = computeGameSignalFlagsV11317({
 awayAbbr: g.awayAbbr, homeAbbr: g.homeAbbr,
 avgAway: mc.avgAway, avgHome: mc.avgHome, avgTotal: mc.avgTotal,
+awayWinPct: mc.awayWinPct, homeWinPct: mc.homeWinPct,
+blowoutPct: mc.blowoutPct, blowoutFavPct: mc.blowoutFavPct ?? null, blowoutDogPct: mc.blowoutDogPct ?? null,
 has13Box: !!mc.has13Box,
 marketSpread: g.spreadDetails || '', marketTotal: Number(g.totalNum) || 0,
 factorsShort: (simState.hwFactors || []).map(f => f.text).join(' · '),
@@ -17198,6 +17278,8 @@ avgTotal: mc.avgTotal,
 awayWinPct: mc.awayWinPct,
 homeWinPct: mc.homeWinPct,
 blowoutPct: mc.blowoutPct,
+blowoutFavPct: mc.blowoutFavPct ?? null,
+blowoutDogPct: mc.blowoutDogPct ?? null,
 has13Box: !!mc.has13Box,
 outCountAway,
 outCountHome,
@@ -18186,18 +18268,25 @@ score += Math.min(4, shooters.length) * 3.5 + Math.min(3, creators.length) * 4 +
 if (shooters.length >= 2 && creators.length >= 2) tags.push(`${shooters.length} tay 3PT · ${creators.length} nhạc trưởng`);
 if (awayRoadB2bDeplDnaV42) { score -= 28; disqualified = true; tags.push('❌ Road B2B mất trụ (dễ blowout)'); }
 else if (homeB2bDeplDnaV42) { score -= 14; tags.push('⚠️ B2B mỏng đội hình'); }
-if (boPct >= 28 || maxOutSide >= 6 || totalOutsV42 >= 8) { score -= 22; disqualified = true; tags.push('⚠️ Dễ vỡ kịch bản'); }
+const boDogPctV41 = Number(gm.blowoutDogPct || 0);
+if (boPct >= 26 || boDogPctV41 >= 10.5 || maxOutSide >= 6 || totalOutsV42 >= 8) { score -= 24; disqualified = true; tags.push(boDogPctV41 >= 10.5 ? `❌ Rủi ro BO ngược ${boDogPctV41}%` : '⚠️ Dễ vỡ kịch bản'); }
 } else if (presetKey === 'nba_blowout_script_2g' || presetKey === 'nba_blowout_q1_2g') {
 const isQ1Preset = presetKey === 'nba_blowout_q1_2g';
 const favSideBo = (Number(gm.avgAway) || 0) >= (Number(gm.avgHome) || 0) ? 'away' : 'home';
 const favStarsBo = players.filter(p => p.side === favSideBo && p.starter && !p.isFoulRisk && (Number(p.projMin) || 0) >= 26.0 && Number(p.stats?.pts?.mean || p.basePts || 0) >= 13.0);
 const benchSparksBo = players.filter(p => !p.starter && !p.isFoulRisk && (Number(p.projMin) || 0) >= 13.0 && Number(p.stats?.pts?.mean || p.basePts || 0) >= 5.5);
-const underStarsBo = players.filter(p => p.starter && (Number(p.projMin) || 0) >= 27.5 && Number(p.stats?.pts?.mean || p.basePts || 0) >= 14.0);
+const underStarsBo = players.filter(p => {
+if (!p.starter || (Number(p.projMin) || 0) < 27.5 || Number(p.stats?.pts?.mean || p.basePts || 0) < 14.0) return false;
+const sideOutCntV41 = p.side === 'away' ? awayOuts : homeOuts;
+const isPrimV41 = !!(p.isPrimaryHandler || Number(p.baseAst || p.stats?.ast?.mean || 0) >= 5.5 || Number(p.basePts || p.stats?.pts?.mean || 0) >= 24.0);
+// v11.4.1 Lock: do not count primary ball-handler on GUARD_THIN / OUT>=4 team as Under Star when BO < 30%
+if (boPct < 30.0 && (sideOutCntV41 >= 4 || p.ownGuardThin || p.isB2bGuardThin) && isPrimV41) return false;
+return true;
+});
 score = 26;
-if (boPct >= 32) { score += 26; tags.push(`💥 BO ${boPct}%`); }
-else if (boPct >= 25) { score += 19; tags.push(`BO ${boPct}%`); }
-else if (boPct >= 22) { score += 10; tags.push(`BO ${boPct}%`); }
-else { score -= 18; tags.push(`Kèo sát BO ${boPct}%`); }
+if (boPct >= 30) { score += 28; tags.push(`💥 BO ${boPct}%`); }
+else if (boPct >= 25) { score += 14; tags.push(`BO ${boPct}%`); }
+else { score -= 20; tags.push(`BO thấp ${boPct}% (<30%)`); }
 if (spreadAbs >= 9.5) { score += 24; tags.push(`Chấp sâu ±${spreadAbs.toFixed(1)}`); }
 else if (spreadAbs >= 6.5) { score += 16; tags.push(`Chấp ±${spreadAbs.toFixed(1)}`); }
 else if (spreadAbs < 4.5) { score -= 16; tags.push(`Spread sát ±${spreadAbs.toFixed(1)}`); }
@@ -18557,7 +18646,7 @@ timeStr: meta.timeStr || '', gameDate: sn.gameDate || curDate,
 startMin: tmInfo.startMin, windowTag: tmInfo.windowTag, isStarted: !!tmInfo.isStarted,
 avgAway: sn.mcResults.avgAway, avgHome: sn.mcResults.avgHome, avgTotal: sn.mcResults.avgTotal,
 awayWinPct: sn.mcResults.awayWinPct, homeWinPct: sn.mcResults.homeWinPct,
-blowoutPct: sn.mcResults.blowoutPct, has13Box: !!sn.mcResults.has13Box,
+blowoutPct: sn.mcResults.blowoutPct, blowoutFavPct: sn.mcResults.blowoutFavPct ?? null, blowoutDogPct: sn.mcResults.blowoutDogPct ?? null, has13Box: !!sn.mcResults.has13Box,
 outCountAway: ((sn.rosters && sn.rosters.away) || []).filter(x => x && x.status === 'OUT').length,
 outCountHome: ((sn.rosters && sn.rosters.home) || []).filter(x => x && x.status === 'OUT').length,
 weatherLabel: String(sn.tuners?.weatherLabel || ''),
@@ -20757,30 +20846,40 @@ gameLegs.push(lg);
 return true;
 };
 
-const sidesOrder = (rerollOffset + gIdx) % 2 === 0 ? ['away', 'home'] : ['home', 'away'];
-const sideBudget = Math.max(2, Math.ceil(legsPerGameTarget / 2));
+// v11.4.1 One-Way Ceiling Lock: chỉ đẩy trần (3PM/PTS cao) ở 1 đội chủ đạo; đội đối diện hạ đệm 15–20% chống cắt phút Q4 khi blowout ngược!
+const marginAbsV41 = Math.abs((Number(gm.avgAway) || 0) - (Number(gm.avgHome) || 0));
+const favSideStackV41 = (Number(gm.avgAway) || 0) >= (Number(gm.avgHome) || 0) ? 'away' : 'home';
+const altSideStackV41 = favSideStackV41 === 'away' ? 'home' : 'away';
+const primarySideV41 = (marginAbsV41 <= 3.5 && (rerollOffset + gIdx) % 2 === 1) ? altSideStackV41 : favSideStackV41;
+const secondarySideV41 = primarySideV41 === 'away' ? 'home' : 'away';
+const sidesOrder = [primarySideV41, secondarySideV41];
+const primaryBudget = Math.max(2, Math.ceil(legsPerGameTarget * 0.65));
+const secondaryBudget = Math.max(1, legsPerGameTarget - primaryBudget);
 const gameAlts = [];
 
 sidesOrder.forEach(sd => {
+const isPrimarySide = (sd === primarySideV41);
+const sideBudget = isPrimarySide ? primaryBudget : secondaryBudget;
 const sidePs = cleanPlayers.filter(p => p.side === sd);
 if (!sidePs.length) return;
 let addedSide = 0;
 
-// 1) Self-Stack Cluster A (v11.3.42): High-Volume 3PT Shooter capped at 2 legs (3PM + PTS — NEVER 3 legs!)
+if (isPrimarySide) {
+// 1) Self-Stack Cluster A (Primary Side): High-Volume 3PT Shooter capped at 2 legs (3PM + PTS — NEVER 3 legs!)
 const shooters = [...sidePs]
 .filter(p => (Number(p.baseTpa ?? p.tpa ?? 0) >= 4.8 || Number(p.stats.tpm?.mean || 0) >= 1.8) && Number(p.stats.pts?.mean || 0) >= 12.0 && Number(p.projMin || 0) >= 26.5)
 .sort((a, b) => (Number(b.stats.tpm?.mean || 0) * 3 + Number(b.stats.pts?.mean || 0) * 0.35) - (Number(a.stats.tpm?.mean || 0) * 3 + Number(a.stats.pts?.mean || 0) * 0.35));
 const topShooter = shooters[rerollOffset % Math.max(1, Math.min(2, shooters.length))] || shooters[0];
 if (topShooter && addedSide < sideBudget) {
-const l3 = buildLegFromStat(gm, topShooter, '3PM', 'tpm', Number(topShooter.stats.tpm.mean) * 1.05, 30, 56, '🔗 Cặp Tự Kéo 3PM→PTS', `${gm.gameKey}_${sd}_shoot`);
-const lPts = buildLegFromStat(gm, topShooter, 'PTS', 'pts', Number(topShooter.stats.pts.mean) * 0.98, 42, 64, '🔗 Cặp Tự Kéo 3PM→PTS', `${gm.gameKey}_${sd}_shoot`);
+const l3 = buildLegFromStat(gm, topShooter, '3PM', 'tpm', Number(topShooter.stats.tpm.mean) * 1.02, 34, 58, '🔗 Chủ Đạo 3PM→PTS', `${gm.gameKey}_${sd}_shoot`);
+const lPts = buildLegFromStat(gm, topShooter, 'PTS', 'pts', Number(topShooter.stats.pts.mean) * 0.96, 45, 66, '🔗 Chủ Đạo 3PM→PTS', `${gm.gameKey}_${sd}_shoot`);
 if (l3 && lPts) {
 if (addGameLeg(l3)) addedSide++;
 if (addedSide < sideBudget && addGameLeg(lPts)) addedSide++;
 }
 }
 
-// 2) Cross-Stack Cluster B (v11.3.42): Distinct Playmaker AST -> Distinct Scorer/Wing PRA (zero 3x same-player overlap!)
+// 2) Cross-Stack Cluster B (Primary Side): Distinct Playmaker AST -> Distinct Scorer/Wing PRA
 const handlers = [...sidePs]
 .filter(p => Number(p.stats.ast?.mean || 0) >= 4.2 && Number(p.projMin || 0) >= 27.0)
 .sort((a, b) => Number(b.stats.ast?.mean || 0) - Number(a.stats.ast?.mean || 0));
@@ -20794,16 +20893,30 @@ const topScorer = scorers.find(x => (!topHandler || normStr(x.name) !== normStr(
 || scorers[0] || null;
 
 if (topHandler && addedSide < sideBudget) {
-const lAst = buildLegFromStat(gm, topHandler, 'AST', 'ast', Number(topHandler.stats.ast.mean) * 1.00, 38, 62, '⚡ Chuyền→Ghi Điểm (AST)', `${gm.gameKey}_${sd}_feed`);
+const lAst = buildLegFromStat(gm, topHandler, 'AST', 'ast', Number(topHandler.stats.ast.mean) * 0.96, 44, 66, '⚡ Chủ Đạo Chuyền (AST)', `${gm.gameKey}_${sd}_feed`);
 if (addGameLeg(lAst)) addedSide++;
 }
 if (topScorer && addedSide < sideBudget) {
-const lScPra = buildLegFromStat(gm, topScorer, 'PRA', 'pra', Number(topScorer.stats.pra.mean) * 0.98, 42, 65, '⚡ Chuyền→Ghi Điểm (PRA)', `${gm.gameKey}_${sd}_feed`);
+const lScPra = buildLegFromStat(gm, topScorer, 'PRA', 'pra', Number(topScorer.stats.pra.mean) * 0.94, 46, 68, '⚡ Chủ Đạo Ghi Điểm (PRA)', `${gm.gameKey}_${sd}_feed`);
 if (addGameLeg(lScPra)) addedSide++;
 }
 if (topHandler && addedSide < sideBudget) {
-const lHubPra = buildLegFromStat(gm, topHandler, 'PRA', 'pra', Number(topHandler.stats.pra.mean) * 0.96, 44, 66, '🔗 Nhạc Trưởng AST→PRA', `${gm.gameKey}_${sd}_feed`);
+const lHubPra = buildLegFromStat(gm, topHandler, 'PRA', 'pra', Number(topHandler.stats.pra.mean) * 0.92, 48, 70, '🔗 Nhạc Trưởng AST→PRA', `${gm.gameKey}_${sd}_feed`);
 if (addGameLeg(lHubPra)) addedSide++;
+}
+} else {
+// Opposite Side (v11.4.1 Cushion Shield): KHÔNG đẩy trần 3PM/PTS đối đầu — chỉ lấy mốc Đệm Dày (82–86% mean, Hit 58–74%) sống sót cả khi bị rút Q4!
+const safeAnchors = [...sidePs]
+.filter(p => Number(p.projMin || 0) >= 27.5 && (Number(p.stats.pra?.mean || 0) >= 22.0 || Number(p.stats.ast?.mean || 0) >= 5.0 || Number(p.stats.pts?.mean || 0) >= 16.0))
+.sort((a, b) => Number(b.stats.pra?.mean || 0) - Number(a.stats.pra?.mean || 0));
+for (const sp2 of safeAnchors) {
+if (addedSide >= sideBudget) break;
+const lSafePra = buildLegFromStat(gm, sp2, 'PRA', 'pra', Number(sp2.stats.pra.mean) * 0.84, 58, 74, '🛡️ Đệm 15–20% Đối Diện (Chống Q4)', `${gm.gameKey}_${sd}_shield`);
+const lSafeAst = Number(sp2.stats.ast?.mean || 0) >= 5.5 ? buildLegFromStat(gm, sp2, 'AST', 'ast', Number(sp2.stats.ast.mean) * 0.82, 58, 75, '🛡️ Đệm AST Đối Diện (Chống Q4)', `${gm.gameKey}_${sd}_shield`) : null;
+const lSafePts = buildLegFromStat(gm, sp2, 'PTS', 'pts', Number(sp2.stats.pts.mean) * 0.84, 58, 74, '🛡️ Đệm PTS Đối Diện (Chống Q4)', `${gm.gameKey}_${sd}_shield`);
+const pickSafe = lSafePra || lSafeAst || lSafePts;
+if (pickSafe && addGameLeg(pickSafe)) addedSide++;
+}
 }
 
 sidePs.forEach(p => {
@@ -20899,7 +21012,7 @@ fairOddStr,
 combPctStr,
 oneInN,
 shortfallNote: '',
-sgpTaxNote: `Cấu trúc SGP+ Dây Chuyền v11.3.42 (${finalLegs.length} chân / ${gameBlocks.length} trận · Khóa trần ≤2 chân/cầu thủ chống chết chùm · Đệm trong P80 · Né Road B2B mất trụ · 0 Under xung đột).`,
+sgpTaxNote: `Cấu trúc SGP+ Dây Chuyền v11.4.1 (${finalLegs.length} chân / ${gameBlocks.length} trận · 🛡️ Khóa trần 1 chiều chống cắt phút Q4 · Đội đối diện đệm 15–20% · ≤2 chân/cầu thủ · Né BO ngược & Road B2B).`,
 skippedStarted,
 legs: finalLegs,
 gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${gamblyLines.join('\n')}`
@@ -21052,8 +21165,20 @@ return true;
 };
 
 // Lane 1: Starter UNDER (Ưu tiên sao đội cửa dưới B2B/yếu thế + sao đội cửa trên dễ ngồi Q4)
+// v11.4.1 Hard Guardrail: Cấm đánh Under PTS/PRA cho Primary Handler khi đội OUT>=4 / GUARD_THIN mà Blowout < 30% (tránh bẫy Flagg/Acuff DAL@SAC!)
+const sideOutsBoV41 = {
+away: gm.outCountAway !== undefined ? Number(gm.outCountAway) : (gm.players || []).filter(x => x && x.status === 'OUT' && x.side === 'away').length,
+home: gm.outCountHome !== undefined ? Number(gm.outCountHome) : (gm.players || []).filter(x => x && x.status === 'OUT' && x.side === 'home').length
+};
 const starters = healthy
-.filter(p => p.starter && (Number(p.projMin || p.baseMin || 0) >= 27.0) && Number(p.stats?.pts?.mean || 0) >= 13.5)
+.filter(p => {
+if (!p.starter || (Number(p.projMin || p.baseMin || 0) < 27.0) || Number(p.stats?.pts?.mean || 0) < 13.5) return false;
+const myOutsV41 = sideOutsBoV41[p.side] || 0;
+const isThinSideV41 = myOutsV41 >= 4 || !!p.ownGuardThin || !!p.isB2bGuardThin;
+const isPrimaryUsageV41 = !!(p.isPrimaryHandler || Number(p.baseAst || p.stats?.ast?.mean || 0) >= 5.5 || Number(p.basePts || p.stats?.pts?.mean || 0) >= 24.0);
+if (boPct < 30.0 && isThinSideV41 && isPrimaryUsageV41) return false;
+return true;
+})
 .sort((a, b) => {
 const aDogB2b = (a.side === dogSide && ((a.side === 'away' && gm.awayB2B) || (a.side === 'home' && gm.homeB2B))) ? 6 : 0;
 const bDogB2b = (b.side === dogSide && ((b.side === 'away' && gm.awayB2B) || (b.side === 'home' && gm.homeB2B))) ? 6 : 0;
@@ -21186,7 +21311,7 @@ fairOddStr,
 combPctStr,
 oneInN,
 shortfallNote: '',
-sgpTaxNote: `Kịch bản Đồng Pha Blowout v11.4 (${finalLegs.length} chân / ${gameBlocks.length} trận): Sao chính bị rút sớm Q4 ăn Under + Bench vào cày garbage time ăn Over${atsHints.length ? ' · Kèm thế trận: ' + atsHints.join('; ') : ''}.`,
+sgpTaxNote: `Kịch bản Đồng Pha Blowout v11.4.1 (${finalLegs.length} chân / ${gameBlocks.length} trận · 🛡️ Khóa Under Primary Handler khi OUT≥4/GUARD_THIN & BO<30%): Sao chính bị rút sớm Q4 ăn Under + Bench cày garbage time ăn Over${atsHints.length ? ' · Kèm thế trận: ' + atsHints.join('; ') : ''}.`,
 skippedStarted,
 legs: finalLegs,
 gamblyText: `EXACT LINES ONLY — DO NOT SWAP OR SUBSTITUTE:\n${gamblyLines.join('\n')}`
@@ -26517,7 +26642,7 @@ return `${head}\n${body}`;
 };
 const lines = [
 `CHECK KÈO ${SIM_VERSION} · BÁO CÁO GIẢ LẬP [${sp}] — ${g.awayAbbr} @ ${g.homeAbbr}${dateStr ? ` (${dateStr})` : ''}`,
-`🔒 Dự báo Chuẩn ${mc.nSims.toLocaleString()} Sims (Seed #${mc.seedCode || 'STD'}): **${g.awayAbbr} ${mc.avgAway} - ${mc.avgHome} ${g.homeAbbr}** | Thắng: ${g.awayAbbr} ${mc.awayWinPct}% / ${g.homeAbbr} ${mc.homeWinPct}% | Spread: ${spHomeTxt} | Tổng: ${mc.avgTotal} | ${sp === 'NHL' ? 'Blowout 3+ bàn' : 'Blowout Q4'}: ${mc.blowoutPct}%`,
+`🔒 Dự báo Chuẩn ${mc.nSims.toLocaleString()} Sims (Seed #${mc.seedCode || 'STD'}): **${g.awayAbbr} ${mc.avgAway} - ${mc.avgHome} ${g.homeAbbr}** | Thắng: ${g.awayAbbr} ${mc.awayWinPct}% / ${g.homeAbbr} ${mc.homeWinPct}% | Spread: ${spHomeTxt} | Tổng: ${mc.avgTotal} | ${sp === 'NHL' ? 'Blowout 3+ bàn' : 'Blowout Q4'}: ${mc.blowoutPct}%${(mc.blowoutFavPct != null && mc.blowoutDogPct != null) ? ` (Fav ${mc.blowoutFavPct}% / Dog ${mc.blowoutDogPct}%)` : ''}`,
 `⚙️ Tham số: Pace ${Math.round(t.pace * 100)}% · Thủ ${g.awayAbbr} ${Math.round(t.awayDef * 100)}% / ${g.homeAbbr} ${Math.round(t.homeDef * 100)}% · ${sp === 'NHL' ? `Meltdown/EN P1-P3=${t.blowoutQ4 ? 'Bật' : 'Tắt'}` : `Q4 Blowout=${t.blowoutQ4 ? 'Bật' : 'Tắt'}`}${sp === 'NHL' && (t.awayGoalie?.name || t.homeGoalie?.name) ? ` · Goalies: ${g.awayAbbr} ${t.awayGoalie?.name || '?'}${t.awayGoalie?.svPct ? ' (' + (t.awayGoalie.svPct * 100).toFixed(1) + '%)' : ''} vs ${g.homeAbbr} ${t.homeGoalie?.name || '?'}${t.homeGoalie?.svPct ? ' (' + (t.homeGoalie.svPct * 100).toFixed(1) + '%)' : ''}` : ''}${t.weatherLabel ? ` · Thời tiết: ${t.weatherLabel}` : ''}`,
 syncLineRep,
 b2bNoRepLine,
