@@ -1,7 +1,7 @@
 // Check Kèo v11.3.22 PRO — 100,000 Sims Chuẩn Gambly (Typical Sim · 5 Scenario Buckets · + Your Take · Anytime TD/Goal +EV · NFL v3 Physics)
 (function () {
 'use strict';
-const SIM_VERSION = 'v11.3.36';
+const SIM_VERSION = 'v11.3.38';
 const SIM_DEFAULT_N = 100000;
 const SIM_DIST_CAP = 20000;
 const TEAM_COLORS = {
@@ -708,7 +708,7 @@ hasRealStats: !!r.hasRealStats,
 baseMin: r.baseMin || 0, basePts: r.basePts || 0, baseAst: r.baseAst || 0,
 baseFta: r.baseFta || 0, baseFga: r.baseFga || 0, baseTpa: r.baseTpa || r.tpa || 0,
 tpa: r.tpa || 0, isPrimaryHandler: !!r.isPrimaryHandler, coachStaggerQ1: !!r.coachStaggerQ1,
-pfRate: r.pfRate || 0, isFoulRisk: !!r.isFoulRisk, isPriceLag: !!r.isPriceLag, isT30m: !!r.isT30m, isScoreFirstCombo: !!r.isScoreFirstCombo,
+pfRate: r.pfRate || 0, isFoulRisk: !!r.isFoulRisk, isPriceLag: !!r.isPriceLag, isT30m: !!r.isT30m, isScoreFirstCombo: !!r.isScoreFirstCombo, isB2bGuardThin: !!r.isB2bGuardThin, ownGuardThin: !!r.ownGuardThin,
 stats: compactStats
 };
 });
@@ -1796,7 +1796,12 @@ if (!teamArr || !teamArr.length) return;
 const outs = teamArr.filter(p => p.status === 'OUT');
 const actives = teamArr.filter(p => p.status !== 'OUT');
 if (!actives.length) return;
+const ownAlerts = context.ownRoomAlerts || [];
 const oppAlerts = context.oppRoomAlerts || [];
+const ownGuardThin = ownAlerts.some(a => a.tag === 'NBA_GUARD_THIN');
+const ownBigWipeout = ownAlerts.some(a => a.tag === 'NBA_BIG_WIPEOUT');
+const ownIsB2B = !!context.isB2B;
+const isB2bGuardThin = (sport === 'NBA' && ownIsB2B && (ownGuardThin || outs.some(o => /^(PG|G)$/i.test(o.pos || '') && (o.baseAst || 0) >= 4.8 && (o.baseMin || 0) >= 24.0)));
 const intelItems = context.intelItems || [];
 const aiHw = context.aiHw || null;
 const coachPlan = (sport !== 'NFL' && aiHw && aiHw.coachPlan && typeof aiHw.coachPlan === 'object') ? aiHw.coachPlan : null;
@@ -1808,7 +1813,7 @@ const hwCoachNorm = normStr(hwCoachRaw);
 const coachMinuteShifts = (coachPlan && Array.isArray(coachPlan.minuteShifts)) ? coachPlan.minuteShifts : [];
 const coachUsageShifts = (coachPlan && Array.isArray(coachPlan.usageShifts)) ? coachPlan.usageShifts : [];
 const coachStaggerQ1List = (coachPlan && Array.isArray(coachPlan.staggerQ1)) ? coachPlan.staggerQ1 : [];
-const checkIntelMod = (pName) => {
+const checkIntelMod = (pName, pRef = null) => {
 const pn = normStr(pName);
 if (!pn || pn.length < 4) return { roleBoost: 1.0, minCap: 1.0, minDelta: 0, hardCapMin: null, hardFloorMin: null, coachStaggerQ1: false, coachPromotedStarter: false, badge: '' };
 let roleBoost = 1.0, minCap = 1.0, minDelta = 0, hardCapMin = null, hardFloorMin = null, coachStaggerQ1 = false, badge = '';
@@ -1825,7 +1830,15 @@ hardCapMin = hardCapMin === null ? cVal : Math.min(hardCapMin, cVal);
 }
 const fVal = Number(ms.floor);
 if (Number.isFinite(fVal) && fVal >= 12 && fVal <= 38) {
-hardFloorMin = hardFloorMin === null ? fVal : Math.max(hardFloorMin, fVal);
+let cappedFloor = fVal;
+if (sport === 'NBA' && pRef) {
+const isRoleP = (pRef.baseMin || 0) < 27.5 && (pRef.basePts || 0) < 15.0;
+const isFoulP = (pRef.pfRate || 0) >= 3.2;
+if (isFoulP) cappedFloor = Math.min(cappedFloor, 27.5);
+else if (isRoleP) cappedFloor = Math.min(cappedFloor, Math.min(29.5, Math.max(24.0, (pRef.baseMin || 20) + 5.0)));
+if (isB2bGuardThin) cappedFloor = Math.min(cappedFloor, (pRef.baseMin || 0) >= 32.0 ? 34.0 : 30.5);
+}
+hardFloorMin = hardFloorMin === null ? cappedFloor : Math.max(hardFloorMin, cappedFloor);
 }
 if (hardCapMin !== null) badge = `🧠 Coach ≤${Math.round(hardCapMin)}p`;
 else if (hardFloorMin !== null) badge = `🧠 Coach ≥${Math.round(hardFloorMin)}p`;
@@ -1836,8 +1849,10 @@ for (const us of coachUsageShifts) {
 if (!us || !us.player || !matchCoachPlayerNameV102(pName, us.player)) continue;
 const mVal = Number(us.mult);
 if (Number.isFinite(mVal) && mVal >= 0.75 && mVal <= 1.25) {
-roleBoost = clamp(roleBoost * mVal, 0.82, 1.18);
-if (!badge) badge = mVal >= 1.03 ? `🧠 Coach +${Math.round((mVal - 1) * 100)}% Usg` : (mVal <= 0.97 ? `🧠 Coach ${Math.round((mVal - 1) * 100)}% Usg` : '');
+const effMVal = isB2bGuardThin ? Math.min(mVal, 1.03) : ((sport === 'NBA' && ownGuardThin && outs.length >= 3) ? Math.min(mVal, 1.08) : mVal);
+const maxUsgRB = isB2bGuardThin ? 1.03 : ((sport === 'NBA' && ownGuardThin && outs.length >= 3) ? 1.08 : 1.18);
+roleBoost = clamp(roleBoost * effMVal, 0.82, maxUsgRB);
+if (!badge) badge = effMVal >= 1.03 ? `🧠 Coach +${Math.round((effMVal - 1) * 100)}% Usg` : (effMVal <= 0.97 ? `🧠 Coach ${Math.round((effMVal - 1) * 100)}% Usg` : '');
 }
 }
 if (coachStaggerQ1List.some(nm => matchCoachPlayerNameV102(pName, nm))) {
@@ -1858,7 +1873,14 @@ if (!badge || badge === '📘 HW Role') badge = '⏱️ HW Min Cap';
 const mPush = myClauseTxt.match(/(?:đẩy|tăng|lên|cày|chơi|đánh|play|push(?:ed)?|log|logged|around|heavy|up to|at least|>=|≥)[^0-9]{0,24}(\d{2})(?:\s*[-–]\s*(\d{2})|\+)?\s*(?:phút|phut|min(?:ute)?s?|p\b)/i)
 || myClauseTxt.match(/\b(\d{2})\+\s*(?:phút|phut|min(?:ute)?s?|p\b)/i);
 if (mPush) {
-const fParsed = clamp(parseInt(mPush[1], 10), 18, 37);
+let fParsed = clamp(parseInt(mPush[1], 10), 18, 37);
+if (sport === 'NBA' && pRef) {
+const isRoleP = (pRef.baseMin || 0) < 27.5 && (pRef.basePts || 0) < 15.0;
+const isFoulP = (pRef.pfRate || 0) >= 3.2;
+if (isFoulP) fParsed = Math.min(fParsed, 27.5);
+else if (isRoleP) fParsed = Math.min(fParsed, Math.min(29.5, Math.max(24.0, (pRef.baseMin || 20) + 5.0)));
+if (isB2bGuardThin) fParsed = Math.min(fParsed, (pRef.baseMin || 0) >= 32.0 ? 34.0 : 30.5);
+}
 if (Number.isFinite(fParsed) && fParsed >= 24) {
 hardFloorMin = hardFloorMin === null ? fParsed : Math.max(hardFloorMin, fParsed);
 badge = `🧠 13BOX ≥${Math.round(hardFloorMin)}p`;
@@ -1932,7 +1954,7 @@ const starOutCount = starOuts.length;
 const hasStarDepletion = starOutCount >= 1 || starterOuts.length >= 2;
 const starOutEffTax = starOutCount >= 2 ? 0.93 : (starOutCount === 1 ? 0.965 : (starterOuts.length >= 2 ? 0.975 : 1.0));
 const thinRosterTaxV11312 = outs.length >= 5 ? 0.34 : (outs.length >= 4 ? 0.40 : 1.0);
-const vacPtsEffMult = Math.min(thinRosterTaxV11312, starOutCount >= 2 ? 0.36 : (starOutCount === 1 ? 0.44 : (starterOuts.length >= 2 ? 0.48 : 0.58)));
+const vacPtsEffMult = Math.min(thinRosterTaxV11312, starOutCount >= 2 ? 0.36 : (starOutCount === 1 ? 0.44 : (starterOuts.length >= 2 ? 0.48 : 0.58))) * (isB2bGuardThin ? 0.72 : 1.0);
 const doubtfulsV11320 = actives.filter(p => p.status === 'DOUBTFUL');
 const gtdsV11320 = actives.filter(p => p.status === 'GTD');
 const vacWeightPool = (fn) => (
@@ -1961,20 +1983,25 @@ const activeCentersCount = actives.filter(p => /^C$/i.test(p.pos || '')).length;
 const activeBigsCount = actives.filter(isBigProfile).length;
 const ownBigOut = activeCentersCount <= 1 && activeBigsCount <= 2 && outs.some(o => (/^(C|PF)$/i.test(o.pos || '') && ((o.baseMin || 0) >= 22.0 || (o.baseReb || 0) >= 6.5)) || (o.baseReb || 0) >= 7.2);
 const rawPlanDepth = coachPlan ? Number(side === 'away' ? coachPlan.awayRotationDepth : coachPlan.homeRotationDepth) : NaN;
+const isDepletedRotV37 = (sport === 'NBA' && (outs.length >= 3 || ownGuardThin || ownBigWipeout));
+const isSevereDepletedV37 = (sport === 'NBA' && outs.length >= 4 && (ownGuardThin || ownBigWipeout || ownIsB2B));
 let coachDepth = Number.isFinite(rawPlanDepth) && rawPlanDepth >= 7 && rawPlanDepth <= 11
 ? Math.round(rawPlanDepth)
-: (context.playoffPace ? 8 : (outs.length >= 3 ? 10 : 9));
+: (context.playoffPace ? 8 : (isSevereDepletedV37 ? 11 : (isDepletedRotV37 ? 10 : 9)));
+if (isSevereDepletedV37) coachDepth = Math.max(coachDepth, 10);
 if (!Number.isFinite(rawPlanDepth) && hwCoachRaw) {
-const mDepth = hwCoachRaw.match(/\b([789]|10)\s*(?:nguoi|người|man|player)\s*(?:rotation|xoay tua)?/i);
-if (mDepth) coachDepth = clamp(parseInt(mDepth[1], 10), 7, 10);
+const mDepth = hwCoachRaw.match(/\b([789]|10|11)\s*(?:nguoi|người|man|player)\s*(?:rotation|xoay tua)?/i);
+if (mDepth) coachDepth = clamp(parseInt(mDepth[1], 10), 7, isSevereDepletedV37 ? 11 : 10);
 }
 actives.forEach(p => {
 p.tags = [];
 p._isBackupCProtected = false;
 p.isDeepReserve = false;
 p.coachStaggerQ1 = false;
+p.isB2bGuardThin = isB2bGuardThin;
+p.ownGuardThin = ownGuardThin;
 const gtdMult = p.status === 'DOUBTFUL' ? 0.55 : (p.status === 'GTD' ? 0.88 : 1.0);
-const intelMod = checkIntelMod(p.name);
+const intelMod = checkIntelMod(p.name, p);
 p._intelMod = intelMod;
 if (intelMod.coachStaggerQ1) p.coachStaggerQ1 = true;
 if (intelMod.badge) p.tags.push(intelMod.badge);
@@ -1997,7 +2024,7 @@ rawNewMin = Math.min(rawNewMin, p.status === 'GTD' ? 19.5 : 22.0);
 }
 if (intelMod.hardCapMin !== null) rawNewMin = Math.min(rawNewMin, intelMod.hardCapMin);
 if (intelMod.hardFloorMin !== null) rawNewMin = Math.max(rawNewMin, intelMod.hardFloorMin);
-const v11MinCeil = intelMod.hardCapMin !== null ? intelMod.hardCapMin : Math.max(p.starter ? 39.5 : 33.0, intelMod.hardFloorMin !== null ? (intelMod.hardFloorMin + 1.5) : 0);
+const v11MinCeil = intelMod.hardCapMin !== null ? intelMod.hardCapMin : (isB2bGuardThin ? ((p.baseMin || 0) >= 32.0 ? 35.0 : 33.5) : Math.max(p.starter ? 39.5 : 33.0, intelMod.hardFloorMin !== null ? (intelMod.hardFloorMin + 1.5) : 0));
 p.min = clamp(+rawNewMin.toFixed(1), p.starter ? 18.5 : 3.5, v11MinCeil);
 });
 const pureCenters = actives
@@ -2053,15 +2080,21 @@ const deepReserves = nonStarters.slice(coreBenchSlots);
 deepReserves.forEach((p, idx) => {
 if (p._isBackupCProtected || (p._intelMod && p._intelMod.hardFloorMin !== null)) return;
 p.isDeepReserve = true;
-const maxSpotMin = idx === 0 ? 5.5 : (idx === 1 ? 3.5 : 2.5);
+const maxSpotMin = isDepletedRotV37
+? (idx === 0 ? 13.5 : (idx === 1 ? 11.0 : 8.5))
+: (idx === 0 ? 5.5 : (idx === 1 ? 3.5 : 2.5));
 p.min = Math.min(p.min, maxSpotMin);
+if (isDepletedRotV37 && !p.isReturningStar && p.status === 'ACTIVE' && (p.baseMin || 0) >= 6.0 && idx <= 1) {
+const minFloorDepl = idx === 0 ? 10.5 : 8.0;
+p.min = Math.max(p.min, minFloorDepl);
+}
 });
 const rotMinTarget = actives.length >= 10 ? 238.5 : (actives.length === 9 ? 236.0 : (actives.length === 8 ? 228.0 : Math.min(215.0, actives.length * 32.0)));
 let sumRawMin = actives.reduce((s, p) => s + (p.min || 0), 0);
 if (sumRawMin > rotMinTarget) {
 let excess = sumRawMin - rotMinTarget;
 if (deepReserves.length > 0 && excess > 0.1) {
-const dFloors = deepReserves.map((p, idx) => Math.min(p.min, idx === 0 ? 3.0 : 1.5));
+const dFloors = deepReserves.map((p, idx) => Math.min(p.min, isDepletedRotV37 ? (idx === 0 ? 8.5 : 6.0) : (idx === 0 ? 3.0 : 1.5)));
 const dSlacks = deepReserves.map((p, idx) => Math.max(0, p.min - dFloors[idx]));
 const totDSlack = dSlacks.reduce((a, b) => a + b, 0);
 if (totDSlack > 0.1) {
@@ -2146,7 +2179,9 @@ const isPlaymaker = (p.baseAst || 0) >= 5.5 || (isGuardPos && (p.baseAst || 0) >
 const isScoreFirstCombo = isGuardPos && !isPlaymaker;
 p.isScoreFirstCombo = isScoreFirstCombo;
 const rawMinRatio = p.min / Math.max(6.5, p.baseMin || 18);
-const minScale = clamp(rawMinRatio <= 1.28 ? rawMinRatio : (1.28 + (rawMinRatio - 1.28) * 0.62), 0.18, 2.45);
+const minScale = clamp(rawMinRatio <= 1.24 ? rawMinRatio : (1.24 + (rawMinRatio - 1.24) * 0.65), 0.18, 2.25);
+const ptsMinCurveV37 = clamp(rawMinRatio <= 1.15 ? rawMinRatio : (1.15 + (rawMinRatio - 1.15) * 0.52), 0.18, 1.95);
+const astMinCurveV37 = clamp(rawMinRatio <= 1.15 ? rawMinRatio : (1.15 + (rawMinRatio - 1.15) * 0.48), 0.18, 1.85);
 let mmPts = 1.0, mmReb = 1.0, mmAst = 1.0;
 const isSmallBallFrontcourt = ownBigOut && (isBig || (/^F$/i.test(p.pos || '') && p.starter && (p.baseReb || 0) >= 4.2));
 p.bigOutRebRole = !!isSmallBallFrontcourt;
@@ -2174,20 +2209,28 @@ const astVacCap = isPlaymaker
 : Math.min(0.45, Math.max(0.20, (p.baseAst || 1.5) * 0.12));
 const astVac = Math.min(astVacCap, astVacRaw);
 let effRoleBoost = isGtdPlayer ? Math.min(intelMod.roleBoost, 1.03) : intelMod.roleBoost;
-if (isHighVolStar && effRoleBoost > 1.06) {
+if (isB2bGuardThin && effRoleBoost > 1.03) {
+effRoleBoost = 1.03;
+p.tags = (p.tags || []).map(tg => /^🧠 Coach \+\d+% Usg$/.test(tg) ? '🧠 Coach +3% Usg' : tg);
+} else if (isHighVolStar && effRoleBoost > 1.06) {
 effRoleBoost = 1.06;
 p.tags = (p.tags || []).map(tg => /^🧠 Coach \+\d+% Usg$/.test(tg) ? '🧠 Coach +6% Usg' : tg);
 }
+if (isB2bGuardThin && ((p.basePts || 0) >= 10.0 || isPlaymaker)) {
+p.tags.push('⚠️ B2B mất PG');
+}
+const pgOutEffTaxV37 = isB2bGuardThin ? 0.91 : ((sport === 'NBA' && ownGuardThin && outs.length >= 3) ? 0.955 : 1.0);
+const pgOutAstTaxV37 = isB2bGuardThin ? 0.86 : ((sport === 'NBA' && ownGuardThin && outs.length >= 3) ? 0.93 : 1.0);
 const sixthManThinBoost = (isQualitySixthMan && (oppGuardThin || oppWingThin)) ? 1.06 : 1.0;
-const maxAttrCap = isGtdPlayer ? 1.05 : (isHighVolStar ? 1.09 : 1.18);
-const nbaPtsAttr = clamp(effRoleBoost * mmPts * sixthManThinBoost, 0.82, maxAttrCap);
+const maxAttrCap = isGtdPlayer ? 1.05 : (isB2bGuardThin ? 1.04 : (isHighVolStar ? 1.09 : 1.18));
+const nbaPtsAttr = clamp(effRoleBoost * mmPts * sixthManThinBoost * pgOutEffTaxV37, 0.76, maxAttrCap);
 const nbaRebAttr = clamp(mmReb, 0.84, isGtdPlayer ? 1.05 : 1.16);
 const astRoleMult = isScoreFirstCombo ? Math.min(1.0, effRoleBoost) : effRoleBoost;
-const nbaAstAttr = clamp(astRoleMult * mmAst, 0.82, maxAttrCap);
+const nbaAstAttr = clamp(astRoleMult * mmAst * pgOutAstTaxV37, 0.72, maxAttrCap);
 const isLowUsageRole = (p.basePts || 0) < 8.0 || (p.baseFga || 0) < 5.5;
 const ptsMinScale = isLowUsageRole
-? clamp(minScale <= 1.20 ? minScale : (1.20 + (minScale - 1.20) * 0.40), 0.18, 1.65)
-: minScale;
+? clamp(ptsMinCurveV37 <= 1.15 ? ptsMinCurveV37 : (1.15 + (ptsMinCurveV37 - 1.15) * 0.40), 0.18, 1.55)
+: ptsMinCurveV37;
 const ptsVacEff = isLowUsageRole ? (ptsVac * 0.45) : ptsVac;
 let projPtsRaw = ((p.basePts * ptsMinScale) + ptsVacEff * gtdMult) * nbaPtsAttr;
 if (isLowUsageRole && effRoleBoost < 1.10) {
@@ -2196,15 +2239,17 @@ projPtsRaw = Math.min(projPtsRaw, (p.basePts || 0) + maxRoleGain);
 }
 p.pts = +projPtsRaw.toFixed(1);
 p.reb = +(((p.baseReb * minScale) + rebVac * gtdMult) * nbaRebAttr).toFixed(1);
-p.ast = +(((p.baseAst * minScale) + astVac * gtdMult) * nbaAstAttr).toFixed(1);
+p.ast = +(((p.baseAst * astMinCurveV37) + astVac * gtdMult) * nbaAstAttr).toFixed(1);
 if (!p.isDeepReserve && (p.min || 0) >= 24.0) {
-const minPtsFloor = isLowUsageRole
+const b2bFloorMultV37 = isB2bGuardThin ? 0.85 : 1.0;
+const minPtsFloor = (isLowUsageRole
 ? +(Math.max((p.basePts || 0) * 0.88, p.min * 0.14)).toFixed(1)
-: +(p.min * (p.starter ? 0.24 : 0.20)).toFixed(1);
+: +(p.min * (p.starter ? 0.24 : 0.20)).toFixed(1)) * b2bFloorMultV37;
 const minRebFloor = +(p.min * (isBig ? 0.16 : 0.08)).toFixed(1);
-if (p.pts < minPtsFloor) p.pts = minPtsFloor;
+if (p.pts < minPtsFloor) p.pts = +minPtsFloor.toFixed(1);
 if (p.reb < minRebFloor) p.reb = minRebFloor;
-if (!isBig && p.ast < +(p.min * 0.055).toFixed(1)) p.ast = +(p.min * 0.055).toFixed(1);
+const minAstFloor = +(p.min * 0.055 * b2bFloorMultV37).toFixed(1);
+if (!isBig && p.ast < minAstFloor) p.ast = minAstFloor;
 }
 });
 const activePtsSum = actives.reduce((s, p) => s + (p.pts || 0), 0);
@@ -2243,7 +2288,7 @@ const lockedPtsSum = actives.filter(p => !useScaleGrp.includes(p)).reduce((s, p)
 const healthyPtsSum = useScaleGrp.reduce((s, p) => s + (p.pts || 0), 0);
 // v11.3.25 Combined Penalty Cap (<=4.5%): allow rotation scoring absorption to track Pace/Target without artificial under-shoot
 const baseMaxScaleUp = starOutCount >= 3 ? 1.26 : (starOutCount >= 2 ? 1.28 : 1.30);
-const maxPtsScaleUp = outs.length >= 5 ? Math.min(baseMaxScaleUp, 1.23) : (outs.length >= 4 ? Math.min(baseMaxScaleUp, 1.26) : baseMaxScaleUp);
+const maxPtsScaleUp = isB2bGuardThin ? Math.min(baseMaxScaleUp, 1.12) : (outs.length >= 5 ? Math.min(baseMaxScaleUp, 1.23) : (outs.length >= 4 ? Math.min(baseMaxScaleUp, 1.26) : baseMaxScaleUp));
 if (useScaleGrp.length >= 4 && healthyPtsSum > 20) {
 const ptsScaleUp = clamp((rotPtsTarget - lockedPtsSum) / healthyPtsSum, 1.0, maxPtsScaleUp);
 useScaleGrp.forEach(p => { p.pts = +(p.pts * ptsScaleUp).toFixed(1); });
@@ -2696,7 +2741,7 @@ return ((b.passYds * 0.5) + b.rushYds + b.recYds + b.tackles * 5) - ((a.passYds 
 }
 async function fetchBackendSimRoster(sport, teamAbbr) {
 const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-const t = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 3800) : null;
+const t = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 6500) : null;
 try {
 const res = await fetch(`/api/sim-roster?sport=${encodeURIComponent(sport)}&team=${encodeURIComponent(teamAbbr)}&fresh=1&_cb=${Date.now()}`, {
 cache: 'no-store',
@@ -2894,8 +2939,8 @@ const nt = normStr(tok);
 return nt.length <= 3 ? hay.includes(` ${nt} `) : hay.includes(nt);
 });
 });
-let awayApiBundlePre = null;
-let homeApiBundlePre = null;
+let awayApiBundlePre = undefined;
+let homeApiBundlePre = undefined;
 if (hub.backendOnline && !gameObj._isDemo) {
 try {
 [awayApiBundlePre, homeApiBundlePre] = await Promise.all([
@@ -2903,6 +2948,8 @@ fetchBackendSimRoster(sport, gameObj.awayAbbr),
 fetchBackendSimRoster(sport, gameObj.homeAbbr)
 ]);
 } catch (e) {
+awayApiBundlePre = null;
+homeApiBundlePre = null;
 pushSimDataWarningV11317('Roster API', `${gameObj.awayAbbr}@${gameObj.homeAbbr} lỗi tải đội hình`);
 }
 }
@@ -2993,11 +3040,15 @@ const nbaAwayOutCnt = (hw.awayOut || []).length;
 const nbaHomeOutCnt = (hw.homeOut || []).length;
 const baseAwaySideNba = (curTot + curSpH) / 2;
 const baseHomeSideNba = (curTot - curSpH) / 2;
-const rawAwayDrag = (nbaAwayOutCnt >= 5 ? 1.8 : (nbaAwayOutCnt >= 4 ? 1.1 : 0)) + (gameObj.awayB2B ? 0.5 : 0);
-const rawHomeDrag = (nbaHomeOutCnt >= 5 ? 1.8 : (nbaHomeOutCnt >= 4 ? 1.1 : 0)) + (gameObj.homeB2B ? 0.35 : 0);
-const nbaAwayDrag = Math.min(rawAwayDrag, +(baseAwaySideNba * 0.045).toFixed(2), 2.4);
-const nbaHomeDrag = Math.min(rawHomeDrag, +(baseHomeSideNba * 0.045).toFixed(2), 2.4);
-const totDragCapped = Math.min(nbaAwayDrag + nbaHomeDrag, +(curTot * 0.045).toFixed(2));
+const aThinV37 = roomAlerts.some(a => a.team === gameObj.awayAbbr && (a.tag === 'NBA_GUARD_THIN' || a.tag === 'NBA_BIG_WIPEOUT'));
+const hThinV37 = roomAlerts.some(a => a.team === gameObj.homeAbbr && (a.tag === 'NBA_GUARD_THIN' || a.tag === 'NBA_BIG_WIPEOUT'));
+const aB2bDeplV37 = !!(gameObj.awayB2B && (nbaAwayOutCnt >= 4 || aThinV37));
+const hB2bDeplV37 = !!(gameObj.homeB2B && (nbaHomeOutCnt >= 4 || hThinV37));
+const rawAwayDrag = (nbaAwayOutCnt >= 5 ? 1.8 : (nbaAwayOutCnt >= 4 ? 1.1 : 0)) + (gameObj.awayB2B ? (aB2bDeplV37 ? 1.5 : 0.5) : 0);
+const rawHomeDrag = (nbaHomeOutCnt >= 5 ? 1.8 : (nbaHomeOutCnt >= 4 ? 1.1 : 0)) + (gameObj.homeB2B ? (hB2bDeplV37 ? 1.35 : 0.35) : 0);
+const nbaAwayDrag = Math.min(rawAwayDrag, +(baseAwaySideNba * (aB2bDeplV37 ? 0.052 : 0.045)).toFixed(2), aB2bDeplV37 ? 3.4 : 2.4);
+const nbaHomeDrag = Math.min(rawHomeDrag, +(baseHomeSideNba * (hB2bDeplV37 ? 0.052 : 0.045)).toFixed(2), hB2bDeplV37 ? 3.4 : 2.4);
+const totDragCapped = Math.min(nbaAwayDrag + nbaHomeDrag, +(curTot * ((aB2bDeplV37 || hB2bDeplV37) ? 0.052 : 0.045)).toFixed(2));
 const dragScale = (nbaAwayDrag + nbaHomeDrag) > 0.01 ? (totDragCapped / (nbaAwayDrag + nbaHomeDrag)) : 1.0;
 rawAwayTgt = baseAwaySideNba - nbaAwayDrag * dragScale;
 rawHomeTgt = baseHomeSideNba - nbaHomeDrag * dragScale;
@@ -3306,9 +3357,9 @@ hwLines.push(`📖 ${hw.scriptRead}`);
 }
 if (roomAlerts.length) hwLines.push(`🚨 ${roomAlerts.map(a => a.read).join(' · ')}`);
 simState.hwNotesText = hwLines.join(' | ');
-const buildRealSide = async (side, teamAbbr, oppAbbr, outsArr, doubtfulArr, qArr, targetPts, preApiBundle = null) => {
+const buildRealSide = async (side, teamAbbr, oppAbbr, outsArr, doubtfulArr, qArr, targetPts, preApiBundle = undefined) => {
 const rosterMap = (p37 && p37.teamRosters && p37.teamRosters[teamAbbr]) || null;
-const apiBundle = preApiBundle || ((hub.backendOnline && !gameObj._isDemo) ? await fetchBackendSimRoster(sport, teamAbbr) : null);
+const apiBundle = (preApiBundle !== undefined) ? preApiBundle : ((hub.backendOnline && !gameObj._isDemo) ? await fetchBackendSimRoster(sport, teamAbbr) : null);
 const apiVerifiedRoster = !!(apiBundle && apiBundle.verifiedActiveRoster && Array.isArray(apiBundle.activeRosterNames) && apiBundle.activeRosterNames.length >= 8);
 const apiActiveSet = new Set(
 (apiBundle && Array.isArray(apiBundle.activeRosterNames) ? apiBundle.activeRosterNames : [])
@@ -3595,13 +3646,13 @@ const teamSched = (p37 && p37.teamSchedules && p37.teamSchedules[teamAbbr]) || n
 const last5Ids = (teamSched && Array.isArray(teamSched.last5List)) ? teamSched.last5List : [];
 const allActiveCandVals = [...candMap.values()]
 .filter(c => c.status !== 'OUT')
-.sort((a, b) => (b.fromSlip ? 1 : 0) - (a.fromSlip ? 1 : 0) || (b.starter ? 1 : 0) - (a.starter ? 1 : 0));
+.sort((a, b) => (b.fromSlip ? 1 : 0) - (a.fromSlip ? 1 : 0) || (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || ((Number(b.apiAvgs?.mpg) || 0) - (Number(a.apiAvgs?.mpg) || 0)) || ((Number(b.apiAvgs?.ppg) || 0) - (Number(a.apiAvgs?.ppg) || 0)));
 const activeCands = sport === 'NFL'
 ? [
 ...allActiveCandVals.filter(c => c.fromSlip || isNflOffSkillPos(c.pos)).slice(0, 15),
 ...allActiveCandVals.filter(c => !c.fromSlip && isNflDefTacklerPos(c.pos)).slice(0, 4)
 ]
-: allActiveCandVals.slice(0, sport === 'NBA' ? 13 : 14);
+: allActiveCandVals.slice(0, sport === 'NBA' ? 16 : 14);
 const profResults = await mapWithConcurrency(activeCands, 8, async (c) => {
 const hasUsefulApiAvgs = c.apiAvgs && (
 sport === 'NFL'
@@ -3761,8 +3812,9 @@ spObj.baseTd = 0.16; spObj.td = 0.16;
 }
 spObj.tags = [...(spObj.tags || []), '🆕 Tân binh/Kích hoạt'];
 }
-spObj.lowRecencyBench = !!(sport === 'NBA' && !cand.starter && !cand.fromSlip && !cand.newlyAcquired && !isReturningStar && hasRecencyEvidence && playedInL5 <= 1 && (lastGameDaysAgo === null || lastGameDaysAgo > 6));
-if (sport === 'NBA' && spObj.hasRealStats && !spObj.starter && !spObj.fromSlip && spObj.baseMin < 10.5) return;
+const isSideDeplPreV37 = sport === 'NBA' && cleanOutsArr.length >= 3;
+spObj.lowRecencyBench = !!(sport === 'NBA' && !cand.starter && !cand.fromSlip && !cand.newlyAcquired && !isReturningStar && hasRecencyEvidence && playedInL5 <= 1 && (lastGameDaysAgo === null || lastGameDaysAgo > 6) && !(isSideDeplPreV37 && spObj.hasRealStats && (spObj.baseMin || 0) >= 8.0));
+if (sport === 'NBA' && spObj.hasRealStats && !spObj.starter && !spObj.fromSlip && spObj.baseMin < (isSideDeplPreV37 ? 7.5 : 10.5)) return;
 collected.push(spObj);
 });
 // v11.3.32 Team-Break / ESPN-Lag Guard: if >=55% of active starters flagged missedLastGame, it is a team break (NBA Cup) or ESPN log lag — NOT individual DNP!
@@ -3846,7 +3898,7 @@ if (realLoggedCount >= 7) {
 collected = collected.filter(p => p.hasRealStats || p.starter || p.fromSlip);
 }
 const regularCount = collected.filter(p => !p.lowRecencyBench && (p.playedInL5 || 0) >= 2).length;
-if (regularCount >= 8) {
+if (regularCount >= 8 && cleanOutsArr.length < 3) {
 collected = collected.filter(p => p.fromSlip || p.isReturningStar || !(p.lowRecencyBench && !p.starter && (p.baseMin || 0) < 18));
 }
 const curStarters = collected.filter(p => p.starter);
@@ -3895,7 +3947,7 @@ collected.sort((a, b) =>
 (b.baseMin || 0) - (a.baseMin || 0) ||
 (b.playedInL5 || 0) - (a.playedInL5 || 0)
 );
-const maxRot = sport === 'NBA' ? 12 : 9;
+const maxRot = sport === 'NBA' ? 14 : 9;
 if (collected.length > maxRot) {
 const topN = collected.slice(0, maxRot);
 const slipKeep = collected.slice(maxRot).filter(p => p.fromSlip);
@@ -3950,6 +4002,7 @@ applyHomeworkAndRebalance(full, sport, side, {
 ownRoomAlerts: roomAlerts.filter(a => a.team === teamAbbr),
 oppRoomAlerts,
 oppCenterOut: oppHasStartingCenterOut,
+isB2B: side === 'away' ? !!gameObj.awayB2B : !!gameObj.homeB2B,
 intelItems: gameIntel,
 aiHw,
 playoffPace: !!opts.playoffPace,
@@ -4196,8 +4249,10 @@ const modFoulProb = Math.max(severeFoulProb + 0.06, foulProb);
 const rawFoul = foulRoll < severeFoulProb ? (isFoulProneSim ? 0.62 : 0.76) : (foulRoll < modFoulProb ? 0.88 : 1.0);
 const inFoulTrouble = rawFoul < 0.99;
 const foulTrouble = (t.tightRef || isFoulProneSim) ? rawFoul : (rawFoul / Math.max(0.92, 1.0 - foulProb * 0.12));
-const starterFlowMult = (flowBlowout && t.blowoutQ4) ? (absEstMargin >= 22.0 ? 0.73 : 0.78) : starterCloseMult;
-const benchFlowMult = (flowBlowout && t.blowoutQ4) ? (absEstMargin >= 22.0 ? 1.24 : 1.17) : benchCloseMult;
+const ownB2bSimV37 = (sd === 'away' ? !!simState.activeGame?.awayB2B : !!simState.activeGame?.homeB2B);
+const b2bBoCutV37 = (ownB2bSimV37 && flowBlowout && t.blowoutQ4) ? 0.03 : 0;
+const starterFlowMult = (flowBlowout && t.blowoutQ4) ? ((absEstMargin >= 26.0 ? 0.67 : (absEstMargin >= 22.0 ? 0.72 : 0.77)) - b2bBoCutV37) : starterCloseMult;
+const benchFlowMult = (flowBlowout && t.blowoutQ4) ? ((absEstMargin >= 26.0 ? 1.32 : (absEstMargin >= 22.0 ? 1.25 : 1.18)) + (ownB2bSimV37 ? 0.04 : 0)) : benchCloseMult;
 const minMult = (p.starter ? starterFlowMult : benchFlowMult) * foulTrouble;
 let blitzPtsMult = 1.0;
 let blitzAstMult = 1.0;
@@ -4211,10 +4266,10 @@ blitzAstMult = 1 + 0.14 * t.blitzStar;
 }
 }
 let min;
-const maxCap = p.isDeepReserve && !p.starter ? (flowBlowout ? 20.0 : 10.5) : (p.starter ? 41.0 : 35.0);
+const maxCap = p.isDeepReserve && !p.starter ? (flowBlowout ? (absEstMargin >= 26.0 ? 24.0 : 21.5) : 11.5) : (p.starter ? 41.0 : 35.0);
 const minFloor = p.isDeepReserve && !p.starter ? 0.0 : (p.starter ? 12.0 : 4.0);
 if (p.isDeepReserve && !p.starter) {
-const garbAdd = (flowBlowout && t.blowoutQ4) ? (absEstMargin >= 22.0 ? 8.0 : 4.5) : 0;
+const garbAdd = (flowBlowout && t.blowoutQ4) ? (absEstMargin >= 26.0 ? 10.5 : (absEstMargin >= 22.0 ? 8.0 : 4.5)) : 0;
 min = clamp(randNorm((p.min || 3.0) * (flowBlowout ? 1.15 : 0.88) + garbAdd, flowBlowout ? 3.2 : 2.1), minFloor, maxCap);
 } else {
 min = clamp(randNorm((p.min || 24) * minMult, 4.2), minFloor, maxCap);
@@ -5880,9 +5935,10 @@ return +(clamp(approx, 0, 0.96) * 100).toFixed(1);
 function canAddKalshiTeamStatV1084(cand, teamStatCnt, sp, maxPerTeam = 0) {
 if (!cand) return false;
 const tk = `${cand.gameKey || ''}::${cand.teamAbbr || cand.side || ''}`;
-const st = teamStatCnt[tk] || { total: 0, REB: 0, AST: 0, PTS: 0, TPM: 0, RB_RUSH: 0, REC: 0 };
+const st = teamStatCnt[tk] || { total: 0, REB: 0, AST: 0, PTS: 0, TPM: 0, RB_RUSH: 0, REC: 0, b2bGuardThinCnt: 0 };
 if (maxPerTeam > 0 && st.total >= maxPerTeam) return false;
 if (sp === 'NBA') {
+if (cand.isB2bGuardThin && (cand.metric === 'AST' || st.b2bGuardThinCnt >= 1 || (cand.kalshiRole === 'anchor' && cand.metric !== 'REB'))) return false;
 if (cand.metric === 'REB' && st.REB >= 2) return false;
 if (cand.metric === 'DD') {
 if (cand.ddBias === 'AST') {
@@ -5905,10 +5961,11 @@ return true;
 function commitKalshiTeamStatV1084(cand, teamStatCnt, sp) {
 if (!cand) return;
 const tk = `${cand.gameKey || ''}::${cand.teamAbbr || cand.side || ''}`;
-if (!teamStatCnt[tk]) teamStatCnt[tk] = { total: 0, REB: 0, AST: 0, PTS: 0, TPM: 0, RB_RUSH: 0, REC: 0 };
+if (!teamStatCnt[tk]) teamStatCnt[tk] = { total: 0, REB: 0, AST: 0, PTS: 0, TPM: 0, RB_RUSH: 0, REC: 0, b2bGuardThinCnt: 0 };
 const st = teamStatCnt[tk];
 st.total += 1;
 if (sp === 'NBA') {
+if (cand.isB2bGuardThin) st.b2bGuardThinCnt = (st.b2bGuardThinCnt || 0) + 1;
 if (cand.metric === 'REB') st.REB += 1;
 else if (cand.metric === 'DD') {
 st.PTS += 1;
@@ -5987,6 +6044,7 @@ isAlt: roleKind === 'floor', isSimSynth: true,
 inMean: line <= mean + 0.01, inP80: line <= p80 + 0.01, inP90: line <= p90 + 0.01,
 ceilTag: tagLabel,
 kalshiRole: roleKind,
+isB2bGuardThin: !!p.isB2bGuardThin,
 ddBias: extra.ddBias || '',
 _kScore: +(((roleKind === 'floor' ? (hitPct * 0.85) : (58 - Math.abs(hitPct - 46) * 1.1)) + (p.starter ? 5 : 1) + vacBonus)).toFixed(2)
 };
@@ -7644,13 +7702,14 @@ if (dir === 'UNDER' ? (v < line) : (v > line)) hits++;
 return +((hits / idxList.length) * 100).toFixed(1);
 }
 function calcUncondHitPctV109(arr, effSims, line, dir = 'OVER') {
-if (!arr || !effSims) return 0;
+if (!arr || !arr.length || !effSims) return 0;
+const n = Math.min(effSims, arr.length);
 let hits = 0;
-for (let i = 0; i < effSims; i++) {
+for (let i = 0; i < n; i++) {
 const v = arr[i] || 0;
 if (dir === 'UNDER' ? (v < line) : (v > line)) hits++;
 }
-return +((hits / effSims) * 100).toFixed(1);
+return +((hits / n) * 100).toFixed(1);
 }
 function estSingleLegBookDecV113(hitPct) {
 const p = clamp((Number(hitPct) || 55) / 100, 0.04, 0.92);
@@ -7750,14 +7809,15 @@ const hasPlan = !!(aiHw.coachPlan || aiHw.qbPlan);
 return textLen >= 40 || hasPlan;
 }
 function findPureAltFloorLineV112(arr, effSims, metric, sp, minHitPct = 65.5, maxHitPct = 78.0, minCushPct = 12.0) {
-if (!arr || !effSims) return null;
+if (!arr || !arr.length || !effSims) return null;
+const n = Math.min(effSims, arr.length);
 const step = (sp === 'NFL' && (metric === 'PASS_YDS' || metric === 'RUSH_YDS' || metric === 'REC_YDS' || metric === 'RUSH_REC_YDS')) ? 5 : 1;
 const minLine = metric === 'PASS_YDS'
 ? 124.5
 : (step === 5 ? 14.5 : (metric === 'PTS' ? 7.5 : (metric === 'PR' || metric === 'PRA' ? 11.5 : (metric === 'REB' ? (sp === 'NBA' ? 3.5 : 1.5) : (metric === 'AST' || metric === 'REC' ? 2.5 : 0.5)))));
 let sum = 0;
-for (let i = 0; i < effSims; i++) sum += (arr[i] || 0);
-const mean = sum / effSims;
+for (let i = 0; i < n; i++) sum += (arr[i] || 0);
+const mean = sum / n;
 if (mean <= minLine + (step === 5 ? 4.0 : 0.9)) return null;
 const effMinCush = (metric === 'AST' || metric === 'REB' || metric === 'REC') ? Math.min(minCushPct, 10.0) : minCushPct;
 const startLine = step === 5
@@ -7810,10 +7870,11 @@ break;
 return best;
 }
 function findValueLineV109(arr, effSims, metric, sp, targetMinPct = 56, targetMaxPct = 70, allowNearMean = false) {
-if (!arr || !effSims) return null;
+if (!arr || !arr.length || !effSims) return null;
+const n = Math.min(effSims, arr.length);
 let sum = 0;
-for (let i = 0; i < effSims; i++) sum += (arr[i] || 0);
-const mean = sum / effSims;
+for (let i = 0; i < n; i++) sum += (arr[i] || 0);
+const mean = sum / n;
 const step = (sp === 'NFL' && (metric === 'PASS_YDS' || metric === 'RUSH_YDS' || metric === 'REC_YDS' || metric === 'RUSH_REC_YDS')) ? 5 : 1;
 const minLine = metric === 'PASS_YDS' ? 149.5 : (step === 5 ? 19.5 : (metric === 'PTS' ? 7.5 : (metric === 'REB' ? 3.5 : (metric === '3PM' ? 1.5 : (metric === 'AST' || metric === 'REC' ? 2.5 : 0.5)))));
 const maxAllowedLine = allowNearMean
@@ -7919,6 +7980,7 @@ const arr = stKey && pMap[stKey];
 const stSum = r.stats && r.stats[stKey];
 if (!arr || !stSum) return;
 if (sp === 'NBA' && mKey === 'REB' && (stSum.mean < 4.8 || projMinM1 < 25.5)) return;
+if (sp === 'NBA' && r.isB2bGuardThin && mKey === 'AST') return;
 if (sp === 'NBA' && mKey === 'AST' && stSum.mean < 4.0) return;
 if (sp === 'NBA' && mKey === 'PTS' && stSum.mean < 10.0) return;
 if (stSum.mean < 2.5) return;
@@ -7926,7 +7988,7 @@ const found = findPureAltFloorLineV112(arr, effSims, mKey, sp, minCond, maxUncon
 if (!found) return;
 const cushPct = found.cushPct;
 const sweetSpotBonus = sp === 'NBA' ? Math.max(0, 6.0 - Math.abs(found.hitPct - sweetSpot) * 0.65) : 0;
-let score = found.hitPct * 1.45 + Math.min(26, cushPct) * 0.45 + sweetSpotBonus + (r.starter ? 6 : 0) + (isWorkhorse ? 4 : 0) + (r.isPriceLag ? 3.5 : 0);
+let score = found.hitPct * 1.45 + Math.min(26, cushPct) * 0.45 + sweetSpotBonus + (r.starter ? 6 : 0) + (isWorkhorse ? 4 : 0) + (r.isPriceLag ? 3.5 : 0) - (sp === 'NBA' && r.isB2bGuardThin ? 6.0 : 0);
 if (sp === 'NBA') {
 if (mKey === 'PR' || mKey === 'PRA') score += 3.2;
 else if (mKey === 'PTS') score += 2.6;
@@ -7961,6 +8023,7 @@ isWorkhorse,
 isBig: /^(C|PF)$/i.test(String(r.pos || '')) || String(r.posBucket || '').toUpperCase() === 'BIG',
 isPriceLag: !!r.isPriceLag,
 isT30m: !!r.isT30m,
+isB2bGuardThin: !!r.isB2bGuardThin,
 noteTag: notes.join(' · '),
 score
 });
@@ -7990,6 +8053,7 @@ let awayCnt = 0, homeCnt = 0;
 const maxPerSide = Math.ceil(targetLegs / 2) + 1;
 const rebBySide = { away: 0, home: 0 };
 const astBySide = { away: 0, home: 0 };
+const b2bGuardThinBySide = { away: 0, home: 0 };
 let totalBigRebPicked = 0;
 let totalRebPicked = 0;
 const maxRebPerGame = 2;
@@ -8004,6 +8068,7 @@ if (!allowSecondStat || !allowWorkhorsePair || !c.isWorkhorse || pairedWorkhorse
 if (!isComplementaryPairV11(existingMetrics[0], c.metric)) return false;
 }
 if (sp === 'NBA') {
+if (c.isB2bGuardThin && b2bGuardThinBySide[c.side] >= 1) return false;
 if (c.metric === 'REB') {
 if (totalRebPicked >= maxRebPerGame || rebBySide[c.side] >= 1) return false;
 if (c.isBig && totalBigRebPicked >= maxBigRebPerGame) return false;
@@ -8020,6 +8085,7 @@ if (prevLen === 1) pairedWorkhorseCnt++;
 picked.push(c);
 if (c.side === 'away') awayCnt++; else homeCnt++;
 if (sp === 'NBA') {
+if (c.isB2bGuardThin) b2bGuardThinBySide[c.side]++;
 if (c.metric === 'REB') {
 rebBySide[c.side]++;
 totalRebPicked++;
@@ -8127,6 +8193,7 @@ isPriceLag: !!r.isPriceLag,
 isFoulRisk: !!r.isFoulRisk,
 isArrow: !!isArrow,
 isStar: sp === 'NBA' ? isNbaStarProfileV109(r) : isNflStarProfileV109(r),
+isB2bGuardThin: !!r.isB2bGuardThin,
 noteTag: notes.join(' · ')
 };
 };
@@ -8134,6 +8201,7 @@ const chosenLegs = [];
 const playerMetrics = {}; // playerName -> [metric]
 const ptsBySide = { away: 0, home: 0 };
 const rebBySide = { away: 0, home: 0 };
+const b2bGuardThinBySideM2 = { away: 0, home: 0 };
 const canUsePlayer = (name, metric, allowPair = false) => {
 const arr = playerMetrics[name] || [];
 if (arr.length === 0) return true;
@@ -8145,6 +8213,7 @@ if (!playerMetrics[legObj.player]) playerMetrics[legObj.player] = [];
 playerMetrics[legObj.player].push(legObj.metric);
 if (legObj.metric === 'PTS') ptsBySide[legObj.side] = (ptsBySide[legObj.side] || 0) + 1;
 if (legObj.metric === 'REB') rebBySide[legObj.side] = (rebBySide[legObj.side] || 0) + 1;
+if (legObj.isB2bGuardThin) b2bGuardThinBySideM2[legObj.side] = (b2bGuardThinBySideM2[legObj.side] || 0) + 1;
 chosenLegs.push(legObj);
 };
 if (sp === 'NBA') {
@@ -8164,7 +8233,7 @@ const star = isNbaStarProfileV109(r);
 if (excludeStars && star) return;
 const astM = (r.stats.ast && r.stats.ast.mean) || 0;
 const isComboGuardM2 = !!(r.isScoreFirstCombo || (/^(PG|SG|G)$/i.test(String(r.pos || '')) && (r.baseAst || 0) < 5.5 && ((r.baseAst || 0) / Math.max(4, r.baseFga || 10)) < 0.35));
-if (astM >= 4.2 && (!isComboGuardM2 || astM >= 5.8)) {
+if (!r.isB2bGuardThin && astM >= 4.2 && (!isComboGuardM2 || astM >= 5.8)) {
 const lObj = findValueLineV109(pMap.ast, effSims, 'AST', sp, 55, 70, false)
 || findValueLineV109(pMap.ast, effSims, 'AST', sp, 54, 73, false);
 if (lObj) {
@@ -8188,7 +8257,7 @@ const sc = rebM * 2.5 + (r.isPriceLag ? 10 : 0) + (r.starter ? 6 : 0) + (minM >=
 rebPool.push({ r, sd, teamAbbr, lObj, sc, star, minM });
 }
 }
-if (minM >= 28.0 && r.starter) {
+if (!r.isB2bGuardThin && minM >= 28.0 && r.starter) {
 if (ptsM >= 14.0) {
 const lArrP = findValueLineV109(pMap.pts, effSims, 'PTS', sp, 50, 58, true);
 if (lArrP) {
@@ -8252,6 +8321,7 @@ arrowsPicked++;
 if (chosenLegs.length < targetLegCount) {
 for (const x of rebs) {
 if ((rebBySide[x.sd] || 0) >= 1) continue;
+if (x.r.isB2bGuardThin && (b2bGuardThinBySideM2[x.sd] || 0) >= 1) continue;
 if (!canUsePlayer(x.r.name, 'REB', false)) continue;
 commitLeg(makeLeg(x.r, x.sd, x.teamAbbr, 'REB', '🧱 Trụ Board', x.lObj, false));
 break;
@@ -8261,6 +8331,7 @@ const satRanked = [...sats].sort((a, b) => (b.sc + (pmSides.has(b.sd) ? 6 : 0)) 
 for (const x of satRanked) {
 if (chosenLegs.length >= targetLegCount) break;
 if ((ptsBySide[x.sd] || 0) >= 2) continue;
+if (x.r.isB2bGuardThin && (b2bGuardThinBySideM2[x.sd] || 0) >= 1) continue;
 if (!canUsePlayer(x.r.name, 'PTS', false)) continue;
 commitLeg(makeLeg(x.r, x.sd, x.teamAbbr, 'PTS', '🛰️ Vệ tinh', x.lObj, false));
 }
@@ -8268,6 +8339,7 @@ if (chosenLegs.length < targetLegCount) {
 for (const x of satRanked) {
 if (chosenLegs.length >= targetLegCount) break;
 if ((ptsBySide[x.sd] || 0) >= 2 || x.minM < 31.0) continue;
+if (x.r.isB2bGuardThin && (b2bGuardThinBySideM2[x.sd] || 0) >= 1) continue;
 if (!canUsePlayer(x.r.name, 'PTS', true)) continue;
 commitLeg(makeLeg(x.r, x.sd, x.teamAbbr, 'PTS', '🔗 Trục Kép', x.lObj, false));
 }
@@ -8275,6 +8347,7 @@ commitLeg(makeLeg(x.r, x.sd, x.teamAbbr, 'PTS', '🔗 Trục Kép', x.lObj, fals
 if (chosenLegs.length < targetLegCount) {
 for (const x of rebs) {
 if (chosenLegs.length >= targetLegCount) break;
+if (x.r.isB2bGuardThin && (b2bGuardThinBySideM2[x.sd] || 0) >= 1) continue;
 if (!canUsePlayer(x.r.name, 'REB', true)) continue;
 commitLeg(makeLeg(x.r, x.sd, x.teamAbbr, 'REB', '🧱 Trụ Board', x.lObj, false));
 }
@@ -8888,7 +8961,7 @@ baseFga: p.baseFga || p.fga || 0, baseTpa: p.baseTpa || p.tpa || 0,
 baseRushYds: p.baseRushYds || 0, baseRecYds: p.baseRecYds || 0,
 l5Pts: p.l5Pts || 0, seasonPts: p.seasonPts || 0, l5Pra: p.l5Pra || 0, seasonPra: p.seasonPra || 0,
 tpa: p.tpa || 0, isPrimaryHandler: !!p.isPrimaryHandler, coachStaggerQ1: !!p.coachStaggerQ1,
-pfRate: p.pfRate || 0, isFoulRisk: !!p.isFoulRisk, isPriceLag: !!p.isPriceLag, isT30m: !!p.isT30m, isScoreFirstCombo: !!p.isScoreFirstCombo,
+pfRate: p.pfRate || 0, isFoulRisk: !!p.isFoulRisk, isPriceLag: !!p.isPriceLag, isT30m: !!p.isT30m, isScoreFirstCombo: !!p.isScoreFirstCombo, isB2bGuardThin: !!p.isB2bGuardThin, ownGuardThin: !!p.ownGuardThin,
 minFloorL5: p.minFloorL5 ?? (p.baseMin || p.min || 0), minStdL5: p.minStdL5 ?? 2.5, threePct: p.threePct || 0,
 isReturningStar: !!p.isReturningStar, missedLastGame: !!p.missedLastGame,
 nflHabit: p.nflHabit || '',
@@ -8920,8 +8993,9 @@ const line = +(baseLine - k * step).toFixed(1);
 if (line < 0.5) break;
 if (sp === 'NFL' && metricKey === 'REC' && line <= 2.5) break;
 if (sp === 'NFL' && metricKey === 'REC_YDS' && line <= 20.5) break;
+const arrN = Math.max(1, st.arr.length);
 const hits = st.arr.filter(v => v > line).length;
-const hitPct = +(hits / effSims * 100).toFixed(1);
+const hitPct = +(hits / arrN * 100).toFixed(1);
 const cushPct = st.mean > 0 ? Math.round(((st.mean - line) / st.mean) * 100) : 0;
 if (cushPct > maxCushAllowed) break;
 const isMarketQual = (hitPct >= 54.0 && cushPct >= 2 && !(sp === 'NHL' && metricKey === 'SOG' && line > 1.6));
@@ -9015,8 +9089,9 @@ const maxCushU = (sp === 'NFL' && step === 5) ? 32 : 27;
 const reqHitU = envUnderTailwind ? 65 : 70;
 for (let k = 0; k <= maxStepsU; k++) {
 const line = +(baseLineU + k * step).toFixed(1);
+const arrN = Math.max(1, st.arr.length);
 const hits = st.arr.filter(v => v < line).length;
-const hitPct = +(hits / effSims * 100).toFixed(1);
+const hitPct = +(hits / arrN * 100).toFixed(1);
 const cushPct = line > 0 ? Math.round(((line - st.mean) / line) * 100) : 0;
 if (cushPct > maxCushU) break;
 if (sp === 'NBA' && ['PRA', 'PTS', 'PA', 'PR'].includes(metricKey) && p.isPrimaryHandler) {
@@ -9107,7 +9182,7 @@ const evalLotto = (cat, metricKey, statKey, line, minProb, maxProb, bonusScore =
 const st = stats[statKey];
 if (!st || !st.arr || !st.arr.length) return;
 const hits = st.arr.filter(v => v > line).length;
-const prob = clamp(hits / effSims, 0.005, 0.95);
+const prob = clamp(hits / Math.max(1, st.arr.length), 0.005, 0.95);
 const hitPct = +(prob * 100).toFixed(1);
 if (hitPct < minProb || hitPct > maxProb) return;
 const fairOdd = probToFairOddStr(prob);
@@ -9209,7 +9284,7 @@ const evalBomb = (cat, metricKey, statKey, line, minProb, maxProb, bonusScore = 
 const st = stats[statKey];
 if (!st || !st.arr || !st.arr.length) return;
 const hits = st.arr.filter(v => v > line).length;
-const prob = clamp(hits / effSims, 0.005, 0.95);
+const prob = clamp(hits / Math.max(1, st.arr.length), 0.005, 0.95);
 const hitPct = +(prob * 100).toFixed(1);
 if (hitPct < minProb || hitPct > maxProb) return;
 const fairOdd = probToFairOddStr(prob);
@@ -9521,7 +9596,8 @@ const p20 = sorted[Math.floor(vLen * 0.20)];
 const p50 = sorted[Math.floor(vLen * 0.50)];
 const p80 = sorted[Math.floor(vLen * 0.80)];
 const hits = propHits100k ? propHits100k[idx] : vals.filter(v => pr.dir === 'UNDER' ? v < pr.line : v > pr.line).length;
-const hitPct = Math.round((hits / effSims) * 1000) / 10;
+const hitDen = propHits100k ? effSims : vLen;
+const hitPct = Math.round((hits / Math.max(1, hitDen)) * 1000) / 10;
 const cushPct = pr.dir === 'UNDER'
 ? (pr.line > 0 ? ((pr.line - mean) / pr.line) * 100 : 0)
 : (mean > 0 ? ((mean - pr.line) / mean) * 100 : -50);
@@ -14615,6 +14691,8 @@ pos: String(r.pos || '').toUpperCase(),
 starter: !!r.starter,
 status: r.status || 'ACTIVE',
 isFoulRisk: !!r.isFoulRisk,
+isB2bGuardThin: !!r.isB2bGuardThin,
+ownGuardThin: !!r.ownGuardThin,
 isReturningStar: !!r.isReturningStar,
 missedLastGame: !!r.missedLastGame,
 projMin: Number(r.stats?.min?.mean || r.baseMin || 0),
@@ -15257,15 +15335,16 @@ if (modTotM && mktTot > 0 && avgTot > 0) {
 const modTotVal = parseFloat(modTotM[1]);
 const mktBlendW = sp === 'NBA' ? 0.68 : (sp === 'NHL' ? 0.60 : 0.35);
 const anchoredModTot = +(mktBlendW * mktTot + (1 - mktBlendW) * modTotVal).toFixed(1);
-const simCloseToMkt = Math.abs(avgTot - mktTot) <= (sp === 'NHL' ? 0.40 : (sp === 'NFL' ? 2.2 : 4.0));
-const anchoredGapThresh = sp === 'NHL' ? 0.75 : (sp === 'NFL' ? 3.8 : 5.5);
+const hasDragCueV38 = sp === 'NBA' && (/\bB2B\b|MỎNG|WIPEOUT|OUT\s*[4-9]|Pace/i.test(facTxt) || !!(gm.awayB2B || gm.homeB2B));
+const simCloseToMkt = Math.abs(avgTot - mktTot) <= (sp === 'NHL' ? 0.40 : (sp === 'NFL' ? 2.2 : 4.5));
+const anchoredGapThresh = sp === 'NHL' ? 0.75 : (sp === 'NFL' ? 3.8 : (hasDragCueV38 ? 7.8 : 6.2));
 const rawGapVal = Math.abs(modTotVal - avgTot);
 const anchoredGapVal = Math.abs(anchoredModTot - avgTot);
 const oppSideMkt = !simCloseToMkt
 && ((modTotVal > mktTot) !== (avgTot > mktTot))
 && Math.abs(modTotVal - mktTot) >= (sp === 'NHL' ? 0.35 : 2.5)
 && Math.abs(avgTot - mktTot) >= (sp === 'NHL' ? 0.30 : 2.2);
-if (Number.isFinite(modTotVal) && (anchoredGapVal >= anchoredGapThresh || (oppSideMkt && rawGapVal >= anchoredGapThresh + 2.5))) {
+if (Number.isFinite(modTotVal) && !simCloseToMkt && (anchoredGapVal >= anchoredGapThresh || (oppSideMkt && rawGapVal >= anchoredGapThresh + 2.5))) {
 hasTotConflictV11323 = true;
 conflicts.push(`CONFLICT(Tot:Neo ${anchoredModTot}≠Sim ${avgTot})`);
 }
@@ -16950,6 +17029,8 @@ posBucket: r.posBucket || '',
 starter: !!r.starter,
 status: r.status || 'ACTIVE',
 isFoulRisk: !!r.isFoulRisk,
+isB2bGuardThin: !!r.isB2bGuardThin,
+ownGuardThin: !!r.ownGuardThin,
 isReturningStar: !!r.isReturningStar,
 missedLastGame: !!r.missedLastGame,
 has13Box: !!mc.has13Box,
@@ -18258,7 +18339,7 @@ blowoutPct: Number(sn.mcResults.blowoutPct || 20),
 name: r.name, canon: canonName(r.name) || normStr(r.name),
 pos: String(r.pos || '').toUpperCase(), posBucket: r.posBucket || '',
 starter: !!r.starter, status: r.status || 'ACTIVE',
-isFoulRisk: !!r.isFoulRisk, isReturningStar: !!r.isReturningStar, missedLastGame: !!r.missedLastGame,
+isFoulRisk: !!r.isFoulRisk, isB2bGuardThin: !!r.isB2bGuardThin, ownGuardThin: !!r.ownGuardThin, isReturningStar: !!r.isReturningStar, missedLastGame: !!r.missedLastGame,
 line: r.line || '', pp1: !!r.pp1, pfRate: Number(r.pfRate) || 0,
 baseTd: Number(r.stats?.td?.mean || 0),
 projMin: Number(r.stats?.min?.mean || r.baseMin || 0),
@@ -19149,7 +19230,10 @@ const isTier1PreV33 = sp === 'NBA' && (Math.max(pBasePtsPreV33, pPtsMeanPreV33) 
 const isRolePlayerNbaV33 = sp === 'NBA' && !isTier1PreV33 && (pBasePtsPreV33 < 16.0 || pPtsMeanPreV33 < 17.5 || archetype === 'GLUE_WING');
 const teamOutCntPreV33 = p.side === 'away' ? Number(gm.outCountAway || 0) : Number(gm.outCountHome || 0);
 
+const isB2bPgOutTrapV37 = (sp === 'NBA' && !!p.isB2bGuardThin && !isUserPinned);
 const pushRung = (mKey, dir, line, st, hitPct, tierKind, riskNote, baseQuality) => {
+if (isB2bPgOutTrapV37 && mKey === 'AST' && dir === 'OVER') return;
+if (isB2bPgOutTrapV37 && ['PTS', 'PRA', 'PR', 'PA'].includes(mKey) && dir === 'OVER' && tierKind !== 'alt_floor') return;
 const rid = `${gm.gameKey}::${normStr(p.name)}::${mKey}::${dir}::${line}`;
 if (seenRungIds.has(rid)) return;
 seenRungIds.add(rid);
@@ -19170,7 +19254,7 @@ let lagBookDec = null;
 let estLagEvPct = 0;
 const baseEstDecV33 = estSingleLegBookDecV113(hitPct);
 // v11.3.33 0đ Catalyst Price-Lag Engine: detect under-projection lines priced near old pre-injury season base!
-if (!evEvalV28 && dir === 'OVER' && tierKind !== 'stretch' && line <= muCurV33 - 0.25 && hitPct >= 52.0 && hitPct <= 78.0) {
+if (!evEvalV28 && !isB2bPgOutTrapV37 && dir === 'OVER' && tierKind !== 'stretch' && line <= muCurV33 - 0.25 && hitPct >= 52.0 && hitPct <= 78.0) {
 const hasRoleSpike = (lagRatioV33 >= 1.11) || (!!p.isPriceLag && (lagRatioV33 >= 1.07 || minBoostRatioV33 >= 1.12)) || (teamOutCntPreV33 >= 2 && lagRatioV33 >= 1.08);
 if (hasRoleSpike && baseMuV33 > 1.5 && line >= baseMuV33 * 0.88) {
 const zOld = (line - baseMuV33) / stdEstV33;
@@ -19224,8 +19308,8 @@ isUserPinned, blowoutPct: boPct,
 isDoubleDipStar: !!(sp === 'NBA' && p.starter && (p.projMin || 0) >= 31.0 && Number(p.stats.pts?.mean || p.basePts || 0) >= 12.0 && !isFoulProneNba),
 isDeepUnderdog: !!(sp === 'NBA' && ((p.side === 'away' ? (Number(gm.avgAway || 0) - Number(gm.avgHome || 0)) : (Number(gm.avgHome || 0) - Number(gm.avgAway || 0))) <= -7.5)),
 starGravityCap: !!(sp === 'NBA' && (healthyHighUsgStarsByTeam[pTeam] || 0) >= 2 && (archetype === 'GLUE_WING' || Number(p.stats.pts?.mean || 0) <= 13.8) && ['PTS', 'PRA', 'PA', 'PR'].includes(mKey)),
-riskNote: (riskNote || (boPct >= 34 && sp === 'NBA' && p.starter ? `Rủi ro Blowout ${boPct}% có thể rút Q4` : (oppDef >= 1.04 ? `Đối thủ ${p.oppAbbr} thủ chặt (${Math.round(oppDef * 100)}%)` : ''))) + (isCatalystLag ? ` · 📈 Trễ giá 0đ (TB mùa ${baseMuV33.toFixed(1)} → Proj ${muCurV33})` : ''),
-projScore: +(baseQuality + evScoreBoostV28 + (isUserPinned ? 45 : 0) + (p.starter ? 6 : 0) + (p.isPriceLag ? 8 : 0) + (oppDef <= 0.97 ? 5 : 0) - (oppDef >= 1.04 ? 4 : 0) - (isSoftRiskAlt ? 9 : 0) - (sp === 'NBA' && boPct >= 34 && p.starter && dir === 'OVER' ? 7 : 0)).toFixed(2)
+riskNote: (riskNote || (boPct >= 34 && sp === 'NBA' && p.starter ? `Rủi ro Blowout ${boPct}% có thể rút Q4` : (oppDef >= 1.04 ? `Đối thủ ${p.oppAbbr} thủ chặt (${Math.round(oppDef * 100)}%)` : ''))) + (isB2bPgOutTrapV37 ? ' · ⚠️ B2B mất PG' : '') + (isCatalystLag ? ` · 📈 Trễ giá 0đ (TB mùa ${baseMuV33.toFixed(1)} → Proj ${muCurV33})` : ''),
+projScore: +(baseQuality + evScoreBoostV28 + (isUserPinned ? 45 : 0) + (p.starter ? 6 : 0) + (p.isPriceLag ? 8 : 0) + (oppDef <= 0.97 ? 5 : 0) - (oppDef >= 1.04 ? 4 : 0) - (isSoftRiskAlt ? 9 : 0) - (isB2bPgOutTrapV37 && ['PTS', 'PRA', 'PR', 'PA'].includes(mKey) && dir === 'OVER' ? 14 : 0) - (sp === 'NBA' && boPct >= 34 && p.starter && dir === 'OVER' ? 7 : 0)).toFixed(2)
 });
 };
 
@@ -21286,18 +21370,6 @@ const ceilCooldownSetInit = getRecentCeilingCooldownSetV1133(st);
 const tdCooldownSetInit = getRecentTdCooldownSetV11327(st);
 const histCtxInit = { gameUseCount: gameUseSnap, recentComboSigs: comboSigsSnap, recentCeilingPlayers: ceilCooldownSetInit, recentTdPlayers: tdCooldownSetInit };
 let card = assembleProjectionFirstCardV113(poolObj, sp, intent, 0, {}, histCtxInit);
-if (nSel === 1 && cb.style === 'volume' && (!card || card.legCount < Math.min(4, intent.legCount))) {
-const expMarkets = sp === 'NFL'
-? [...new Set([...intent.markets, 'PASS_YDS', 'REC_YDS', 'RUSH_YDS'])]
-: (sp === 'NBA' ? [...new Set([...intent.markets, 'PTS'])] : intent.markets);
-const expIntent = { ...intent, markets: expMarkets };
-const expPool = buildProjectionFirstCandidatesV113(games, sp, expIntent);
-const expCard = assembleProjectionFirstCardV113(expPool, sp, expIntent, 0, {}, histCtxInit);
-if (expCard && (!card || expCard.legCount > card.legCount)) {
-card = expCard;
-intent.markets = expMarkets;
-}
-}
 if (!card) {
 st.messages.push({
 role: 'bot',
@@ -21839,7 +21911,20 @@ const comboSigsSnap = [...(st.recentComboSigs || [])];
 const ceilCooldownSetInit = getRecentCeilingCooldownSetV1133(st);
 const tdCooldownSetInit = getRecentTdCooldownSetV11327(st);
 const histCtxInit = { gameUseCount: gameUseSnap, recentComboSigs: comboSigsSnap, recentCeilingPlayers: ceilCooldownSetInit, recentTdPlayers: tdCooldownSetInit };
-const card = assembleProjectionFirstCardV113(poolObj, sp, intent, 0, {}, histCtxInit);
+let card = assembleProjectionFirstCardV113(poolObj, sp, intent, 0, {}, histCtxInit);
+const minVolFallbackLegs = Math.min(4, intent.legCount || intent.legCountMin || 4);
+if (nSel === 1 && cb.style === 'volume' && (!card || card.legCount < minVolFallbackLegs)) {
+const expMarkets = sp === 'NFL'
+? [...new Set([...intent.markets, 'PASS_YDS', 'REC_YDS', 'RUSH_YDS'])]
+: (sp === 'NBA' ? [...new Set([...intent.markets, 'PTS'])] : intent.markets);
+const expIntent = { ...intent, markets: expMarkets };
+const expPool = buildProjectionFirstCandidatesV113(games, sp, expIntent);
+const expCard = assembleProjectionFirstCardV113(expPool, sp, expIntent, 0, {}, histCtxInit);
+if (expCard && (!card || expCard.legCount > card.legCount)) {
+card = expCard;
+intent.markets = expMarkets;
+}
+}
 if (!card) {
 st.messages.push({
 role: 'bot',
