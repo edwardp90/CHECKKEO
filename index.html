@@ -13517,23 +13517,34 @@ const vac = ((p37 && p37.outProfilesByTeam && p37.outProfilesByTeam[tm]) || [])
 .filter(op => (op.ppg || 0) >= 12 || (op.rpg || 0) >= 7 || (op.apg || 0) >= 5)
 .map(op => `${op.name} OUT (${op.ppg.toFixed(1)}p/${op.rpg.toFixed(1)}r/${op.apg.toFixed(1)}a)`);
 const sbDateKey = `NBA:${g.gameDate || slateDateVal}`;
-const sbTeamMeta = (hubDB.espnScoreboardMap && hubDB.espnScoreboardMap[sbDateKey] && hubDB.espnScoreboardMap[sbDateKey][tm]) || null;
+const sbTeamMeta = (hubDB.espnScoreboardMap && hubDB.espnScoreboardMap[sbDateKey] && (hubDB.espnScoreboardMap[sbDateKey][tm] || hubDB.espnScoreboardMap[sbDateKey][canonTeamAbbr('NBA', tm)])) || null;
 const tid = sbTeamMeta && sbTeamMeta.teamId ? String(sbTeamMeta.teamId) : '';
 const rosObj = tid ? hubDB.espnTeamRosters[`NBA:${tid}`] : null;
+const p37Ros = (p37 && p37.teamRosters && (p37.teamRosters[tm] || p37.teamRosters[canonTeamAbbr('NBA', tm)])) || null;
 const seenRos = new Set();
 const verifiedActiveRoster = [];
-if (rosObj && rosObj.byName) {
-Object.values(rosObj.byName).forEach(rec => {
-if (!rec || !rec.name) return;
-const nk = norm(rec.name);
-if (!nk || seenRos.has(nk) || isInSetS(sideOutSet, rec.name)) return;
+const pushActiveRecV39 = (nm, posStr) => {
+if (!nm) return;
+const nk = norm(nm);
+if (!nk || seenRos.has(nk) || isInSetS(sideOutSet, nm)) return;
 seenRos.add(nk);
-verifiedActiveRoster.push(`${rec.name}${rec.pos ? ` (${rec.pos})` : ''}${injStatusTagS(rec.name)}`);
-});
+verifiedActiveRoster.push(`${nm}${posStr ? ` (${posStr})` : ''}${injStatusTagS(nm)}`);
+};
+// v11.3.39 Team-Locked Roster: starters first, then full ESPN/p37 roster (up to 16) so AI never confuses post-trade players (e.g. Buddy Hield on CHI vs MIA)
+Object.values(hubDB.nbaStarters || {})
+.filter(s => s && canonTeamAbbr('NBA', s.team) === canonTeamAbbr('NBA', tm) && !isInSetS(sideOutSet, s.name))
+.forEach(s => pushActiveRecV39(s.name, s.pos || 'S'));
+if (rosObj && rosObj.byName) {
+Object.values(rosObj.byName).forEach(rec => rec && pushActiveRecV39(rec.name, rec.pos));
+}
+if (p37Ros) {
+Object.values(p37Ros).forEach(rec => rec && pushActiveRecV39(rec.name, rec.pos));
 }
 activeRoleLineups[tm] = {
+side: tm === g.awayAbbr ? 'AWAY' : 'HOME',
+teamAbbr: tm,
 starters: st.slice(0, 5),
-verifiedActiveRoster: verifiedActiveRoster.slice(0, 12),
+verifiedActiveRoster: verifiedActiveRoster.slice(0, 16),
 vacatedWorkload: vac
 };
 } else if (lg === 'NFL' || lg === 'NCAAF') {
@@ -13649,7 +13660,7 @@ const sportSysV1053 = {
 NBA: [
 'Bạn là Chuyên Gia Master Homework 13 BOX + Coach Brain — CHUYÊN KHOA NBA v10.9.6 (KHÔNG CẦN VÉ, CHỈ LẬP HOMEWORK ĐỂ BƠM TRỰC TIẾP VÀO GIẢ LẬP 100,000 SIMS).',
 'QUY TẮC CHỐNG ẢO GIÁC BẮT BUỘC (KHÓA ROSTER & HLV MÙA 2026–27):',
-'  * CHỈ ĐƯỢC NHẮC TÊN cầu thủ nằm trong `activeRoleLineups[đội].starters`, `activeRoleLineups[đội].verifiedActiveRoster` hoặc `verifiedInjuries` của đúng trận đó. TUYỆT ĐỐI CẤM nhắc tên cầu thủ đã chuyển sang đội khác ở mùa trước (VD: cấm nhắc cầu thủ không có trong roster trận).',
+'  * KHÓA ĐÚNG ĐỘI TUYỆT ĐỐI (CHỐNG NHẦM SAU TRADE): Mọi cầu thủ được nhắc tên (kể cả 6th-man/dự bị) PHẢI nằm trong đúng `activeRoleLineups[MÃ_ĐỘI].verifiedActiveRoster` của ĐỘI ĐÓ. TUYỆT ĐỐI CẤM gán cầu thủ của đội Khách sang đội Nhà hoặc ngược lại (VD: không bao giờ gán cầu thủ trong danh sách CHI sang MIA), và CẤM dùng trí nhớ cũ trước trade!',
 '  * QUY TẮC TÊN HLV BẮT BUỘC: Nếu KHÔNG có dữ liệu Google Search Live xác nhận trực tiếp, TUYỆT ĐỐI CẤM tự đoán tên riêng bất kỳ HLV nào (cấm tuyệt đối gọi nhầm HLV cũ như Tom Thibodeau, Popovich, Jenkins, Budenholzer) — bắt buộc ghi "HLV đội [Mã]"!',
 'Với MỖI trận NBA trong `games`, trả về đầy đủ 13 BOX + JSON `coachPlan`:',
 '  * `boxEnvAndInjuries`: Chấn thương OUT/GTD, B2B, phòng vị trí rỗng.',
@@ -13723,9 +13734,35 @@ const targetGk = `${matchedG.league || sp}:${matchedG.awayAbbr}@${matchedG.homeA
 if (seenGks.has(targetGk)) return null;
 seenGks.add(targetGk);
 const targetMatchup = `${matchedG.awayAbbr} @ ${matchedG.homeAbbr}`;
-const sanitizedNbaCp = (sp === 'NBA')
+let sanitizedNbaCp = (sp === 'NBA')
 ? (sanitizeCoachPlanGlobalV1053(gh.coachPlan) || { awayRotationDepth: 9, homeRotationDepth: 9, minuteShifts: [], usageShifts: [], staggerQ1: [], paceDelta: 0 })
 : null;
+// v11.3.39 Post-Sanitizer: drop hallucinated/wrong-team players from coachPlan when ESPN roster for this game is available
+if (sanitizedNbaCp && matchedG && matchedG._v37Proj && matchedG._v37Proj.teamRosters) {
+const validNbaNamesV39 = new Set();
+[matchedG.awayAbbr, matchedG.homeAbbr].forEach(ab => {
+const rm = matchedG._v37Proj.teamRosters[ab] || matchedG._v37Proj.teamRosters[canonTeamAbbr('NBA', ab)];
+if (rm) {
+Object.values(rm).forEach(rec => {
+if (!rec || !rec.name) return;
+validNbaNamesV39.add(norm(rec.name));
+validNbaNamesV39.add(canonicalPlayerKeyV88(rec.name));
+});
+}
+});
+if (validNbaNamesV39.size >= 12) {
+const isOnGameRosterV39 = (nm) => {
+const k1 = norm(nm), k2 = canonicalPlayerKeyV88(nm);
+return !!(k1 && (validNbaNamesV39.has(k1) || validNbaNamesV39.has(k2)));
+};
+sanitizedNbaCp = {
+...sanitizedNbaCp,
+minuteShifts: (sanitizedNbaCp.minuteShifts || []).filter(x => x && isOnGameRosterV39(x.player)),
+usageShifts: (sanitizedNbaCp.usageShifts || []).filter(x => x && isOnGameRosterV39(x.player)),
+staggerQ1: (sanitizedNbaCp.staggerQ1 || []).filter(nm => isOnGameRosterV39(nm))
+};
+}
+}
 return {
 ...gh,
 gameKey: targetGk,
@@ -14106,7 +14143,7 @@ eliteGoalieSvCap: 0.912
 }
 };
 </script>
-<script src="./simulator.js?v=11338"></script>
+<script src="./simulator.js?v=11339"></script>
 </body>
 </html>
 <!-- Check Keo v11.3.22 -->

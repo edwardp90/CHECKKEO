@@ -1,7 +1,7 @@
 // Check Kèo v11.3.22 PRO — 100,000 Sims Chuẩn Gambly (Typical Sim · 5 Scenario Buckets · + Your Take · Anytime TD/Goal +EV · NFL v3 Physics)
 (function () {
 'use strict';
-const SIM_VERSION = 'v11.3.38';
+const SIM_VERSION = 'v11.3.39';
 const SIM_DEFAULT_N = 100000;
 const SIM_DIST_CAP = 20000;
 const TEAM_COLORS = {
@@ -2286,9 +2286,9 @@ const healthyPtsGrp = actives.filter(p => p.status !== 'GTD' && !p.isDeepReserve
 const useScaleGrp = healthyPtsGrp.length >= 4 ? healthyPtsGrp : actives.filter(p => p.status !== 'GTD' && !p.isDeepReserve);
 const lockedPtsSum = actives.filter(p => !useScaleGrp.includes(p)).reduce((s, p) => s + (p.pts || 0), 0);
 const healthyPtsSum = useScaleGrp.reduce((s, p) => s + (p.pts || 0), 0);
-// v11.3.25 Combined Penalty Cap (<=4.5%): allow rotation scoring absorption to track Pace/Target without artificial under-shoot
-const baseMaxScaleUp = starOutCount >= 3 ? 1.26 : (starOutCount >= 2 ? 1.28 : 1.30);
-const maxPtsScaleUp = isB2bGuardThin ? Math.min(baseMaxScaleUp, 1.12) : (outs.length >= 5 ? Math.min(baseMaxScaleUp, 1.23) : (outs.length >= 4 ? Math.min(baseMaxScaleUp, 1.26) : baseMaxScaleUp));
+// v11.3.39 Rotation Absorption Balance: let active NBA rotation track Market+Model rotPtsTarget without artificial under-shoot
+const baseMaxScaleUp = starOutCount >= 3 ? 1.28 : (starOutCount >= 2 ? 1.30 : 1.32);
+const maxPtsScaleUp = isB2bGuardThin ? Math.min(baseMaxScaleUp, 1.22) : (outs.length >= 5 ? Math.min(baseMaxScaleUp, 1.28) : (outs.length >= 4 ? Math.min(baseMaxScaleUp, 1.30) : baseMaxScaleUp));
 if (useScaleGrp.length >= 4 && healthyPtsSum > 20) {
 const ptsScaleUp = clamp((rotPtsTarget - lockedPtsSum) / healthyPtsSum, 1.0, maxPtsScaleUp);
 useScaleGrp.forEach(p => { p.pts = +(p.pts * ptsScaleUp).toFixed(1); });
@@ -3035,23 +3035,22 @@ curSpH = clamp(mktSpW * mktSpreadHomeVal + (1 - mktSpW) * curSpH, mktSpreadHomeV
 } else {
 curSpH = clamp(curSpH, -13.5, 13.5);
 }
-// v11.3.25 NBA Combined Penalty Cap (<=4.5% total drag): prevent double-penalizing B2B + depletion after Market/Model blend
+// v11.3.39 Zero Double-Count NBA Target: Market & Model already price OUTs + B2B — stop double-subtracting raw OUT counts; balance opponent defensive leak
 const nbaAwayOutCnt = (hw.awayOut || []).length;
 const nbaHomeOutCnt = (hw.homeOut || []).length;
 const baseAwaySideNba = (curTot + curSpH) / 2;
 const baseHomeSideNba = (curTot - curSpH) / 2;
-const aThinV37 = roomAlerts.some(a => a.team === gameObj.awayAbbr && (a.tag === 'NBA_GUARD_THIN' || a.tag === 'NBA_BIG_WIPEOUT'));
-const hThinV37 = roomAlerts.some(a => a.team === gameObj.homeAbbr && (a.tag === 'NBA_GUARD_THIN' || a.tag === 'NBA_BIG_WIPEOUT'));
-const aB2bDeplV37 = !!(gameObj.awayB2B && (nbaAwayOutCnt >= 4 || aThinV37));
-const hB2bDeplV37 = !!(gameObj.homeB2B && (nbaHomeOutCnt >= 4 || hThinV37));
-const rawAwayDrag = (nbaAwayOutCnt >= 5 ? 1.8 : (nbaAwayOutCnt >= 4 ? 1.1 : 0)) + (gameObj.awayB2B ? (aB2bDeplV37 ? 1.5 : 0.5) : 0);
-const rawHomeDrag = (nbaHomeOutCnt >= 5 ? 1.8 : (nbaHomeOutCnt >= 4 ? 1.1 : 0)) + (gameObj.homeB2B ? (hB2bDeplV37 ? 1.35 : 0.35) : 0);
-const nbaAwayDrag = Math.min(rawAwayDrag, +(baseAwaySideNba * (aB2bDeplV37 ? 0.052 : 0.045)).toFixed(2), aB2bDeplV37 ? 3.4 : 2.4);
-const nbaHomeDrag = Math.min(rawHomeDrag, +(baseHomeSideNba * (hB2bDeplV37 ? 0.052 : 0.045)).toFixed(2), hB2bDeplV37 ? 3.4 : 2.4);
-const totDragCapped = Math.min(nbaAwayDrag + nbaHomeDrag, +(curTot * ((aB2bDeplV37 || hB2bDeplV37) ? 0.052 : 0.045)).toFixed(2));
-const dragScale = (nbaAwayDrag + nbaHomeDrag) > 0.01 ? (totDragCapped / (nbaAwayDrag + nbaHomeDrag)) : 1.0;
-rawAwayTgt = baseAwaySideNba - nbaAwayDrag * dragScale;
-rawHomeTgt = baseHomeSideNba - nbaHomeDrag * dragScale;
+const aThinV39 = roomAlerts.some(a => a.team === gameObj.awayAbbr && (a.tag === 'NBA_GUARD_THIN' || a.tag === 'NBA_BIG_WIPEOUT' || a.tag === 'NBA_WING_THIN'));
+const hThinV39 = roomAlerts.some(a => a.team === gameObj.homeAbbr && (a.tag === 'NBA_GUARD_THIN' || a.tag === 'NBA_BIG_WIPEOUT' || a.tag === 'NBA_WING_THIN'));
+const mktAlreadyLowV39 = mktTotRaw >= 180 && (mktTotRaw <= (modTot - 1.5));
+// Tiny residual B2B fatigue nudge only (never double-penalize raw OUT count already priced into Market + Model RV)
+const b2bNudgeAwayV39 = (!mktAlreadyLowV39 && gameObj.awayB2B) ? (aThinV39 ? 0.55 : 0.35) : 0;
+const b2bNudgeHomeV39 = (!mktAlreadyLowV39 && gameObj.homeB2B) ? (hThinV39 ? 0.30 : 0.15) : 0;
+// Depleted-defense scoring leak offset: when an opponent is missing 4+ players or thin across defensive rooms, opposing offense gains modest leak pts
+const awayDefLeakV39 = ((nbaAwayOutCnt >= 4 && aThinV39) || nbaAwayOutCnt >= 6) ? (nbaAwayOutCnt >= 6 ? 1.35 : 0.85) : (aThinV39 ? 0.45 : 0);
+const homeDefLeakV39 = ((nbaHomeOutCnt >= 4 && hThinV39) || nbaHomeOutCnt >= 6) ? (nbaHomeOutCnt >= 6 ? 1.35 : 0.85) : (hThinV39 ? 0.45 : 0);
+rawAwayTgt = baseAwaySideNba - b2bNudgeAwayV39 + homeDefLeakV39;
+rawHomeTgt = baseHomeSideNba - b2bNudgeHomeV39 + awayDefLeakV39;
 const effCurTotNba = rawAwayTgt + rawHomeTgt;
 simState.tuners.pace = clamp(+(effCurTotNba / lgAvg).toFixed(2), 0.88, 1.13);
 simState.tuners.basePace = simState.tuners.pace;
@@ -3118,10 +3117,12 @@ simState.tuners.awayDef = clamp(+(simState.tuners.baseAwayDef * 1.03).toFixed(2)
 simState.tuners.homeDef = clamp(+(simState.tuners.baseHomeDef * 1.03).toFixed(2), 0.88, 1.20);
 }
 const aiCoachPlan = (sport !== 'NFL' && aiHw && aiHw.coachPlan && typeof aiHw.coachPlan === 'object') ? aiHw.coachPlan : null;
-if (aiCoachPlan && Number.isFinite(Number(aiCoachPlan.paceDelta)) && Math.abs(Number(aiCoachPlan.paceDelta)) >= 0.01) {
-const maxPd = sport === 'NHL' ? 0.03 : 0.02;
-const pDelta = clamp(Number(aiCoachPlan.paceDelta), -maxPd, maxPd);
-simState.tuners.pace = clamp(+(simState.tuners.pace + pDelta).toFixed(2), 0.85, 1.15);
+if (aiCoachPlan && Number.isFinite(Number(aiCoachPlan.paceDelta)) && Math.abs(Number(aiCoachPlan.paceDelta)) >= 0.008) {
+const maxPd = sport === 'NHL' ? 0.03 : 0.012;
+const combOutsV39 = (hw.awayOut || []).length + (hw.homeOut || []).length;
+const minPdNba = (sport === 'NBA' && combOutsV39 >= 6) ? -0.008 : -maxPd;
+const pDelta = clamp(Number(aiCoachPlan.paceDelta), minPdNba, maxPd);
+simState.tuners.pace = clamp(+(simState.tuners.pace + pDelta).toFixed(3), 0.86, 1.14);
 }
 simState.tuners.rvDeltaAway = 0;
 simState.tuners.rvDeltaHome = 0;
@@ -15283,11 +15284,14 @@ atsLeanStr = `${gm.awayAbbr} ${(-mktSpreadHome) > 0 ? '+' : ''}${-mktSpreadHome}
 }
 const mktTot = Number(gm.marketTotal || gm.totalNum) || 0;
 let deltaTotal = null, totEdgeStrong = false, totLeanStr = '', totLeanDir = '';
+const outTotMatchV39 = String(gm.factorsShort || '').match(/(\d+)\s+OUT/i);
+const combinedOutsV39 = outTotMatchV39 ? parseInt(outTotMatchV39[1], 10) : 0;
 if (mktTot > 0 && avgTot > 0) {
 deltaTotal = +(avgTot - mktTot).toFixed(1);
-const totThresh = sp === 'NBA' ? 4.5 : (sp === 'NFL' ? 2.5 : 0.6);
-totEdgeStrong = Math.abs(deltaTotal) >= totThresh;
 totLeanDir = deltaTotal >= 0 ? 'OVER' : 'UNDER';
+const isChaoticNbaUnderV39 = (sp === 'NBA' && totLeanDir === 'UNDER' && combinedOutsV39 >= 8);
+const totThresh = sp === 'NBA' ? (isChaoticNbaUnderV39 ? 6.0 : 4.5) : (sp === 'NFL' ? 2.5 : 0.6);
+totEdgeStrong = Math.abs(deltaTotal) >= totThresh;
 totLeanStr = `${totLeanDir} ${mktTot}`;
 }
 const conflicts = [];
@@ -15321,7 +15325,7 @@ if (hwTxt && simWinner && Math.abs(simDiff) >= (sp === 'NHL' ? 0.5 : 2.0)) {
 const aAb = canonTeam(sp, gm.awayAbbr);
 const hAb = canonTeam(sp, gm.homeAbbr);
 const loseAb = simWinner === aAb ? hAb : aAb;
-const winCueRe = new RegExp(`\\b${loseAb}\\b[^.|;]{0,28}(?:lật ngược|thắng kịch tính|thắng sát nút|thắng chung cuộc|bứt phá giành thắng|giữ chiến thắng)`, 'i');
+const winCueRe = new RegExp(`\\b${loseAb}\\b[^.|;]{0,28}(?:lật ngược|thắng kịch tính|thắng sát nút|thắng cách biệt|thắng chung cuộc|bứt phá giành thắng|giữ chiến thắng)`, 'i');
 const reverseWinRe = new RegExp(`(?:giúp|đưa)\\s+${loseAb}\\s+(?:lật ngược|thắng)`, 'i');
 if (winCueRe.test(hwTxt) || reverseWinRe.test(hwTxt)) {
 conflicts.push(`CONFLICT(13BOX:${loseAb}≠Sim:${simWinner})`);
@@ -15344,6 +15348,13 @@ const oppSideMkt = !simCloseToMkt
 && ((modTotVal > mktTot) !== (avgTot > mktTot))
 && Math.abs(modTotVal - mktTot) >= (sp === 'NHL' ? 0.35 : 2.5)
 && Math.abs(avgTot - mktTot) >= (sp === 'NHL' ? 0.30 : 2.2);
+// v11.3.39 NBA UNDER Edge Sanity: prevent phantom Sim UNDER Edge when Model itself is not clearly below Market Total
+if (sp === 'NBA' && totEdgeStrong && totLeanDir === 'UNDER' && Number.isFinite(modTotVal)) {
+const minModUnderGap = combinedOutsV39 >= 8 ? 3.0 : 1.5;
+if (modTotVal > (mktTot - minModUnderGap)) {
+totEdgeStrong = false;
+}
+}
 if (Number.isFinite(modTotVal) && !simCloseToMkt && (anchoredGapVal >= anchoredGapThresh || (oppSideMkt && rawGapVal >= anchoredGapThresh + 2.5))) {
 hasTotConflictV11323 = true;
 conflicts.push(`CONFLICT(Tot:Neo ${anchoredModTot}≠Sim ${avgTot})`);
