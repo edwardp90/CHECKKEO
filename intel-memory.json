@@ -1,26 +1,20 @@
 {
   "version": "v8.8",
-  "updatedAtIso": "2026-12-26T13:38:59.400Z",
-  "updatedAtCst": "Dec 26, 07:38 AM CST",
+  "updatedAtIso": "2026-12-26T14:27:08.283Z",
+  "updatedAtCst": "Dec 26, 08:27 AM CST",
   "sourcesOk": [
     "ESPN_NFL",
     "Yahoo_NFL",
     "CBS_NFL",
     "RotoWire_NFL",
-    "Breaking6h_NFL",
-    "CoachPresser_NFL",
-    "RoleAndQB_NFL",
     "ESPN_NBA",
     "Yahoo_NBA",
     "CBS_NBA",
     "RotoWire_NBA",
-    "Breaking6h_NBA",
-    "CoachRole_NBA",
     "ESPN_NHL",
     "Yahoo_NHL",
     "CBS_NHL",
     "RotoWire_NHL",
-    "Breaking6h_NHL",
     "Bsky_rapsheet.bsky.social",
     "Bsky_adamscheftermirror.bsky.social",
     "Bsky_rotowirenfl.bsky.social",
@@ -33,8 +27,7 @@
     "Bsky_dfotoronto.bsky.social",
     "PFR_NFL",
     "HoopsRumors_NBA",
-    "PHR_NHL",
-    "LineRush_NHL"
+    "PHR_NHL"
   ],
   "countsBySport": {
     "NBA": 75,
@@ -43,6 +36,357 @@
   },
   "count": 225,
   "items": [
+    {
+      "id": "intel_nhl_yy9pqp",
+      "sport": "NHL",
+      "title": "Jets Place Vilardi, Daws On IR; Recall Noah Gregor",
+      "summary": "The Winnipeg Jets have placed forward Gabriel Vilardi and goaltender Nico Daws on injured reserve, according to Illegal Curve editor and analyst Dave Minuk. In Vilardi&#8217;s absence, forward Noah Gregor has joined the NHL roster for the first time this season. Additionally, defenseman Tyrel Bauer has returned to the Jets&#8217; roster a",
+      "source": "ProHockeyRumors",
+      "url": "https://www.prohockeyrumors.com/2026/12/jets-place-vilardi-daws-on-ir-recall-noah-gregor.html",
+      "ts": 1798294219000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_12sgaen",
+      "sport": "NFL",
+      "title": "Bengals vs. Colts Week 16 News and Pregame Discussion",
+      "summary": "The Bengals face a crucial game for their playoff chances and seeding against the Colts.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/bengals-vs-colts-week-16-141800886.html",
+      "ts": 1798294680000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1tbfvo1",
+      "sport": "NFL",
+      "title": "2027 NFL draft order: Rams’ Christmas loss almost ends playoff hopes, Browns pick rises",
+      "summary": "LA Rams’ loss on Christmas has them likely missing the playoffs, setting up the Browns to get a Top 18 2027 NFL draft pick",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/2027-nfl-draft-order-rams-141710193.html",
+      "ts": 1798294630000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_u0wuxj",
+      "sport": "NBA",
+      "title": "Winners and losers of NBA&#039;s Christmas slate: LeBron James wins in LA return; Nikola Jokić posts triple-double",
+      "summary": "We had a packed five-game schedule on Christmas Day and we covered it all",
+      "source": "CBS Sports NBA",
+      "url": "https://www.cbssports.com/nba/news/nba-christmas-2026-winners-losers/",
+      "ts": 1798294476000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1is12px",
+      "sport": "NFL",
+      "title": "Post-Snap Reads: Seahawks, 12s shackle the Rams in last home game of 2026",
+      "summary": "The formula from here on out is simple: win.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/post-snap-reads-seahawks-12s-140405317.html",
+      "ts": 1798293845000,
+      "buckets": [
+        "APPOINTED_ROLE"
+      ],
+      "tags": [
+        "APPOINTED_ROLE"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [
+        "Post-Snap Reads"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_51ynes",
+      "sport": "NFL",
+      "title": "Do Rams’players know their season is about over?",
+      "summary": "Rams have two games left, and some other NFL news",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/rams-players-know-season-over-140654342.html",
+      "ts": 1798294014000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1a1yjs7",
+      "sport": "NFL",
+      "title": "Prisco&#039;s Week 16 NFL picks: Vikings edge Commanders, Colts scare Bengals",
+      "summary": "Pete Prisco reveals all of his Week 16 picks, including the Patriots to top the Jets on the road",
+      "source": "CBS Sports NFL",
+      "url": "https://www.cbssports.com/nfl/news/priscos-week-16-nfl-picks-odds-predictions/",
+      "ts": 1798293979000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1it24cy",
+      "sport": "NFL",
+      "title": "Chiefs-49ers Madden Simulation Week 16: Can KC bounce back?",
+      "summary": "Let’s see how Kansas City’s Week 16 matchup with the San Francisco 49ers plays out in Madden.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/chiefs-49ers-madden-simulation-week-140000880.html",
+      "ts": 1798293600000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_6hcpv1",
+      "sport": "NFL",
+      "title": "How the Cowboys win, or lose, versus the Jaguars on Sunday",
+      "summary": "Do the Cowboys have an upset in them?",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/cowboys-win-lose-versus-jaguars-140000201.html",
+      "ts": 1798293600000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_y4xrsd",
+      "sport": "NFL",
+      "title": "NFL Saturday Week 16 preview: Bengals try to find a bit of consistency vs. Colts",
+      "summary": "The Bengals have lost three of their last five games.",
+      "source": "Yahoo Sports",
+      "url": "https://sports.yahoo.com/nfl/article/nfl-saturday-week-16-preview-bengals-try-to-find-a-bit-of-consistency-vs-colts-140000117.html",
+      "ts": 1798293600000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1tf7v1b",
+      "sport": "NFL",
+      "title": "CSC Reacts Results: Will the Saints defeat the Cardinals on Sunday?",
+      "summary": "CSC readers give their thoughts on whether the Saints will defeat the Cardinals this week?",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/csc-reacts-results-saints-defeat-140000408.html",
+      "ts": 1798293600000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "CSC Reacts Results"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_icl0q9",
+      "sport": "NFL",
+      "title": "Davante Adams: Still affected by hamstring issue https://www.rotowire.com/football/player/davante-adams-9455",
+      "summary": "",
+      "source": "📱 Social · RotoWire NFL",
+      "url": "https://bsky.app/profile/rotowirenfl.bsky.social/post/3n5larrf7xz2b",
+      "ts": 1798292865000,
+      "buckets": [
+        "INJURY"
+      ],
+      "tags": [
+        "INJURY"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 3,
+      "isSocial": true,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_6naykp",
+      "sport": "NFL",
+      "title": "Eagles-Texans snap counts: Why so much A.J. Dillon?",
+      "summary": "Week 16 playing time tracker.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/eagles-texans-snap-counts-why-134215084.html",
+      "ts": 1798292535000,
+      "buckets": [
+        "APPOINTED_ROLE"
+      ],
+      "tags": [
+        "APPOINTED_ROLE"
+      ],
+      "signalQuality": "REAL_SHIFT",
+      "priority": 3,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_3lrxgz",
+      "sport": "NFL",
+      "title": "Caleb Williams breaks Aaron Rodgers' record for lowest interception percentage",
+      "summary": "There's a new all-time NFL record holder for the lowest interception percentage in league history: Bears quarterback Caleb Williams.",
+      "source": "ProFootball Talk on NBC Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/caleb-williams-breaks-aaron-rodgers-134947016.html",
+      "ts": 1798292987000,
+      "buckets": [
+        "QB_HABIT"
+      ],
+      "tags": [
+        "QB_HABIT"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1gc753x",
+      "sport": "NFL",
+      "title": "Davante Adams: Still affected by hamstring issue",
+      "summary": "When asked how close Adams was to being able to play in Friday's 20-13 loss to the Seahawks, coach Sean McVay noted that the wideout went through individual drills during practice Wednesday, but by the time he got into team periods, he \"still felt that grabbing\" in his hamstring, Sarah Barshop of ESPN.com reports. Visit RotoWire.com for m",
+      "source": "RotoWire NFL",
+      "url": "https://www.rotowire.com//football/player/davante-adams-9455",
+      "ts": 1798292880000,
+      "buckets": [
+        "INJURY",
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "INJURY",
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 2,
+      "entities": [
+        "Davante Adams"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1yze4dx",
+      "sport": "NFL",
+      "title": "Detroit fans’ confidence matches season-high following sweep of Vikings",
+      "summary": "Detroit Lions fans discuss their confidence level in the team and predict the winner of this week’s game.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/betting/articles/detroit-fans-confidence-matches-season-135434200.html",
+      "ts": 1798293274000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_1ifi63a",
+      "sport": "NFL",
+      "title": "New Orleans Saints News: Saints draft position drops",
+      "summary": "Here are today's Saints news links",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nfl/articles/orleans-saints-news-saints-draft-134025914.html",
+      "ts": 1798292425000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nhl_1abykxt",
+      "sport": "NHL",
+      "title": "Game 39 – Canadiens vs. Maple Leafs: Avoiding The Trap",
+      "summary": "The Montreal Canadiens are back from their Christmas break and will return to action by facing the Toronto Maple Leafs on Saturday night at the Bell Centre. Here's what you need to know ahead of the game.",
+      "source": "The Hockey News - Montreal Canadiens",
+      "url": "https://sports.yahoo.com/nhl/articles/game-39-canadiens-vs-maple-133554924.html",
+      "ts": 1798292154000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
     {
       "id": "intel_nfl_1erchp5",
       "sport": "NFL",
@@ -82,6 +426,25 @@
       "pinned": false
     },
     {
+      "id": "intel_nhl_1yq6man",
+      "sport": "NHL",
+      "title": "Columbus Blue Jackets (37 pts) vs. Washington Capitals (38 pts) Game Preview",
+      "summary": "Columbus is 21-30-1-10 overall, and 10-16-1-4 all-time vs. the Capitals in Washington.",
+      "source": "The Hockey News - Columbus Blue Jackets",
+      "url": "https://sports.yahoo.com/nhl/articles/columbus-blue-jackets-37-pts-133022018.html",
+      "ts": 1798291822000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
       "id": "intel_nhl_13e2rn5",
       "sport": "NHL",
       "title": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026 - Inside The Rink",
@@ -100,6 +463,25 @@
       "entities": [
         "NHL Game Preview"
       ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1woyjbb",
+      "sport": "NBA",
+      "title": "Jared McCain Erupts For OKC On Christmas Day",
+      "summary": "Christmas Day was a great day for Jared McCain",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nba/articles/jared-mccain-erupts-okc-christmas-132800045.html",
+      "ts": 1798291680000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
       "pinned": false
     },
     {
@@ -223,6 +605,25 @@
       "source": "The New York Times",
       "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxObVF4VjNXM3FFRE9DM2EwbVl6RUpYdmJIRmNvWGRIRmFqTEt1WmlETy1YZDhldWRtelFlMnlnS3BNdDlha0pGVVpQTTl0V3p2Zm1VQWVyblVlUHluNmVINTJ2YVlaU0FHZXlOdi16ZFgyYUZ1TEU2dmJQTVVrbVBYM1RRd1hEcmxzRHZKMFlMQ2hoQXY5MHhCeQ?oc=5",
       "ts": 1798290929000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nfl_6s2xf8",
+      "sport": "NFL",
+      "title": "Rams’ Trent McDuffie shoulders blame for Christmas Day loss to Seahawks: ‘I let Rams Nation down’",
+      "summary": "SEATTLE — Trent McDuffie was supposed to be the antidote to Jaxon Smith-Njigba. On Christmas night, even $124 million couldn’t buy the Los Angeles Rams a cure. After Smith-Njigba torched...",
+      "source": "NY Post Sports",
+      "url": "https://sports.yahoo.com/nfl/articles/rams-trent-mcduffie-shoulders-blame-131500271.html",
+      "ts": 1798290900000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -1057,6 +1458,65 @@
       "source": "Sports Illustrated",
       "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNeTR6ZmdMS0xJQWRIbHNxZ2VxVnRuVGNvbzVwLTFNQnNCaUU2bzdmOFFkdFVXZlNZZks2T0M3MDlaRE9VU21XcFYyUXNLclM2eER5dDZTMGlXa3NZaWwyaVZwenFxY0U0SmVCQWpRSjJLWElMejBMUl9MczRYYVIzYzU0eEh4aTVqbTRpeG4wY1p0S000OF9fSWtYWjU2QnVWYzBOZzhIN2xKMlJqOUVjbWliOXI?oc=5",
       "ts": 1798286401000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_1mtzzmx",
+      "sport": "NBA",
+      "title": "Open Thread: Spurs have the best three-man lineups in the NBA",
+      "summary": "The Spurs are dominating",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nba/articles/open-thread-spurs-best-three-120000798.html",
+      "ts": 1798286400000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [
+        "Open Thread"
+      ],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_qqtg9h",
+      "sport": "NBA",
+      "title": "10 Takeaways from Celtics Christmas Day Massacre of the Heat",
+      "summary": "Boston celebrates the holidays by destroying Miami",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nba/articles/10-takeaways-celtics-christmas-day-120000930.html",
+      "ts": 1798286400000,
+      "buckets": [
+        "COACH_QUOTE"
+      ],
+      "tags": [
+        "COACH_QUOTE"
+      ],
+      "signalQuality": "NEUTRAL",
+      "priority": 1,
+      "entities": [],
+      "pinned": false
+    },
+    {
+      "id": "intel_nba_nftbw3",
+      "sport": "NBA",
+      "title": "You can appreciate Devin Booker without drinking the Kool-Aid",
+      "summary": "There's a difference between supporting your favorite basketball team and blindly defending its limitations.",
+      "source": "SB Nation",
+      "url": "https://sports.yahoo.com/nba/articles/appreciate-devin-booker-without-drinking-120000822.html",
+      "ts": 1798286400000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -2147,63 +2607,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_1eknsp2",
-      "sport": "NFL",
-      "title": "Bills' DJ Moore returns from injury scare to catch game-winning TD - ESPN Philippines",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimwFBVV95cUxNSFRycDNqQVh5ejhZaFh6Q2RacFV0TWt0d3hTVVZkd09wWDJteUs4aENPSTNPaTZaXzZjUkJrVXhIeU90dDhQVWNMRnJNYkx1SmRBa2FCM2M3LVRxbkZMcTYwYW1TRE9PXy1XN0V3SFd0MDNuTHpnR2RTOE53NmNwU1hRZFJrb284ZkVYVGJUUjhaQ2ZPSXRxdnotcw?oc=5\" target=\"_blank\">Bills' DJ Moore returns from injury scare to catch game-w",
-      "source": "ESPN Philippines",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNSFRycDNqQVh5ejhZaFh6Q2RacFV0TWt0d3hTVVZkd09wWDJteUs4aENPSTNPaTZaXzZjUkJrVXhIeU90dDhQVWNMRnJNYkx1SmRBa2FCM2M3LVRxbkZMcTYwYW1TRE9PXy1XN0V3SFd0MDNuTHpnR2RTOE53NmNwU1hRZFJrb284ZkVYVGJUUjhaQ2ZPSXRxdnotcw?oc=5",
-      "ts": 1798279863000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_m04kbi",
-      "sport": "NFL",
-      "title": "Daniel Jones Landing Spots: Who Will Sign the Former Colts QB? - NGSC Sports -",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMijAFBVV95cUxOeTBrVUZ1TEY5OF8tR3NEUUJaY1QzVVJaVlZDd1otejhzRlFjSEFNZlJMQV9jZnBYdDNmTE5mdzJWdjlEbmJZYzJkNTh3UVNmNm9zbTRBbGxBWjdUUjc4aFVOZ3pYblpZV0ZjYmtNeU9BeTNEZzAtRXB0MjJZRlFrM210ZU1mcUhpSlNMNA?oc=5\" target=\"_blank\">Daniel Jones Landing Spots: Who Will Sign the Former Colts QB?</a> <font colo",
-      "source": "NGSC Sports -",
-      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOeTBrVUZ1TEY5OF8tR3NEUUJaY1QzVVJaVlZDd1otejhzRlFjSEFNZlJMQV9jZnBYdDNmTE5mdzJWdjlEbmJZYzJkNTh3UVNmNm9zbTRBbGxBWjdUUjc4aFVOZ3pYblpZV0ZjYmtNeU9BeTNEZzAtRXB0MjJZRlFrM210ZU1mcUhpSlNMNA?oc=5",
-      "ts": 1798279449000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_5wrtuf",
-      "sport": "NFL",
-      "title": "Lions safety Chuck Clark excited to be back 'in my element' after suspension - Detroit Free Press",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMirwFBVV95cUxOMF9Ob0VVeWNHVUMyT1NZUm1BeXhidnBQSDB5RGY3UnprLXVhOVdnYUhkWk1OdmI1SVh6VGlfcDdtTUxHMm9TYi1HSHRvWkhaTzFIckhyZDZtMHZWY0ZOdDdHSUwzU09CMTF5OTNyVTFrQS1uWHNnbU1GaGp0V3hzNElySWw4ZlpweDMxVjV4R24xM2ZmOEN2aU1RMWRrcFhPbm9yYlhMU3lzb1k5Z0Nz?oc=5\" target=\"_blank\">Lions safety Chuck Clark excite",
-      "source": "Detroit Free Press",
-      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOMF9Ob0VVeWNHVUMyT1NZUm1BeXhidnBQSDB5RGY3UnprLXVhOVdnYUhkWk1OdmI1SVh6VGlfcDdtTUxHMm9TYi1HSHRvWkhaTzFIckhyZDZtMHZWY0ZOdDdHSUwzU09CMTF5OTNyVTFrQS1uWHNnbU1GaGp0V3hzNElySWw4ZlpweDMxVjV4R24xM2ZmOEN2aU1RMWRrcFhPbm9yYlhMU3lzb1k5Z0Nz?oc=5",
-      "ts": 1798279440000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_1hdxpl0",
       "sport": "NHL",
       "title": "Fantasy Football Week 16 Rankings, Tiers, Matchup Simulator, Player Sims, and More - FantasyLabs",
@@ -2220,107 +2623,6 @@
       "signalQuality": "NEUTRAL",
       "priority": 1,
       "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_hwmg6i",
-      "sport": "NFL",
-      "title": "Golden Nuggets: Can Commanders bring the Niners a W for Boxing Day?",
-      "summary": "Your daily San Francisco 49ers news for Saturday, December 26th, 2026",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/golden-nuggets-commanders-bring-niners-095700058.html",
-      "ts": 1798279020000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Golden Nuggets"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1x4ncqr",
-      "sport": "NFL",
-      "title": "NFL Christmas Gameday Final Scores: Holiday Doubleheader Sleighs Live on Netflix - Netflix",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMic0FVX3lxTE9UeUVvY1kya1hweWEtWkswanlsTkVEMTJlWHozYW14Y3lUTVFCazI3UEhrT3lvZ0xIdzA1ME13MktTb0lxbWpzR3lzLUw5dndWSHB4YnExc3RwYjNscWI5ay1Ga1lzRVhTeGNxSmtzYXJIeW8?oc=5\" target=\"_blank\">NFL Christmas Gameday Final Scores: Holiday Doubleheader Sleighs Live on Netflix</a> <font color=\"#6f6f6f\">Netfl",
-      "source": "Netflix",
-      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9UeUVvY1kya1hweWEtWkswanlsTkVEMTJlWHozYW14Y3lUTVFCazI3UEhrT3lvZ0xIdzA1ME13MktTb0lxbWpzR3lzLUw5dndWSHB4YnExc3RwYjNscWI5ay1Ga1lzRVhTeGNxSmtzYXJIeW8?oc=5",
-      "ts": 1798278558000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1r8a2he",
-      "sport": "NFL",
-      "title": "NFL Fans React as Sean McVay Blames ‘Bad Coaching’ for Rams’ Week 16 Loss vs. Seahawks - Pro Football Network",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimwFBVV95cUxNQkxjdFZlZWMyZUNpSGJSaWloRm5mVTBnU2pUbTFoWXB4U19Gb0pHREs5T0dIaWFvalRNeG1OLW4teUtRdGJEU3FxbWM0cHZEQXgyeW85QTFUdlNmSU95R1h4TC1aMHdUQTd6a2Jud29YNkxqTmRqamlNTkxJWlEyTDE5WFhPMkliV25YT2tka29HS05EVGlXMkgwaw?oc=5\" target=\"_blank\">NFL Fans React as Sean McVay Blames ‘Bad Coaching’ for Ra",
-      "source": "Pro Football Network",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNQkxjdFZlZWMyZUNpSGJSaWloRm5mVTBnU2pUbTFoWXB4U19Gb0pHREs5T0dIaWFvalRNeG1OLW4teUtRdGJEU3FxbWM0cHZEQXgyeW85QTFUdlNmSU95R1h4TC1aMHdUQTd6a2Jud29YNkxqTmRqamlNTkxJWlEyTDE5WFhPMkliV25YT2tka29HS05EVGlXMkgwaw?oc=5",
-      "ts": 1798278280000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1b6p4zi",
-      "sport": "NFL",
-      "title": "“James Cook Disagrees,” “Great Material for January Choke”: NFL Fans React to Josh Allen Advocating for Bills HC Joe Brady As COTY - College Sports Network",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiywFBVV95cUxQdUd2V3ZCRi1nWlY3VU0tT1VWb3RqV0t6Wmt2NUZQSkRKV2VHbUMzSEYxREQ4cXJSbElKOUZsYk13U3d0WW1laHMzS1hSWk9WZWVUWlRrT2FaeGJKeDg4S2p1Uk13QzBYbms1NFRJY3d1YUtnX1JTM2t0OWlDTGNuS1FTbGZVbEIwRkhpWjk0dW1ldmJLNkE0Ylp3UTBGWkl0MEQ4RHdDVU1rS0xfelpaa0I2X3BSdXlFaFV1eHVMdVNHNDMzMlRDSW8zcw?oc=5\" target=\"_",
-      "source": "College Sports Network",
-      "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQdUd2V3ZCRi1nWlY3VU0tT1VWb3RqV0t6Wmt2NUZQSkRKV2VHbUMzSEYxREQ4cXJSbElKOUZsYk13U3d0WW1laHMzS1hSWk9WZWVUWlRrT2FaeGJKeDg4S2p1Uk13QzBYbms1NFRJY3d1YUtnX1JTM2t0OWlDTGNuS1FTbGZVbEIwRkhpWjk0dW1ldmJLNkE0Ylp3UTBGWkl0MEQ4RHdDVU1rS0xfelpaa0I2X3BSdXlFaFV1eHVMdVNHNDMzMlRDSW8zcw?oc=5",
-      "ts": 1798277581000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_z447tf",
-      "sport": "NFL",
-      "title": "Sean McVay: Rams' loss is on me, no excuse for the fourth down quarterback sneak I called",
-      "summary": "McVay said the players were good enough to win on Christmas night, but he wasn't.",
-      "source": "ProFootball Talk on NBC Sports",
-      "url": "https://sports.yahoo.com/nfl/articles/sean-mcvay-rams-loss-no-091702992.html",
-      "ts": 1798276622000,
-      "buckets": [
-        "COACH_QUOTE",
-        "QB_HABIT"
-      ],
-      "tags": [
-        "COACH_QUOTE",
-        "QB_HABIT"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Sean McVay"
-      ],
       "pinned": false
     },
     {
@@ -2525,63 +2827,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nfl_yiu8do",
-      "sport": "NFL",
-      "title": "Sam Darnold throws 1 TD, no picks as Seahawks beat Rams 20-13 on Christmas Day - 懂球帝",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiT0FVX3lxTFBKNl9Rc0JCU0lBYXBUZngwRk1YcF9FbzdEVE14Y0dnTDBraktQNkkyMkxzTk9hVEJzUWRmSlU1bS15T3dnWnQzSm9SM2JzU2c?oc=5\" target=\"_blank\">Sam Darnold throws 1 TD, no picks as Seahawks beat Rams 20-13 on Christmas Day</a> <font color=\"#6f6f6f\">懂球帝</font>",
-      "source": "懂球帝",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBKNl9Rc0JCU0lBYXBUZngwRk1YcF9FbzdEVE14Y0dnTDBraktQNkkyMkxzTk9hVEJzUWRmSlU1bS15T3dnWnQzSm9SM2JzU2c?oc=5",
-      "ts": 1798274100000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1scvhl2",
-      "sport": "NFL",
-      "title": "Sean McVay on Failed 4th-Down Call in Rams' 20-13 Loss: 'This One Is on Me' - 懂球帝",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiT0FVX3lxTE9pT2pmcm9GLW1iaWhBWlA4UGVhakxxb2xqdUVtRjU2aXAtOG1PQklPa3Bqa3h0QWMtbzRGMlpyc1BJdlVOQ2NfNmd0YU5OS0E?oc=5\" target=\"_blank\">Sean McVay on Failed 4th-Down Call in Rams' 20-13 Loss: 'This One Is on Me'</a> <font color=\"#6f6f6f\">懂球帝</font>",
-      "source": "懂球帝",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9pT2pmcm9GLW1iaWhBWlA4UGVhakxxb2xqdUVtRjU2aXAtOG1PQklPa3Bqa3h0QWMtbzRGMlpyc1BJdlVOQ2NfNmd0YU5OS0E?oc=5",
-      "ts": 1798274040000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_shetc",
-      "sport": "NFL",
-      "title": "NFL Fans See Red as Rams HC Sean McVay Steps Onto the Field vs. Seahawks - Pro Football Network",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMingFBVV95cUxNOGI5SFFTMnNrT1JhQUpySTVuTWhFR01qUllTSHNvNUc4MWt4aUZjblJVdWdTQzBOM0dYY3hNT2dYNWVCa21HOTYwVE5KNGZPSHBUMzAwdjhDSmhQeEFvS0xkWlhZT3Njd3ZKUzRpREVjNWtMQmNYSkp0bmNZWHFGWGczMFNHT253eVJ0RUlSY2QtUXgyOU1XVUlhcDdEUQ?oc=5\" target=\"_blank\">NFL Fans See Red as Rams HC Sean McVay Steps Onto the",
-      "source": "Pro Football Network",
-      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNOGI5SFFTMnNrT1JhQUpySTVuTWhFR01qUllTSHNvNUc4MWt4aUZjblJVdWdTQzBOM0dYY3hNT2dYNWVCa21HOTYwVE5KNGZPSHBUMzAwdjhDSmhQeEFvS0xkWlhZT3Njd3ZKUzRpREVjNWtMQmNYSkp0bmNZWHFGWGczMFNHT253eVJ0RUlSY2QtUXgyOU1XVUlhcDdEUQ?oc=5",
-      "ts": 1798274015000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nba_1h9h4fw",
       "sport": "NBA",
       "title": "Naji Marshall (shoulder) questionable vs. Phoenix - NBC Sports",
@@ -2629,25 +2874,6 @@
       "source": "LEADERSHIP Newspapers",
       "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBUUnFkd2lacE1ydWxtZUhhcjJfTkwzdTJYSFlNZEg4VUd0a05wNEVib05mWmhOTXVkdUwwMHI0cDcwSTFOanF1NHdDc292SXZETUpQcVFaX0N2UUZiWldTMlh4VmpxbkFhZ1VvMGRvMkdTb25ieXNF?oc=5",
       "ts": 1798273528000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_b2f80d",
-      "sport": "NFL",
-      "title": "“Should Be Fired,” “Most Overrated Coach in History”: Fans Want Sean Payton Gone as Broncos Fall to Bills After Last Minute Collapse - Yahoo Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMikAFBVV95cUxQSG1ORTF1bWdyS1JnMmlsNTg5TDlJNTBnSUVBYlhSel9zZ0ozWDRGcUsxUGo4UVZfaTduMjZ2ekVSOEVEVjl3ajBONlpPeXJ1WTJSbkh6V1VBQnc5SlZFYm9oTnV0WlplRkRHYjJQeU9mVFRSRENRS191WUVScHR0WUVHR2tMMzZOdzdPaVdKVUo?oc=5\" target=\"_blank\">“Should Be Fired,” “Most Overrated Coach in History”: Fans Want Sean Pay",
-      "source": "Yahoo Sports",
-      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQSG1ORTF1bWdyS1JnMmlsNTg5TDlJNTBnSUVBYlhSel9zZ0ozWDRGcUsxUGo4UVZfaTduMjZ2ekVSOEVEVjl3ajBONlpPeXJ1WTJSbkh6V1VBQnc5SlZFYm9oTnV0WlplRkRHYjJQeU9mVFRSRENRS191WUVScHR0WUVHR2tMMzZOdzdPaVdKVUo?oc=5",
-      "ts": 1798273466000,
       "buckets": [
         "COACH_QUOTE"
       ],
@@ -2733,28 +2959,6 @@
       "signalQuality": "NEUTRAL",
       "priority": 1,
       "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_1kglaix",
-      "sport": "NFL",
-      "title": "Josh Allen’s late 46-yard TD stuns the Broncos, snapping Denver’s 18-game one-score streak",
-      "summary": "— Bo Nix and the Denver Broncos don't own the fourth-quarter magic anymore and neither do they have the inside track at the AFC's top playoff seed, which belongs to Josh Allen and the Buffalo Bills, who rallied for a 24-20 Christmas Day win in the...",
-      "source": "ESPN News",
-      "url": "http://www.espn.com/nfl/recap?gameId=401873142",
-      "ts": 1798271621000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Denver Broncos",
-        "Buffalo Bills"
-      ],
       "pinned": false
     },
     {
@@ -2890,66 +3094,6 @@
       "entities": [
         "Golden State Warriors",
         "Minnesota Timberwolves"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_v7fbpy",
-      "sport": "NFL",
-      "title": "How Jaxon Smith-Njigba made more NFL history against the Rams",
-      "summary": "Smith-Njigba is proving to be the NFL’s ultimate cheat code at wide receiver.",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nfl/articles/jaxon-smith-njigba-made-more-073515987.html",
-      "ts": 1798270515000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_r7a77r",
-      "sport": "NFL",
-      "title": "Josh Allen Makes Rare Move With Joe Brady's NFL Coach of the Year Endorsement - International Business Times, Singapore Edition",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimAFBVV95cUxOUHFSRzAwN3RMM0FQNml6YkZjaEw3ejNXY2NuaUs3RmhNU0h0T2VkM09IaGxFVERkQk4tVm1fLWpSbW5OTU04Ni1NbXV1RkVzcW5qUjc0dHo2d2Y2WG1zVmF4bUVsaGxIMWtveDVkY2Q1Q3lTVU82aFQ4MkM3dVptblBXMFRNUE9aaGUya2FJMUF3MjR6cnJuWg?oc=5\" target=\"_blank\">Josh Allen Makes Rare Move With Joe Brady's NFL Coach of the ",
-      "source": "International Business Times, Singapore Edition",
-      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOUHFSRzAwN3RMM0FQNml6YkZjaEw3ejNXY2NuaUs3RmhNU0h0T2VkM09IaGxFVERkQk4tVm1fLWpSbW5OTU04Ni1NbXV1RkVzcW5qUjc0dHo2d2Y2WG1zVmF4bUVsaGxIMWtveDVkY2Q1Q3lTVU82aFQ4MkM3dVptblBXMFRNUE9aaGUya2FJMUF3MjR6cnJuWg?oc=5",
-      "ts": 1798270375000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nfl_12tlhvc",
-      "sport": "NFL",
-      "title": "Smith-Njigba keeps pace for single-season receiving record with 121 yards",
-      "summary": "Seahawks star WR Jaxon Smith-Njigba made more history after torching All-Pro CB Trent McDuffie for 121 yards and the go-ahead TD.",
-      "source": "ESPN News",
-      "url": "https://www.espn.com/nfl/story/_/id/50882736/jsn-torches-all-pro-mcduffie-keeps-pace-all-record",
-      "ts": 1798270046000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Seattle Seahawks",
-        "Jaxon Smith-Njigba"
       ],
       "pinned": false
     },
@@ -3652,65 +3796,6 @@
       "pinned": false
     },
     {
-      "id": "intel_nba_1wohsde",
-      "sport": "NBA",
-      "title": "OG Anunoby: Another poor performance Friday",
-      "summary": "Anunoby amassed eight points (4-12 FG, 0-5 3Pt), six rebounds, three assists, one block and one steal in 36 minutes during Friday's 93-91 loss to the Spurs. Visit RotoWire.com for more analysis on this update.",
-      "source": "RotoWire NBA",
-      "url": "https://www.rotowire.com//basketball/player/og-anunoby-4121",
-      "ts": 1798262580000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "OG Anunoby"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_oef1cu",
-      "sport": "NBA",
-      "title": "Hornets vs. Hawks Injury Report – Dec. 26 - NewsBreak: Local News & Alerts",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiogFBVV95cUxQcFdvWFFZbktjeWI3U3lkTDduT1NxbVpiTlczSHkyNVg1ZXJlaWE2c2t3V0hNYktMY0lwTTlZTWNjQkhiNlBpcktnZm9zNmdpZjlwUVFsRWVkUjc2NTBoVnkwSHBocG5fSzc3QUN3QVZwQ0NWOFh3NjJpaHdIcklucmRoVTkzcFlMbGhJZENVUTZTRjBhdG9wV09pU091VzJHSkE?oc=5\" target=\"_blank\">Hornets vs. Hawks Injury Report – Dec. 26</a> <f",
-      "source": "NewsBreak: Local News & Alerts",
-      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQcFdvWFFZbktjeWI3U3lkTDduT1NxbVpiTlczSHkyNVg1ZXJlaWE2c2t3V0hNYktMY0lwTTlZTWNjQkhiNlBpcktnZm9zNmdpZjlwUVFsRWVkUjc2NTBoVnkwSHBocG5fSzc3QUN3QVZwQ0NWOFh3NjJpaHdIcklucmRoVTkzcFlMbGhJZENVUTZTRjBhdG9wV09pU091VzJHSkE?oc=5",
-      "ts": 1798262548000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_6irpts",
-      "sport": "NBA",
-      "title": "Warriors star rookie takes time out of Christmas game for heartwarming family moment",
-      "summary": "Yaxel Lendeborg had to work on Christmas, but the Warriors star rookie still found time to share a heartwarming moment with family on the holiday.",
-      "source": "NY Post Sports",
-      "url": "https://sports.yahoo.com/nba/articles/warriors-star-rookie-takes-time-052113711.html",
-      "ts": 1798262473000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
       "id": "intel_nhl_1938c8l",
       "sport": "NHL",
       "title": "Bengals' Oren Burks: Comes off IR ahead of Week 16 matchup - CBS Sports",
@@ -3729,46 +3814,6 @@
       "entities": [
         "Bengals' Oren Burks"
       ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_155976m",
-      "sport": "NBA",
-      "title": "Jose Alvarado News: Season-high three steals - RotoWire",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMinAFBVV95cUxPR2NVaEFlVEZRbmM5Y05YOFBINjlQcHY5SFNzeUJzYjY3cmg1UXMyU25va2tqZ2ZEa1k0TGtzd1prUkU2NERYM09OYUJzRmJrQUQzVGhjaUJQbk8wdHg1c3Z5OEVfVGwzU1BrbUtwQk5WZHZKNnZlOXBGWEptOUNuZGs2SGZPRTBVMndzRDVOR21OTWtKZDd4dElBR2c?oc=5\" target=\"_blank\">Jose Alvarado News: Season-high three steals</a> <font c",
-      "source": "RotoWire",
-      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPR2NVaEFlVEZRbmM5Y05YOFBINjlQcHY5SFNzeUJzYjY3cmg1UXMyU25va2tqZ2ZEa1k0TGtzd1prUkU2NERYM09OYUJzRmJrQUQzVGhjaUJQbk8wdHg1c3Z5OEVfVGwzU1BrbUtwQk5WZHZKNnZlOXBGWEptOUNuZGs2SGZPRTBVMndzRDVOR21OTWtKZDd4dElBR2c?oc=5",
-      "ts": 1798262281000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [
-        "Jose Alvarado News"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nba_1gogw0e",
-      "sport": "NBA",
-      "title": "Thunder 114, Wolves 107: Giving The Game Away to the Grinch",
-      "summary": "On their first home game on Christmas Day in team history, the Minnesota Timberwolves give the game to the OKC Thunder.",
-      "source": "SB Nation",
-      "url": "https://sports.yahoo.com/nba/articles/thunder-114-wolves-107-giving-051208234.html",
-      "ts": 1798261928000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
       "pinned": false
     },
     {
@@ -4418,65 +4463,6 @@
       "entities": [
         "Gabriel Vilardi Injury"
       ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_1h684hd",
-      "sport": "NHL",
-      "title": "Pistons' Jalen Duren: Won't play against Bulls - CBS Sports",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMimgFBVV95cUxPVEI1UnJvU05SVm5hS0dYT2x4TTNHLUI2UW1WVm5oNHhxU1RoNVhnUEFfUDhVN0UwdzdXeDhBU3VGUFlicmhKMXp6RXRSZk9RQnVQWEV3ZW9hUVlPdmJyeDJFZm5yTVRZYmMwR1djNF80RVdreG0tWi1XdThvQ05wMTdqeTFPa2dJQUhpZXEwUTlZYmdSZjV2Smpn?oc=5\" target=\"_blank\">Pistons' Jalen Duren: Won't play against Bulls</a> <font co",
-      "source": "CBS Sports",
-      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPVEI1UnJvU05SVm5hS0dYT2x4TTNHLUI2UW1WVm5oNHhxU1RoNVhnUEFfUDhVN0UwdzdXeDhBU3VGUFlicmhKMXp6RXRSZk9RQnVQWEV3ZW9hUVlPdmJyeDJFZm5yTVRZYmMwR1djNF80RVdreG0tWi1XdThvQ05wMTdqeTFPa2dJQUhpZXEwUTlZYmdSZjV2Smpn?oc=5",
-      "ts": 1798239531000,
-      "buckets": [
-        "INJURY"
-      ],
-      "tags": [
-        "INJURY"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 2,
-      "entities": [
-        "Pistons' Jalen Duren"
-      ],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_fu5l1c",
-      "sport": "NHL",
-      "title": "Antti Niemi, Chicago’s 2010 Stanley Cup-winning goalie, dies at 43, Sportsnet reports - Digg",
-      "summary": "<a href=\"https://news.google.com/rss/articles/CBMiR0FVX3lxTE5VU0x2Q2tnWm9oZndzVjQyWG1GTHBNSV9IWlU2QTdMYUNyRmVVR0pkazlmYkE0bHkzMjZOMlExTWhtNE91N1Vr?oc=5\" target=\"_blank\">Antti Niemi, Chicago’s 2010 Stanley Cup-winning goalie, dies at 43, Sportsnet reports</a> <font color=\"#6f6f6f\">Digg</font>",
-      "source": "Digg",
-      "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE5VU0x2Q2tnWm9oZndzVjQyWG1GTHBNSV9IWlU2QTdMYUNyRmVVR0pkazlmYkE0bHkzMjZOMlExTWhtNE91N1Vr?oc=5",
-      "ts": 1798239859000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "NEUTRAL",
-      "priority": 1,
-      "entities": [],
-      "pinned": false
-    },
-    {
-      "id": "intel_nhl_dxttyd",
-      "sport": "NHL",
-      "title": "The Flyers Need To Find Goal Scorers",
-      "summary": "Last season, it looked as though the Philadelphia Flyers had finally taken big steps in their rebuild, reaching the playoffs and winning a series for the first time since the pandemic bubble. It looked like the Flyers had taken the first few steps on their road to relevance, but unfortunately, they have fallen off this [&#8230;]",
-      "source": "ProHockeyRumors",
-      "url": "https://www.prohockeyrumors.com/2026/12/the-flyers-need-to-find-goal-scorers.html",
-      "ts": 1798239786000,
-      "buckets": [
-        "COACH_QUOTE"
-      ],
-      "tags": [
-        "COACH_QUOTE"
-      ],
-      "signalQuality": "TRAP_WATCH",
-      "priority": 1,
-      "entities": [],
       "pinned": false
     }
   ]
